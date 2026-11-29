@@ -27,6 +27,8 @@
 
   async function runFill(onlyEmpty) {
     const r = await window.EIA.fill(document, job.listing, job.site, { lang: job.lang, onlyEmpty });
+    // Fotoğraf adımında form alanı yoktur: boşuna uyarı gösterme
+    if (!r.filled.length && document.querySelector('.dropzone, .dz-hidden-input')) { log('Fotoğraf adımı.', 'muted'); return r; }
     if (r.filled.length) log('Dolduruldu: ' + r.filled.join(', '), 'ok');
     if (r.features) log(r.features + ' özellik işaretlendi', 'ok');
     if (r.nomatch.length) log('Seçenek bulunamadı (elle seçin): ' + r.nomatch.join(', '), 'warn');
@@ -113,8 +115,10 @@
     log('Sayfa yüklendi, form aranıyor…');
     await new Promise((res) => setTimeout(res, 1200)); // sitenin kendi betikleri formu kursun
     const rep = await runFill(false);
+    // Fotoğraf adımı: Dropzone gibi yükleyiciler gizli bir dosya alanı kullanır; sayfada başka form alanı yoksa doğrudan ekle
     const ph = window.EIA.find(document, job.site.fields.photos);
-    if (ph && (rep.filled.length || window.EIA.visible(ph))) await addPhotos();
+    const dz = document.querySelector('.dropzone, .dz-clickable, .dz-hidden-input');
+    if (ph && (rep.filled.length || dz || window.EIA.visible(ph))) await addPhotos();
     else if (!rep.filled.length) log('Form bulunamadı. Giriş yapmanız gerekiyorsa giriş yapıp ilan verme sayfasında “Formu doldur”a basın.', 'warn');
     watch();
   })();

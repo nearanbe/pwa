@@ -61,7 +61,8 @@ function ec_ext_default_config(): array
                     'description_ru' => ['selectors' => ['#desc-ru']],
                     'title_de' => ['selectors' => ['#propertyName_DE']],
                     'description_de' => ['selectors' => ['#desc-de']],
-                    'photos' => ['selectors' => ['input[type="file"][multiple]', 'input[type="file"][accept*="image"]', 'input[type="file"]']],
+                    // Adım 3 "Fotoğraflar": sürükle-bırak yükleyici (Dropzone), gizli dosya alanı; en fazla 40, JPEG/PNG
+                    'photos' => ['selectors' => ['input.dz-hidden-input', 'input[type="file"][multiple]', 'input[type="file"][accept*="image"]', 'input[type="file"]']],
                 ],
                 'features' => ['labels_from' => 'tr', 'map' => [
                     'deniz_manzarasi' => '#sea_view', 'dag_manzarasi' => '#mountain_view', 'denize_sifir' => '#sea_front',
