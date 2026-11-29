@@ -113,8 +113,9 @@
     log('Sayfa yüklendi, form aranıyor…');
     await new Promise((res) => setTimeout(res, 1200)); // sitenin kendi betikleri formu kursun
     const rep = await runFill(false);
-    if (rep.filled.length && window.EIA.find(document, job.site.fields.photos)) await addPhotos();
-    if (!rep.filled.length) log('Form bulunamadı. Giriş yapmanız gerekiyorsa giriş yapıp ilan verme sayfasında “Formu doldur”a basın.', 'warn');
+    const ph = window.EIA.find(document, job.site.fields.photos);
+    if (ph && (rep.filled.length || window.EIA.visible(ph))) await addPhotos();
+    else if (!rep.filled.length) log('Form bulunamadı. Giriş yapmanız gerekiyorsa giriş yapıp ilan verme sayfasında “Formu doldur”a basın.', 'warn');
     watch();
   })();
 })();

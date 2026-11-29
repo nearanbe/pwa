@@ -39,7 +39,9 @@ const handlers = {
     const [data, cfg, s] = await Promise.all([api('ext/listing/' + listingId), api('ext/config'), settings()]);
     const sc = cfg.sites[site];
     if (!sc) throw new Error('Bilinmeyen site: ' + site);
-    const tab = await chrome.tabs.create({ url: sc.new_url, active: true });
+    const by = sc.new_url_by || {};
+    const url = Object.keys(by).map((k) => by[k] && by[k][data[k]]).find(Boolean) || sc.new_url;
+    const tab = await chrome.tabs.create({ url, active: true });
     await chrome.storage.session.set({ ['job_' + tab.id]: { listing: data, siteKey: site, site: sc, lang: s.lang, at: Date.now() } });
     return { tabId: tab.id };
   },
