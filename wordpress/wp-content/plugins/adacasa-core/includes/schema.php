@@ -99,6 +99,10 @@ function ec_install_schema(): void
   rooms varchar(10) DEFAULT NULL,
   baths tinyint(3) unsigned DEFAULT NULL,
   deed_type varchar(30) DEFAULT NULL,
+  rent_term tinyint(3) unsigned DEFAULT NULL,
+  deposit_months decimal(3,1) DEFAULT NULL,
+  commission varchar(10) DEFAULT NULL,
+  commission_amount decimal(12,2) DEFAULT NULL,
   furnished tinyint(1) DEFAULT NULL,
   features text,
   vat_paid tinyint(1) DEFAULT NULL,
@@ -523,6 +527,9 @@ function ec_install_schema(): void
   KEY listing_id (listing_id,sort)
 ) $c;");
 
+    // 1.12: kiralık koşulları yalnız kiralıkta; örnek (demo) kiralık ilanlara gerçekçi değerler
+    $wpdb->query("UPDATE $listings SET rent_term = NULL, deposit_months = NULL, commission = NULL, commission_amount = NULL WHERE mode <> 'rent' AND (rent_term IS NOT NULL OR deposit_months IS NOT NULL OR commission IS NOT NULL)");
+    $wpdb->query("UPDATE $listings SET rent_term = IF(id % 3 = 0, 12, IF(id % 3 = 1, 6, 1)), deposit_months = IF(id % 2 = 0, 1, 2), commission = 'one' WHERE mode = 'rent' AND source = 'demo' AND rent_term IS NULL");
     // 0.6: tapu türü sadece satılık ilanlarda (kiracıyı ilgilendirmez)
     $wpdb->query("UPDATE $listings SET deed_type = NULL WHERE mode <> 'sale' AND deed_type IS NOT NULL");
 

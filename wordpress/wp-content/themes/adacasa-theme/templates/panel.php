@@ -102,9 +102,10 @@ $data = [
     'coords' => $cityCoords,
     'deeds' => array_map(fn($k) => ['name' => ec_deed_types()[$k][$lang], 'desc' => ec_deed_desc($k, $lang)], array_combine(array_keys(ec_deed_types()), array_keys(ec_deed_types()))),
     'listing' => $editListing,
+    'kind' => $agent['kind'] ?? '',
     'project' => $editProject,
     't' => [
-        'required' => ae_t('f_required'), 'deedRequired' => ae_t('f_deed_required'), 'saved' => ae_t('f_saved'), 'errSave' => ae_t('f_err_save'),
+        'required' => ae_t('f_required'), 'deedRequired' => ae_t('f_deed_required'), 'rentTermRequired' => ae_t('rt_term_required'), 'saved' => ae_t('f_saved'), 'errSave' => ae_t('f_err_save'),
         'pendingAfter' => ae_t('f_status_pending_after'), 'liveAfter' => ae_t('f_status_live_after'), 'uploading' => ae_t('f_uploading'), 'teamInvited' => ae_t('team_invited_ok', '%s'), 'prDone' => ae_t('pr_done'), 'payRef' => ae_t('pay_ref'), 'payAmount' => ae_t('pay_amount'), 'payIban' => ae_t('pay_iban'), 'payHolder' => ae_t('pay_holder'), 'payBankHint' => ae_t('pay_bank_hint'), 'payRedirect' => ae_t('pay_redirect'), 'payReceiptOk' => ae_t('pay_receipt_ok'), 'videoDone' => ae_t('f_video_done'), 'videoBig' => ae_t('f_video_big', size_format(wp_max_upload_size())), 'videoMax' => wp_max_upload_size(),
         'below' => ae_t('idx_compare_below', '%c', '%p'), 'above' => ae_t('idx_compare_above', '%c', '%p'), 'equal' => ae_t('idx_compare_equal', '%c'),
         'perMonth' => ae_t('per_month'), 'perNight' => ae_t('per_night'), 'confirm' => ae_t('act_delete_confirm'),

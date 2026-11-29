@@ -1101,3 +1101,20 @@ html[dir=rtl] .price,html[dir=rtl] .ctbl td:last-child,html[dir=rtl] .phlist b{u
 .gcta{text-align:center}
 .gdisc{border-top:1px solid var(--line);padding-top:12px}
 @media (max-width:820px){.glayout{grid-template-columns:1fr}.gtoc{position:static;flex-direction:row;flex-wrap:wrap}.gtoc b{width:100%}.gconv-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Kiralık koşulları ve taşınma maliyeti */
+.rentbox{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}
+.rentbox legend{font-weight:700;padding:0 6px}
+.rentbox.bad{outline:2px solid #c0392b;outline-offset:1px}
+.rterm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 10px}
+.rterm .rlabel{font-weight:600;font-size:14px;width:100%}
+.movein .rterms{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0 0 10px}
+.movein .rterms div{background:var(--soft);border-radius:12px;padding:10px 12px}
+.movein .rterms dt{font-size:13px;color:var(--muted)}
+.movein .rterms dd{margin:2px 0 0;font-weight:600}
+.mvtable{width:100%;border-collapse:collapse;margin:6px 0 8px}
+.mvtable th,.mvtable td{padding:9px 4px;border-bottom:1px solid var(--line);text-align:start;font-weight:400}
+.mvtable td{text-align:end}
+.mvtable .mvtotal th,.mvtable .mvtotal td{font-weight:700;border-bottom:0;font-size:17px}
+.mvtable .money2{display:inline-block;margin-inline-start:4px}
+.mvtable .money2{font-size:13px}

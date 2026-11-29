@@ -46,6 +46,11 @@ function ec_ai_listing_schema(): array
         'year_built' => $nullable(['type' => 'integer']),
         'sea_distance_m' => $nullable(['type' => 'integer']),
         'payment_plan' => $nullable(['type' => 'string']),
+        // Kiralık koşulları (boş bırakılabilir alan sınırı nedeniyle: 0 / -1 / '' = belirtilmemiş)
+        'rent_term' => ['type' => 'integer', 'enum' => [0, 1, 6, 12]],
+        'deposit_months' => ['type' => 'number'],
+        'commission' => ['type' => 'string', 'enum' => array_merge([''], array_keys(ec_commission_options()))],
+        'commission_amount' => ['type' => 'number'],
         'features' => ['type' => 'array', 'items' => ['type' => 'string', 'enum' => array_keys(ec_features())]],
         'i18n' => ['type' => 'object', 'additionalProperties' => false, 'required' => EC_LANGS, 'properties' => array_fill_keys(EC_LANGS, $text)],
         'missing' => ['type' => 'array', 'items' => ['type' => 'string']],
@@ -82,10 +87,11 @@ function ec_ai_system_prompt(): string
         . "- KDV ödendi / KDV dahil → vat_paid true; trafo ödendi → transformer_paid true. 'eşyalı' → furnished true, 'eşyasız' → false.\n"
         . "- city and district must use these keys and names:\n  " . implode("\n  ", $cities) . "\n"
         . "- deed_type keys: " . implode('; ', $deeds) . ". 'Türk malı' / 'Türk koçanı' = turk-kocani. Only for sale listings; for rent and daily listings deed_type is always null and is never listed as missing.\n"
+        . "- Rent terms (only for mode rent; otherwise rent_term 0, deposit_months -1, commission '', commission_amount 0): rent_term = how many months of rent are paid in advance: 1 (aylık / monthly), 6 (6 aylık peşin), 12 (yıllık / 1 yıllık peşin); 0 if not stated. deposit_months = deposit in months of rent ('1 depozito', '2 kira depozito'; 'depozito yok' = 0); -1 if not stated. commission: none ('komisyon yok', 'komisyonsuz'), half ('yarım kira'), one ('1 kira komisyon', 'bir kira'), fixed (a fixed amount, then commission_amount in the listing currency); '' if not stated.\n"
         . "- subtype keys: " . implode('; ', $subs) . "\n"
         . "- features keys: " . implode('; ', $feats) . "\n"
         . "- i18n: write a short, factual title (max 70 characters, no emojis, no all-caps, no phone numbers) and a clear description in Turkish (tr), English (en), Russian (ru), German (de) and Arabic (ar, Modern Standard Arabic). Translate the agent's facts faithfully; do not add marketing claims that are not in the message. Remove phone numbers, prices in the description are allowed.\n"
-        . "- missing: list in Turkish the important fields that are missing for this listing to be published (for sale: fiyat, şehir, tapu türü; always: emlak tipi). Empty array if nothing important is missing.\n"
+        . "- missing: list in Turkish the important fields that are missing for this listing to be published (for sale: fiyat, şehir, tapu türü; for rent: fiyat, şehir, kira ödeme dönemi (aylık / 6 aylık / yıllık); always: emlak tipi). Empty array if nothing important is missing.\n"
         . "- When a CURRENT LISTING JSON and a CORRECTION are given, return the full listing with the correction applied and everything else unchanged.";
 }
 
@@ -178,6 +184,13 @@ function ec_ai_normalize(array $d): array
     if (($d['mode'] ?? 'sale') !== 'sale') {
         $d['deed_type'] = null;
         $d['missing'] = array_values(array_filter((array) ($d['missing'] ?? []), fn($m) => stripos($m, 'tapu') === false));
+    }
+    if (($d['mode'] ?? 'sale') !== 'rent') {
+        $d['rent_term'] = 0;
+        $d['deposit_months'] = -1;
+        $d['commission'] = '';
+        $d['commission_amount'] = 0;
+        $d['missing'] = array_values(array_filter((array) ($d['missing'] ?? []), fn($m) => stripos($m, 'ödeme dönemi') === false));
     }
     $d['features'] = array_values(array_unique((array) ($d['features'] ?? [])));
     $d['missing'] = array_values((array) ($d['missing'] ?? []));

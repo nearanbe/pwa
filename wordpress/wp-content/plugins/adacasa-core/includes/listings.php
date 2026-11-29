@@ -70,6 +70,22 @@ function ec_listing_clean(array $in, bool $partial = false): array
         $d = $in['deed_type'];
         ($d === null || $d === '' || isset(ec_deed_types()[$d])) ? $out['deed_type'] = $d ?: null : $err['deed_type'] = 'geçersiz';
     }
+    if (array_key_exists('rent_term', $in)) {
+        $v = $in['rent_term'];
+        ($v === null || $v === '' || (int) $v === 0) ? $out['rent_term'] = null : (isset(ec_rent_terms()[(int) $v]) ? $out['rent_term'] = (int) $v : $err['rent_term'] = 'geçersiz');
+    }
+    if (array_key_exists('deposit_months', $in)) {
+        $v = $in['deposit_months'];
+        ($v === null || $v === '' || (is_numeric($v) && (float) $v < 0)) ? $out['deposit_months'] = null : (is_numeric($v) && (float) $v <= 12 ? $out['deposit_months'] = round((float) $v, 1) : $err['deposit_months'] = 'geçersiz');
+    }
+    if (array_key_exists('commission', $in)) {
+        $v = (string) $in['commission'];
+        $v === '' ? $out['commission'] = null : (isset(ec_commission_options()[$v]) ? $out['commission'] = $v : $err['commission'] = 'geçersiz');
+    }
+    if (array_key_exists('commission_amount', $in)) {
+        $v = $in['commission_amount'];
+        $out['commission_amount'] = is_numeric($v) && (float) $v > 0 ? round((float) $v, 2) : null;
+    }
     if (array_key_exists('furnished', $in)) {
         $out['furnished'] = $in['furnished'] === null || $in['furnished'] === '' ? null : (int) (bool) $in['furnished'];
     }
@@ -146,6 +162,9 @@ function ec_listing_create(array $in, ?int $agent_id = null, string $source = 'p
     if (!$err && $d['mode'] === 'sale' && ($d['status'] ?? 'draft') !== 'draft' && empty($d['deed_type'])) {
         $err['deed_type'] = 'satılık ilanda tapu türü zorunlu';
     }
+    if (!$err && $d['mode'] === 'rent' && ($d['status'] ?? 'draft') !== 'draft' && empty($d['rent_term'])) {
+        $err['rent_term'] = 'kiralık ilanda ödeme dönemi zorunlu';
+    }
     if ($err) {
         return new WP_Error('ec_invalid', 'Geçersiz ilan verisi', ['status' => 400, 'fields' => $err]);
     }
@@ -153,6 +172,11 @@ function ec_listing_create(array $in, ?int $agent_id = null, string $source = 'p
     unset($d['i18n']);
     if ($d['mode'] !== 'sale') {
         $d['deed_type'] = null; // tapu türü sadece satılıkta
+    }
+    if ($d['mode'] !== 'rent') {
+        $d['rent_term'] = $d['deposit_months'] = $d['commission'] = $d['commission_amount'] = null; // kira koşulları sadece kiralıkta
+    } elseif (($d['commission'] ?? '') !== 'fixed') {
+        $d['commission_amount'] = null;
     }
     $d['currency'] = $d['currency'] ?? 'GBP';
     $d['price_gbp'] = round(ec_to_gbp($d['price'], $d['currency']), 2);
@@ -198,6 +222,12 @@ function ec_listing_update(int $id, array $in)
     if (!$err && $final['mode'] === 'sale' && in_array($final['status'], ['published', 'pending'], true) && empty($final['deed_type'])) {
         $err['deed_type'] = 'satılık ilanda tapu türü zorunlu';
     }
+    // Kiralıkta ödeme dönemi: formdan kaydederken ve taslaktan ilk yayına çıkarken zorunlu
+    // (eski ilanların teyit / yeniden yayın akışını bozmamak için yalnızca bu durumlarda)
+    $rentCheck = array_key_exists('rent_term', $in) || array_key_exists('mode', $in) || (isset($d['status']) && in_array($row['status'], ['draft', 'rejected'], true));
+    if (!$err && $final['mode'] === 'rent' && in_array($final['status'], ['published', 'pending'], true) && empty($final['rent_term']) && $rentCheck) {
+        $err['rent_term'] = 'kiralık ilanda ödeme dönemi zorunlu';
+    }
     if ($err) {
         return new WP_Error('ec_invalid', 'Geçersiz ilan verisi', ['status' => 400, 'fields' => $err]);
     }
@@ -205,6 +235,11 @@ function ec_listing_update(int $id, array $in)
     unset($d['i18n']);
     if ($final['mode'] !== 'sale') {
         $d['deed_type'] = null; // tapu türü sadece satılıkta
+    }
+    if ($final['mode'] !== 'rent') {
+        $d['rent_term'] = $d['deposit_months'] = $d['commission'] = $d['commission_amount'] = null;
+    } elseif (array_key_exists('commission', $d) && $d['commission'] !== 'fixed') {
+        $d['commission_amount'] = null;
     }
     if (isset($d['price']) || isset($d['currency'])) {
         $d['price_gbp'] = round(ec_to_gbp($d['price'] ?? (float) $row['price'], $d['currency'] ?? $row['currency']), 2);
@@ -316,6 +351,10 @@ function ec_listings_present(array $rows, string $lang, bool $full = false): arr
             'baths' => $r['baths'] !== null ? (int) $r['baths'] : null,
             'deed_type' => $r['mode'] === 'sale' ? $r['deed_type'] : null,
             'deed_name' => $r['mode'] === 'sale' && $r['deed_type'] ? (ec_deed_types()[$r['deed_type']][$lang] ?? $r['deed_type']) : null,
+            'rent_term' => $r['mode'] === 'rent' && !empty($r['rent_term']) ? (int) $r['rent_term'] : null,
+            'deposit_months' => $r['mode'] === 'rent' && isset($r['deposit_months']) && $r['deposit_months'] !== null ? (float) $r['deposit_months'] : null,
+            'commission' => $r['mode'] === 'rent' ? ($r['commission'] ?? null) : null,
+            'commission_amount' => $r['mode'] === 'rent' && !empty($r['commission_amount']) ? (float) $r['commission_amount'] : null,
             'pano_count' => $panoN[$id] ?? 0,
             'photo_count' => count($photos[$id] ?? []),
             'lat' => $r['lat'] !== null ? (float) $r['lat'] : null,

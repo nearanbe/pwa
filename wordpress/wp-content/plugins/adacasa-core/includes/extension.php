@@ -58,6 +58,7 @@ function ec_ext_default_config(): array
                     'total_floors' => ['selectors' => ['#apartmentfloor']],
                     'age' => ['selectors' => ['#propertyage']],
                     'furnished' => ['selectors' => ['#pfurnish'], 'map' => ['1' => ['Eşyalı'], '0' => ['Eşyasız']]],
+                    'rent_term' => ['selectors' => ['#payinterval'], 'map' => ['1' => ['Aylık Ödemeli'], '6' => ['6 Aylık Peşin'], '12' => ['12 Aylık Peşin']]],
                     'title' => ['selectors' => ['#propertyName_TR']],
                     'description' => ['selectors' => ['#desc-tr']],
                     'title_en' => ['selectors' => ['#propertyName_EN']],

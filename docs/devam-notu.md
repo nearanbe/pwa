@@ -182,3 +182,10 @@ mkdir -p /tmp/wpdev && cd /tmp/wpdev && composer require -q johnpbloch/wordpress
 - Yabancı sınırları: 11.05.2026 yasa gücünde kararname (haberler). Arazi çevirici: 1 dönüm = 4 evlek = 14.400 ayak kare ≈ 1.338 m².
 - Alt bilgi "Kurumsal" sütununda bağlantı, site haritasında, ilan maliyet kutusunda "📘 Satın Alma Rehberi →".
 - 1.11.1: çerez çubuğuna DE ve AR metinleri eklendi (önceden Türkçe görünüyordu).
+
+## Kiralık koşulları ve taşınma maliyeti (eklenti 1.12.0, tema 1.10.0, eklenti-uzantı 0.6.1 — 29.11.2026)
+- Yeni sütunlar (DB 17): `rent_term` (1/6/12 ay peşin), `deposit_months` (0–3 kira), `commission` (none/half/one/fixed), `commission_amount` (ilan para biriminde). Tanımlar `ec_rent_terms()`, `ec_deposit_options()`, `ec_commission_options()`; hesap `ec_movein_cost()` (data.php).
+- Kural: kiralıkta ödeme dönemi zorunlu (oluştururken taslak hariç; güncellemede form kaydı ya da taslak/ret → yayın). Eski ilanların teyit/yeniden yayını engellenmez. Satılığa/günlüğe çevrilince alanlar temizlenir. Demo kiralıklara gerçekçi değer verildi.
+- Panel formu: "Kira koşulları" kutusu (zorunlu dönem + depozito; komisyon yalnız ofis/danışman/inşaat, mülk sahibinde yok). İlan sayfası: "Taşınma maliyeti" bölümü (#tasinma), ana para + TL.
+- Telegram: yapay zekâ şeması 0/-1/'' ile "belirtilmemiş" (boş bırakılabilir alan sınırı 16), yayında dönem yoksa bot sorar; önizlemede ödeme/depozito/komisyon. Yönetici "Yeni ilan" formunda alanlar var. 101evler aktarımı: dönem → `#payinterval`.
+- Test: yerelde 14/14 (scratchpad rent-test.php).

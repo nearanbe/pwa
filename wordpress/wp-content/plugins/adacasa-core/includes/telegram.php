@@ -568,12 +568,25 @@ function ec_tg_ai_to_listing(array $ai): array
             $in[$k] = $ai[$k];
         }
     }
+    // Kiralık koşulları: 0 / -1 / '' = belirtilmemiş (yapay zekâ şeması)
+    if (($ai['mode'] ?? '') === 'rent') {
+        if (!empty($ai['rent_term'])) {
+            $in['rent_term'] = (int) $ai['rent_term'];
+        }
+        if (isset($ai['deposit_months']) && (float) $ai['deposit_months'] >= 0) {
+            $in['deposit_months'] = (float) $ai['deposit_months'];
+        }
+        if (!empty($ai['commission'])) {
+            $in['commission'] = $ai['commission'];
+            $in['commission_amount'] = $ai['commission'] === 'fixed' && !empty($ai['commission_amount']) ? (float) $ai['commission_amount'] : null;
+        }
+    }
     return $in;
 }
 
 function ec_tg_field_name(string $f): string
 {
-    return ['mode' => 'ilan türü (satılık/kiralık)', 'ptype' => 'emlak tipi', 'city' => 'şehir', 'price' => 'fiyat', 'i18n' => 'başlık', 'deed_type' => 'tapu türü'][$f] ?? $f;
+    return ['mode' => 'ilan türü (satılık/kiralık)', 'ptype' => 'emlak tipi', 'city' => 'şehir', 'price' => 'fiyat', 'i18n' => 'başlık', 'deed_type' => 'tapu türü', 'rent_term' => 'kira ödeme dönemi (aylık / 6 aylık / yıllık)'][$f] ?? $f;
 }
 
 function ec_tg_preview(int $id): void
@@ -596,6 +609,12 @@ function ec_tg_preview(int $id): void
     ];
     if ($it['mode'] === 'sale') {
         $lines[] = '📜 Tapu: ' . ec_tg_esc($it['deed_name'] ?: '— (belirtilmemiş)');
+    }
+    if ($it['mode'] === 'rent') {
+        $lines[] = '🗓 Ödeme: ' . ec_tg_esc($it['rent_term'] ? ec_rent_terms()[$it['rent_term']]['tr'] : '— (belirtilmemiş, zorunlu)');
+        $dep = $it['deposit_months'] === null ? '—' : ec_i18n_pick(ec_deposit_options()[(string) (int) $it['deposit_months']] ?? ['tr' => $it['deposit_months'] . ' kira'], 'tr');
+        $com = $it['commission'] ? ($it['commission'] === 'fixed' && $it['commission_amount'] ? $sym . number_format($it['commission_amount'], 0, ',', '.') : ec_commission_options()[$it['commission']]['tr']) : '—';
+        $lines[] = ec_tg_esc('🔐 Depozito: ' . $dep . ' · 🤝 Komisyon: ' . $com);
     }
     if ($it['feature_names']) {
         $lines[] = '✨ ' . ec_tg_esc(implode(', ', array_slice($it['feature_names'], 0, 10)));
@@ -860,6 +879,10 @@ function ec_tg_listing_ai(array $row): array
         $ai[$k] = isset($row[$k]) && $row[$k] !== null && $row[$k] !== '' ? (int) $row[$k] : null;
     }
     $ai['price'] = isset($row['price']) ? (float) $row['price'] : null;
+    $ai['rent_term'] = (int) ($row['rent_term'] ?? 0);
+    $ai['deposit_months'] = isset($row['deposit_months']) && $row['deposit_months'] !== null ? (float) $row['deposit_months'] : -1;
+    $ai['commission'] = (string) ($row['commission'] ?? '');
+    $ai['commission_amount'] = (float) ($row['commission_amount'] ?? 0);
     foreach (['furnished', 'vat_paid', 'transformer_paid'] as $k) {
         $ai[$k] = isset($row[$k]) && $row[$k] !== null && $row[$k] !== '' ? (bool) (int) $row[$k] : null;
     }

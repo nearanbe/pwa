@@ -186,6 +186,62 @@ function ec_subtype_name(string $type, string $sub, string $lang): string
     return ec_property_types()[$type]['sub'][$sub][$lang] ?? $sub;
 }
 
+/**
+ * Kiralık ilan koşulları (KKTC'de kira çoğunlukla aylık, 6 aylık ya da yıllık peşin istenir).
+ * rent_term: kaç aylık kira peşin ödenir; deposit_months: kaç kira depozito; commission: emlak komisyonu.
+ */
+function ec_rent_terms(): array
+{
+    return [
+        1 => ['tr' => 'Aylık ödeme', 'en' => 'Paid monthly', 'ru' => 'Помесячная оплата', 'de' => 'Monatliche Zahlung', 'ar' => 'دفع شهري'],
+        6 => ['tr' => '6 aylık peşin', 'en' => '6 months in advance', 'ru' => 'За 6 месяцев вперёд', 'de' => '6 Monate im Voraus', 'ar' => '6 أشهر مقدماً'],
+        12 => ['tr' => 'Yıllık peşin', 'en' => '12 months in advance', 'ru' => 'За год вперёд', 'de' => '12 Monate im Voraus', 'ar' => 'سنة مقدماً'],
+    ];
+}
+
+function ec_deposit_options(): array
+{
+    return [
+        '0' => ['tr' => 'Depozito yok', 'en' => 'No deposit', 'ru' => 'Без депозита', 'de' => 'Keine Kaution', 'ar' => 'بدون تأمين'],
+        '1' => ['tr' => '1 kira', 'en' => '1 month’s rent', 'ru' => '1 месячная аренда', 'de' => '1 Monatsmiete', 'ar' => 'إيجار شهر واحد'],
+        '2' => ['tr' => '2 kira', 'en' => '2 months’ rent', 'ru' => '2 месячные аренды', 'de' => '2 Monatsmieten', 'ar' => 'إيجار شهرين'],
+        '3' => ['tr' => '3 kira', 'en' => '3 months’ rent', 'ru' => '3 месячные аренды', 'de' => '3 Monatsmieten', 'ar' => 'إيجار ثلاثة أشهر'],
+    ];
+}
+
+/** Komisyon: yok, yarım kira, 1 kira ya da sabit tutar (ilan para biriminde) */
+function ec_commission_options(): array
+{
+    return [
+        'none' => ['tr' => 'Komisyon yok', 'en' => 'No commission', 'ru' => 'Без комиссии', 'de' => 'Keine Provision', 'ar' => 'بدون عمولة'],
+        'half' => ['tr' => 'Yarım kira', 'en' => 'Half a month’s rent', 'ru' => 'Половина месячной аренды', 'de' => 'Halbe Monatsmiete', 'ar' => 'نصف إيجار شهر'],
+        'one' => ['tr' => '1 kira', 'en' => '1 month’s rent', 'ru' => '1 месячная аренда', 'de' => '1 Monatsmiete', 'ar' => 'إيجار شهر واحد'],
+        'fixed' => ['tr' => 'Sabit tutar', 'en' => 'Fixed amount', 'ru' => 'Фиксированная сумма', 'de' => 'Festbetrag', 'ar' => 'مبلغ ثابت'],
+    ];
+}
+
+/**
+ * Taşınma maliyeti (kiralık): peşin kira + depozito + komisyon. Tutarlar sterlin (price_gbp) üzerinden.
+ * @return array{rent:float, deposit:float, commission:float, total:float, term:int, known:bool}
+ */
+function ec_movein_cost(array $l): array
+{
+    $m = (float) ($l['price_gbp'] ?? 0);
+    $term = (int) ($l['rent_term'] ?? 0);
+    $rent = $term ? $m * $term : 0.0;
+    $dep = isset($l['deposit_months']) && $l['deposit_months'] !== '' ? $m * (float) $l['deposit_months'] : 0.0;
+    $c = (string) ($l['commission'] ?? '');
+    $com = 0.0;
+    if ($c === 'half') {
+        $com = $m * 0.5;
+    } elseif ($c === 'one') {
+        $com = $m;
+    } elseif ($c === 'fixed' && (float) ($l['commission_amount'] ?? 0) > 0 && (float) ($l['price'] ?? 0) > 0) {
+        $com = (float) $l['commission_amount'] * ($m / (float) $l['price']); // ilan para biriminden sterline
+    }
+    return ['rent' => $rent, 'deposit' => $dep, 'commission' => $com, 'total' => $rent + $dep + $com, 'term' => $term, 'known' => $term > 0];
+}
+
 function ec_room_options(): array
 {
     return ['1+0', '1+1', '2+1', '3+1', '4+1', '5+1', '5+2', '6+'];

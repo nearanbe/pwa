@@ -54,6 +54,21 @@ $steps = ['basics' => 'f_step_basics', 'location' => 'f_step_location', 'details
         <?php endforeach; ?>
       </div>
     </fieldset>
+    <fieldset class="rentbox rent-only">
+      <legend><?php ae_e('rt_title'); ?></legend>
+      <p class="sub"><?php ae_e('rt_term_hint'); ?></p>
+      <div class="rterm segs" role="radiogroup" aria-label="<?php ae_e('rt_term'); ?>">
+        <span class="rlabel"><?php ae_e('rt_term'); ?> *</span>
+        <?php foreach (ec_rent_terms() as $tk => $tn) : ?>
+          <label class="segbtn"><input type="radio" name="rent_term" value="<?php echo (int) $tk; ?>"> <?php echo esc_html(ec_i18n_pick($tn, ec_lang())); ?></label>
+        <?php endforeach; ?>
+      </div>
+      <div class="fg">
+        <label><?php ae_e('rt_deposit'); ?> *<select name="deposit_months"><option value=""><?php ae_e('rt_choose'); ?></option><?php foreach (ec_deposit_options() as $dk => $dn) : ?><option value="<?php echo esc_attr($dk); ?>"><?php echo esc_html(ec_i18n_pick($dn, ec_lang())); ?></option><?php endforeach; ?></select></label>
+        <label class="com-only"><?php ae_e('rt_commission'); ?> *<select name="commission"><option value=""><?php ae_e('rt_choose'); ?></option><?php foreach (ec_commission_options() as $ck => $cn) : ?><option value="<?php echo esc_attr($ck); ?>"><?php echo esc_html(ec_i18n_pick($cn, ec_lang())); ?></option><?php endforeach; ?></select></label>
+        <label class="com-only com-fixed" hidden><?php ae_e('rt_com_amount'); ?><input name="commission_amount" inputmode="decimal"></label>
+      </div>
+    </fieldset>
     <div class="fg">
       <label><?php ae_e('furnished'); ?><select name="furnished"><option value=""><?php ae_e('f_unknown'); ?></option><option value="1"><?php ae_e('furnished_yes'); ?></option><option value="0"><?php ae_e('furnished_no'); ?></option></select></label>
       <label class="sale-only"><?php ae_e('f_vat'); ?><select name="vat_paid"><option value=""><?php ae_e('f_unknown'); ?></option><option value="1"><?php ae_e('yes'); ?></option><option value="0"><?php ae_e('no'); ?></option></select></label>

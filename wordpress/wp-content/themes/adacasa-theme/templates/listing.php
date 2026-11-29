@@ -113,6 +113,15 @@ if ($panos || $tourEmbed) {
     $sections['tur'] = ae_t('pano_tour');
 }
 $sections['detaylar'] = ae_t('sec_details');
+// Kiralık: ödeme dönemi, depozito, komisyon ve taşınma maliyeti
+$rentInfo = $a['mode'] === 'rent' && !empty($a['rent_term']) && function_exists('ec_movein_cost');
+if ($rentInfo) {
+    $sections['tasinma'] = ae_t('mv_title');
+    $mv = ec_movein_cost($a);
+    $termName = ec_i18n_pick(ec_rent_terms()[$a['rent_term']], $lang);
+    $depName = $a['deposit_months'] === null ? ae_t('mv_unknown') : ec_i18n_pick(ec_deposit_options()[(string) (int) round($a['deposit_months'])] ?? ['tr' => $a['deposit_months'] . ' kira', 'en' => $a['deposit_months'] . ' months'], $lang);
+    $comName = !$a['commission'] ? null : ($a['commission'] === 'fixed' ? ec_i18n_pick(ec_commission_options()['fixed'], $lang) : ec_i18n_pick(ec_commission_options()[$a['commission']], $lang));
+}
 if ($groups) {
     $sections['ozellikler'] = ae_t('f_features');
 }
@@ -265,6 +274,25 @@ echo ae_sticky_head(['logo' => $a['agent']['logo']['small'] ?? '', 'title' => $a
           <p class="deedname unknown"><b><?php ae_e('deed_unknown'); ?></b></p>
         <?php endif; ?>
         <p class="note"><?php ae_e('deed_warning'); ?></p>
+      </section>
+      <?php endif; ?>
+
+      <?php if ($rentInfo) : ?>
+      <section class="panel movein" id="tasinma">
+        <h2><?php ae_e('mv_title'); ?></h2>
+        <dl class="rterms">
+          <div><dt><?php ae_e('rt_term'); ?></dt><dd><?php echo esc_html($termName); ?></dd></div>
+          <div><dt><?php ae_e('rt_deposit'); ?></dt><dd><?php echo esc_html($depName); ?></dd></div>
+          <?php if ($comName) : ?><div><dt><?php ae_e('rt_commission'); ?></dt><dd><?php echo esc_html($comName); ?></dd></div><?php endif; ?>
+        </dl>
+        <p class="sub"><?php ae_e('mv_sub'); ?></p>
+        <table class="mvtable">
+          <tr><th scope="row"><?php echo esc_html($mv['term'] > 1 ? ae_t('mv_rent', $mv['term']) : ae_t('mv_rent1')); ?></th><td><?php echo ae_price($mv['rent'], 'sale'); // phpcs:ignore ?></td></tr>
+          <?php if ($a['deposit_months'] !== null && $mv['deposit'] > 0) : ?><tr><th scope="row"><?php echo esc_html(ae_t('mv_deposit', $depName)); ?></th><td><?php echo ae_price($mv['deposit'], 'sale'); // phpcs:ignore ?></td></tr><?php endif; ?>
+          <?php if ($comName && $mv['commission'] > 0) : ?><tr><th scope="row"><?php echo esc_html(ae_t('mv_commission', $comName)); ?></th><td><?php echo ae_price($mv['commission'], 'sale'); // phpcs:ignore ?></td></tr><?php endif; ?>
+          <tr class="mvtotal"><th scope="row"><?php ae_e('mv_total'); ?></th><td><?php echo ae_price($mv['total'], 'sale'); // phpcs:ignore ?></td></tr>
+        </table>
+        <p class="sub"><?php ae_e('mv_note'); ?></p>
       </section>
       <?php endif; ?>
 

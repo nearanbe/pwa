@@ -169,6 +169,10 @@ function ec_admin_new(): void
     echo '<tr><th>Fiyat</th><td><input name="price" type="number" min="0" step="1" required> ' . ec_admin_select('currency', array_combine(EC_CURRENCIES, EC_CURRENCIES)) . '</td></tr>';
     echo '<tr><th>m² / Oda / Banyo</th><td><input name="area_m2" type="number" min="0" style="width:90px" placeholder="m²"> ' . ec_admin_select('rooms', array_combine(ec_room_options(), ec_room_options()), '', 'Oda') . ' <input name="baths" type="number" min="0" style="width:70px" placeholder="Banyo"></td></tr>';
     echo '<tr><th>Tapu türü</th><td>' . ec_admin_select('deed_type', $deeds, '', '—') . ' <label><input type="checkbox" name="furnished" value="1"> Eşyalı</label></td></tr>';
+    $terms = array_map(fn($t) => $t['tr'], ec_rent_terms());
+    $deps = array_map(fn($t) => $t['tr'], ec_deposit_options());
+    $coms = array_map(fn($t) => $t['tr'], ec_commission_options());
+    echo '<tr><th>Kiralık koşulları</th><td>' . ec_admin_select('rent_term', $terms, '', 'Ödeme dönemi') . ' ' . ec_admin_select('deposit_months', $deps, '', 'Depozito') . ' ' . ec_admin_select('commission', $coms, '', 'Komisyon') . ' <input name="commission_amount" type="number" min="0" step="1" style="width:110px" placeholder="Sabit tutar"><p class="description">Yalnız kiralık ilanlarda; ödeme dönemi kiralıkta zorunludur.</p></td></tr>';
     echo '<tr><th>Danışman</th><td>' . ec_admin_select('agent_id', $agentOpts, '', '—') . '</td></tr>';
     foreach (['tr' => 'Türkçe', 'en' => 'İngilizce', 'ru' => 'Rusça'] as $l => $n) {
         echo '<tr><th>Başlık / Açıklama (' . $n . ')</th><td><input name="title_' . $l . '" class="large-text"' . ($l === 'tr' ? ' required' : '') . '><br><textarea name="desc_' . $l . '" rows="4" class="large-text"></textarea></td></tr>';
@@ -205,6 +209,10 @@ add_action('admin_post_ec_new', function () {
         'rooms' => $p['rooms'] ?? null,
         'baths' => $p['baths'] ?? null,
         'deed_type' => $p['deed_type'] ?? null,
+        'rent_term' => $p['rent_term'] ?? null,
+        'deposit_months' => $p['deposit_months'] ?? null,
+        'commission' => $p['commission'] ?? null,
+        'commission_amount' => $p['commission_amount'] ?? null,
         'furnished' => !empty($p['furnished']) ? 1 : 0,
         'status' => $p['status'] ?? 'draft',
         'i18n' => $i18n,

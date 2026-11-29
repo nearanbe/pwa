@@ -160,6 +160,12 @@
     ['area_m2', 'rooms', 'baths', 'district', 'floor', 'total_floors', 'year_built', 'sea_distance_m', 'payment_plan', 'video_url', 'tour_url', 'lat', 'lng'].forEach(function (k) { set(k, L0[k]); });
     ['furnished', 'vat_paid', 'transformer_paid'].forEach(function (k) { if (L0[k] !== undefined && L0[k] !== null) F[k].value = L0[k] ? '1' : '0'; });
     $$('input[name=deed_type]', F).forEach(function (r) { r.checked = r.value === L0.deed_type; });
+    // Kiralık koşulları
+    $$('input[name=rent_term]', F).forEach(function (r) { r.checked = String(L0.rent_term || '') === r.value; });
+    if (L0.deposit_months !== undefined && L0.deposit_months !== null) F.deposit_months.value = String(Math.round(L0.deposit_months));
+    if (L0.commission) F.commission.value = L0.commission;
+    if (L0.commission_amount) F.commission_amount.value = String(L0.commission_amount).replace(/\.0+$/, '');
+    var owner = D.kind === 'sahibi'; // mülk sahibi ilanında emlak komisyonu yok
     $$('input[name=features]', F).forEach(function (c) { c.checked = (L0.features || []).indexOf(c.value) > -1; });
     ['tr', 'en', 'ru'].forEach(function (l) { var t = (L0.i18n || {})[l] || {}; set('title_' + l, t.title || ''); set('desc_' + l, t.description || ''); });
     fillDistricts($('#distlist'), F.city.value);
@@ -169,10 +175,16 @@
       var sale = mode() === 'sale';
       $$('.sale-only', F).forEach(function (n) { n.hidden = !sale; });
       $$('.req-sale', F).forEach(function (n) { n.hidden = !sale; });
+      var rent = mode() === 'rent';
+      $$('.rent-only', F).forEach(function (n) { n.hidden = !rent; });
+      $$('.com-only', F).forEach(function (n) { n.hidden = owner; });
+      $$('.com-fixed', F).forEach(function (n) { n.hidden = owner || F.commission.value !== 'fixed'; });
       $$('.segbtn', F).forEach(function (l) { l.classList.toggle('on', $('input', l).checked); });
     }
     $$('input[name=mode]', F).forEach(function (r) { r.addEventListener('change', function () { syncMode(); live(); }); });
     F.ptype.addEventListener('change', function () { fillSub(''); });
+    F.commission.addEventListener('change', syncMode);
+    $$('input[name=rent_term]', F).forEach(function (r) { r.addEventListener('change', syncMode); });
     F.city.addEventListener('change', function () { fillDistricts($('#distlist'), F.city.value); if (mapCtl) mapCtl.center(F.city.value); live(); });
     syncMode();
 
@@ -218,6 +230,10 @@
         vat_paid: mode() === 'sale' ? tri('vat_paid') : null, transformer_paid: mode() === 'sale' ? tri('transformer_paid') : null,
         floor: F.floor.value.trim(), total_floors: num(F.total_floors.value), year_built: num(F.year_built.value), sea_distance_m: num(F.sea_distance_m.value),
         payment_plan: mode() === 'sale' ? F.payment_plan.value.trim() : '',
+        rent_term: mode() === 'rent' && $('input[name=rent_term]:checked', F) ? parseInt($('input[name=rent_term]:checked', F).value, 10) : null,
+        deposit_months: mode() === 'rent' && F.deposit_months.value !== '' ? parseFloat(F.deposit_months.value) : null,
+        commission: mode() === 'rent' && !owner && F.commission.value ? F.commission.value : null,
+        commission_amount: mode() === 'rent' && !owner && F.commission.value === 'fixed' ? num(F.commission_amount.value) : null,
         features: $$('input[name=features]:checked', F).map(function (c) { return c.value; }),
         video_url: F.video_url.value.trim(), tour_url: F.tour_url.value.trim(),
         i18n: i18n, source: 'panel'
@@ -234,6 +250,13 @@
       if (step === 'location' && !F.city.value) return invalid(F.city);
       if (step === 'details' && mode() === 'sale' && !$('input[name=deed_type]:checked', F)) {
         $('.deedbox', F).classList.add('bad'); $('.deedbox', F).scrollIntoView({ behavior: 'smooth', block: 'center' }); msg(lmsg, T.deedRequired, false); return false;
+      }
+      if (step === 'details' && mode() === 'rent') {
+        var rb = $('.rentbox', F);
+        if (!$('input[name=rent_term]:checked', F)) { rb.classList.add('bad'); rb.scrollIntoView({ behavior: 'smooth', block: 'center' }); msg(lmsg, T.rentTermRequired, false); return false; }
+        if (F.deposit_months.value === '') return invalid(F.deposit_months);
+        if (!owner && !F.commission.value) return invalid(F.commission);
+        if (!owner && F.commission.value === 'fixed' && !num(F.commission_amount.value)) return invalid(F.commission_amount);
       }
       if (step === 'text' && !F.title_tr.value.trim() && !F.title_en.value.trim() && !F.title_ru.value.trim()) return invalid(F.title_tr);
       msg(lmsg, '', true);
