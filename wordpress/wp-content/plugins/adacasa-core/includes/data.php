@@ -93,6 +93,7 @@ function ec_sections(): array
         'offices' => ['tr' => 'firmalar', 'en' => 'agencies', 'ru' => 'agentstva', 'de' => 'makler-verzeichnis', 'ar' => 'wukala'],
         'faq'     => ['tr' => 'sss', 'en' => 'faq', 'ru' => 'voprosy', 'de' => 'haeufige-fragen', 'ar' => 'asila'],
         'legal'   => ['tr' => 'yasal', 'en' => 'legal', 'ru' => 'pravo', 'de' => 'rechtliches', 'ar' => 'qanuni'],
+        'guide'   => ['tr' => 'satin-alma-rehberi', 'en' => 'buying-guide', 'ru' => 'gid-pokupatelya', 'de' => 'kaufratgeber', 'ar' => 'dalil-alshira'],
         'area'    => ['tr' => 'bolge', 'en' => 'area', 'ru' => 'rayon', 'de' => 'gebiete', 'ar' => 'manatiq'],
     ];
 }

@@ -174,3 +174,11 @@ mkdir -p /tmp/wpdev && cd /tmp/wpdev && composer require -q johnpbloch/wordpress
 - Ofis site yönetimine başvurur → WP Admin → Emlak → **Portföy aktarımı** (`includes/admin-transfer.php`): seçili ilanları ofis hesabına ya da ofisin şu anki ekibinden birine aktar (önceki durum geri gelir, office_id korunur) veya "Danışmana bırak" (kilit ve ofis bağı kalkar, taslak). E-postalar: danışman, ofis, yönetici (admin_email), alıcı.
 - Test: `tests/portfolio-test.php` 21/21 (yerel ve canlı). team-test'teki "sınırla kalan kredi 1" ve backend-test'teki 5 hata değişiklikten önce de vardı (yerel veri bayat).
 - 1.3.1 / tema 1.2.2: ofis portföyü kuralı Kullanım Şartları Bölüm 2'ye (TR/EN/RU "Ofis portföyü" maddesi), ekip davet kutusuna (`team_invited`), davet e-postası ve Telegram davet mesajına, SSS "Emlakçılar" bölümüne ("Ofisten ayrılırsam ilanlarıma ne olur?") eklendi.
+
+## Satın alma rehberi (eklenti 1.11.x, tema 1.9.0 — 29.11.2026)
+- Adresler: `/tr/satin-alma-rehberi/`, `/en/buying-guide/`, `/ru/gid-pokupatelya/`, `/de/kaufratgeber/`, `/ar/dalil-alshira/` (bölüm anahtarı `guide`).
+- İçerik `themes/adacasa-theme/inc/guide.php` (5 dil, özgün metin; 101evler metni KULLANILMADI), şablon `templates/guide.php`.
+- Oranlar elle yazılmaz: `ec_cost_rules()` (costs.php) okunur; indirim döneminde "şu an" + "05.01.2027 sonrası" iki tablo. 5 Ocak 2027'de oranlar ve rehber kontrol edilmeli.
+- Yabancı sınırları: 11.05.2026 yasa gücünde kararname (haberler). Arazi çevirici: 1 dönüm = 4 evlek = 14.400 ayak kare ≈ 1.338 m².
+- Alt bilgi "Kurumsal" sütununda bağlantı, site haritasında, ilan maliyet kutusunda "📘 Satın Alma Rehberi →".
+- 1.11.1: çerez çubuğuna DE ve AR metinleri eklendi (önceden Türkçe görünüyordu).

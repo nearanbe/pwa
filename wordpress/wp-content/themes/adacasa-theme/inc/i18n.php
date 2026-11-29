@@ -154,7 +154,7 @@ function emlak_tema_strings(): array
         'corp_member' => ['Kurumsal Üyelik', 'Agent Membership', 'Членство для агентов'],
         'feat_listing' => ['Öne Çıkan İlan', 'Featured Listing', 'Продвижение объявления'],
         'blog' => ['Blog', 'Blog', 'Блог'],
-        'guide' => ['Emlak Rehberi', 'Buying Guide', 'Гид покупателя'],
+        'guide' => ['Satın Alma Rehberi', 'Buying Guide', 'Гид покупателя', 'Kaufratgeber', 'دليل الشراء'],
         'footer_note' => ['Kıbrıs’ın seçkin emlak ilan platformu', 'North Cyprus’ finest property platform', 'Платформа недвижимости Северного Кипра'],
         'rights' => ['Tüm hakları saklıdır.', 'All rights reserved.', 'Все права защищены.'],
         'credit' => ['Web tasarım ve yazılım:', 'Web design & development:', 'Дизайн и разработка сайта:'],

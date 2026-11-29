@@ -48,6 +48,7 @@ $blog = ae_blog_url();
     <a href="<?php echo esc_url(ec_url_legal('about')); ?>"><?php ae_e('about'); ?></a>
     <a href="<?php echo esc_url(ec_url_legal('contact')); ?>"><?php ae_e('contact'); ?></a>
     <a href="<?php echo esc_url(ec_url_section('faq')); ?>"><?php ae_e('faq_title'); ?></a>
+    <a href="<?php echo esc_url(ec_url_section('guide')); ?>"><?php ae_e('guide'); ?></a>
     <a href="<?php echo esc_url(ec_url_legal('privacy')); ?>"><?php ae_e('privacy'); ?></a>
     <a href="<?php echo esc_url(ec_url_legal('cookies')); ?>"><?php ae_e('cookie_policy'); ?></a>
     <a href="<?php echo esc_url(ec_url_legal('terms')); ?>"><?php ae_e('terms'); ?></a>

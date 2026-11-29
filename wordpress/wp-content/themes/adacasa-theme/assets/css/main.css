@@ -1059,3 +1059,45 @@ html[dir=rtl] .price,html[dir=rtl] .ctbl td:last-child,html[dir=rtl] .phlist b{u
 .lkind{display:inline-block;background:var(--gold);color:#13213b;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
 .reqov{z-index:60}
 .sheet{position:relative}.ovx{position:absolute;top:12px;inset-inline-end:12px;width:36px;height:36px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:16px;cursor:pointer;z-index:1}.sheet h2{padding-inline-end:44px}
+
+/* Satın alma rehberi */
+.guidepage{max-width:1080px}
+.guidepage .lead .gupd{display:inline-block;color:var(--muted);font-size:14px}
+.glayout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px;align-items:start;margin-top:14px}
+.gtoc{position:sticky;top:84px;display:flex;flex-direction:column;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.gtoc b{font-size:14px;margin-bottom:4px}
+.gtoc a{text-decoration:none;padding:5px 8px;border-radius:8px;font-size:15px}
+.gtoc a:hover{background:var(--soft)}
+.gbody{display:grid;gap:18px;min-width:0}
+.glayout>*,.gbody>section{min-width:0}
+.gbody .tw table{min-width:0}
+.gbody section{scroll-margin-top:84px}
+.gbody h2{margin-top:0}
+.gbody h3{margin:20px 0 6px;font-size:19px}
+.gbody h4{margin:14px 0 6px;font-size:15px;color:var(--muted)}
+.gbody ul,.gbody ol{padding-inline-start:20px}
+.gbody li{margin:4px 0}
+.gtable{width:100%;border-collapse:collapse;font-size:15px}
+.gtable th,.gtable td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:start;white-space:nowrap}
+.gtable thead th{font-size:13px;color:var(--muted);font-weight:600}
+.gtable td small{color:var(--muted);font-size:12px}
+.gtable .dim{color:var(--muted)}
+.gbody .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.gnote{color:var(--muted);font-size:14px}
+.gdeeds dt{font-weight:600;margin-top:12px}
+.gdeeds dd{margin:2px 0 0}
+.gsteps{counter-reset:gs;list-style:none;padding:0!important}
+.gsteps li{counter-increment:gs;position:relative;padding:4px 0 10px 44px}
+.gsteps li::before{content:counter(gs);position:absolute;inset-inline-start:0;top:2px;width:30px;height:30px;border-radius:50%;background:var(--acc);color:var(--acc-t);display:grid;place-items:center;font-weight:600;font-size:14px}
+.gsteps li b{display:block}
+.gsteps li span{color:var(--muted)}
+[dir=rtl] .gsteps li{padding:4px 44px 10px 0}
+.gunits{list-style:none;padding:0!important}
+.gconv{background:var(--soft);border-radius:14px;padding:14px 16px;margin-top:10px}
+.gconv h3{margin-top:0}
+.gconv-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.gconv label span{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+.gconv input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--card);color:var(--text)}
+.gcta{text-align:center}
+.gdisc{border-top:1px solid var(--line);padding-top:12px}
+@media (max-width:820px){.glayout{grid-template-columns:1fr}.gtoc{position:static;flex-direction:row;flex-wrap:wrap}.gtoc b{width:100%}.gconv-row{grid-template-columns:repeat(2,minmax(0,1fr))}}

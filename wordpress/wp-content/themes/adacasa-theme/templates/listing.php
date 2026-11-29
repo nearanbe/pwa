@@ -298,6 +298,7 @@ echo ae_sticky_head(['logo' => $a['agent']['logo']['small'] ?? '', 'title' => $a
           </form>
           <div class="cout" aria-live="polite"></div>
           <p class="sub cdisc">⚠️ <?php ae_e('co_disclaimer', wp_date('d.m.Y', strtotime($cr['as_of'] . ' 12:00'))); ?></p>
+          <p class="sub"><a href="<?php echo esc_url(ec_url_section('guide')); ?>#masraflar">📘 <?php ae_e('guide'); ?> →</a></p>
         </section>
         <?php endif; ?>
         <?php if (count($priceHist) >= 2) : ?>

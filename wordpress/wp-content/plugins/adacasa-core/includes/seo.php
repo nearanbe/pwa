@@ -159,7 +159,7 @@ if (class_exists('WP_Sitemaps_Provider')) {
                         $out[] = ['loc' => ec_url_section($p['mode'], $l, $p['city']), 'lastmod' => gmdate('c', strtotime($p['m'] . ' UTC'))];
                     }
                 }
-                foreach (['project', 'offices', 'index', 'faq'] as $s) {
+                foreach (['project', 'offices', 'index', 'faq', 'guide'] as $s) {
                     $out[] = ['loc' => ec_url_section($s, $l)];
                 }
                 if (function_exists('ec_areas_all') && ($areas = ec_areas_all())) {
