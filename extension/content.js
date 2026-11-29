@@ -114,6 +114,14 @@
     if (!job.started) send('markStarted');
     log('Sayfa yüklendi, form aranıyor…');
     await new Promise((res) => setTimeout(res, 1200)); // sitenin kendi betikleri formu kursun
+    // Kategori seçimi adımı: ilanın türüne uyan bağlantıya geç (form alanı yoksa)
+    const sl = job.site.step_links || {};
+    for (const k of Object.keys(sl)) {
+      const sel = sl[k] && sl[k][job.listing[k]];
+      const a = sel && document.querySelector(sel);
+      const formVar = window.EIA.find(document, job.site.fields.price || {}) || window.EIA.find(document, job.site.fields.title || {});
+      if (a && !formVar) { log('Kategori seçiliyor: ' + (a.textContent.trim() || job.listing[k]) + '…'); setTimeout(() => { location.href = a.href; }, 600); return; }
+    }
     const rep = await runFill(false);
     // Fotoğraf adımı: Dropzone gibi yükleyiciler gizli bir dosya alanı kullanır; sayfada başka form alanı yoksa doğrudan ekle
     const ph = window.EIA.find(document, job.site.fields.photos);

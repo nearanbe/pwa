@@ -33,6 +33,12 @@ function ec_ext_default_config(): array
                     'arsa' => 'https://www.101evler.com/hesabim/ilan-ver/adim2/2',
                     'ticari' => 'https://www.101evler.com/hesabim/ilan-ver/adim2/3',
                 ]],
+                // 1. adım (kategori seçimi) açılırsa ilanın türüne göre bu bağlantıya geçilir
+                'step_links' => ['ptype' => [
+                    'konut' => 'a[href*="ilan-ver/adim2/1"]',
+                    'arsa' => 'a[href*="ilan-ver/adim2/2"]',
+                    'ticari' => 'a[href*="ilan-ver/adim2/3"]',
+                ]],
                 // Alan bulma: önce "selectors" (CSS, görünür olan tercih edilir), bulunamazsa etiket metnine göre ("labels").
                 // "radio": değere göre tıklanacak seçenek. Sıra önemlidir: tip seçimleri bağlı listeleri değiştirir.
                 'fields' => [
