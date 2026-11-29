@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const send = (type, extra) => new Promise((res) => chrome.runtime.sendMessage(Object.assign({ type }, extra || {}), (r) => res(r || { ok: false, error: chrome.runtime.lastError && chrome.runtime.lastError.message })));
-  let job = null, panel = null, logEl = null, reported = false;
+  let job = null, panel = null, logEl = null, reported = false, quietNoForm = false;
 
   function log(t, cls) { const li = document.createElement('li'); li.textContent = t; if (cls) li.className = cls; logEl.appendChild(li); logEl.scrollTop = 1e6; }
 
@@ -29,6 +29,10 @@
     const r = await window.EIA.fill(document, job.listing, job.site, { lang: job.lang, onlyEmpty });
     // Fotoğraf adımında form alanı yoktur: boşuna uyarı gösterme
     if (!r.filled.length && document.querySelector('.dropzone, .dz-hidden-input')) { log('Fotoğraf adımı.', 'muted'); return r; }
+    if (!r.filled.length && !r.nomatch.length) {
+      if (!quietNoForm) log('Bu adımda doldurulacak alan yok. Ödeme ya da onay adımıysa işlemi siz tamamlayın; ilan yayınlanınca “Yayınladım ✓”a basın.', 'muted');
+      quietNoForm = true; return r;
+    }
     if (r.filled.length) log('Dolduruldu: ' + r.filled.join(', '), 'ok');
     if (r.features) log(r.features + ' özellik işaretlendi', 'ok');
     if (r.nomatch.length) log('Seçenek bulunamadı (elle seçin): ' + r.nomatch.join(', '), 'warn');
@@ -143,7 +147,7 @@
     const ph = window.EIA.find(document, job.site.fields.photos);
     const dz = document.querySelector('.dropzone, .dz-clickable, .dz-hidden-input');
     if (ph && (rep.filled.length || dz || window.EIA.visible(ph))) await addPhotos(true);
-    else if (!rep.filled.length) log('Form bulunamadı. Giriş yapmanız gerekiyorsa giriş yapıp ilan verme sayfasında “Formu doldur”a basın.', 'warn');
+    else if (!rep.filled.length && !quietNoForm) log('Form bulunamadı. Giriş yapmanız gerekiyorsa giriş yapıp ilan verme sayfasında “Formu doldur”a basın.', 'warn');
     watch();
   })();
 })();

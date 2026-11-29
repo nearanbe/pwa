@@ -95,7 +95,7 @@
   function clickRadio(doc, spec, value) {
     var sel = spec.radio[value];
     var el = sel && doc.querySelector(sel);
-    if (!el) return 'nomatch';
+    if (!el) return 'missing';
     if (!el.checked) el.click();
     return 'ok';
   }
@@ -182,7 +182,7 @@
         var spec = site.fields[k];
         if (values[k] === null || values[k] === undefined || values[k] === '') return;
         var go = function () {
-          if (spec.radio) { var rr = clickRadio(doc, spec, values[k]); if (rr === 'ok') rep.filled.push(k); else rep.nomatch.push(k); return; }
+          if (spec.radio) { var rr = clickRadio(doc, spec, values[k]); if (rr === 'ok') rep.filled.push(k); else if (rr === 'missing') rep.missing.push(k); else rep.nomatch.push(k); return; }
           var el = find(doc, spec);
           if (!el) { rep.missing.push(k); return; }
           if (opt.onlyEmpty && el.value && el.tagName !== 'SELECT') return;
