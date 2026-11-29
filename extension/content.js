@@ -20,7 +20,7 @@
     panel.querySelector('.eia-t').textContent = '#' + job.listing.id + ' ' + job.listing.title + ' → ' + job.site.name;
     panel.querySelector('.eia-min').onclick = () => panel.classList.toggle('eia-small');
     panel.querySelector('.eia-fill').onclick = () => runFill(true);
-    panel.querySelector('.eia-photos').onclick = addPhotos;
+    panel.querySelector('.eia-photos').onclick = () => addPhotos(false);
     panel.querySelector('.eia-sms').onclick = askSms;
     panel.querySelector('.eia-done').onclick = () => markPublished(location.href, true);
   }
@@ -45,7 +45,15 @@
     return new Promise((res) => c.toBlob(res, 'image/jpeg', 0.9));
   }
 
-  async function addPhotos() {
+  async function addPhotos(auto) {
+    if (auto === true) {
+      const j = await send('getJob');
+      const onizleme = document.querySelectorAll('.dz-preview, .dz-image-preview').length;
+      if ((j.ok && j.data && j.data.photosDone) || onizleme > 0) {
+        log('Fotoğraflar bu aktarımda zaten eklendi; tekrar eklenmedi. Gerekirse “Fotoğrafları ekle”ye basın.', 'muted');
+        return;
+      }
+    }
     const input = window.EIA.find(document, job.site.fields.photos);
     if (!input) { log('Fotoğraf yükleme alanı bulunamadı; bu adımda yoksa sonraki adımda tekrar deneyin.', 'warn'); return; }
     const urls = (job.listing.photos || []).map((p) => p.large);
@@ -62,6 +70,7 @@
     }
     const multi = input.multiple;
     window.EIA.putFiles(input, multi ? files : files.slice(0, 1));
+    send('markPhotos');
     log((multi ? files.length : 1) + ' fotoğraf eklendi' + (multi ? '' : ' (alan tek dosya alıyor; diğerlerini sitenin “ekle” düğmesiyle ekleyin)'), 'ok');
   }
 
@@ -133,7 +142,7 @@
     // Fotoğraf adımı: Dropzone gibi yükleyiciler gizli bir dosya alanı kullanır; sayfada başka form alanı yoksa doğrudan ekle
     const ph = window.EIA.find(document, job.site.fields.photos);
     const dz = document.querySelector('.dropzone, .dz-clickable, .dz-hidden-input');
-    if (ph && (rep.filled.length || dz || window.EIA.visible(ph))) await addPhotos();
+    if (ph && (rep.filled.length || dz || window.EIA.visible(ph))) await addPhotos(true);
     else if (!rep.filled.length) log('Form bulunamadı. Giriş yapmanız gerekiyorsa giriş yapıp ilan verme sayfasında “Formu doldur”a basın.', 'warn');
     watch();
   })();

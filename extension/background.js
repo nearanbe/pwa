@@ -56,6 +56,12 @@ const handlers = {
     if (o[k]) { o[k].started = true; await chrome.storage.session.set(o); }
     return true;
   },
+  async markPhotos(_, sender) {
+    const k = 'job_' + sender.tab.id;
+    const o = await chrome.storage.session.get(k);
+    if (o[k]) { o[k].photosDone = true; await chrome.storage.session.set(o); }
+    return true;
+  },
   async endJob(_, sender) { await chrome.storage.session.remove('job_' + sender.tab.id); return true; },
   async photos({ urls }) {
     const out = [];
