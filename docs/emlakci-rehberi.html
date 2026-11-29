@@ -75,6 +75,7 @@ section.sec{padding:64px 0;border-bottom:1px solid var(--line)}
 
 /* Kılavuz adımları */
 .steps{display:grid;gap:14px;counter-reset:s}
+.steps+.steps{counter-reset:none;margin-top:14px}
 .step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
 .step::before{counter-increment:s;content:counter(s);width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--teal);color:var(--on-teal);font:600 20px/1 var(--display)}
 .step h3{font-size:22px;margin-bottom:6px}
@@ -128,7 +129,7 @@ td.yes{color:var(--ok);font-weight:600}
 
 @media print{
   @page{size:A4;margin:10mm 11mm 11mm}
-  body{background:#fff;font-size:9.3pt;line-height:1.4}
+  body{background:#fff;font-size:9.8pt;line-height:1.4}
   .w{padding-left:0;padding-right:0}
   .cover{margin-top:0;padding:7mm 7mm 6mm;border-radius:10px}
   .cover .w{gap:9px}
@@ -140,36 +141,37 @@ td.yes{color:var(--ok);font-weight:600}
   .sh{grid-template-columns:34px minmax(0,1fr);gap:10px;margin-bottom:6px;break-after:avoid}
   .sh .n{font-size:28px}
   h2{font-size:20pt}
-  .sh p{margin-top:3px;max-width:none;font-size:9.4pt}
+  .sh p{margin-top:3px;max-width:none;font-size:9.8pt}
   h3{font-size:13pt}
   .reasons{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
   .reason{padding:9px 11px;gap:3px;border-radius:10px}
-  .reason h3{font-size:12.8pt}.reason p{font-size:8.8pt}
+  .reason h3{font-size:13.4pt}.reason p{font-size:9.5pt}
   .reason .tag{font-size:7.5pt;padding:3px 7px}
   .flow{padding:6px 8px;border-radius:10px}
   .flow svg{min-width:0;max-height:40mm}
   .steps{display:block;columns:2;column-gap:7px}
   .steps .step{margin-bottom:7px;display:grid}
+  .steps+.steps{margin-top:0}
   .step{grid-template-columns:26px minmax(0,1fr);gap:9px;padding:9px 11px;border-radius:10px}
   .step::before{width:26px;height:26px;font-size:13px}
   .step h3{font-size:13pt;margin-bottom:2px}
-  .step ol,.step ul{margin-top:2px;padding-left:15px;gap:1px;font-size:8.9pt}
-  .step .where{font-size:7.6pt;padding:2px 6px;margin-bottom:3px}
-  .tip{margin-top:4px;font-size:8.5pt;padding:1px 0 1px 8px}
+  .step ol,.step ul{margin-top:2px;padding-left:15px;gap:1px;font-size:9.5pt}
+  .step .where{font-size:8pt;padding:2px 6px;margin-bottom:3px}
+  .tip{margin-top:4px;font-size:9pt;padding:1px 0 1px 8px}
   kbd{font-size:8pt;padding:0 4px}
   .chat{gap:4px;margin-top:6px;max-width:none}
-  .msg{padding:5px 9px;font-size:8.5pt;border-radius:10px}
+  .msg{padding:5px 9px;font-size:9pt;border-radius:10px}
   .msg .btns{margin-top:4px}.msg .btns span{font-size:8pt;padding:2px 6px}
   .two{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
   .card{padding:9px 11px;border-radius:10px}
-  .card h3{font-size:12.4pt;margin-bottom:2px}.card p{font-size:8.8pt}
+  .card h3{font-size:13pt;margin-bottom:2px}.card p{font-size:9.5pt}
   .tw{border-radius:10px}
-  table{min-width:0;font-size:8.8pt}
-  th,td{padding:3px 8px}
+  table{min-width:0;font-size:9.5pt}
+  th,td{padding:4px 8px}
   .tw{break-inside:avoid}
   th{font-size:7.5pt}
   .trust{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px}
-  .trust div{padding-top:5px}.trust h3{font-size:12.4pt;margin-bottom:1px}.trust p{font-size:8.9pt}
+  .trust div{padding-top:5px}.trust h3{font-size:13pt;margin-bottom:1px}.trust p{font-size:9.5pt}
   .close{margin:5mm 0 3mm;padding:12px 16px;gap:6px;border-radius:12px}
   .close h2{font-size:18pt}
   .close ol{gap:1px;columns:2;column-gap:18px;display:block}
@@ -177,7 +179,7 @@ td.yes{color:var(--ok);font-weight:600}
   .foot{padding-bottom:0;font-size:7.8pt}
   .pk2 .card{min-height:0}
   .reason,.step,.card,.trust div,.flow,.close,.msg,tr{break-inside:avoid}
-  #yolculuk{break-inside:avoid}
+  #kilavuz{break-before:page}
   thead{display:table-header-group}
   .wide{grid-column:1 / -1}
 }
@@ -194,7 +196,7 @@ td.yes{color:var(--ok);font-weight:600}
     <div class="chain" aria-label="Bir ilanın gittiği yerler">
       <span><b>Telegram</b> ya da panel</span><i>→</i><span>AdaCasa (TR · EN · RU · DE · AR)</span><i>→</i><span>101evler</span><span>hangiev</span><i>→</i><span>Facebook</span><span>Instagram</span>
     </div>
-    <p class="meta">Sürüm 3 · Kasım 2026 · adacasa.com · bilgi@adacasa.com</p>
+    <p class="meta">Sürüm 3.1 · Kasım 2026 · adacasa.com · bilgi@adacasa.com</p>
   </div>
 </header>
 
@@ -205,45 +207,18 @@ td.yes{color:var(--ok);font-weight:600}
       <div class="reason"><span class="tag">Ücretsiz</span><h3>İlan vermek ücretsiz</h3><p>İlan sayısı sınırı ve ilan ücreti yok. Ücretli olan yalnızca isteğe bağlı otomasyon paketleri.</p></div>
       <div class="reason"><span class="tag">5 dil</span><h3>TR · EN · RU · DE · AR</h3><p>İlanınız Türkçe, İngilizce, Rusça, Almanca ve Arapça, her dilin kendi adresinde yayınlanır. Çeviriyi yapay zekâ yapar.</p></div>
       <div class="reason"><span class="tag">Telegram · sesli</span><h3>Fotoğraf atın, konuşun, ilan hazır</h3><p>Fotoğrafları gönderin, bilgileri yazın ya da <b>sesli mesajla anlatın</b>; ilan beş dilde hazırlanır. Fiyat değiştirmek, fotoğraf silmek, “satıldı” demek de Telegram’dan, isterseniz sesle.</p></div>
-      <div class="reason"><span class="tag">Otomasyon</span><h3>101evler ve hangiev’e aktarım</h3><p>İlan Aktarıcı eklentisi aynı ilanı bu sitelerin formlarına doldurur. Son tık sizde kalır.</p></div>
       <div class="reason"><span class="tag">Yeni müşteri</span><h3>Emlak talepleri size gelir</h3><p>Sitede aradığını bulamayan alıcı “emlak talebi” bırakır; adı, telefonu ve ne aradığı <b>tüm kayıtlı ofislere</b> anında gider. Hızlı dönen kazanır.</p></div>
       <div class="reason"><span class="tag">Müşteri takibi</span><h3>Hiçbir müşteriyi kaçırmayın</h3><p>Her talep anında telefonunuza, Telegram’ınıza ve e-postanıza gelir. Panelde müşteri notu, durumu ve hatırlatma (1 gün, 1 saat, 5 dakika önce bildirim).</p></div>
       <div class="reason"><span class="tag">Güven</span><h3>Doğrulanmış ve güncel ilan</h3><p>Tapu ya da yetki belgesini gönderin, ilanınız “✔ Doğrulanmış ilan” rozeti alsın. Ayda bir “hâlâ satışta mı?” teyidiyle ilanlarınız hep güncel görünür.</p></div>
-      <div class="reason"><span class="tag">Alıcıyı geri getirir</span><h3>Fiyat ve arama bildirimleri</h3><p>İlanınıza bakan alıcı “fiyat düşerse haber ver” diyebilir; aramasını kaydeden alıcıya yeni ilanınız bildirim olarak gider.</p></div>
-      <div class="reason"><span class="tag">Sosyal medya</span><h3>Facebook ve Instagram</h3><p>İlanınız yayına girer girmez sayfanızda ve Instagram işletme hesabınızda paylaşılır (paket).</p></div>
     </div>
   </section>
 
-  <section class="sec" id="yolculuk">
-    <div class="sh"><span class="n">02</span><div><h2>Bir ilanın yolculuğu</h2><p>Siz yalnızca ilk adımı yaparsınız. Gerisi sistemde.</p></div></div>
-    <div class="flow" role="img" aria-label="İlan akışı: Telegram (yazılı ya da sesli) ya da panel, yapay zekâ ile 5 dil, sitede yayın, 101evler ve hangiev, Facebook ve Instagram, gelen talepler ve müşteri takibi">
-      <svg viewBox="0 0 900 250" xmlns="http://www.w3.org/2000/svg">
-        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-        <rect class="hl" x="10" y="85" width="150" height="80" rx="14"/>
-        <text class="hlt" x="85" y="118" text-anchor="middle" font-size="15" font-weight="600">Siz</text>
-        <text class="hlt" x="85" y="140" text-anchor="middle" font-size="12">Telegram, ses, panel</text>
-        <path class="arrow" d="M160 125 H205" marker-end="url(#ah)"/>
-        <rect class="box" x="210" y="85" width="160" height="80" rx="14"/>
-        <text x="290" y="116" text-anchor="middle" font-size="15" font-weight="600">Yapay zekâ</text>
-        <text class="sub" x="290" y="136" text-anchor="middle">alanları doldurur</text>
-        <text class="sub" x="290" y="152" text-anchor="middle">5 dilde metin</text>
-        <path class="arrow" d="M370 125 H415" marker-end="url(#ah)"/>
-        <rect class="hl" x="420" y="85" width="150" height="80" rx="14"/>
-        <text class="hlt" x="495" y="118" text-anchor="middle" font-size="15" font-weight="600">AdaCasa’da yayın</text>
-        <text class="hlt" x="495" y="140" text-anchor="middle" font-size="12">TR·EN·RU·DE·AR · vitrin</text>
-        <path class="arrow" d="M570 110 C 610 110, 610 40, 650 40" marker-end="url(#ah)"/>
-        <path class="arrow" d="M570 125 H645" marker-end="url(#ah)"/>
-        <path class="arrow" d="M570 140 C 610 140, 610 210, 650 210" marker-end="url(#ah)"/>
-        <rect class="box" x="655" y="12" width="230" height="56" rx="12"/>
-        <text x="770" y="36" text-anchor="middle" font-size="14" font-weight="600">101evler · hangiev</text>
-        <text class="sub" x="770" y="54" text-anchor="middle">eklenti doldurur, “Yayınla” sizde</text>
-        <rect class="box" x="655" y="97" width="230" height="56" rx="12"/>
-        <text x="770" y="121" text-anchor="middle" font-size="14" font-weight="600">Facebook · Instagram</text>
-        <text class="sub" x="770" y="139" text-anchor="middle">otomatik paylaşım</text>
-        <rect class="box" x="655" y="182" width="230" height="56" rx="12"/>
-        <text x="770" y="206" text-anchor="middle" font-size="14" font-weight="600">Talepler · müşteri takibi</text>
-        <text class="sub" x="770" y="224" text-anchor="middle">telefon bildirimi · Telegram · panel</text>
-      </svg>
+  <section class="sec" id="guven">
+    <div class="sh"><span class="n">02</span><div><h2>Güven ve kurallar</h2><p>Dürüst ilanın kazandığı bir site olması için.</p></div></div>
+    <div class="trust">
+      <div><h3>Kopya ilan denetimi</h3><p>Fotoğraf ve açıklamalar otomatik karşılaştırılır; başkasının fotoğrafını kullanan ilan incelenir.</p></div>
+      <div><h3>Son tık sizde</h3><p>101evler ve hangiev’e aktarımda “Yayınla”ya siz basarsınız; SMS ve captcha sizin kontrolünüzde.</p></div>
+      <div><h3>Kişisel veriler</h3><p>Alıcı bilgileri yalnızca size iletilir; belgeler gizlidir, bildirimler izinle gider (KVKK).</p></div>
     </div>
   </section>
 
@@ -253,10 +228,12 @@ td.yes{color:var(--ok);font-weight:600}
       <div class="step"><div><span class="where">Sitede → Kayıt ol</span><h3>Üye olun</h3>
         <ul><li>Hesap türünüzü seçin: <b>emlak ofisi</b>, <b>inşaat firması</b>, <b>bireysel danışman</b> ya da <b>mülk sahibi</b>. Google ya da Facebook hesabınızla da kayıt olabilirsiniz.</li>
         <li>E-postanıza gelen bağlantıyla hesabınızı doğrulayın.</li></ul>
-        <p class="tip">Emlak ofisi ve inşaat firması hesapları bir kez onaylanır; sonra ilanlarınız beklemeden yayına girer.</p></div></div>
+        </div></div>
       <div class="step"><div><span class="where">Panelim → Profil ve vitrin</span><h3>Vitrin sayfanızı hazırlayın</h3>
         <ul><li>Logonuzu, adresinizi, web sitenizi ve ruhsat numaranızı ekleyin; Instagram, Facebook, TikTok, YouTube hesaplarınızı bağlayın.</li>
         <li>Vitrin adresinizi seçin (ör. <b>/tr/ofis/ofisinizin-adi/</b>) ve kartvizitinizde kullanın.</li></ul></div></div>
+    </div>
+    <div class="steps">
       <div class="step"><div><span class="where">Panelim → Telegram</span><h3>Telegram’ı bağlayın, ilanı oradan verin</h3>
         <ul><li><kbd>Telegram’ı bağla</kbd>’ya basın, açılan sohbette <kbd>Başlat</kbd>. Hesabınız yalnızca sizin Telegram’ınıza bağlanır.</li>
         <li>Fotoğrafları gönderin; bilgileri WhatsApp’a yazar gibi yazın ya da 🎙 <b>sesli mesajla söyleyin</b>. <kbd>İlanı hazırla</kbd>’ya basın. Eksik bilgi varsa bot sorar.</li></ul>
@@ -268,43 +245,40 @@ td.yes{color:var(--ok);font-weight:600}
           <div class="msg me">🎙 “fiyatı 139 bin yap”</div>
           <div class="msg bot">🎉 İlanınız yayında.</div>
         </div>
-        <p class="tip">Sesli mesaj Türkçe, İngilizce ya da Rusça olabilir; en fazla 3 dakika. Bot önce ne anladığını yazar, yanlışı hemen görürsünüz.</p></div></div>
+        <p class="tip">Sesli mesaj en fazla 3 dakika. Bot önce ne anladığını yazar, yanlışı hemen görürsünüz.</p></div></div>
       <div class="step"><div><span class="where">Telegram → /ilanlarim</span><h3>İlanlarınızı Telegram’dan yönetin</h3>
         <ul><li><kbd>/ilanlarim</kbd> yazın; her ilanın altında <kbd>✏️</kbd> düğmesi çıkar. Değişikliği normal cümleyle yazın ya da söyleyin: “fiyat 175.000 sterlin”, “eşyalı, otopark da var”. Beş dildeki metin birlikte güncellenir.</li>
-        <li><kbd>📷 Fotoğraflar</kbd>: fotoğraf silin ya da kapak yapın; yeni fotoğrafı göndermeniz yeterli.</li>
-        <li><kbd>🏷 Satıldı / Kiralandı</kbd> ve <kbd>🗑 İlanı kaldır</kbd> (onay ister, sonra geri açılabilir).</li></ul>
-        <p class="tip">Herkes yalnızca kendi ilanlarını düzenleyebilir. Ofisten ayrılan danışmanın ofisteyken açtığı ilanlar ofisin portföyü sayılır ve korunur.</p></div></div>
+        <li><kbd>📷 Fotoğraflar</kbd> ile silin ya da kapak yapın; <kbd>🏷 Satıldı / Kiralandı</kbd>, <kbd>🗑 İlanı kaldır</kbd> (geri açılabilir).</li></ul>
+        </div></div>
       <div class="step"><div><span class="where">Telegram → otomatik</span><h3>Boş odaya sanal eşya</h3>
         <ul><li>Gönderdiğiniz fotoğraflarda boş oda varsa bot sorar: “3. fotoğraftaki oda boş görünüyor. Eşyalı hâlini de göstermek ister misiniz?”</li>
         <li><kbd>Evet</kbd> derseniz aynı odaya eşya yerleştirilmiş görsel hazırlanır ve önce size gösterilir. Beğenirseniz ilana eklenir.</li></ul>
-        <p class="tip">Asıl fotoğraf yerinde kalır; eşyalı görselin üzerinde “Temsili eşyalı görünüm” yazar. Alıcıyı yanıltmadan boş evi daha davetkâr gösterir.</p></div></div>
+        <p class="tip">Asıl fotoğraf yerinde kalır; eşyalı görselde “Temsili eşyalı görünüm” yazar.</p></div></div>
       <div class="step"><div><span class="where">Panelim → İlanlarım · ya da Telegram</span><h3>“✔ Doğrulanmış ilan” rozeti alın</h3>
         <ul><li>İlanın satırındaki <kbd>📄 Doğrulama belgesi</kbd> ile tapu fotokopisini ya da mal sahibi yetki belgesini yükleyin (Telegram’da <kbd>/duzenle</kbd> → <kbd>📄 Doğrulama belgesi gönder</kbd>).</li>
-        <li>AdaCasa kontrol eder; onaylanınca ilanda ve kartında rozet çıkar.</li></ul>
-        <p class="tip">Belge sitede yayınlanmaz, yalnızca yönetim görür ve karar verilince silinir.</p></div></div>
+        <li>AdaCasa kontrol eder; onaylanınca rozet çıkar. Belge sitede yayınlanmaz, karardan sonra silinir.</li></ul>
+        </div></div>
       <div class="step"><div><span class="where">Otomatik · 30 günde bir</span><h3>İlanlarınız hep güncel</h3>
         <ul><li>Ayda bir Telegram’dan sorarız: “#11024 hâlâ satışta mı?” <kbd>✅ Evet</kbd> <kbd>🏷 Satıldı</kbd> <kbd>⏸ Kaldır</kbd>. Tek dokunuş.</li>
-        <li>İlan sayfasında “İlan sahibi 3 gün önce teyit etti” yazar. Alıcı bayat ilanla vakit kaybetmez, size güvenle yazar.</li></ul>
-        <p class="tip">7 gün cevap gelmezse ilan yayından kalkar; “Evet” demeniz yeterli, geri gelir.</p></div></div>
+        <li>İlanda “İlan sahibi 3 gün önce teyit etti” yazar. 7 gün cevap gelmezse ilan yayından kalkar; “Evet” deyince geri gelir.</li></ul>
+        </div></div>
       <div class="step"><div><span class="where">Panelim → Talepler</span><h3>Müşteri takibi ve hatırlatmalar</h3>
-        <ul><li>Sitedeki mesaj formu, WhatsApp ve görüntülü gezi talepleri tek listede. Telefonla arayan müşteriyi de <kbd>＋ Müşteri ekle</kbd> ile girin.</li>
-        <li>Her müşteriye durum (Yeni, Arandı, Görüşme, Teklif, Satış oldu, Olumsuz), not ve hatırlatma zamanı yazın.</li>
+        <ul><li>Mesaj formu, WhatsApp ve görüntülü gezi talepleri tek listede; telefonla arayanı <kbd>＋ Müşteri ekle</kbd> ile girin. Her müşteriye durum (Yeni, Arandı, Görüşme, Teklif, Satış oldu, Olumsuz), not ve hatırlatma yazın.</li>
         <li><kbd>🔔 Hatırlatmaları bu cihazda aç</kbd>: hatırlatma telefonunuza <b>1 gün, 1 saat ve 5 dakika önce</b> bildirim olarak gelir. Yeni talepler de anında bildirim olur.</li></ul></div></div>
       <div class="step"><div><span class="where">Otomatik · telefon, Telegram, e-posta</span><h3>Emlak talepleri</h3>
         <ul><li>Alıcı akıllı aramada ne istediğini yazar (“Girne’de bahçeli 3+1 villa, 300 bin sterline kadar”). Sonuçları beğenmezse <kbd>Emlak talebi bırak</kbd> der.</li>
         <li>Adı, telefonu, ne aradığı, ne zaman almak istediği ve nasıl aranmak istediği <b>tüm kayıtlı ofislere</b> aynı anda gider; Talepler listenize “🏠 Emlak talebi” olarak düşer.</li></ul>
-        <p class="tip">Portföyünüzde uygun ev varsa ilk arayan siz olun. Alıcı bilgilerinin paylaşılmasına formda açıkça onay verir (KVKK).</p></div></div>
-      <div class="step"><div><span class="where">İlan sayfası → 📹</span><h3>Görüntülü gezi talepleri</h3>
+        <p class="tip">Uygun ev varsa ilk arayan siz olun. Alıcı paylaşıma formda onay verir (KVKK).</p></div></div>
+      <div class="step"><div><span class="where">İlan sayfası → 📹 · 360°</span><h3>Görüntülü gezi ve 360° tur</h3>
         <ul><li>Yurt dışındaki alıcı ilan sayfasından gün, saat ve uygulama (WhatsApp, Google Meet, Zoom, FaceTime) seçip görüntülü gezi ister.</li>
-        <li>Talep size Telegram ve bildirim olarak gelir; arayıp teyit edersiniz. Uçağa binmeden karar veren alıcıyı kaçırmazsınız.</li></ul></div></div>
-      <div class="step"><div><span class="where">İlan sayfası → 360° Tur</span><h3>360° fotoğraf ekleyin</h3>
-        <ul><li>360° kamerayla ya da telefonun “Fotoğraf küresi” moduyla çekin, diğer fotoğraflarla birlikte yükleyin; site ayırır. Telegram’dan <kbd>📎 → Dosya</kbd> olarak gönderin.</li></ul></div></div>
+        <li>Talep size Telegram ve bildirim olarak gelir; arayıp teyit edersiniz.</li>
+        <li><b>360° tur:</b> telefonun “Fotoğraf küresi” moduyla ya da 360° kamerayla çekip diğer fotoğraflarla yükleyin (Telegram’da <kbd>📎 → Dosya</kbd>).</li></ul></div></div>
       <div class="step"><div><span class="where">Chrome → İlan Aktarıcı (paket)</span><h3>101evler ve hangiev’e aktarın</h3>
         <ul><li>Eklentiyi kurun, size verilen anahtarı yazın; 101evler ve hangiev’e kendi hesabınızla giriş yapmış olun.</li>
         <li>Eklentiden ilanı seçin → <kbd>101evler’e aktar</kbd>. Form ve fotoğraflar dolar; kontrol edip <b>“Yayınla”ya siz basarsınız</b>. SMS kodu gerekirse Telegram botu sorar.</li></ul></div></div>
       <div class="step"><div><span class="where">Panelim → Ekip (ofis hesabı)</span><h3>Ofis ekibinizi kurun</h3>
-        <ul><li>Danışmanlarınızı e-postayla ekibe davet edin; ilanları onay beklemeden yayına girer, isterseniz paketinizi aylık sınırlarla paylaşırsınız.</li>
-        <li>Ekipteyken açılan ilanlar ofisinizin portföyüdür: danışman ayrılırsa ilanlar kilitlenir ve başvurunuzla sizin bildirdiğiniz kişiye aktarılır.</li></ul></div></div>
+        <ul><li>Danışmanlarınızı e-postayla davet edin; ilanları onay beklemeden yayına girer, paketinizi aylık sınırlarla paylaşabilirsiniz.</li>
+        <li>Herkes yalnız kendi ilanını düzenler. Ekipte açılan ilanlar ofisin portföyüdür: danışman ayrılırsa ilanlar sizin bildirdiğiniz kişiye aktarılır.</li></ul></div></div>
     </div>
   </section>
 
@@ -316,12 +290,10 @@ td.yes{color:var(--ok);font-weight:600}
       <div class="card"><h3>Fiyat düştü bildirimi</h3><p>Alıcı “Fiyat düşerse haber ver” der. Fiyatı indirdiğiniz an telefonuna bildirim gider; ilanda “🔻 Fiyat düştü” etiketi ve fiyat geçmişi görünür.</p></div>
       <div class="card"><h3>Kayıtlı arama bildirimi</h3><p>“Girne’de 2+1, 150 bin altı” arayan alıcı aramasını kaydeder. Yeni ilanınız eklenince ona “Aradığınız kriterlerde yeni ilan eklendi” bildirimi gider.</p></div>
       <div class="card"><h3>Akıllı arama + talep</h3><p>Alıcı cümleyle arar: “Girne’de denize yakın, bahçeli 2+1 kiralık”; beş dili de anlar. Bulamazsa tek tıkla emlak talebi bırakır, talep size gelir.</p></div>
-      <div class="card"><h3>Güven rozetleri</h3><p>“✔ Doğrulanmış ilan” ve “İlan sahibi X gün önce teyit etti” satırları alıcının ilk kuşkusunu giderir; ciddi müşteri yazar.</p></div>
-      <div class="card"><h3>Tapu türü, konum, fiyat trendi</h3><p>Tapu türü ve açıklaması, harita, yakındaki okul/market/plaj, bölgenin m² fiyat trendi ve ilanın bölge ortalamasına göre konumu.</p></div>
-      <div class="card"><h3>Bölge rehberleri</h3><p>Alsancak, Lapta, Gönyeli, Long Beach… Bölgeyi tanıtan sayfalar Google’dan alıcı getirir ve onu o bölgedeki ilanlarınıza yönlendirir.</p></div>
+      <div class="card"><h3>Tapu, konum, trend, güven</h3><p>Tapu türü, harita, yakındaki okul/market/plaj, bölgenin m² fiyat trendi. “✔ Doğrulanmış” ve “X gün önce teyit edildi” satırları güven verir.</p></div>
       <div class="card"><h3>Kolay iletişim</h3><p>Telefonu göster, WhatsApp (ilan numarasıyla hazır mesaj), mesaj formu ve görüntülü gezi. Ofis kartında logonuz ve diğer ilanlarınız.</p></div>
       <div class="card"><h3>Galeri, 360° ve sanal eşya</h3><p>Tam ekran galeri, oda oda 360° tur ve boş odalar için etiketli eşyalı görünüm. Telefonda hızlı açılır, uygulama gibi ana ekrana eklenir.</p></div>
-      <div class="card"><h3>Google’da görünürlük</h3><p>Her ilan beş dilde ayrı sayfa; şehir, bölge ve oda aramalarında Google’a gönderilir. İlanınız Facebook ve Instagram’da da paylaşılabilir.</p></div>
+      <div class="card"><h3>Google’da görünürlük</h3><p>Her ilan beş dilde ayrı sayfa; şehir, bölge ve oda aramalarında Google’a gönderilir. Bölge rehberleri (Alsancak, Lapta, Long Beach…) alıcıyı ilanlarınıza getirir.</p></div>
     </div>
   </section>
 
@@ -349,18 +321,6 @@ td.yes{color:var(--ok);font-weight:600}
     <div class="two pk2">
       <div class="card wide2"><h3>Ücretsiz</h3><p>Sınırsız ilan · beş dilde otomatik çeviri · Telegram’dan yazılı ve sesli ilan verme ve yönetme · emlak talepleri · sanal eşya · doğrulanmış ilan rozeti · 30 günlük teyit · talepler ve müşteri takibi · hatırlatma bildirimleri · görüntülü gezi talepleri · 360° tur · ofis ekibi.</p></div>
       <div class="card"><h3>Paketli</h3><p>101evler ve hangiev’e aktarım (İlan Aktarıcı) · Facebook ve Instagram’da otomatik paylaşım · vitrin seçenekleri (ana sayfa, kategori, acil, öne çıkar). Lansman dönemindeki paket koşullarını görüşmemizde konuşalım.</p></div>
-    </div>
-  </section>
-
-  <section class="sec" id="guven">
-    <div class="sh"><span class="n">07</span><div><h2>Güven ve kurallar</h2><p>Dürüst ilanın kazandığı bir site olması için.</p></div></div>
-    <div class="trust">
-      <div><h3>Kopya ilan denetimi</h3><p>Fotoğrafların görsel parmak izi ve açıklamalar otomatik karşılaştırılır; başkasının fotoğrafını kullanan ilan incelenir.</p></div>
-      <div><h3>Güncel ilan</h3><p>30 günlük teyit sayesinde satılmış ilanlar sitede kalmaz; alıcı da emlakçı da vakit kaybetmez.</p></div>
-      <div><h3>Belgeler gizli</h3><p>Doğrulama belgeleri yalnızca yönetim tarafından görülür, sitede yayınlanmaz ve karardan sonra silinir.</p></div>
-      <div><h3>Portföyünüz korunur</h3><p>Herkes yalnız kendi ilanını düzenler; ekipte açılan ilanlar ofisin portföyüdür.</p></div>
-      <div><h3>Son tık sizde</h3><p>101evler ve hangiev’e aktarımda “Yayınla”ya siz basarsınız; SMS ve captcha sizin kontrolünüzde.</p></div>
-      <div><h3>Kişisel veriler</h3><p>Alıcı bilgileri yalnızca size iletilir; bildirimler alıcının izniyle gönderilir (KVKK).</p></div>
     </div>
   </section>
 
