@@ -48,7 +48,6 @@ function ec_ext_default_config(): array
                     'price' => ['selectors' => ['#propertyPrice']],
                     'currency' => ['selectors' => ['#currency'], 'map' => ['GBP' => ['GBP'], 'EUR' => ['EUR'], 'USD' => ['USD'], 'TRY' => ['TRY']]],
                     'deed_type' => ['selectors' => ['#title-type'], 'map' => ['turk-kocani' => ['Türk Koçanlı'], 'esdeger' => ['Eşdeğer Koçanlı'], 'tahsis' => ['Tahsis']]],
-                    'ref' => ['selectors' => ['#refno']],
                     'city' => ['selectors' => ['#city'], 'map' => ['lefkosa' => ['Lefkoşa'], 'girne' => ['Girne'], 'gazimagusa' => ['Gazimağusa'], 'iskele' => ['İskele'], 'guzelyurt' => ['Güzelyurt'], 'lefke' => ['Lefke']]],
                     'district' => ['selectors' => ['#district'], 'after' => 'city', 'wait' => 900],
                     'rooms' => ['selectors' => ['#proomtype']],
