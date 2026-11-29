@@ -73,6 +73,14 @@ section.sec{padding:64px 0;border-bottom:1px solid var(--line)}
 .flow .arrow{stroke:var(--gold);stroke-width:2;fill:none}
 .flow .ah{fill:var(--gold)}
 
+/* İletişim kartı */
+.kart{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;margin:14px 0 24px;padding:16px 20px;border:2px solid var(--gold);border-radius:16px;background:var(--paper)}
+.kart .kim small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.kart .kim b{display:block;font-family:var(--display,inherit);font-size:24px;color:var(--ink);line-height:1.2}
+.kart .kim span{display:block;color:var(--muted);margin-bottom:6px}
+.kart .kim p{margin:2px 0;font-size:15px}
+.kart .qr{text-decoration:none;text-align:center;font-size:12px;color:var(--muted)}
+.kart .qr svg{display:block;width:118px;height:118px;padding:6px;background:#fff;border-radius:8px;margin:0 auto 4px}
 /* Kılavuz adımları */
 .steps{display:grid;gap:14px;counter-reset:s}
 .steps+.steps{counter-reset:none;margin-top:14px}
@@ -180,6 +188,10 @@ td.yes{color:var(--ok);font-weight:600}
   .pk2 .card{min-height:0}
   .reason,.step,.card,.trust div,.flow,.close,.msg,tr{break-inside:avoid}
   #kilavuz{break-before:page}
+  .kart{margin:4mm 0 0;padding:10px 16px;border-radius:12px;break-inside:avoid}
+  .kart .kim b{font-size:18pt}.kart .kim p{font-size:10.5pt}.kart .kim small{font-size:8pt}
+  .kart .qr{font-size:8.5pt}.kart .qr svg{width:33mm;height:33mm}
+
   thead{display:table-header-group}
   .wide{grid-column:1 / -1}
 }
@@ -334,5 +346,12 @@ td.yes{color:var(--ok);font-weight:600}
     </ol>
     <p>Sorularınız için: <b>bilgi@adacasa.com</b> · <b>adacasa.com</b> · sitedeki “Sıkça sorulan sorular” sayfası.</p>
     <p class="foot2">Kasım 2026. Ekran adları sitenin Türkçe arayüzüne göredir. Maliyet hesaplayıcı ve tapu bilgileri genel bilgidir; alıcılarınızı bağımsız bir avukata yönlendirin.</p>
+  </div>
+  <div class="kart">
+    <div class="kim"><small>İletişim</small><b>Umut Demir Özdemir</b><span>AdaCasa · Kurucu</span>
+      <p>📞 WhatsApp: <strong>+90 548 857 01 07</strong></p>
+      <p>✉️ bilgi@adacasa.com · 🌐 adacasa.com</p></div>
+    <a class="qr" href="https://wa.me/905488570107?text=Merhaba%2C%20AdaCasa%20rehberini%20ald%C4%B1m%2C%20bilgi%20almak%20istiyorum."><svg role="img" aria-label="WhatsApp QR kodu" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h41v41H0z"/><path stroke="#14284b" d="M0 0.5h7m3 0h2m1 0h2m1 0h3m1 0h1m1 0h1m2 0h6m3 0h7M0 1.5h1m5 0h1m2 0h2m2 0h2m2 0h2m1 0h1m3 0h1m1 0h6m2 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m4 0h1m3 0h1m1 0h1m4 0h1m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h2m1 0h3m1 0h2m2 0h1m1 0h3m6 0h2m2 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m4 0h1m3 0h2m2 0h2m2 0h1m1 0h1m4 0h1m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h2m4 0h2m3 0h1m3 0h4m2 0h1m4 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h1m11 0h1m1 0h1m1 0h1m1 0h3M0 8.5h1m1 0h5m5 0h2m1 0h1m2 0h3m3 0h1m4 0h1m1 0h2m1 0h5M4 9.5h2m3 0h2m1 0h1m4 0h1m2 0h1m2 0h4m2 0h4m2 0h2m1 0h1M2 10.5h2m1 0h3m3 0h1m1 0h3m3 0h3m2 0h1m1 0h3m1 0h1m1 0h3M8 11.5h1m1 0h4m2 0h1m1 0h4m1 0h2m2 0h2m2 0h2m4 0h1m1 0h2M1 12.5h3m2 0h2m1 0h2m1 0h1m2 0h1m2 0h6m3 0h1m3 0h2m2 0h6M0 13.5h1m2 0h1m3 0h1m1 0h3m1 0h3m1 0h1m2 0h1m1 0h1m1 0h1m1 0h5m1 0h2m3 0h2M0 14.5h2m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h2m4 0h1m6 0h2m4 0h1m2 0h4M2 15.5h1m1 0h2m1 0h5m3 0h1m1 0h2m1 0h3m2 0h1m1 0h1m2 0h1m3 0h2m1 0h1m1 0h2M1 16.5h1m1 0h1m1 0h3m4 0h4m2 0h2m1 0h4m1 0h1m3 0h2m1 0h1m1 0h1m1 0h1m1 0h2M0 17.5h2m1 0h1m1 0h1m1 0h4m3 0h5m1 0h1m3 0h2m1 0h1m1 0h1m2 0h1m1 0h3m1 0h2M0 18.5h1m1 0h2m1 0h6m2 0h1m2 0h4m2 0h3m1 0h5m1 0h3m1 0h1m2 0h1M1 19.5h2m2 0h1m1 0h3m4 0h1m1 0h2m3 0h1m2 0h1m2 0h1m5 0h2m1 0h1m1 0h1M0 20.5h1m2 0h2m1 0h1m3 0h1m4 0h2m1 0h1m2 0h2m8 0h3m2 0h2m2 0h1M0 21.5h3m1 0h2m5 0h2m1 0h1m2 0h2m1 0h3m3 0h3m6 0h2m1 0h3M0 22.5h2m1 0h6m2 0h2m2 0h1m2 0h1m1 0h2m2 0h1m2 0h2m1 0h2m1 0h2m2 0h2M4 23.5h2m1 0h1m2 0h3m1 0h1m1 0h1m5 0h1m1 0h1m2 0h1m6 0h1m4 0h2M2 24.5h2m2 0h5m2 0h1m1 0h2m2 0h1m3 0h1m1 0h1m3 0h3m1 0h5m2 0h1M1 25.5h2m1 0h2m1 0h1m1 0h2m1 0h2m3 0h1m2 0h1m2 0h1m2 0h1m1 0h4m5 0h1M1 26.5h1m4 0h1m1 0h1m2 0h5m3 0h1m1 0h2m4 0h2m3 0h1m1 0h1m1 0h1m2 0h2M0 27.5h2m2 0h1m3 0h1m2 0h1m3 0h4m1 0h1m3 0h1m2 0h7m1 0h1m1 0h1m1 0h1M4 28.5h8m2 0h1m1 0h1m1 0h1m1 0h4m2 0h1m3 0h11M0 29.5h1m2 0h1m1 0h1m1 0h5m1 0h1m1 0h3m4 0h1m2 0h5m3 0h1m1 0h2M0 30.5h1m1 0h1m1 0h1m1 0h1m4 0h1m1 0h1m1 0h2m2 0h1m1 0h1m1 0h2m1 0h1m3 0h1m2 0h6M0 31.5h1m1 0h1m1 0h1m2 0h1m3 0h3m1 0h2m1 0h1m1 0h3m3 0h1m3 0h1m1 0h3m2 0h1M0 32.5h1m2 0h2m1 0h2m2 0h1m2 0h4m1 0h6m4 0h1m2 0h7m1 0h2M8 33.5h2m1 0h1m2 0h2m9 0h1m1 0h1m1 0h1m2 0h1m3 0h1m1 0h1M0 34.5h7m3 0h3m2 0h2m1 0h2m5 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1M0 35.5h1m5 0h1m1 0h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m5 0h3m3 0h2m1 0h2M0 36.5h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h4m1 0h2m1 0h3m2 0h1m5 0h6m2 0h1M0 37.5h1m1 0h3m1 0h1m1 0h2m1 0h3m4 0h1m1 0h1m1 0h1m1 0h1m1 0h4m2 0h2m1 0h1m2 0h2M0 38.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m3 0h2m2 0h2m2 0h1m3 0h1m2 0h6m1 0h1M0 39.5h1m5 0h1m5 0h1m3 0h2m3 0h2m1 0h4m2 0h2m1 0h2m1 0h4M0 40.5h7m1 0h1m1 0h2m1 0h2m2 0h1m1 0h3m1 0h2m2 0h1m1 0h1m1 0h1m1 0h1m1 0h3"/></svg>
+<span>Okutun, WhatsApp’tan yazın</span></a>
   </div>
 </main>
