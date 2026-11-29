@@ -164,6 +164,8 @@
     $$('input[name=rent_term]', F).forEach(function (r) { r.checked = String(L0.rent_term || '') === r.value; });
     if (L0.deposit_months !== undefined && L0.deposit_months !== null) F.deposit_months.value = String(Math.round(L0.deposit_months));
     if (L0.commission) F.commission.value = L0.commission;
+    if (L0.fee_type) F.fee_type.value = L0.fee_type;
+    if (L0.fee_amount) F.fee_amount.value = String(L0.fee_amount).replace(/\.0+$/, '');
     if (L0.commission_amount) F.commission_amount.value = String(L0.commission_amount).replace(/\.0+$/, '');
     var owner = D.kind === 'sahibi'; // mülk sahibi ilanında emlak komisyonu yok
     $$('input[name=features]', F).forEach(function (c) { c.checked = (L0.features || []).indexOf(c.value) > -1; });
@@ -179,11 +181,13 @@
       $$('.rent-only', F).forEach(function (n) { n.hidden = !rent; });
       $$('.com-only', F).forEach(function (n) { n.hidden = owner; });
       $$('.com-fixed', F).forEach(function (n) { n.hidden = owner || F.commission.value !== 'fixed'; });
+      $$('.fee-amount', F).forEach(function (n) { n.hidden = F.fee_type.value !== 'amount'; });
       $$('.segbtn', F).forEach(function (l) { l.classList.toggle('on', $('input', l).checked); });
     }
     $$('input[name=mode]', F).forEach(function (r) { r.addEventListener('change', function () { syncMode(); live(); }); });
     F.ptype.addEventListener('change', function () { fillSub(''); });
     F.commission.addEventListener('change', syncMode);
+    F.fee_type.addEventListener('change', syncMode);
     $$('input[name=rent_term]', F).forEach(function (r) { r.addEventListener('change', syncMode); });
     F.city.addEventListener('change', function () { fillDistricts($('#distlist'), F.city.value); if (mapCtl) mapCtl.center(F.city.value); live(); });
     syncMode();
@@ -234,6 +238,8 @@
         deposit_months: mode() === 'rent' && F.deposit_months.value !== '' ? parseFloat(F.deposit_months.value) : null,
         commission: mode() === 'rent' && !owner && F.commission.value ? F.commission.value : null,
         commission_amount: mode() === 'rent' && !owner && F.commission.value === 'fixed' ? num(F.commission_amount.value) : null,
+        fee_type: mode() === 'rent' && F.fee_type.value ? F.fee_type.value : null,
+        fee_amount: mode() === 'rent' && F.fee_type.value === 'amount' ? num(F.fee_amount.value) : null,
         features: $$('input[name=features]:checked', F).map(function (c) { return c.value; }),
         video_url: F.video_url.value.trim(), tour_url: F.tour_url.value.trim(),
         i18n: i18n, source: 'panel'
@@ -257,6 +263,8 @@
         if (F.deposit_months.value === '') return invalid(F.deposit_months);
         if (!owner && !F.commission.value) return invalid(F.commission);
         if (!owner && F.commission.value === 'fixed' && !num(F.commission_amount.value)) return invalid(F.commission_amount);
+        if (!F.fee_type.value) return invalid(F.fee_type);
+        if (F.fee_type.value === 'amount' && !num(F.fee_amount.value)) return invalid(F.fee_amount);
       }
       if (step === 'text' && !F.title_tr.value.trim() && !F.title_en.value.trim() && !F.title_ru.value.trim()) return invalid(F.title_tr);
       msg(lmsg, '', true);

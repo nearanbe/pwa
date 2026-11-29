@@ -165,6 +165,8 @@
       subtype: data.subtype, city: data.city, district: data.district, rooms: data.rooms, baths: data.baths, area_m2: data.area_m2,
       deed_type: data.deed_type, floor: data.floor, total_floors: data.total_floors, year_built: data.year_built,
       rent_term: data.rent_term ? String(data.rent_term) : null,
+      fee_amount: data.fee_type === 'amount' && data.fee_amount ? Math.round(data.fee_amount) : null,
+      fee_currency: data.fee_type === 'amount' && data.fee_amount ? data.currency : null,
       furnished: data.furnished === null || data.furnished === undefined ? null : (data.furnished ? '1' : '0'),
       ptype: data.ptype, ref: data.id ? 'AdaCasa #' + data.id : null, age: ageCands(data.year_built),
       bedrooms: data.rooms ? (/^1\+0/.test(data.rooms) ? '0' : String(parseInt(data.rooms, 10))) : null

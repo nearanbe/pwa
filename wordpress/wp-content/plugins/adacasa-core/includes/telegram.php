@@ -580,6 +580,10 @@ function ec_tg_ai_to_listing(array $ai): array
             $in['commission'] = $ai['commission'];
             $in['commission_amount'] = $ai['commission'] === 'fixed' && !empty($ai['commission_amount']) ? (float) $ai['commission_amount'] : null;
         }
+        if (!empty($ai['fee_type'])) {
+            $in['fee_type'] = $ai['fee_type'];
+            $in['fee_amount'] = $ai['fee_type'] === 'amount' && !empty($ai['fee_amount']) ? (float) $ai['fee_amount'] : null;
+        }
     }
     return $in;
 }
@@ -614,7 +618,8 @@ function ec_tg_preview(int $id): void
         $lines[] = '🗓 Ödeme: ' . ec_tg_esc($it['rent_term'] ? ec_rent_terms()[$it['rent_term']]['tr'] : '— (belirtilmemiş, zorunlu)');
         $dep = $it['deposit_months'] === null ? '—' : ec_i18n_pick(ec_deposit_options()[(string) (int) $it['deposit_months']] ?? ['tr' => $it['deposit_months'] . ' kira'], 'tr');
         $com = $it['commission'] ? ($it['commission'] === 'fixed' && $it['commission_amount'] ? $sym . number_format($it['commission_amount'], 0, ',', '.') : ec_commission_options()[$it['commission']]['tr']) : '—';
-        $lines[] = ec_tg_esc('🔐 Depozito: ' . $dep . ' · 🤝 Komisyon: ' . $com);
+        $fee = $it['fee_type'] ? ($it['fee_type'] === 'amount' && $it['fee_amount'] ? $sym . number_format($it['fee_amount'], 0, ',', '.') . ' / ay' : ec_fee_options()[$it['fee_type']]['tr']) : '—';
+        $lines[] = ec_tg_esc('🔐 Depozito: ' . $dep . ' · 🤝 Komisyon: ' . $com . ' · 🏢 Aidat: ' . $fee);
     }
     if ($it['feature_names']) {
         $lines[] = '✨ ' . ec_tg_esc(implode(', ', array_slice($it['feature_names'], 0, 10)));
@@ -883,6 +888,8 @@ function ec_tg_listing_ai(array $row): array
     $ai['deposit_months'] = isset($row['deposit_months']) && $row['deposit_months'] !== null ? (float) $row['deposit_months'] : -1;
     $ai['commission'] = (string) ($row['commission'] ?? '');
     $ai['commission_amount'] = (float) ($row['commission_amount'] ?? 0);
+    $ai['fee_type'] = (string) ($row['fee_type'] ?? '');
+    $ai['fee_amount'] = (float) ($row['fee_amount'] ?? 0);
     foreach (['furnished', 'vat_paid', 'transformer_paid'] as $k) {
         $ai[$k] = isset($row[$k]) && $row[$k] !== null && $row[$k] !== '' ? (bool) (int) $row[$k] : null;
     }

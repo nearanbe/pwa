@@ -172,7 +172,7 @@ function ec_admin_new(): void
     $terms = array_map(fn($t) => $t['tr'], ec_rent_terms());
     $deps = array_map(fn($t) => $t['tr'], ec_deposit_options());
     $coms = array_map(fn($t) => $t['tr'], ec_commission_options());
-    echo '<tr><th>Kiralık koşulları</th><td>' . ec_admin_select('rent_term', $terms, '', 'Ödeme dönemi') . ' ' . ec_admin_select('deposit_months', $deps, '', 'Depozito') . ' ' . ec_admin_select('commission', $coms, '', 'Komisyon') . ' <input name="commission_amount" type="number" min="0" step="1" style="width:110px" placeholder="Sabit tutar"><p class="description">Yalnız kiralık ilanlarda; ödeme dönemi kiralıkta zorunludur.</p></td></tr>';
+    echo '<tr><th>Kiralık koşulları</th><td>' . ec_admin_select('rent_term', $terms, '', 'Ödeme dönemi') . ' ' . ec_admin_select('deposit_months', $deps, '', 'Depozito') . ' ' . ec_admin_select('commission', $coms, '', 'Komisyon') . ' <input name="commission_amount" type="number" min="0" step="1" style="width:110px" placeholder="Sabit tutar"> ' . ec_admin_select('fee_type', array_map(fn($t) => $t['tr'], ec_fee_options()), '', 'Aidat') . ' <input name="fee_amount" type="number" min="0" step="1" style="width:110px" placeholder="Aylık aidat"><p class="description">Yalnız kiralık ilanlarda; ödeme dönemi kiralıkta zorunludur.</p></td></tr>';
     echo '<tr><th>Danışman</th><td>' . ec_admin_select('agent_id', $agentOpts, '', '—') . '</td></tr>';
     foreach (['tr' => 'Türkçe', 'en' => 'İngilizce', 'ru' => 'Rusça'] as $l => $n) {
         echo '<tr><th>Başlık / Açıklama (' . $n . ')</th><td><input name="title_' . $l . '" class="large-text"' . ($l === 'tr' ? ' required' : '') . '><br><textarea name="desc_' . $l . '" rows="4" class="large-text"></textarea></td></tr>';
@@ -213,6 +213,8 @@ add_action('admin_post_ec_new', function () {
         'deposit_months' => $p['deposit_months'] ?? null,
         'commission' => $p['commission'] ?? null,
         'commission_amount' => $p['commission_amount'] ?? null,
+        'fee_type' => $p['fee_type'] ?? null,
+        'fee_amount' => $p['fee_amount'] ?? null,
         'furnished' => !empty($p['furnished']) ? 1 : 0,
         'status' => $p['status'] ?? 'draft',
         'i18n' => $i18n,

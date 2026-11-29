@@ -1118,3 +1118,4 @@ html[dir=rtl] .price,html[dir=rtl] .ctbl td:last-child,html[dir=rtl] .phlist b{u
 .mvtable .mvtotal th,.mvtable .mvtotal td{font-weight:700;border-bottom:0;font-size:17px}
 .mvtable .money2{display:inline-block;margin-inline-start:4px}
 .mvtable .money2{font-size:13px}
+.movein .mvh{margin:16px 0 4px;font-size:18px}

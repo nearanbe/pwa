@@ -220,6 +220,25 @@ function ec_commission_options(): array
     ];
 }
 
+/** Aidat (kiralık): yok, kiraya dahil ya da aylık tutar (fee_amount, ilan para biriminde) */
+function ec_fee_options(): array
+{
+    return [
+        'none' => ['tr' => 'Aidat yok', 'en' => 'No service charge', 'ru' => 'Без платы за обслуживание', 'de' => 'Keine Nebenkostenpauschale', 'ar' => 'بدون رسوم خدمات'],
+        'included' => ['tr' => 'Kiraya dahil', 'en' => 'Included in the rent', 'ru' => 'Включено в аренду', 'de' => 'In der Miete enthalten', 'ar' => 'مشمولة في الإيجار'],
+        'amount' => ['tr' => 'Var (aylık tutar)', 'en' => 'Yes (monthly amount)', 'ru' => 'Есть (ежемесячно)', 'de' => 'Ja (monatlicher Betrag)', 'ar' => 'نعم (مبلغ شهري)'],
+    ];
+}
+
+/** Aylık aidat sterlin olarak (yoksa ya da kiraya dahilse 0) */
+function ec_fee_gbp(array $l): float
+{
+    if (($l['fee_type'] ?? '') !== 'amount' || (float) ($l['fee_amount'] ?? 0) <= 0 || (float) ($l['price'] ?? 0) <= 0) {
+        return 0.0;
+    }
+    return (float) $l['fee_amount'] * ((float) ($l['price_gbp'] ?? 0) / (float) $l['price']);
+}
+
 /**
  * Taşınma maliyeti (kiralık): peşin kira + depozito + komisyon. Tutarlar sterlin (price_gbp) üzerinden.
  * @return array{rent:float, deposit:float, commission:float, total:float, term:int, known:bool}

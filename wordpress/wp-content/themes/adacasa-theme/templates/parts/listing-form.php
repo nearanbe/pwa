@@ -67,6 +67,8 @@ $steps = ['basics' => 'f_step_basics', 'location' => 'f_step_location', 'details
         <label><?php ae_e('rt_deposit'); ?> *<select name="deposit_months"><option value=""><?php ae_e('rt_choose'); ?></option><?php foreach (ec_deposit_options() as $dk => $dn) : ?><option value="<?php echo esc_attr($dk); ?>"><?php echo esc_html(ec_i18n_pick($dn, ec_lang())); ?></option><?php endforeach; ?></select></label>
         <label class="com-only"><?php ae_e('rt_commission'); ?> *<select name="commission"><option value=""><?php ae_e('rt_choose'); ?></option><?php foreach (ec_commission_options() as $ck => $cn) : ?><option value="<?php echo esc_attr($ck); ?>"><?php echo esc_html(ec_i18n_pick($cn, ec_lang())); ?></option><?php endforeach; ?></select></label>
         <label class="com-only com-fixed" hidden><?php ae_e('rt_com_amount'); ?><input name="commission_amount" inputmode="decimal"></label>
+        <label><?php ae_e('rt_fee'); ?> *<select name="fee_type"><option value=""><?php ae_e('rt_choose'); ?></option><?php foreach (ec_fee_options() as $fk => $fn) : ?><option value="<?php echo esc_attr($fk); ?>"><?php echo esc_html(ec_i18n_pick($fn, ec_lang())); ?></option><?php endforeach; ?></select></label>
+        <label class="fee-amount" hidden><?php ae_e('rt_fee_amount'); ?> *<input name="fee_amount" inputmode="decimal"></label>
       </div>
     </fieldset>
     <div class="fg">

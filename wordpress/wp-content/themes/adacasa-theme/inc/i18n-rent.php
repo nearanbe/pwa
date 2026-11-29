@@ -16,6 +16,11 @@ add_filter('emlak_tema_strings_extra', function (array $s): array {
         'rt_commission' => ['Emlak komisyonu', 'Agency commission', 'Комиссия агентства', 'Maklerprovision', 'عمولة الوكالة'],
         'rt_com_amount' => ['Komisyon tutarı', 'Commission amount', 'Сумма комиссии', 'Provisionsbetrag', 'مبلغ العمولة'],
         'rt_choose' => ['Seçin', 'Choose', 'Выберите', 'Bitte wählen', 'اختر'],
+        'rt_fee' => ['Aidat', 'Service charge', 'Плата за обслуживание', 'Nebenkostenpauschale', 'رسوم الخدمات'],
+        'rt_fee_amount' => ['Aylık aidat tutarı', 'Monthly service charge', 'Ежемесячная плата', 'Monatlicher Betrag', 'المبلغ الشهري'],
+        'mv_monthly' => ['Aylık giderler', 'Monthly costs', 'Ежемесячные расходы', 'Monatliche Kosten', 'التكاليف الشهرية'],
+        'mv_rent_monthly' => ['Aylık kira', 'Monthly rent', 'Аренда в месяц', 'Monatsmiete', 'الإيجار الشهري'],
+        'mv_monthly_total' => ['Aylık toplam', 'Monthly total', 'Итого в месяц', 'Monatlich gesamt', 'المجموع الشهري'],
         'mv_title' => ['Taşınma maliyeti', 'Move-in cost', 'Расходы при заселении', 'Kosten beim Einzug', 'تكلفة الانتقال'],
         'mv_sub' => ['Eve taşınırken ilk seferde ödenecek yaklaşık tutar.', 'The approximate amount you pay up front when you move in.', 'Примерная сумма, которую нужно заплатить при въезде.', 'Der ungefähre Betrag, den Sie beim Einzug zahlen.', 'المبلغ التقريبي الذي تدفعه عند الانتقال.'],
         'mv_rent' => ['Peşin kira (%d ay)', 'Rent in advance (%d months)', 'Аренда вперёд (%d мес.)', 'Miete im Voraus (%d Monate)', 'إيجار مقدم (%d أشهر)'],
@@ -24,6 +29,6 @@ add_filter('emlak_tema_strings_extra', function (array $s): array {
         'mv_commission' => ['Emlak komisyonu (%s)', 'Agency commission (%s)', 'Комиссия агентства (%s)', 'Maklerprovision (%s)', 'عمولة الوكالة (%s)'],
         'mv_total' => ['Toplam', 'Total', 'Итого', 'Gesamt', 'المجموع'],
         'mv_unknown' => ['belirtilmemiş', 'not stated', 'не указано', 'nicht angegeben', 'غير محدد'],
-        'mv_note' => ['Depozito, sözleşme sonunda hasar ve borç yoksa iade edilir. Aidat, elektrik ve su gibi aylık giderler dahil değildir; koşulları sözleşmede netleştirin.', 'The deposit is returned at the end of the tenancy if there is no damage or debt. Monthly costs such as service charges, electricity and water are not included; confirm the terms in the contract.', 'Депозит возвращается в конце аренды при отсутствии ущерба и долгов. Ежемесячные расходы (обслуживание, электричество, вода) не включены; уточните условия в договоре.', 'Die Kaution wird am Ende des Mietverhältnisses zurückgezahlt, wenn keine Schäden oder Schulden bestehen. Monatliche Kosten wie Nebenkosten, Strom und Wasser sind nicht enthalten; klären Sie die Bedingungen im Vertrag.', 'يُعاد التأمين في نهاية الإيجار إذا لم تكن هناك أضرار أو ديون. ولا تشمل التكلفة المصاريف الشهرية مثل رسوم الخدمات والكهرباء والماء؛ تأكد من الشروط في العقد.'],
+        'mv_note' => ['Depozito, sözleşme sonunda hasar ve borç yoksa iade edilir. Aidat, elektrik ve su gibi aylık giderler taşınma maliyetine dahil değildir; koşulları sözleşmede netleştirin.', 'The deposit is returned at the end of the tenancy if there is no damage or debt. Monthly costs such as service charges, electricity and water are not included; confirm the terms in the contract.', 'Депозит возвращается в конце аренды при отсутствии ущерба и долгов. Ежемесячные расходы (обслуживание, электричество, вода) не включены; уточните условия в договоре.', 'Die Kaution wird am Ende des Mietverhältnisses zurückgezahlt, wenn keine Schäden oder Schulden bestehen. Monatliche Kosten wie Nebenkosten, Strom und Wasser sind nicht enthalten; klären Sie die Bedingungen im Vertrag.', 'يُعاد التأمين في نهاية الإيجار إذا لم تكن هناك أضرار أو ديون. ولا تشمل التكلفة المصاريف الشهرية مثل رسوم الخدمات والكهرباء والماء؛ تأكد من الشروط في العقد.'],
     ]);
 });

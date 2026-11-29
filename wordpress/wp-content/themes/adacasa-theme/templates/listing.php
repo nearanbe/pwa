@@ -120,6 +120,8 @@ if ($rentInfo) {
     $mv = ec_movein_cost($a);
     $termName = ec_i18n_pick(ec_rent_terms()[$a['rent_term']], $lang);
     $depName = $a['deposit_months'] === null ? ae_t('mv_unknown') : ec_i18n_pick(ec_deposit_options()[(string) (int) round($a['deposit_months'])] ?? ['tr' => $a['deposit_months'] . ' kira', 'en' => $a['deposit_months'] . ' months'], $lang);
+    $feeGbp = ec_fee_gbp($a);
+    $feeName = $a['fee_type'] ? ec_i18n_pick(ec_fee_options()[$a['fee_type']], $lang) : null;
     $comName = !$a['commission'] ? null : ($a['commission'] === 'fixed' ? ec_i18n_pick(ec_commission_options()['fixed'], $lang) : ec_i18n_pick(ec_commission_options()[$a['commission']], $lang));
 }
 if ($groups) {
@@ -284,6 +286,7 @@ echo ae_sticky_head(['logo' => $a['agent']['logo']['small'] ?? '', 'title' => $a
           <div><dt><?php ae_e('rt_term'); ?></dt><dd><?php echo esc_html($termName); ?></dd></div>
           <div><dt><?php ae_e('rt_deposit'); ?></dt><dd><?php echo esc_html($depName); ?></dd></div>
           <?php if ($comName) : ?><div><dt><?php ae_e('rt_commission'); ?></dt><dd><?php echo esc_html($comName); ?></dd></div><?php endif; ?>
+          <?php if ($feeName) : ?><div><dt><?php ae_e('rt_fee'); ?></dt><dd><?php echo $feeGbp > 0 ? ae_price($feeGbp, 'rent', false) : esc_html($feeName); // phpcs:ignore ?></dd></div><?php endif; ?>
         </dl>
         <p class="sub"><?php ae_e('mv_sub'); ?></p>
         <table class="mvtable">
@@ -292,6 +295,14 @@ echo ae_sticky_head(['logo' => $a['agent']['logo']['small'] ?? '', 'title' => $a
           <?php if ($comName && $mv['commission'] > 0) : ?><tr><th scope="row"><?php echo esc_html(ae_t('mv_commission', $comName)); ?></th><td><?php echo ae_price($mv['commission'], 'sale'); // phpcs:ignore ?></td></tr><?php endif; ?>
           <tr class="mvtotal"><th scope="row"><?php ae_e('mv_total'); ?></th><td><?php echo ae_price($mv['total'], 'sale'); // phpcs:ignore ?></td></tr>
         </table>
+        <?php if ($feeName) : ?>
+        <h3 class="mvh"><?php ae_e('mv_monthly'); ?></h3>
+        <table class="mvtable">
+          <tr><th scope="row"><?php ae_e('mv_rent_monthly'); ?></th><td><?php echo ae_price((float) $a['price_gbp'], 'sale'); // phpcs:ignore ?></td></tr>
+          <tr><th scope="row"><?php ae_e('rt_fee'); ?><?php if ($feeGbp <= 0) : ?> <small class="sub">(<?php echo esc_html($feeName); ?>)</small><?php endif; ?></th><td><?php echo $feeGbp > 0 ? ae_price($feeGbp, 'sale') : '—'; // phpcs:ignore ?></td></tr>
+          <tr class="mvtotal"><th scope="row"><?php ae_e('mv_monthly_total'); ?></th><td><?php echo ae_price((float) $a['price_gbp'] + $feeGbp, 'rent'); // phpcs:ignore ?></td></tr>
+        </table>
+        <?php endif; ?>
         <p class="sub"><?php ae_e('mv_note'); ?></p>
       </section>
       <?php endif; ?>
