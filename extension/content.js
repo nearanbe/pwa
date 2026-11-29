@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const send = (type, extra) => new Promise((res) => chrome.runtime.sendMessage(Object.assign({ type }, extra || {}), (r) => res(r || { ok: false, error: chrome.runtime.lastError && chrome.runtime.lastError.message })));
-  let job = null, panel = null, logEl = null, reported = false, quietNoForm = false;
+  let job = null, panel = null, logEl = null, reported = false, quietNoForm = false, eklenenFoto = 0;
 
   function log(t, cls) { const li = document.createElement('li'); li.textContent = t; if (cls) li.className = cls; logEl.appendChild(li); logEl.scrollTop = 1e6; }
 
@@ -41,6 +41,51 @@
     return r;
   }
 
+  /** "Sonraki adım" düğmesi: ayardaki seçiciler, yoksa düğme yazısı. Ödeme/yayınla düğmelerine asla basılmaz. */
+  function nextButton() {
+    const nx = job.site.next || {};
+    for (const s of nx.selectors || []) { const b = document.querySelector(s); if (b && window.EIA.visible(b)) return b; }
+    const want = (nx.texts || []).map((t) => window.EIA.norm(t));
+    const never = (nx.never || []).map((t) => window.EIA.norm(t));
+    const all = Array.from(document.querySelectorAll('button, input[type=submit], a.btn'));
+    return all.find((b) => {
+      const t = window.EIA.norm(b.textContent || b.value);
+      return t && window.EIA.visible(b) && want.some((w) => t.indexOf(w) === 0) && !never.some((n) => t.indexOf(n) > -1);
+    }) || null;
+  }
+
+  let sayac = null;
+  function autoNext(neden) {
+    if (!job.auto) return;
+    const b = nextButton();
+    if (!b) { log('Sonraki adım düğmesi bulunamadı; devam etmek için siz basın.', 'muted'); return; }
+    let n = (job.site.next && job.site.next.wait) || 8;
+    const li = document.createElement('li'); li.className = 'ok'; logEl.appendChild(li);
+    const dur = document.createElement('button'); dur.type = 'button'; dur.className = 'eia-stop'; dur.textContent = 'Durdur';
+    dur.onclick = () => { clearInterval(sayac); sayac = null; li.textContent = 'Durduruldu. Kontrol edip “' + (b.textContent || b.value).trim() + '”a siz basın.'; };
+    const yaz = () => { li.textContent = neden + ' ' + n + ' sn sonra “' + (b.textContent || b.value).trim() + '” düğmesine basılacak. '; li.appendChild(dur); logEl.scrollTop = 1e6; };
+    yaz();
+    sayac = setInterval(() => {
+      n--; if (n > 0) { yaz(); return; }
+      clearInterval(sayac); sayac = null; li.textContent = '“' + (b.textContent || b.value).trim() + '” düğmesine basıldı.';
+      b.click();
+      setTimeout(() => { if (document.querySelector('.has-error, label.error:not([style*="none"]), .error:not(:empty)')) log('Sayfa bazı alanları eksik buldu (kırmızı yazılar). Lütfen tamamlayıp siz devam edin.', 'warn'); }, 1500);
+    }, 1000);
+  }
+
+  /** Dropzone yüklemeleri bitene kadar bekler (en çok 3 dk). @return true: hatasız bitti */
+  async function yuklemeBitti(adet) {
+    const son = Date.now() + 180000;
+    while (Date.now() < son) {
+      await new Promise((r) => setTimeout(r, 1500));
+      if (document.querySelector('.dz-error')) return false;
+      const isleniyor = document.querySelectorAll('.dz-preview.dz-processing:not(.dz-complete)').length;
+      const tamam = document.querySelectorAll('.dz-preview.dz-complete, .dz-preview.dz-success').length;
+      if (!isleniyor && (tamam >= adet || !document.querySelector('.dz-preview'))) return true;
+    }
+    return false;
+  }
+
   async function toJpeg(blob) {
     // Bazı siteler WebP kabul etmez: tarayıcıda JPEG'e çevir
     const bmp = await createImageBitmap(blob);
@@ -75,6 +120,7 @@
     const multi = input.multiple;
     window.EIA.putFiles(input, multi ? files : files.slice(0, 1));
     send('markPhotos');
+    eklenenFoto = multi ? files.length : 1;
     log((multi ? files.length : 1) + ' fotoğraf eklendi' + (multi ? '' : ' (alan tek dosya alıyor; diğerlerini sitenin “ekle” düğmesiyle ekleyin)'), 'ok');
   }
 
@@ -146,7 +192,18 @@
     // Fotoğraf adımı: Dropzone gibi yükleyiciler gizli bir dosya alanı kullanır; sayfada başka form alanı yoksa doğrudan ekle
     const ph = window.EIA.find(document, job.site.fields.photos);
     const dz = document.querySelector('.dropzone, .dz-clickable, .dz-hidden-input');
-    if (ph && (rep.filled.length || dz || window.EIA.visible(ph))) await addPhotos(true);
+    if (ph && (rep.filled.length || dz || window.EIA.visible(ph))) {
+      await addPhotos(true);
+      if (!rep.filled.length && eklenenFoto > 0 && job.auto) {
+        log('Fotoğrafların yüklenmesi bekleniyor…', 'muted');
+        if (await yuklemeBitti(eklenenFoto)) autoNext('Fotoğraflar yüklendi.');
+        else log('Bazı fotoğraflar yüklenemedi ya da çok uzun sürdü. Kontrol edip siz devam edin.', 'warn');
+      }
+    }
+    if (rep.filled.length) {
+      if (rep.nomatch.length) log('Bazı seçenekler eşleşmediği için kendiliğinden ilerlenmedi; kontrol edip siz devam edin.', 'warn');
+      else autoNext('Form dolduruldu, kontrol edin.');
+    }
     else if (!rep.filled.length && !quietNoForm) log('Form bulunamadı. Giriş yapmanız gerekiyorsa giriş yapıp ilan verme sayfasında “Formu doldur”a basın.', 'warn');
     watch();
   })();

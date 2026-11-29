@@ -3,8 +3,8 @@
 'use strict';
 
 async function settings() {
-  const s = await chrome.storage.local.get(['site', 'key', 'lang']);
-  return { site: (s.site || '').replace(/\/+$/, ''), key: s.key || '', lang: s.lang || 'tr' };
+  const s = await chrome.storage.local.get(['site', 'key', 'lang', 'auto']);
+  return { site: (s.site || '').replace(/\/+$/, ''), key: s.key || '', lang: s.lang || 'tr', auto: s.auto !== false };
 }
 
 async function api(path, opt = {}) {
@@ -42,7 +42,7 @@ const handlers = {
     const by = sc.new_url_by || {};
     const url = Object.keys(by).map((k) => by[k] && by[k][data[k]]).find(Boolean) || sc.new_url;
     const tab = await chrome.tabs.create({ url, active: true });
-    await chrome.storage.session.set({ ['job_' + tab.id]: { listing: data, siteKey: site, site: sc, lang: s.lang, at: Date.now() } });
+    await chrome.storage.session.set({ ['job_' + tab.id]: { listing: data, siteKey: site, site: sc, lang: s.lang, auto: s.auto, at: Date.now() } });
     return { tabId: tab.id };
   },
   async getJob(_, sender) {

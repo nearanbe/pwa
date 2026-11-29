@@ -69,6 +69,8 @@ function ec_ext_default_config(): array
                     // Adım 3 "Fotoğraflar": sürükle-bırak yükleyici (Dropzone), gizli dosya alanı; en fazla 40, JPEG/PNG
                     'photos' => ['selectors' => ['input.dz-hidden-input', 'input[type="file"][multiple]', 'input[type="file"][accept*="image"]', 'input[type="file"]']],
                 ],
+                // Kendiliğinden ilerleme: yalnızca form dolduktan ve fotoğraflar yüklendikten sonra; ödeme sayfasında hiçbir düğmeye basılmaz
+                'next' => ['selectors' => ['#b-submit'], 'texts' => ['Kaydet ve Sonraki', 'Ödeme için devam et'], 'never' => ['satın al', 'öde ve', 'yayınla', 'onayla', 'kredi kartı'], 'wait' => 8],
                 'features' => ['labels_from' => 'tr', 'map' => [
                     'deniz_manzarasi' => '#sea_view', 'dag_manzarasi' => '#mountain_view', 'denize_sifir' => '#sea_front',
                     'ozel_havuz' => '#private_pool', 'ortak_havuz' => '#public_pool', 'bahce' => '#garden', 'teras' => '#terrace',
