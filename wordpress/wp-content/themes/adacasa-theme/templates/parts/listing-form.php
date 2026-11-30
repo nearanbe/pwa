@@ -82,7 +82,7 @@ $steps = ['basics' => 'f_step_basics', 'location' => 'f_step_location', 'details
       <label><?php ae_e('ld_floors'); ?><input name="floor_permit" inputmode="numeric" placeholder="2"></label>
     </div>
     <div class="fg feebox no-daily">
-      <label><?php ae_e('rt_fee'); ?> *<select name="fee_type"><option value=""><?php ae_e('rt_choose'); ?></option><?php foreach (ec_fee_options() as $fk => $fn) : ?><option value="<?php echo esc_attr($fk); ?>"><?php echo esc_html(ec_i18n_pick($fn, ec_lang())); ?></option><?php endforeach; ?></select></label>
+      <label><?php ae_e('rt_fee'); ?><select name="fee_type"><option value=""><?php ae_e('rt_choose'); ?></option><?php foreach (ec_fee_options() as $fk => $fn) : ?><option value="<?php echo esc_attr($fk); ?>"><?php echo esc_html(ec_i18n_pick($fn, ec_lang())); ?></option><?php endforeach; ?></select></label>
       <label class="fee-amount" hidden><?php ae_e('rt_fee_amount'); ?> *<input name="fee_amount" inputmode="decimal"></label>
     </div>
     <div class="fg">

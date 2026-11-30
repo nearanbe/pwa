@@ -284,7 +284,6 @@
         var sb = $('.staybox', F); sb.classList.add('bad'); sb.scrollIntoView({ behavior: 'smooth', block: 'center' }); msg(lmsg, T.minStayRequired, false); return false;
       }
       if (step === 'details' && mode() !== 'daily') {
-        if (!F.fee_type.value) return invalid(F.fee_type);
         if (F.fee_type.value === 'amount' && !num(F.fee_amount.value)) return invalid(F.fee_amount);
       }
       if (step === 'text' && !F.title_tr.value.trim() && !F.title_en.value.trim() && !F.title_ru.value.trim()) return invalid(F.title_tr);

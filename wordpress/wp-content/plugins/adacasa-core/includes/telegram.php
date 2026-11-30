@@ -554,6 +554,7 @@ function ec_tg_prepare(int $id): void
     ec_tg_draft_save($id, ['state' => 'preview', 'listing_id' => $lid, 'data' => $data, 'error' => null]);
     ec_tg_sync_photos(ec_tg_draft_get($id));
     ec_tg_preview($id);
+    ec_tg_fee_ask($id);
     if (function_exists('ec_stage_offer')) {
         ec_stage_offer($id); // boş oda varsa "eşyalı hâlini de gösterelim mi?"
     }
@@ -718,6 +719,25 @@ function ec_tg_correct(int $id, string $text): void
     ec_tg_preview($id);
 }
 
+/**
+ * Aidat zorunlu değil; ama metinde belirtilmemişse (satılık/kiralık, arsa hariç) bir kez sorulur.
+ * Yanıt vermeden de yayınlanabilir.
+ */
+function ec_tg_fee_ask(int $id): void
+{
+    $d = ec_tg_draft_get($id);
+    $row = $d && $d['listing_id'] ? ec_listing_row((int) $d['listing_id']) : null;
+    if (!$row || !in_array($row['mode'], ['sale', 'rent'], true) || $row['ptype'] === 'arsa' || !empty($row['fee_type'])) {
+        return;
+    }
+    $kb = [[['text' => '🚫 Aidat yok', 'callback_data' => 'fee:' . $id . ':none']]];
+    if ($row['mode'] === 'rent') {
+        $kb[0][] = ['text' => '🏠 Kiraya dahil', 'callback_data' => 'fee:' . $id . ':included'];
+    }
+    $kb[] = [['text' => '💷 Var, tutarı yazacağım', 'callback_data' => 'fee:' . $id . ':amount']];
+    ec_tg_send($d['chat_id'], "🏢 Bu ilanda <b>aidat (site/bina gideri)</b> var mı? Metinde belirtilmemiş.\n\nİsterseniz boş bırakıp yayınlayabilirsiniz.", $kb);
+}
+
 function ec_tg_publish(int $id): void
 {
     $d = ec_tg_draft_get($id);
@@ -861,6 +881,26 @@ function ec_tg_handle_callback(array $q): void
             ec_tg_draft_save((int) $d['id'], ['state' => 'editing']);
             $ack();
             ec_tg_send($chat, "✏️ Neyi değiştirelim? Doğal dille yazın, ör.:\n• <i>fiyat 165.000 sterlin</i>\n• <i>tapu eşdeğer, KDV ödendi</i>\n• <i>başlığa 'deniz manzaralı' ekle</i>\n\nFotoğraf eklemek için fotoğrafı göndermeniz yeterli.");
+            return;
+        case 'fee':
+            if (!$d['listing_id'] || !in_array($sub, ['none', 'included', 'amount'], true)) {
+                $ack();
+                return;
+            }
+            if (!empty($q['message']['message_id'])) {
+                ec_tg_api('editMessageReplyMarkup', ['chat_id' => $chat, 'message_id' => $q['message']['message_id'], 'reply_markup' => ['inline_keyboard' => []]], false);
+            }
+            if ($sub === 'amount') {
+                ec_tg_draft_save((int) $d['id'], ['state' => 'editing']);
+                $ack();
+                ec_tg_send($chat, '💷 Aylık aidat tutarını yazın, ör. <i>aidat aylık 40 sterlin</i>');
+                return;
+            }
+            $r = ec_listing_update((int) $d['listing_id'], ['fee_type' => $sub, 'fee_amount' => null]);
+            $ack(is_wp_error($r) ? 'Kaydedilemedi' : 'Kaydedildi');
+            if (!is_wp_error($r)) {
+                ec_tg_send($chat, '🏢 Aidat: <b>' . ec_tg_esc(ec_fee_options()[$sub]['tr']) . '</b> olarak kaydedildi. Yayınlamak için önizlemedeki <b>✅ Yayınla</b>\'ya basın.');
+            }
             return;
         case 'cancel':
             $existing = !empty(ec_tg_j($d['data'])['existing']);
