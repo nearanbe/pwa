@@ -143,8 +143,8 @@ function ec_ext_default_config(): array
                     // Arsa: imar oranı değeri yüzde sayısıdır (%40 → 40); "kat karşılığı" kutusu fiyatı gizlediği için işaretlenmez
                     'zoning_ratio' => ['selectors' => ['#reconst-rate'], 'map' => ['0' => ['İmara kapalı']]],
                     'floor_permit' => ['selectors' => ['#floor-permit']],
-                    'city' => ['selectors' => ['#item-city'], 'map' => ['lefkosa' => ['Lefkoşa'], 'girne' => ['Girne'], 'gazimagusa' => ['Mağusa'], 'iskele' => ['İskele'], 'guzelyurt' => ['Güzelyurt'], 'lefke' => ['Lefke']]],
-                    'district' => ['selectors' => ['#item-area'], 'after' => 'city', 'wait' => 1200],
+                    'city' => ['selectors' => ['#item-city', 'select[name="listingcity"]'], 'map' => ['lefkosa' => ['Lefkoşa'], 'girne' => ['Girne'], 'gazimagusa' => ['Mağusa'], 'iskele' => ['İskele'], 'guzelyurt' => ['Güzelyurt'], 'lefke' => ['Lefke']]],
+                    'district' => ['selectors' => ['#item-area', 'select[name="listingregion"]'], 'after' => 'city', 'wait' => 1200],
                     // Harita noktası (gizli alan "enlem,boylam"); şehir seçimi haritayı merkeze aldığı için en sonda
                     'latlon' => ['selectors' => ['input[name="latlon"]'], 'after' => 'city', 'wait' => 300],
                     'title' => ['selectors' => ['#titleTR']],
@@ -163,7 +163,10 @@ function ec_ext_default_config(): array
                     'asansor' => '#feature-elevator', 'bahce' => '#feature-garden',
                 ]],
                 // "Tek yetkili" kutusunun açtığı pencerenin düğmeleri formu gönderir: asla basılmaz
-                'next' => ['texts' => ['Kaydet ve Fotoğraf Yükle'], 'never' => ['Okudum', 'Kabul Etmiyorum', 'Öde', 'Satın Al', 'Yayınla'], 'wait' => 8],
+                // Sayfa bazı bölümleri (konum) geç oluşturuyor: bulunamayan alanlar birkaç kez yeniden aranır
+                'retry_missing' => ['city', 'district', 'latlon'],
+                // Canlı sitede düğme yazısı "Kaydet" (30.11.2026); eski adı da kalsın
+                'next' => ['texts' => ['Kaydet ve Fotoğraf Yükle', 'Kaydet'], 'never' => ['Okudum', 'Kabul Etmiyorum', 'Öde', 'Satın Al', 'Yayınla'], 'wait' => 8],
                 'sms' => ['selectors' => ['input[name*="sms"]', 'input[autocomplete="one-time-code"]']],
                 'success' => ['url_contains' => ['tesekkur', 'basarili'], 'id_regex' => '(\\d{4,})'],
             ],

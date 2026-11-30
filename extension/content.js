@@ -210,7 +210,23 @@
         log('Kategori seçiliyor: ' + (a.textContent.trim() || job.listing[k]) + '…'); setTimeout(() => { location.href = a.href; }, 600); return;
       }
     }
-    const rep = await runFill(false);
+    let rep = await runFill(false);
+    // Geç oluşan alanlar (ör. hangiev konum bölümü): şehir, bölge ve harita noktası birlikte yeniden doldurulur
+    const yeniden = job.site.retry_missing || [];
+    const eksik = (r) => r.missing.concat(r.nomatch).filter((m) => yeniden.indexOf(m) > -1);
+    for (let i = 0; i < 4 && rep.filled.length && eksik(rep).length; i++) {
+      await new Promise((res) => setTimeout(res, 2500));
+      const alt = Object.fromEntries(Object.entries(job.site.fields).filter(([k]) => yeniden.indexOf(k) > -1));
+      if (!window.EIA.find(document, alt[yeniden[0]] || {})) continue;
+      const r2 = await window.EIA.fill(document, job.listing, Object.assign({}, job.site, { fields: alt, features: { map: {} } }), { lang: job.lang });
+      if (r2.filled.length) log('Sonradan dolduruldu: ' + r2.filled.join(', '), 'ok');
+      const dis = (l) => l.filter((m) => yeniden.indexOf(m) < 0);
+      rep = Object.assign({}, rep, { filled: dis(rep.filled).concat(r2.filled), missing: dis(rep.missing).concat(r2.missing), nomatch: dis(rep.nomatch).concat(r2.nomatch) });
+    }
+    if (eksik(rep).length) {
+      log('Konum (şehir/bölge) tam doldurulamadı: lütfen şehri ve bölgeyi siz seçin, sonra devam edin.', 'warn');
+      if (rep.nomatch.indexOf('konum') < 0) rep.nomatch = rep.nomatch.concat(['konum']);
+    }
     // Fotoğraf adımı: Dropzone gibi yükleyiciler gizli bir dosya alanı kullanır; sayfada başka form alanı yoksa doğrudan ekle
     const ph = window.EIA.find(document, job.site.fields.photos);
     const dz = document.querySelector('.dropzone, .dz-clickable, .dz-hidden-input');
