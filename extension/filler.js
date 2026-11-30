@@ -165,6 +165,12 @@
       subtype: data.subtype, city: data.city, district: data.district, rooms: data.rooms, baths: data.baths, area_m2: data.area_m2,
       deed_type: data.deed_type, floor: data.floor, total_floors: data.total_floors, year_built: data.year_built,
       rent_term: data.rent_term ? String(data.rent_term) : null,
+      min_term: data.mode === 'rent' && (data.rent_term === 6 || data.rent_term === 12) ? String(data.rent_term) : null,
+      min_stay: data.mode === 'daily' && data.min_nights ? String(data.min_nights) : null,
+      in_site: (data.features || []).indexOf('site_icinde') > -1 ? '1' : null,
+      kat_karsiligi: data.ptype === 'arsa' ? ((data.features || []).indexOf('kat_karsiligi') > -1 ? '1' : '0') : null,
+      zoning_ratio: data.ptype === 'arsa' && data.zoning_ratio ? String(data.zoning_ratio).replace('.', ',').replace(/,0$/, '') : null,
+      floor_permit: data.ptype === 'arsa' && data.floor_permit ? String(data.floor_permit) : null,
       fee_amount: data.fee_type === 'amount' && data.fee_amount ? Math.round(data.fee_amount) : null,
       fee_currency: data.fee_type === 'amount' && data.fee_amount ? data.currency : null,
       furnished: data.furnished === null || data.furnished === undefined ? null : (data.furnished ? '1' : '0'),
@@ -183,7 +189,10 @@
     order.forEach(function (k) {
       chain = chain.then(function () {
         var spec = site.fields[k];
-        if (values[k] === null || values[k] === undefined || values[k] === '') return;
+        if (values[k] === null || values[k] === undefined || values[k] === '') {
+          if (spec.ask && data.mode === 'rent' && find(doc, spec)) rep.ask = (rep.ask || []).concat(spec.ask);
+          return;
+        }
         var go = function () {
           if (spec.radio) { var rr = clickRadio(doc, spec, values[k]); if (rr === 'ok') rep.filled.push(k); else if (rr === 'missing') rep.missing.push(k); else rep.nomatch.push(k); return; }
           var el = find(doc, spec);

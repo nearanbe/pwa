@@ -44,7 +44,9 @@ function ec_ext_default_config(): array
                 'fields' => [
                     'mode' => ['radio' => ['sale' => '#optionSale', 'rent' => '#optionRent', 'daily' => '#optionDailyRent']],
                     'ptype' => ['selectors' => ['#propertyMainType'], 'map' => ['konut' => ['Konut'], 'arsa' => ['Arsa'], 'ticari' => ['Ticari Emlak', 'Ticari']]],
-                    'subtype' => ['selectors' => ['#ptype'], 'after' => 'ptype', 'wait' => 600, 'map' => ['daire' => ['Daire'], 'villa' => ['Villa'], 'penthouse' => ['Penthouse'], 'mustakil' => ['Müstakil Ev'], 'ikiz' => ['İkiz Villa'], 'bungalow' => ['Bungalow'], 'studyo' => ['Daire'], 'konut-imarli' => ['Konut İmarlı', 'Arsa'], 'ticari-imarli' => ['Ticari İmarlı', 'Ticari'], 'tarla' => ['Tarla'], 'dukkan' => ['Dükkan'], 'ofis' => ['Ofis'], 'isyeri' => ['İşyeri', 'İş Yeri'], 'otel' => ['Otel']]],
+                    'subtype' => ['selectors' => ['#ptype'], 'after' => 'ptype', 'wait' => 600, 'map' => ['daire' => ['Daire'], 'villa' => ['Villa'], 'penthouse' => ['Penthouse'], 'mustakil' => ['Müstakil Ev'], 'ikiz' => ['İkiz Villa'], 'bungalow' => ['Bungalow'], 'studyo' => ['Daire'], 'konut-imarli' => ['Konut İmarlı Arsa'], 'ticari-imarli' => ['Ticari İmarlı Arsa'], 'tarla' => ['Tarla'], 'dukkan' => ['Dükkan'], 'ofis' => ['Ofis'], 'isyeri' => ['İş Yeri'], 'otel' => ['Hotel'], 'depo' => ['Depo'], 'devren' => ['Devren Satılık İşyeri']]],
+                    // "Bu konut site veya proje içerisinde mi?" (konut ve ticari; arsada yok)
+                    'in_site' => ['radio' => ['1' => '#isInSiteProjectYes']],
                     'price' => ['selectors' => ['#propertyPrice']],
                     'currency' => ['selectors' => ['#currency'], 'map' => ['GBP' => ['GBP'], 'EUR' => ['EUR'], 'USD' => ['USD'], 'TRY' => ['TRY']]],
                     'deed_type' => ['selectors' => ['#title-type'], 'map' => ['turk-kocani' => ['Türk Koçanlı'], 'esdeger' => ['Eşdeğer Koçanlı'], 'tahsis' => ['Tahsis']]],
@@ -60,7 +62,15 @@ function ec_ext_default_config(): array
                     'furnished' => ['selectors' => ['#pfurnish'], 'map' => ['1' => ['Eşyalı'], '0' => ['Eşyasız']]],
                     'fee_amount' => ['selectors' => ['#siteFee']],
                     'fee_currency' => ['selectors' => ['#siteFeeCurrency'], 'map' => ['GBP' => ['GBP'], 'EUR' => ['EUR'], 'USD' => ['USD'], 'TRY' => ['TRY']]],
+                    // Kiralık: minimum süre önce seçilmeli (site, ödeme aralığını minimum süreye göre açar). Aylıkta minimum süre bizde yok → kullanıcı seçer
+                    'min_term' => ['selectors' => ['#pricefreq'], 'map' => ['6' => ['6 Ay'], '12' => ['1 Yıl']], 'ask' => 'Minimum kiralama süresini seçin'],
+                    // Günlük: minimum süre = minimum konaklama; günlükte ödeme aralığı listesi boştur
+                    'min_stay' => ['selectors' => ['#pricefreq'], 'map' => ['1' => ['Günlük'], '3' => ['3 Günlük'], '5' => ['5 Günlük'], '7' => ['Haftalık']]],
                     'rent_term' => ['selectors' => ['#payinterval'], 'map' => ['1' => ['Aylık Ödemeli'], '6' => ['6 Aylık Peşin'], '12' => ['12 Aylık Peşin']]],
+                    // Arsa: kat karşılığı, imar oranı, kat izni (fiyat durumu varsayılan "Toplam Fiyat" kalır)
+                    'kat_karsiligi' => ['selectors' => ['#flat_for_land'], 'map' => ['1' => ['Evet'], '0' => ['Hayır']]],
+                    'zoning_ratio' => ['selectors' => ['#development_rate']],
+                    'floor_permit' => ['selectors' => ['#floor_permission']],
                     'title' => ['selectors' => ['#propertyName_TR']],
                     'description' => ['selectors' => ['#desc-tr']],
                     'title_en' => ['selectors' => ['#propertyName_EN']],
@@ -79,6 +89,7 @@ function ec_ext_default_config(): array
                     'ozel_havuz' => '#private_pool', 'ortak_havuz' => '#public_pool', 'bahce' => '#garden', 'teras' => '#terrace',
                     'balkon' => '#balcony', 'asansor' => '#lift', 'otopark' => '#park', 'kapali_otopark' => '#closed_park',
                     'somine' => '#fireplace', 'jenerator' => '#generator', 'gunes_paneli' => '#solar_electric',
+                    'yol' => '#road', 'elektrik_altyapi' => '#electrical_infrastructure', 'su_altyapi' => '#water_infrastructure', 'su_kuyusu' => '#su_kuyusu',
                 ]],
                 'sms' => ['selectors' => ['input[name*="sms"]', 'input[name*="code"]', 'input[autocomplete="one-time-code"]']],
                 'success' => ['url_contains' => ['/ilan/', 'basarili', 'success'], 'id_regex' => '(\\d{5,})'],

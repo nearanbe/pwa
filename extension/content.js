@@ -36,6 +36,7 @@
     if (r.filled.length) log('Dolduruldu: ' + r.filled.join(', '), 'ok');
     if (r.features) log(r.features + ' özellik işaretlendi', 'ok');
     if (r.nomatch.length) log('Seçenek bulunamadı (elle seçin): ' + r.nomatch.join(', '), 'warn');
+    if (r.ask && r.ask.length) log(r.ask.join(' · ') + ' (bu bilgi ilanda yok).', 'warn');
     if (r.missing.length) log('Bu sayfada yok: ' + r.missing.join(', ') + (r.filled.length ? '' : ' — form birkaç adımlıysa sonraki adımda “Formu doldur”a tekrar basın'), 'muted');
     if (!reported && r.filled.length) { reported = true; send('report', { listing_id: job.listing.id, site: job.siteKey, status: 'filled' }); }
     return r;
@@ -201,7 +202,7 @@
       }
     }
     if (rep.filled.length) {
-      if (rep.nomatch.length) log('Bazı seçenekler eşleşmediği için kendiliğinden ilerlenmedi; kontrol edip siz devam edin.', 'warn');
+      if (rep.nomatch.length || (rep.ask && rep.ask.length)) log('Eksik seçim olduğu için kendiliğinden ilerlenmedi; tamamlayıp siz devam edin.', 'warn');
       else autoNext('Form dolduruldu, kontrol edin.');
     }
     else if (!rep.filled.length && !quietNoForm) log('Form bulunamadı. Giriş yapmanız gerekiyorsa giriş yapıp ilan verme sayfasında “Formu doldur”a basın.', 'warn');
