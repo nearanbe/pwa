@@ -124,7 +124,7 @@ function ec_tg_status(array $d): void
     $data = ec_tg_j($d['data']);
     $txt = sprintf("📥 <b>%d fotoğraf</b>, <b>%d metin</b> alındı.\n\nHepsini gönderdiyseniz <b>İlanı hazırla</b>'ya basın. Bir şey eklemek isterseniz göndermeye devam edin.", count($photos), count($texts));
     if (!$texts) {
-        $txt .= "\n\n✍️ İlanın metnini de yazın: tür, şehir/bölge, fiyat, m², oda, tapu türü, özellikler.";
+        $txt .= "\n\n✍️ İlanın metnini de yazın. Gerekli: ilan türü, emlak tipi, şehir, fiyat; satılıkta tapu türü, kiralıkta ödeme dönemi, günlükte minimum konaklama. Daha fazlası (m², oda, aidat, özellikler…) için /bilgi";
     }
     $kb = ['inline_keyboard' => [[['text' => '🪄 İlanı hazırla', 'callback_data' => 'prep:' . $d['id']], ['text' => '🗑 Vazgeç', 'callback_data' => 'cancel:' . $d['id']]]]];
     if (!empty($data['status_msg'])) {
@@ -264,11 +264,15 @@ function ec_tg_handle_update(array $u): void
         case '/help':
             ec_tg_send($chat, ec_tg_help($agent));
             return;
+        case '/bilgi':
+        case '/rehber':
+            ec_tg_send($chat, ec_tg_ilan_rehberi());
+            return;
         case '/yeni':
         case '/iptal':
         case '/cancel':
             ec_tg_cancel_open($chat);
-            ec_tg_send($chat, $text === '/yeni' ? '🆕 Yeni ilan için fotoğrafları ve metni gönderin.' : '🗑 Açık taslak silindi.');
+            ec_tg_send($chat, $text === '/yeni' ? "🆕 Yeni ilan için fotoğrafları ve metni gönderin.\n\n" . ec_tg_ilan_rehberi() : '🗑 Açık taslak silindi.');
             return;
         case '/ilanlarim':
         case '/duzenle':
@@ -350,8 +354,35 @@ function ec_tg_help(array $agent): string
         . "🪄 Sonra <b>İlanı hazırla</b>'ya basın: yapay zekâ bilgileri çıkarır, Türkçe, İngilizce, Rusça, Almanca ve Arapçaya çevirir.\n"
         . "✅ Önizlemeyi kontrol edip <b>Yayınla</b> ya da <b>Düzelt</b> deyin.\n\n"
         . "✏️ Yayındaki bir ilanı değiştirmek, bilgi eklemek, fotoğraf eklemek/silmek ya da ilanı kaldırmak için /ilanlarim yazıp ilanın düğmesine basın (ya da <i>/duzenle 123</i>).\n\n"
-        . "Komutlar:\n/yeni – yeni ilana başla\n/iptal – açık taslağı ya da düzenlemeyi kapat\n/ilanlarim – son ilanlarım ve düzenleme\n/duzenle 123 – 123 numaralı ilanı düzenle\n/yardim – bu mesaj"
+        . "Komutlar:\n/yeni – yeni ilana başla\n/iptal – açık taslağı ya da düzenlemeyi kapat\n/ilanlarim – son ilanlarım ve düzenleme\n/duzenle 123 – 123 numaralı ilanı düzenle\n/bilgi – ilan için gerekli ve önerilen bilgiler\n/yardim – bu mesaj"
         . (!empty($agent['telegram_chat_id']) && ec_tg_is_admin((string) $agent['telegram_chat_id']) ? "\n\n🛠 Yönetici: /yonetim yazın (tüm ilanlar ve üyeler)." : '');
+}
+
+/** İlan verirken gerekli (zorunlu) ve önerilen bilgiler: bağlanınca, /yeni ve /bilgi ile gönderilir */
+function ec_tg_ilan_rehberi(): string
+{
+    return "📋 <b>İlan için gerekli bilgiler</b>\n"
+        . "Bunlar olmadan ilan yayınlanamaz:\n"
+        . "• İlan türü: satılık / kiralık / günlük kiralık\n"
+        . "• Emlak tipi: konut / arsa / ticari\n"
+        . "• Şehir (Girne, Lefkoşa, Gazimağusa, İskele, Güzelyurt, Lefke)\n"
+        . "• Fiyat ve para birimi (sterlin, euro, dolar, TL)\n"
+        . "• Satılıkta: tapu türü (Türk koçanı, eşdeğer, tahsis…)\n"
+        . "• Kiralıkta: kira ödeme dönemi (aylık / 6 aylık peşin / yıllık peşin)\n"
+        . "• Günlük kiralıkta: minimum konaklama (1, 3, 5 gece ya da 1 hafta)\n\n"
+        . "💡 <b>Bunları da eklerseniz müşterinize daha net bilgi verirsiniz</b> (ilan aramalarda da daha çok çıkar):\n"
+        . "• Konut tipi (daire, villa, ikiz villa, penthouse…) ve bölge / köy\n"
+        . "• m², oda sayısı (ör. 2+1), banyo sayısı\n"
+        . "• Kat ve binanın kat sayısı, yapım yılı\n"
+        . "• Eşyalı / eşyasız\n"
+        . "• Aidat (yok / kiraya dahil / aylık tutar)\n"
+        . "• Özellikler: havuz, deniz/dağ manzarası, otopark, klima, asansör, bahçe, site içinde…\n"
+        . "• Satılıkta: KDV, trafo, ödeme planı / taksit\n"
+        . "• Kiralıkta: depozito, komisyon\n"
+        . "• Arsada: imar oranı, kat izni, kat karşılığı, yol / elektrik / su\n"
+        . "• En az 5–6 net fotoğraf (ilk fotoğraf kapak olur)\n\n"
+        . "✍️ Örnek: <i>Girne Alsancak'ta satılık 2+1 daire, 85 m², 2. kat, site içinde ortak havuz, eşyalı, Türk koçanı, aidat aylık 40 sterlin, fiyat 145.000 sterlin.</i>\n\n"
+        . "Bu listeyi tekrar görmek için: /bilgi";
 }
 
 function ec_tg_link(string $chat, string $code, array $from): void
@@ -374,6 +405,7 @@ function ec_tg_link(string $chat, string $code, array $from): void
         'updated_at' => ec_now(),
     ], ['id' => $a['id']]);
     ec_tg_send($chat, "✅ Hesabınız bağlandı: <b>" . ec_tg_esc($a['name']) . "</b>\n\n" . ec_tg_help(ec_agent((int) $a['id'])));
+    ec_tg_send($chat, ec_tg_ilan_rehberi());
 }
 
 function ec_tg_cancel_open(string $chat): void
