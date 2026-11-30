@@ -63,7 +63,7 @@ function ec_ext_default_config(): array
                     'fee_amount' => ['selectors' => ['#siteFee']],
                     'fee_currency' => ['selectors' => ['#siteFeeCurrency'], 'map' => ['GBP' => ['GBP'], 'EUR' => ['EUR'], 'USD' => ['USD'], 'TRY' => ['TRY']]],
                     // Kiralık: minimum süre önce seçilmeli (site, ödeme aralığını minimum süreye göre açar). Aylıkta minimum süre bizde yok → kullanıcı seçer
-                    'min_term' => ['selectors' => ['#pricefreq'], 'map' => ['6' => ['6 Ay'], '12' => ['1 Yıl']], 'ask' => 'Minimum kiralama süresini seçin'],
+                    'min_term' => ['selectors' => ['#pricefreq'], 'map' => ['6' => ['6 Ay'], '12' => ['1 Yıl']], 'ask' => 'Minimum kiralama süresini seçin', 'ask_modes' => ['rent']],
                     // Günlük: minimum süre = minimum konaklama; günlükte ödeme aralığı listesi boştur
                     'min_stay' => ['selectors' => ['#pricefreq'], 'map' => ['1' => ['Günlük'], '3' => ['3 Günlük'], '5' => ['5 Günlük'], '7' => ['Haftalık']]],
                     'rent_term' => ['selectors' => ['#payinterval'], 'map' => ['1' => ['Aylık Ödemeli'], '6' => ['6 Aylık Peşin'], '12' => ['12 Aylık Peşin']]],
@@ -97,26 +97,75 @@ function ec_ext_default_config(): array
             'hangiev' => [
                 'name' => 'hangiev.com',
                 'match' => ['https://www.hangiev.com/*', 'https://hangiev.com/*'],
-                'new_url' => 'https://www.hangiev.com/ilan-ekle',
-                'fields' => [
-                    'title' => ['selectors' => ['input[name="title"]', 'input[name="baslik"]'], 'labels' => ['İlan Başlığı', 'Başlık']],
-                    'description' => ['selectors' => ['textarea[name="description"]', 'textarea[name="aciklama"]'], 'labels' => ['Açıklama', 'İlan Açıklaması']],
-                    'price' => ['selectors' => ['input[name="price"]', 'input[name="fiyat"]'], 'labels' => ['Fiyat']],
-                    'currency' => ['selectors' => ['select[name="currency"]', 'select[name="doviz"]'], 'labels' => ['Para Birimi', 'Döviz'], 'map' => ['GBP' => ['GBP', 'STG', '£', 'Sterlin'], 'EUR' => ['EUR', '€', 'Euro'], 'USD' => ['USD', '$', 'Dolar'], 'TRY' => ['TRY', 'TL', '₺']]],
-                    'mode' => ['selectors' => ['select[name="status"]', 'select[name="durum"]'], 'labels' => ['İlan Durumu', 'Satılık / Kiralık'], 'map' => ['sale' => ['Satılık'], 'rent' => ['Kiralık'], 'daily' => ['Günlük Kiralık', 'Günlük']]],
-                    'subtype' => ['selectors' => ['select[name="type"]', 'select[name="tip"]'], 'labels' => ['Emlak Tipi', 'Kategori'], 'map' => ['daire' => ['Daire'], 'villa' => ['Villa'], 'penthouse' => ['Penthouse'], 'mustakil' => ['Müstakil Ev', 'Müstakil'], 'ikiz' => ['İkiz Villa'], 'bungalow' => ['Bungalow'], 'studyo' => ['Stüdyo'], 'konut-imarli' => ['Arsa'], 'ticari-imarli' => ['Ticari Arsa'], 'tarla' => ['Tarla'], 'dukkan' => ['Dükkan'], 'ofis' => ['Ofis'], 'isyeri' => ['İşyeri'], 'otel' => ['Otel']]],
-                    'city' => ['selectors' => ['select[name="city"]', 'select[name="il"]'], 'labels' => ['Şehir', 'İl'], 'map' => ['lefkosa' => ['Lefkoşa'], 'girne' => ['Girne'], 'gazimagusa' => ['Gazimağusa', 'Mağusa'], 'iskele' => ['İskele'], 'guzelyurt' => ['Güzelyurt'], 'lefke' => ['Lefke']]],
-                    'district' => ['selectors' => ['select[name="district"]', 'select[name="bolge"]'], 'labels' => ['Bölge', 'Köy / Semt'], 'after' => 'city', 'wait' => 1500],
-                    'rooms' => ['selectors' => ['select[name="rooms"]', 'select[name="oda"]'], 'labels' => ['Oda Sayısı']],
-                    'baths' => ['selectors' => ['select[name="bathrooms"]', 'select[name="banyo"]'], 'labels' => ['Banyo Sayısı']],
-                    'area_m2' => ['selectors' => ['input[name="m2"]', 'input[name="area"]'], 'labels' => ['m²', 'Metrekare']],
-                    'deed_type' => ['selectors' => ['select[name="tapu"]', 'select[name="deed"]'], 'labels' => ['Tapu Durumu', 'Koçan'], 'map' => ['turk-kocani' => ['Türk Koçanı', 'Türk Malı'], 'esdeger' => ['Eşdeğer'], 'tahsis' => ['Tahsis'], 'vakif' => ['Vakıf'], 'proje' => ['Proje'], 'diger' => ['Diğer']]],
-                    'furnished' => ['selectors' => ['select[name="esya"]'], 'labels' => ['Eşya Durumu'], 'map' => ['1' => ['Eşyalı'], '0' => ['Eşyasız']]],
-                    'photos' => ['selectors' => ['input[type="file"][multiple]', 'input[type="file"]']],
+                'new_url' => 'https://www.hangiev.com/kullanici/ilan-ver',
+                // Tek sayfa: önce ilan tipi kartı (Satılık/Kiralık/Günlük). Satılıkta ardından ÜCRETLİ paket seçilir;
+                // paketi eklenti asla seçmez, kullanıcı seçince form görünür ve doldurma başlar.
+                'start' => [
+                    'cards' => '.listing-type-personal.view-options',
+                    'form' => 'form.add-listing-validate',
+                    'click' => [
+                        'sale' => '.view-options [data-val="1"] button, .view-options button[data-val="1"]',
+                        'rent' => '.view-options [data-val="2"] button, .view-options button[data-val="2"]',
+                        'daily' => '.view-options [data-val="5"] button, .view-options button[data-val="5"]',
+                    ],
+                    'hint' => ['sale' => 'Şimdi ilan paketini (Standart / Premium / Premium Plus) siz seçin. Paket ücretli olduğu için eklenti seçmez; seçtiğinizde form kendiliğinden doldurulacak.'],
+                    'unsupported' => [
+                        'rent/arsa' => 'hangiev’de kiralık arsa ilanı yok; bu ilan hangiev’e aktarılamaz.',
+                        'daily/arsa' => 'hangiev’de günlük kiralık arsa yok; bu ilan hangiev’e aktarılamaz.',
+                        'daily/ticari' => 'hangiev’de günlük kiralık ticari ilan yok; bu ilan hangiev’e aktarılamaz.',
+                    ],
                 ],
-                'features' => ['labels_from' => 'tr'],
-                'sms' => ['selectors' => ['input[name*="sms"]', 'input[name*="kod"]', 'input[autocomplete="one-time-code"]']],
-                'success' => ['url_contains' => ['/ilan/', 'tesekkur', 'basarili'], 'id_regex' => '(\\d{4,})'],
+                'fields' => [
+                    'ptype' => ['radio' => ['konut' => '#evler', 'arsa' => '#arsalar', 'ticari' => '#ticari'], 'settle' => 1000],
+                    // Alt tip düğmeleri kategori seçilince sitenin betiğiyle eklenir (arsada alt tip yok)
+                    'subtype' => ['after' => 'ptype', 'wait' => 900, 'radio' => [
+                        'daire' => '#daire', 'studyo' => '#daire', 'villa' => '#villa', 'mustakil' => '#mustakil-ev', 'penthouse' => '#penthouse',
+                        'ikiz' => '#ikiz-ev', 'bungalow' => '#bungalov',
+                        'dukkan' => '#dukkan', 'isyeri' => '#is-yeri', 'devren' => '#is-yeri', 'otel' => '#otel', 'ofis' => '#ofis', 'depo' => '#depo',
+                    ]],
+                    'price' => ['selectors' => ['#item-price']],
+                    'currency' => ['selectors' => ['#item-curr'], 'map' => ['GBP' => ['GBP', 'STG', 'Sterlin'], 'EUR' => ['EUR', 'Euro'], 'USD' => ['USD', 'Dolar'], 'TRY' => ['TRY', 'TL']]],
+                    // Kapalı alan; arsada yalnız arsa büyüklüğü görünür (görünen kutu seçilir)
+                    'area_m2' => ['selectors' => ['#sqm-indoor', '#sqm-area']],
+                    'bedrooms' => ['selectors' => ['#item-rooms'], 'map' => ['0' => ['1']]],
+                    'living' => ['selectors' => ['#item-living-room']],
+                    'baths' => ['selectors' => ['#item-bathroom']],
+                    'floor' => ['selectors' => ['#item-floor-loc']],
+                    'age' => ['selectors' => ['#item-age']],
+                    'deed_type' => ['radio' => ['turk-kocani' => '#stub-turk', 'esdeger' => '#stub-equiv', 'tahsis' => '#stub-alloc']],
+                    'furnished' => ['radio' => ['1' => '#esya-var', '0' => '#esya-yok']],
+                    // Kiralık: minimum kira süresi (varsayılan 1 Ay) ve ödeme aralığı
+                    'min_term' => ['selectors' => ['#item-rent-time']],
+                    'rent_term' => ['selectors' => ['#item-rent-paymentinterval']],
+                    // Günlük: temizlik ücreti ve misafir sayısı zorunlu ama AdaCasa ilanında yok → kullanıcıya sorulur
+                    'cleaning_fee' => ['selectors' => ['#item-cleaning'], 'ask' => 'Temizlik ücretini yazın', 'ask_modes' => ['daily']],
+                    'guests' => ['selectors' => ['#item-person'], 'ask' => 'Misafir sayısını seçin', 'ask_modes' => ['daily']],
+                    // Arsa: imar oranı değeri yüzde sayısıdır (%40 → 40); "kat karşılığı" kutusu fiyatı gizlediği için işaretlenmez
+                    'zoning_ratio' => ['selectors' => ['#reconst-rate'], 'map' => ['0' => ['İmara kapalı']]],
+                    'floor_permit' => ['selectors' => ['#floor-permit']],
+                    'city' => ['selectors' => ['#item-city'], 'map' => ['lefkosa' => ['Lefkoşa'], 'girne' => ['Girne'], 'gazimagusa' => ['Mağusa'], 'iskele' => ['İskele'], 'guzelyurt' => ['Güzelyurt'], 'lefke' => ['Lefke']]],
+                    'district' => ['selectors' => ['#item-area'], 'after' => 'city', 'wait' => 1200],
+                    // Harita noktası (gizli alan "enlem,boylam"); şehir seçimi haritayı merkeze aldığı için en sonda
+                    'latlon' => ['selectors' => ['input[name="latlon"]'], 'after' => 'city', 'wait' => 300],
+                    'title' => ['selectors' => ['#titleTR']],
+                    'description' => ['selectors' => ['#contentTR']],
+                    'title_en' => ['selectors' => ['#titleEN']],
+                    'description_en' => ['selectors' => ['#contentEN']],
+                    'title_ru' => ['selectors' => ['#titleRU']],
+                    'description_ru' => ['selectors' => ['#contentRU']],
+                    'title_de' => ['selectors' => ['#titleDE']],
+                    'description_de' => ['selectors' => ['#contentDE']],
+                    // Fotoğraflar kayıttan sonraki sayfada. Açıklama editörünün (Summernote) resim kutusu hariç tutulur.
+                    'photos' => ['selectors' => ['input.dz-hidden-input', 'input[type="file"][multiple]:not(.note-image-input)', 'input[type="file"]:not(.note-image-input)']],
+                ],
+                'features' => ['map' => [
+                    'ozel_havuz' => '#feature-privatepool', 'ortak_havuz' => '#feature-sharedpool', 'somine' => '#feature-fireplace',
+                    'asansor' => '#feature-elevator', 'bahce' => '#feature-garden',
+                ]],
+                // "Tek yetkili" kutusunun açtığı pencerenin düğmeleri formu gönderir: asla basılmaz
+                'next' => ['texts' => ['Kaydet ve Fotoğraf Yükle'], 'never' => ['Okudum', 'Kabul Etmiyorum', 'Öde', 'Satın Al', 'Yayınla'], 'wait' => 8],
+                'sms' => ['selectors' => ['input[name*="sms"]', 'input[autocomplete="one-time-code"]']],
+                'success' => ['url_contains' => ['tesekkur', 'basarili'], 'id_regex' => '(\\d{4,})'],
             ],
         ],
     ];

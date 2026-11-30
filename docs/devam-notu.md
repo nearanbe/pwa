@@ -103,7 +103,7 @@ mkdir -p /tmp/wpdev && cd /tmp/wpdev && composer require -q johnpbloch/wordpress
   - Eski `emlak-core` etkinse kendini yüklemez, kullanıcıyı uyarır.
 - **Tema `adacasa-theme`:** sadece görünüm. Metin çevirileri `inc/i18n*.php` (`ae_t`).
 - **Adresler:** `ec_sections()` (data.php), kurallar routing.php'de. Tema şablon eşlemesi `functions.php` → `template_include`.
-- **Chrome eklentisi:** `extension/`. Seçiciler sunucudan JSON olarak gelir; 101evler/hangiev seçicileri hâlâ tahmini.
+- **Chrome eklentisi:** `extension/`. Seçiciler sunucudan JSON olarak gelir; Seçiciler gerçek form dökümlerinden (tests/101evler, tests/hangiev). hangiev (eklenti 0.8.0, çekirdek 1.16.2): tek sayfa /kullanici/ilan-ver; `start` adımı ilan tipi kartını seçer, satılıkta ÜCRETLİ paketi kullanıcı seçer (eklenti seçmez, form görünene kadar 20 dk bekler); kiralık arsa, günlük arsa/ticari desteklenmez; günlükte temizlik ücreti ve misafir sayısı kullanıcıya sorulur; açıklama Summernote; #soleagent ve 'kat karşılığı' kutusuna dokunulmaz; fotoğraflar kayıttan sonraki sayfada (yapısı bilinmiyor, genel seçiciler, Summernote resim kutusu hariç). Dolduruculuk: kategori (`settle`) önce, `after` alanları en son (ayar anahtar sırası korunmuyor); gizli bölümdeki seçim düğmeleri işaretlenmez; `ask_modes`. Test: tests/hangiev/gen.py + run.js (sahte sayfa, 7 durum).
 
 ### Özellik haritası
 | Özellik | Dosyalar |
@@ -141,7 +141,7 @@ mkdir -p /tmp/wpdev && cd /tmp/wpdev && composer require -q johnpbloch/wordpress
 9. Canlıya geçerken demo verisi silinecek. **Emlak → Canlıya çıkış** sayfası eksikleri listeler.
 
 ### Kod tarafında açık kalanlar ve öneriler
-- **101evler/hangiev seçicileri:** giriş yapılmış "ilan ver" sayfalarının kaynak kodu gelince kesinleştirilecek.
+- **hangiev:** gerçek sitede deneme bekleniyor (fotoğraf sayfası ve başarı adresi henüz bilinmiyor).
 - Ofis için ekip büyüklüğü sınırı yok; istenirse pakete "en fazla N danışman" eklenir.
 - Yasal sayfalar WP sitemap'inde yok; özel sitemap sağlayıcısı eklenebilir.
 - Chrome Web Store yayını; ileride Next.js + Supabase geçişi (docs/veri-modeli.md).

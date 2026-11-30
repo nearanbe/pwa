@@ -174,6 +174,27 @@
     if (!job.started) send('markStarted');
     log('Sayfa yüklendi, form aranıyor…');
     await new Promise((res) => setTimeout(res, 1200)); // sitenin kendi betikleri formu kursun
+    // Tek sayfalı siteler (hangiev): önce ilan tipi kartı seçilir; form görünene kadar beklenir.
+    // Ücretli paket gibi adımları eklenti seçmez, kullanıcının seçmesini bekler.
+    const st = job.site.start;
+    if (st && st.form && document.querySelector(st.cards)) {
+      const formAcik = () => { const f = document.querySelector(st.form); return !!(f && window.EIA.visible(f)); };
+      if (!formAcik()) {
+        const yok = (st.unsupported || {})[job.listing.mode + '/' + job.listing.ptype];
+        if (yok) { log(yok, 'warn'); watch(); return; }
+        const b = st.click && st.click[job.listing.mode] && document.querySelector(st.click[job.listing.mode]);
+        if (b && window.EIA.visible(b)) { log('İlan tipi seçiliyor…'); b.click(); }
+        await new Promise((res) => setTimeout(res, 1500));
+        if (!formAcik()) {
+          log((st.hint && st.hint[job.listing.mode]) || 'Sayfadaki seçimi siz yapın; form açılınca kendiliğinden doldurulacak.', 'warn');
+          const son = Date.now() + 20 * 60 * 1000;
+          while (!formAcik() && Date.now() < son) await new Promise((res) => setTimeout(res, 1000));
+          if (!formAcik()) { log('Form açılmadı. Hazır olduğunuzda “Formu doldur”a basın.', 'muted'); watch(); return; }
+          log('Form açıldı, dolduruluyor…');
+        }
+        await new Promise((res) => setTimeout(res, 800));
+      }
+    }
     // Kategori seçimi adımı: ilanın türüne uyan bağlantıya geç (form alanı yoksa)
     // Yalnızca kategori sayfasında ve bu sekmede bir kez: form, fotoğraf alanı ya da "adimN" adresi varsa asla geçiş yapma
     const sl = job.site.step_links || {};

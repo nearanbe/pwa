@@ -50,7 +50,11 @@
     if (!el || el.tagName !== 'TEXTAREA') return null;
     var box = el.parentElement;
     var fr = box && box.querySelector('iframe.wysihtml5-sandbox, iframe[class*="wysihtml"]');
-    return fr || null;
+    if (fr) return fr;
+    // Summernote: textarea gizli, hemen ardından .note-editor > .note-editable
+    var sib = el.nextElementSibling;
+    if (sib && sib.classList && sib.classList.contains('note-editor')) return sib.querySelector('.note-editable');
+    return null;
   }
   function escHtml(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function textToHtml(t) {
@@ -67,7 +71,7 @@
       var html = textToHtml(v);
       setter.call(el, html);
       try {
-        var b = fr.contentDocument && fr.contentDocument.body;
+        var b = fr.tagName === 'IFRAME' ? fr.contentDocument && fr.contentDocument.body : fr;
         if (b) { b.innerHTML = html; b.dispatchEvent(new Event('input', { bubbles: true })); b.dispatchEvent(new Event('keyup', { bubbles: true })); }
       } catch (e) {}
       el.dispatchEvent(new Event('change', { bubbles: true }));
@@ -85,7 +89,7 @@
     var opts = Array.prototype.slice.call(el.options || []);
     var c = candidates.map(norm).filter(Boolean);
     var hit = null;
-    c.some(function (w) { hit = opts.find(function (o) { return norm(o.textContent) === w || norm(o.value) === w; }); return !!hit; });
+    c.some(function (w) { hit = opts.find(function (o) { return norm(o.textContent) === w || (norm(o.value) === w && (o.value.charAt(0) !== '-' || w.charAt(0) === '-')); }); return !!hit; });
     if (!hit) c.some(function (w) { hit = opts.find(function (o) { var t = norm(o.textContent); return t && (t.indexOf(w) === 0 || (w.length > 2 && t.indexOf(w) > -1)); }); return !!hit; });
     if (!hit) return false;
     setValue(el, hit.value);
@@ -94,8 +98,12 @@
 
   function clickRadio(doc, spec, value) {
     var sel = spec.radio[value];
-    var el = sel && doc.querySelector(sel);
+    if (!sel) return 'none';
+    var el = doc.querySelector(sel);
     if (!el) return 'missing';
+    if (el.disabled) return 'nomatch';
+    var lb = el.id && doc.querySelector('label[for="' + CSS.escape(el.id) + '"]');
+    if (!visible(el) && !visible(lb) && !visible(el.closest('label'))) return 'none';
     if (!el.checked) el.click();
     return 'ok';
   }
@@ -104,11 +112,18 @@
   function ageCands(year) {
     if (!year) return null;
     var a = new Date().getFullYear() - Number(year);
-    if (a < 0) return ['Proje Aşamasında', 'Proje', 'Yapım aşamasında'];
+    if (a < 0) return ['Proje Aşamasında', 'İnşaat Halinde', 'Proje', 'Yapım aşamasında'];
     if (a <= 5) return [String(a)];
     var r = [[6, 10], [11, 15], [16, 20], [21, 25]];
     for (var i = 0; i < r.length; i++) if (a >= r[i][0] && a <= r[i][1]) return [r[i][0] + ' - ' + r[i][1], String(r[i][0])];
     return ['26+', String(a)];
+  }
+
+  /** "3+1" → salon sayısı "1"; "1+0" (stüdyo) → "0"; 4'ten fazla → "99" */
+  function livingRooms(rooms) {
+    var m = /^\s*\d+\s*\+\s*(\d+)/.exec(rooms || '');
+    if (!m) return null;
+    return Number(m[1]) > 4 ? '99' : m[1];
   }
 
   function fillOne(el, value, spec) {
@@ -175,7 +190,10 @@
       fee_currency: data.fee_type === 'amount' && data.fee_amount ? data.currency : null,
       furnished: data.furnished === null || data.furnished === undefined ? null : (data.furnished ? '1' : '0'),
       ptype: data.ptype, ref: data.id ? 'AdaCasa #' + data.id : null, age: ageCands(data.year_built),
-      bedrooms: data.rooms ? (/^1\+0/.test(data.rooms) ? '0' : String(parseInt(data.rooms, 10))) : null
+      bedrooms: data.rooms ? (/^1\+0/.test(data.rooms) ? '0' : String(parseInt(data.rooms, 10))) : null,
+      living: livingRooms(data.rooms),
+      latlon: data.lat && data.lng ? data.lat + ',' + data.lng : null,
+      cleaning_fee: null, guests: null
     };
     ['en', 'ru', 'de', 'ar'].forEach(function (l) {
       var x = data.i18n && data.i18n[l];
@@ -184,24 +202,27 @@
     var rep = { filled: [], missing: [], nomatch: [] };
     var order = Object.keys(site.fields).filter(function (k) { return k !== 'photos'; });
     // "after" bağımlılığı olan alanlar (ör. bölge şehirden sonra yüklenir) sona
-    order.sort(function (a, b) { return (site.fields[a].after ? 1 : 0) - (site.fields[b].after ? 1 : 0); });
+    var rank = function (k) { var s = site.fields[k]; return s.settle ? 0 : s.after ? 2 : 1; };
+    order.sort(function (a, b) { return rank(a) - rank(b); });
     var chain = Promise.resolve();
     order.forEach(function (k) {
       chain = chain.then(function () {
         var spec = site.fields[k];
         if (values[k] === null || values[k] === undefined || values[k] === '') {
-          if (spec.ask && data.mode === 'rent' && find(doc, spec)) rep.ask = (rep.ask || []).concat(spec.ask);
+          var ae = spec.ask && (!spec.ask_modes || spec.ask_modes.indexOf(data.mode) > -1) && find(doc, spec);
+          if (ae && visible(ae)) rep.ask = (rep.ask || []).concat(spec.ask);
           return;
         }
         var go = function () {
-          if (spec.radio) { var rr = clickRadio(doc, spec, values[k]); if (rr === 'ok') rep.filled.push(k); else if (rr === 'missing') rep.missing.push(k); else rep.nomatch.push(k); return; }
+          if (spec.radio) { var rr = clickRadio(doc, spec, values[k]); if (rr === 'ok') rep.filled.push(k); else if (rr === 'missing') rep.missing.push(k); else if (rr === 'nomatch') rep.nomatch.push(k); return; }
           var el = find(doc, spec);
           if (!el) { rep.missing.push(k); return; }
           if (opt.onlyEmpty && el.value && el.tagName !== 'SELECT') return;
           var r = fillOne(el, values[k], spec);
           if (r === 'ok') { rep.filled.push(k); el.classList.add('eia-filled'); } else if (r === 'nomatch') rep.nomatch.push(k);
         };
-        return spec.after ? wait(spec.wait || 1200).then(go) : go();
+        var p = spec.after ? wait(spec.wait || 1200).then(go) : Promise.resolve(go());
+        return spec.settle ? p.then(function () { return wait(spec.settle); }) : p;
       });
     });
     return chain.then(function () {
