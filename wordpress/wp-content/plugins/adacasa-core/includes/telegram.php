@@ -717,6 +717,7 @@ function ec_tg_correct(int $id, string $text): void
     ec_tg_draft_save($id, ['state' => 'preview', 'listing_id' => $lid, 'data' => $data, 'texts' => $texts]);
     ec_tg_sync_photos(ec_tg_draft_get($id));
     ec_tg_preview($id);
+    ec_tg_fee_ask($id);
 }
 
 /**
@@ -727,9 +728,13 @@ function ec_tg_fee_ask(int $id): void
 {
     $d = ec_tg_draft_get($id);
     $row = $d && $d['listing_id'] ? ec_listing_row((int) $d['listing_id']) : null;
-    if (!$row || !in_array($row['mode'], ['sale', 'rent'], true) || $row['ptype'] === 'arsa' || !empty($row['fee_type'])) {
+    $data = $d ? ec_tg_j($d['data']) : [];
+    // Mevcut ilanı düzenlerken ve daha önce sorulduysa yeniden sorma
+    if (!$row || !empty($data['existing']) || !empty($data['fee_asked']) || !in_array($row['mode'], ['sale', 'rent'], true) || $row['ptype'] === 'arsa' || !empty($row['fee_type'])) {
         return;
     }
+    $data['fee_asked'] = 1;
+    ec_tg_draft_save($id, ['data' => $data]);
     $kb = [[['text' => '🚫 Aidat yok', 'callback_data' => 'fee:' . $id . ':none']]];
     if ($row['mode'] === 'rent') {
         $kb[0][] = ['text' => '🏠 Kiraya dahil', 'callback_data' => 'fee:' . $id . ':included'];

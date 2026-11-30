@@ -60,6 +60,19 @@ ec_tg_fee_ask($did3);
 ec_tg_fee_ask($did4);
 $k('arsada ve günlükte sorulmaz', !$log);
 
+// Düzeltme yoluyla (ör. fiyat sonradan yazıldı) oluşan ilanda da bir kez sorulur
+[$did6, $lid6] = $yap(['mode' => 'sale', 'ptype' => 'konut', 'subtype' => 'villa', 'price' => 215000, 'deed_type' => 'turk-kocani']);
+$log = [];
+ec_tg_fee_ask($did6);
+$ilk = count($log);
+ec_tg_fee_ask($did6);
+$k('aynı taslakta yalnız bir kez sorulur', $ilk === 1 && count($log) === 1);
+$wpdb->update(ec_table('tg_drafts'), ['data' => wp_json_encode(['existing' => 1])], ['id' => $did6]);
+$wpdb->update(ec_table('listings'), ['fee_type' => null], ['id' => $lid6]);
+$log = [];
+ec_tg_fee_ask($did6);
+$k('mevcut ilan düzenlenirken sorulmaz', !$log);
+
 // Aidat seçilmeden yayınlanabilir (zorunlu değil)
 [$did5, $lid5] = $yap(['mode' => 'rent', 'ptype' => 'konut', 'subtype' => 'daire', 'price' => 650, 'rent_term' => 6]);
 $r = ec_listing_update($lid5, ['status' => 'published']);
