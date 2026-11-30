@@ -82,6 +82,8 @@ $details = [
         [ae_t('bedrooms'), $a['rooms']],
         [ae_t('baths'), $a['baths']],
         [ae_t('area'), $a['area_m2'] ? $a['area_m2'] . ' m²' : null],
+        [ae_t('ld_zoning'), !empty($a['zoning_ratio']) ? '%' . rtrim(rtrim(number_format((float) $a['zoning_ratio'], 1, ',', ''), '0'), ',') : null],
+        [ae_t('ld_floors'), !empty($a['floor_permit']) ? ae_t('ld_floors_n', (int) $a['floor_permit']) : null],
         [ae_t('ms_title'), $a['mode'] === 'daily' && !empty($a['min_nights']) ? ec_i18n_pick(ec_min_stay_options()[$a['min_nights']], $lang) : null],
         [ae_t('furnished'), $a['furnished'] !== null && $a['ptype'] === 'konut' ? ae_t($a['furnished'] ? 'furnished_yes' : 'furnished_no') : null],
     ],

@@ -581,6 +581,14 @@ function ec_tg_ai_to_listing(array $ai): array
             $in['commission_amount'] = $ai['commission'] === 'fixed' && !empty($ai['commission_amount']) ? (float) $ai['commission_amount'] : null;
         }
     }
+    if (($ai['ptype'] ?? '') === 'arsa') {
+        if (!empty($ai['zoning_ratio'])) {
+            $in['zoning_ratio'] = (float) $ai['zoning_ratio'];
+        }
+        if (!empty($ai['floor_permit'])) {
+            $in['floor_permit'] = (int) $ai['floor_permit'];
+        }
+    }
     if (($ai['mode'] ?? '') === 'daily' && !empty($ai['min_nights'])) {
         $in['min_nights'] = (int) $ai['min_nights'];
     }
@@ -617,6 +625,9 @@ function ec_tg_preview(int $id): void
     if ($it['mode'] === 'sale') {
         $lines[] = '📜 Tapu: ' . ec_tg_esc($it['deed_name'] ?: '— (belirtilmemiş)');
         $lines[] = '🏢 Aidat: ' . ec_tg_esc($it['fee_type'] ? ($it['fee_type'] === 'amount' && $it['fee_amount'] ? $sym . number_format($it['fee_amount'], 0, ',', '.') . ' / ay' : ec_fee_options()[$it['fee_type']]['tr']) : '— (belirtilmemiş)');
+    }
+    if ($it['ptype'] === 'arsa') {
+        $lines[] = ec_tg_esc('🏗 İmar: ' . ($it['zoning_ratio'] ? '%' . rtrim(rtrim(number_format($it['zoning_ratio'], 1, ',', ''), '0'), ',') : '—') . ' · Kat izni: ' . ($it['floor_permit'] ? $it['floor_permit'] . ' kat' : '—'));
     }
     if ($it['mode'] === 'daily') {
         $lines[] = '🛏 Minimum konaklama: ' . ec_tg_esc($it['min_nights'] ? ec_min_stay_options()[$it['min_nights']]['tr'] : '— (belirtilmemiş, zorunlu)');
@@ -896,6 +907,8 @@ function ec_tg_listing_ai(array $row): array
     $ai['commission'] = (string) ($row['commission'] ?? '');
     $ai['commission_amount'] = (float) ($row['commission_amount'] ?? 0);
     $ai['min_nights'] = (int) ($row['min_nights'] ?? 0);
+    $ai['zoning_ratio'] = (float) ($row['zoning_ratio'] ?? 0);
+    $ai['floor_permit'] = (int) ($row['floor_permit'] ?? 0);
     $ai['fee_type'] = (string) ($row['fee_type'] ?? '');
     $ai['fee_amount'] = (float) ($row['fee_amount'] ?? 0);
     foreach (['furnished', 'vat_paid', 'transformer_paid'] as $k) {

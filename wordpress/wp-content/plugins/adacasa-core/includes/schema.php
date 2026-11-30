@@ -105,6 +105,8 @@ function ec_install_schema(): void
   commission_amount decimal(12,2) DEFAULT NULL,
   fee_type varchar(10) DEFAULT NULL,
   min_nights tinyint(3) unsigned DEFAULT NULL,
+  zoning_ratio decimal(5,1) DEFAULT NULL,
+  floor_permit tinyint(3) unsigned DEFAULT NULL,
   fee_amount decimal(12,2) DEFAULT NULL,
   furnished tinyint(1) DEFAULT NULL,
   features text,
@@ -533,6 +535,8 @@ function ec_install_schema(): void
     // 1.12: kiralık koşulları yalnız kiralıkta; örnek (demo) kiralık ilanlara gerçekçi değerler
     $wpdb->query("UPDATE $listings SET rent_term = NULL, deposit_months = NULL, commission = NULL, commission_amount = NULL WHERE mode <> 'rent' AND (rent_term IS NOT NULL OR deposit_months IS NOT NULL OR commission IS NOT NULL)");
     $wpdb->query("UPDATE $listings SET fee_type = NULL, fee_amount = NULL WHERE mode = 'daily' AND fee_type IS NOT NULL");
+    // 1.16: imar oranı ve kat izni yalnız arsada
+    $wpdb->query("UPDATE $listings SET zoning_ratio = NULL, floor_permit = NULL WHERE ptype <> 'arsa' AND (zoning_ratio IS NOT NULL OR floor_permit IS NOT NULL)");
     // 1.15: minimum konaklama yalnız günlükte; örnek (demo) günlüklere 1 / 3 / 5 / 7 gece
     $wpdb->query("UPDATE $listings SET min_nights = NULL WHERE mode <> 'daily' AND min_nights IS NOT NULL");
     $wpdb->query("UPDATE $listings SET min_nights = ELT(1 + (id % 4), 1, 3, 5, 7) WHERE mode = 'daily' AND source = 'demo' AND min_nights IS NULL");

@@ -165,6 +165,8 @@
     if (L0.deposit_months !== undefined && L0.deposit_months !== null) F.deposit_months.value = String(Math.round(L0.deposit_months));
     if (L0.commission) F.commission.value = L0.commission;
     $$('input[name=min_nights]', F).forEach(function (r) { r.checked = String(L0.min_nights || '') === r.value; });
+    if (L0.zoning_ratio) F.zoning_ratio.value = String(L0.zoning_ratio).replace(/\.0$/, '');
+    if (L0.floor_permit) F.floor_permit.value = String(L0.floor_permit);
     if (L0.fee_type) F.fee_type.value = L0.fee_type;
     if (L0.fee_amount) F.fee_amount.value = String(L0.fee_amount).replace(/\.0+$/, '');
     if (L0.commission_amount) F.commission_amount.value = String(L0.commission_amount).replace(/\.0+$/, '');
@@ -185,13 +187,18 @@
       var daily = mode() === 'daily';
       $$('.no-daily', F).forEach(function (n) { n.hidden = daily; });
       $$('.daily-only', F).forEach(function (n) { n.hidden = !daily; });
+      var land = F.ptype.value === 'arsa';
+      var dr = $('input[name=mode][value=daily]', F);
+      if (dr) { dr.disabled = land; dr.closest('label').hidden = land; if (land && dr.checked) { $('input[name=mode][value=sale]', F).checked = true; return syncMode(); } } // arsada günlük kiralık yok
+      $$('.land-only', F).forEach(function (n) { n.hidden = !land; });
+      $$('.land-chip', F).forEach(function (n) { n.hidden = !land && !$('input', n).checked; }); // arsa özellikleri yalnız arsada
       var inc = F.fee_type.querySelector('option[value=included]');
       if (inc) { inc.hidden = inc.disabled = sale; if (sale && F.fee_type.value === 'included') F.fee_type.value = ''; } // satılıkta "kiraya dahil" yok
       $$('.fee-amount', F).forEach(function (n) { n.hidden = daily || F.fee_type.value !== 'amount'; });
       $$('.segbtn', F).forEach(function (l) { l.classList.toggle('on', $('input', l).checked); });
     }
     $$('input[name=mode]', F).forEach(function (r) { r.addEventListener('change', function () { syncMode(); live(); }); });
-    F.ptype.addEventListener('change', function () { fillSub(''); });
+    F.ptype.addEventListener('change', function () { fillSub(''); syncMode(); });
     F.commission.addEventListener('change', syncMode);
     F.fee_type.addEventListener('change', syncMode);
     $$('input[name=rent_term], input[name=min_nights]', F).forEach(function (r) { r.addEventListener('change', syncMode); });
@@ -244,6 +251,8 @@
         deposit_months: mode() === 'rent' && F.deposit_months.value !== '' ? parseFloat(F.deposit_months.value) : null,
         commission: mode() === 'rent' && !owner && F.commission.value ? F.commission.value : null,
         commission_amount: mode() === 'rent' && !owner && F.commission.value === 'fixed' ? num(F.commission_amount.value) : null,
+        zoning_ratio: F.ptype.value === 'arsa' ? num(F.zoning_ratio.value) : null,
+        floor_permit: F.ptype.value === 'arsa' ? num(F.floor_permit.value) : null,
         min_nights: mode() === 'daily' && $('input[name=min_nights]:checked', F) ? parseInt($('input[name=min_nights]:checked', F).value, 10) : null,
         fee_type: mode() !== 'daily' && F.fee_type.value ? F.fee_type.value : null,
         fee_amount: mode() !== 'daily' && F.fee_type.value === 'amount' ? num(F.fee_amount.value) : null,

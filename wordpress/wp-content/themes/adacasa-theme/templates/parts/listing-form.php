@@ -77,6 +77,10 @@ $steps = ['basics' => 'f_step_basics', 'location' => 'f_step_location', 'details
         <?php endforeach; ?>
       </div>
     </fieldset>
+    <div class="fg landbox land-only" hidden>
+      <label><?php ae_e('ld_zoning'); ?><input name="zoning_ratio" inputmode="decimal" placeholder="40"></label>
+      <label><?php ae_e('ld_floors'); ?><input name="floor_permit" inputmode="numeric" placeholder="2"></label>
+    </div>
     <div class="fg feebox no-daily">
       <label><?php ae_e('rt_fee'); ?> *<select name="fee_type"><option value=""><?php ae_e('rt_choose'); ?></option><?php foreach (ec_fee_options() as $fk => $fn) : ?><option value="<?php echo esc_attr($fk); ?>"><?php echo esc_html(ec_i18n_pick($fn, ec_lang())); ?></option><?php endforeach; ?></select></label>
       <label class="fee-amount" hidden><?php ae_e('rt_fee_amount'); ?> *<input name="fee_amount" inputmode="decimal"></label>
@@ -93,7 +97,7 @@ $steps = ['basics' => 'f_step_basics', 'location' => 'f_step_location', 'details
     <label class="sale-only"><?php ae_e('f_payment_plan'); ?><input name="payment_plan" placeholder="%35 peşin, 36 ay taksit"></label>
     <h3><?php ae_e('f_features'); ?></h3>
     <div class="checks">
-      <?php foreach (ec_features() as $fk => $fn) : ?><label class="chip"><input type="checkbox" name="features" value="<?php echo esc_attr($fk); ?>"> <?php echo esc_html($fn[ec_lang()]); ?></label><?php endforeach; ?>
+      <?php $landKeys = ec_feature_groups()['land']['keys']; foreach (ec_features() as $fk => $fn) : ?><label class="chip<?php echo in_array($fk, $landKeys, true) ? ' land-chip' : ''; ?>"><input type="checkbox" name="features" value="<?php echo esc_attr($fk); ?>"> <?php echo esc_html($fn[ec_lang()]); ?></label><?php endforeach; ?>
     </div>
     <div class="fg two">
       <label><?php ae_e('f_video'); ?><input name="video_url" type="url" placeholder="https://youtube.com/watch?v=…"></label>

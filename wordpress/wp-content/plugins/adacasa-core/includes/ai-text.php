@@ -52,6 +52,8 @@ function ec_ai_listing_schema(): array
         'commission' => ['type' => 'string', 'enum' => array_merge([''], array_keys(ec_commission_options()))],
         'commission_amount' => ['type' => 'number'],
         'min_nights' => ['type' => 'integer', 'enum' => [0, 1, 3, 5, 7]],
+        'zoning_ratio' => ['type' => 'number'],
+        'floor_permit' => ['type' => 'integer'],
         'fee_type' => ['type' => 'string', 'enum' => array_merge([''], array_keys(ec_fee_options()))],
         'fee_amount' => ['type' => 'number'],
         'features' => ['type' => 'array', 'items' => ['type' => 'string', 'enum' => array_keys(ec_features())]],
@@ -90,7 +92,7 @@ function ec_ai_system_prompt(): string
         . "- KDV ödendi / KDV dahil → vat_paid true; trafo ödendi → transformer_paid true. 'eşyalı' → furnished true, 'eşyasız' → false.\n"
         . "- city and district must use these keys and names:\n  " . implode("\n  ", $cities) . "\n"
         . "- deed_type keys: " . implode('; ', $deeds) . ". 'Türk malı' / 'Türk koçanı' = turk-kocani. Only for sale listings; for rent and daily listings deed_type is always null and is never listed as missing.\n"
-        . "- Rent terms (only for mode rent; otherwise rent_term 0, deposit_months -1, commission '', commission_amount 0): rent_term = how many months of rent are paid in advance: 1 (aylık / monthly), 6 (6 aylık peşin), 12 (yıllık / 1 yıllık peşin); 0 if not stated. deposit_months = deposit in months of rent ('1 depozito', '2 kira depozito'; 'depozito yok' = 0); -1 if not stated. commission: none ('komisyon yok', 'komisyonsuz'), half ('yarım kira'), one ('1 kira komisyon', 'bir kira'), fixed (a fixed amount, then commission_amount in the listing currency); '' if not stated. fee_type (aidat / site fee / service charge): none ('aidat yok'), included ('aidat dahil', 'aidat kiraya dahil'), amount (a monthly amount, then fee_amount in the listing currency, e.g. 'aidat 40 sterlin'); '' and fee_amount 0 if not stated. min_nights (daily listings only): minimum stay in nights, 1, 3, 5 or 7 ('en az 3 gece', 'minimum 1 hafta' = 7); 0 if not stated or not daily. Fee applies to sale and rent listings (for sale, 'included' is not used); for daily listings always '' and 0.\n"
+        . "- Rent terms (only for mode rent; otherwise rent_term 0, deposit_months -1, commission '', commission_amount 0): rent_term = how many months of rent are paid in advance: 1 (aylık / monthly), 6 (6 aylık peşin), 12 (yıllık / 1 yıllık peşin); 0 if not stated. deposit_months = deposit in months of rent ('1 depozito', '2 kira depozito'; 'depozito yok' = 0); -1 if not stated. commission: none ('komisyon yok', 'komisyonsuz'), half ('yarım kira'), one ('1 kira komisyon', 'bir kira'), fixed (a fixed amount, then commission_amount in the listing currency); '' if not stated. fee_type (aidat / site fee / service charge): none ('aidat yok'), included ('aidat dahil', 'aidat kiraya dahil'), amount (a monthly amount, then fee_amount in the listing currency, e.g. 'aidat 40 sterlin'); '' and fee_amount 0 if not stated. Land (ptype arsa) only: zoning_ratio = imar oranı / emsal in percent ('imar %40', 'emsal 0.40' = 40), 0 if not stated; floor_permit = permitted number of floors ('2 kat izni', 'kat izni 3'), 0 if not stated. Land features: yol (road access), elektrik_altyapi, su_altyapi, su_kuyusu, kat_karsiligi ('kat karşılığına uygun', 'kat karşılığı verilir'). min_nights (daily listings only): minimum stay in nights, 1, 3, 5 or 7 ('en az 3 gece', 'minimum 1 hafta' = 7); 0 if not stated or not daily. Fee applies to sale and rent listings (for sale, 'included' is not used); for daily listings always '' and 0.\n"
         . "- subtype keys: " . implode('; ', $subs) . "\n"
         . "- features keys: " . implode('; ', $feats) . "\n"
         . "- i18n: write a short, factual title (max 70 characters, no emojis, no all-caps, no phone numbers) and a clear description in Turkish (tr), English (en), Russian (ru), German (de) and Arabic (ar, Modern Standard Arabic). Translate the agent's facts faithfully; do not add marketing claims that are not in the message. Remove phone numbers, prices in the description are allowed.\n"
@@ -194,6 +196,10 @@ function ec_ai_normalize(array $d): array
         $d['commission'] = '';
         $d['commission_amount'] = 0;
         $d['missing'] = array_values(array_filter((array) ($d['missing'] ?? []), fn($m) => stripos($m, 'ödeme dönemi') === false));
+    }
+    if (($d['ptype'] ?? '') !== 'arsa') {
+        $d['zoning_ratio'] = 0;
+        $d['floor_permit'] = 0;
     }
     if (($d['mode'] ?? 'sale') !== 'daily') {
         $d['min_nights'] = 0;

@@ -171,6 +171,8 @@ function ec_property_types(): array
                 'ofis'   => ['tr' => 'Ofis', 'en' => 'Office', 'ru' => 'Офис'],
                 'isyeri' => ['tr' => 'İş Yeri', 'en' => 'Business Premises', 'ru' => 'Помещение'],
                 'otel'   => ['tr' => 'Otel', 'en' => 'Hotel', 'ru' => 'Отель'],
+                'depo'   => ['tr' => 'Depo', 'en' => 'Warehouse', 'ru' => 'Склад', 'de' => 'Lager', 'ar' => 'مستودع'],
+                'devren' => ['tr' => 'Devren işyeri', 'en' => 'Business for transfer', 'ru' => 'Готовый бизнес', 'de' => 'Geschäftsübernahme', 'ar' => 'محل للتنازل'],
             ],
         ],
     ]);
@@ -360,6 +362,12 @@ function ec_features(): array
         'evcil_hayvan'    => ['tr' => 'Evcil hayvana uygun', 'en' => 'Pets allowed', 'ru' => 'Можно с животными'],
         'ogrenciye_uygun' => ['tr' => 'Öğrenciye uygun', 'en' => 'Suitable for students', 'ru' => 'Подходит студентам'],
         'engelli_erisimi' => ['tr' => 'Engelli erişimi', 'en' => 'Wheelchair access', 'ru' => 'Доступ для колясок'],
+        // Arsa ve altyapı
+        'yol'             => ['tr' => 'Yolu var', 'en' => 'Road access', 'ru' => 'Есть дорога', 'de' => 'Straßenzugang', 'ar' => 'طريق'],
+        'elektrik_altyapi' => ['tr' => 'Elektrik altyapısı', 'en' => 'Electricity connection', 'ru' => 'Электричество', 'de' => 'Stromanschluss', 'ar' => 'بنية كهربائية'],
+        'su_altyapi'      => ['tr' => 'Su altyapısı', 'en' => 'Mains water', 'ru' => 'Водопровод', 'de' => 'Wasseranschluss', 'ar' => 'شبكة مياه'],
+        'su_kuyusu'       => ['tr' => 'Su kuyusu', 'en' => 'Water well', 'ru' => 'Колодец', 'de' => 'Brunnen', 'ar' => 'بئر ماء'],
+        'kat_karsiligi'   => ['tr' => 'Kat karşılığına uygun', 'en' => 'Open to a build-for-share deal', 'ru' => 'Возможен обмен на квартиры', 'de' => 'Für Bauträger-Tausch geeignet', 'ar' => 'مناسبة للبناء مقابل الحصة'],
     ]);
 }
 
@@ -378,6 +386,10 @@ function ec_feature_groups(): array
         'location' => [
             'name' => ['tr' => 'Konum ve çevre', 'en' => 'Location & surroundings', 'ru' => 'Расположение'],
             'keys' => ['deniz_manzarasi', 'dag_manzarasi', 'denize_sifir', 'site_icinde', 'guvenlik', 'spor_salonu'],
+        ],
+        'land' => [
+            'name' => ['tr' => 'Arsa ve altyapı', 'en' => 'Land & utilities', 'ru' => 'Участок и коммуникации', 'de' => 'Grundstück & Versorgung', 'ar' => 'الأرض والبنية التحتية'],
+            'keys' => ['yol', 'elektrik_altyapi', 'su_altyapi', 'su_kuyusu', 'kat_karsiligi'],
         ],
         'usage' => [
             'name' => ['tr' => 'Kullanım', 'en' => 'Suitability', 'ru' => 'Условия'],

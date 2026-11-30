@@ -46,6 +46,9 @@ function ec_listing_clean(array $in, bool $partial = false): array
         $pt = $out['ptype'] ?? ($in['ptype'] ?? '');
         isset($types[$pt]['sub'][$in['subtype']]) ? $out['subtype'] = $in['subtype'] : $err['subtype'] = 'geçersiz';
     }
+    if (($out['mode'] ?? '') === 'daily' && ($out['ptype'] ?? '') === 'arsa') {
+        $err['mode'] = 'arsa günlük kiralık olamaz';
+    }
     if ($req('city')) {
         isset($cities[$in['city']]) ? $out['city'] = $in['city'] : $err['city'] = 'geçersiz';
     }
@@ -81,6 +84,14 @@ function ec_listing_clean(array $in, bool $partial = false): array
     if (array_key_exists('commission', $in)) {
         $v = (string) $in['commission'];
         $v === '' ? $out['commission'] = null : (isset(ec_commission_options()[$v]) ? $out['commission'] = $v : $err['commission'] = 'geçersiz');
+    }
+    if (array_key_exists('zoning_ratio', $in)) {
+        $v = $in['zoning_ratio'];
+        $out['zoning_ratio'] = is_numeric($v) && (float) $v > 0 && (float) $v <= 1000 ? round((float) $v, 1) : null;
+    }
+    if (array_key_exists('floor_permit', $in)) {
+        $v = $in['floor_permit'];
+        $out['floor_permit'] = is_numeric($v) && (int) $v > 0 && (int) $v <= 60 ? (int) $v : null;
     }
     if (array_key_exists('min_nights', $in)) {
         $v = $in['min_nights'];
@@ -191,6 +202,9 @@ function ec_listing_create(array $in, ?int $agent_id = null, string $source = 'p
     if ($d['mode'] !== 'daily') {
         $d['min_nights'] = null; // minimum konaklama sadece günlükte
     }
+    if ($d['ptype'] !== 'arsa') {
+        $d['zoning_ratio'] = $d['floor_permit'] = null; // imar ve kat izni sadece arsada
+    }
     if ($d['mode'] !== 'rent') {
         $d['rent_term'] = $d['deposit_months'] = $d['commission'] = $d['commission_amount'] = null; // kira koşulları sadece kiralıkta
     } elseif (($d['commission'] ?? '') !== 'fixed') {
@@ -271,6 +285,9 @@ function ec_listing_update(int $id, array $in)
     }
     if ($final['mode'] !== 'daily') {
         $d['min_nights'] = null;
+    }
+    if ($final['ptype'] !== 'arsa') {
+        $d['zoning_ratio'] = $d['floor_permit'] = null;
     }
     if ($final['mode'] !== 'rent') {
         $d['rent_term'] = $d['deposit_months'] = $d['commission'] = $d['commission_amount'] = null;
@@ -401,6 +418,8 @@ function ec_listings_present(array $rows, string $lang, bool $full = false): arr
             'deposit_months' => $r['mode'] === 'rent' && isset($r['deposit_months']) && $r['deposit_months'] !== null ? (float) $r['deposit_months'] : null,
             'commission' => $r['mode'] === 'rent' ? ($r['commission'] ?? null) : null,
             'commission_amount' => $r['mode'] === 'rent' && !empty($r['commission_amount']) ? (float) $r['commission_amount'] : null,
+            'zoning_ratio' => $r['ptype'] === 'arsa' && !empty($r['zoning_ratio']) ? (float) $r['zoning_ratio'] : null,
+            'floor_permit' => $r['ptype'] === 'arsa' && !empty($r['floor_permit']) ? (int) $r['floor_permit'] : null,
             'min_nights' => $r['mode'] === 'daily' && !empty($r['min_nights']) ? (int) $r['min_nights'] : null,
             'fee_type' => $r['mode'] !== 'daily' ? ($r['fee_type'] ?? null) : null,
             'fee_amount' => $r['mode'] !== 'daily' && !empty($r['fee_amount']) ? (float) $r['fee_amount'] : null,
