@@ -104,6 +104,7 @@ function ec_install_schema(): void
   commission varchar(10) DEFAULT NULL,
   commission_amount decimal(12,2) DEFAULT NULL,
   fee_type varchar(10) DEFAULT NULL,
+  min_nights tinyint(3) unsigned DEFAULT NULL,
   fee_amount decimal(12,2) DEFAULT NULL,
   furnished tinyint(1) DEFAULT NULL,
   features text,
@@ -532,6 +533,9 @@ function ec_install_schema(): void
     // 1.12: kiralık koşulları yalnız kiralıkta; örnek (demo) kiralık ilanlara gerçekçi değerler
     $wpdb->query("UPDATE $listings SET rent_term = NULL, deposit_months = NULL, commission = NULL, commission_amount = NULL WHERE mode <> 'rent' AND (rent_term IS NOT NULL OR deposit_months IS NOT NULL OR commission IS NOT NULL)");
     $wpdb->query("UPDATE $listings SET fee_type = NULL, fee_amount = NULL WHERE mode = 'daily' AND fee_type IS NOT NULL");
+    // 1.15: minimum konaklama yalnız günlükte; örnek (demo) günlüklere 1 / 3 / 5 / 7 gece
+    $wpdb->query("UPDATE $listings SET min_nights = NULL WHERE mode <> 'daily' AND min_nights IS NOT NULL");
+    $wpdb->query("UPDATE $listings SET min_nights = ELT(1 + (id % 4), 1, 3, 5, 7) WHERE mode = 'daily' AND source = 'demo' AND min_nights IS NULL");
     // 1.14: satılıkta aidat; örnek (demo) satılıklarda site içi / ortak havuzlu olanlara aylık tutar
     $wpdb->query("UPDATE $listings SET fee_type = IF(features LIKE '%site_icinde%' OR features LIKE '%ortak_havuz%', 'amount', 'none'), fee_amount = IF(features LIKE '%site_icinde%' OR features LIKE '%ortak_havuz%', IF(currency = 'TRY', 2500, 40), NULL) WHERE mode = 'sale' AND ptype = 'konut' AND source = 'demo' AND fee_type IS NULL");
     // 1.13: örnek (demo) kiralıklara aidat (site içindekilerde aylık tutar, diğerlerinde yok)

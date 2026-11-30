@@ -69,6 +69,14 @@ $steps = ['basics' => 'f_step_basics', 'location' => 'f_step_location', 'details
         <label class="com-only com-fixed" hidden><?php ae_e('rt_com_amount'); ?><input name="commission_amount" inputmode="decimal"></label>
       </div>
     </fieldset>
+    <fieldset class="rentbox staybox daily-only">
+      <legend><?php ae_e('ms_title'); ?> *</legend>
+      <div class="rterm segs" role="radiogroup" aria-label="<?php ae_e('ms_title'); ?>">
+        <?php foreach (ec_min_stay_options() as $nk => $nn) : ?>
+          <label class="segbtn"><input type="radio" name="min_nights" value="<?php echo (int) $nk; ?>"> <?php echo esc_html(ec_i18n_pick($nn, ec_lang())); ?></label>
+        <?php endforeach; ?>
+      </div>
+    </fieldset>
     <div class="fg feebox no-daily">
       <label><?php ae_e('rt_fee'); ?> *<select name="fee_type"><option value=""><?php ae_e('rt_choose'); ?></option><?php foreach (ec_fee_options() as $fk => $fn) : ?><option value="<?php echo esc_attr($fk); ?>"><?php echo esc_html(ec_i18n_pick($fn, ec_lang())); ?></option><?php endforeach; ?></select></label>
       <label class="fee-amount" hidden><?php ae_e('rt_fee_amount'); ?> *<input name="fee_amount" inputmode="decimal"></label>

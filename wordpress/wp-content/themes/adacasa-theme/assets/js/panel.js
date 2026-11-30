@@ -164,6 +164,7 @@
     $$('input[name=rent_term]', F).forEach(function (r) { r.checked = String(L0.rent_term || '') === r.value; });
     if (L0.deposit_months !== undefined && L0.deposit_months !== null) F.deposit_months.value = String(Math.round(L0.deposit_months));
     if (L0.commission) F.commission.value = L0.commission;
+    $$('input[name=min_nights]', F).forEach(function (r) { r.checked = String(L0.min_nights || '') === r.value; });
     if (L0.fee_type) F.fee_type.value = L0.fee_type;
     if (L0.fee_amount) F.fee_amount.value = String(L0.fee_amount).replace(/\.0+$/, '');
     if (L0.commission_amount) F.commission_amount.value = String(L0.commission_amount).replace(/\.0+$/, '');
@@ -183,6 +184,7 @@
       $$('.com-fixed', F).forEach(function (n) { n.hidden = owner || F.commission.value !== 'fixed'; });
       var daily = mode() === 'daily';
       $$('.no-daily', F).forEach(function (n) { n.hidden = daily; });
+      $$('.daily-only', F).forEach(function (n) { n.hidden = !daily; });
       var inc = F.fee_type.querySelector('option[value=included]');
       if (inc) { inc.hidden = inc.disabled = sale; if (sale && F.fee_type.value === 'included') F.fee_type.value = ''; } // satılıkta "kiraya dahil" yok
       $$('.fee-amount', F).forEach(function (n) { n.hidden = daily || F.fee_type.value !== 'amount'; });
@@ -192,7 +194,7 @@
     F.ptype.addEventListener('change', function () { fillSub(''); });
     F.commission.addEventListener('change', syncMode);
     F.fee_type.addEventListener('change', syncMode);
-    $$('input[name=rent_term]', F).forEach(function (r) { r.addEventListener('change', syncMode); });
+    $$('input[name=rent_term], input[name=min_nights]', F).forEach(function (r) { r.addEventListener('change', syncMode); });
     F.city.addEventListener('change', function () { fillDistricts($('#distlist'), F.city.value); if (mapCtl) mapCtl.center(F.city.value); live(); });
     syncMode();
 
@@ -242,6 +244,7 @@
         deposit_months: mode() === 'rent' && F.deposit_months.value !== '' ? parseFloat(F.deposit_months.value) : null,
         commission: mode() === 'rent' && !owner && F.commission.value ? F.commission.value : null,
         commission_amount: mode() === 'rent' && !owner && F.commission.value === 'fixed' ? num(F.commission_amount.value) : null,
+        min_nights: mode() === 'daily' && $('input[name=min_nights]:checked', F) ? parseInt($('input[name=min_nights]:checked', F).value, 10) : null,
         fee_type: mode() !== 'daily' && F.fee_type.value ? F.fee_type.value : null,
         fee_amount: mode() !== 'daily' && F.fee_type.value === 'amount' ? num(F.fee_amount.value) : null,
         features: $$('input[name=features]:checked', F).map(function (c) { return c.value; }),
@@ -267,6 +270,9 @@
         if (F.deposit_months.value === '') return invalid(F.deposit_months);
         if (!owner && !F.commission.value) return invalid(F.commission);
         if (!owner && F.commission.value === 'fixed' && !num(F.commission_amount.value)) return invalid(F.commission_amount);
+      }
+      if (step === 'details' && mode() === 'daily' && !$('input[name=min_nights]:checked', F)) {
+        var sb = $('.staybox', F); sb.classList.add('bad'); sb.scrollIntoView({ behavior: 'smooth', block: 'center' }); msg(lmsg, T.minStayRequired, false); return false;
       }
       if (step === 'details' && mode() !== 'daily') {
         if (!F.fee_type.value) return invalid(F.fee_type);

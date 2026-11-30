@@ -220,6 +220,17 @@ function ec_commission_options(): array
     ];
 }
 
+/** Günlük kiralık: minimum konaklama (gece). 101evler'deki seçeneklerle aynı: 1, 3, 5 gece, 1 hafta */
+function ec_min_stay_options(): array
+{
+    return [
+        1 => ['tr' => '1 gece', 'en' => '1 night', 'ru' => '1 ночь', 'de' => '1 Nacht', 'ar' => 'ليلة واحدة'],
+        3 => ['tr' => '3 gece', 'en' => '3 nights', 'ru' => '3 ночи', 'de' => '3 Nächte', 'ar' => '3 ليالٍ'],
+        5 => ['tr' => '5 gece', 'en' => '5 nights', 'ru' => '5 ночей', 'de' => '5 Nächte', 'ar' => '5 ليالٍ'],
+        7 => ['tr' => '1 hafta', 'en' => '1 week', 'ru' => '1 неделя', 'de' => '1 Woche', 'ar' => 'أسبوع واحد'],
+    ];
+}
+
 /** Aidat (kiralık): yok, kiraya dahil ya da aylık tutar (fee_amount, ilan para biriminde) */
 function ec_fee_options(): array
 {

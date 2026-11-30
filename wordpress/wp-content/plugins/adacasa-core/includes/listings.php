@@ -82,6 +82,10 @@ function ec_listing_clean(array $in, bool $partial = false): array
         $v = (string) $in['commission'];
         $v === '' ? $out['commission'] = null : (isset(ec_commission_options()[$v]) ? $out['commission'] = $v : $err['commission'] = 'geçersiz');
     }
+    if (array_key_exists('min_nights', $in)) {
+        $v = $in['min_nights'];
+        ($v === null || $v === '' || (int) $v === 0) ? $out['min_nights'] = null : (isset(ec_min_stay_options()[(int) $v]) ? $out['min_nights'] = (int) $v : $err['min_nights'] = 'geçersiz');
+    }
     if (array_key_exists('fee_type', $in)) {
         $v = (string) $in['fee_type'];
         $v === '' ? $out['fee_type'] = null : (isset(ec_fee_options()[$v]) ? $out['fee_type'] = $v : $err['fee_type'] = 'geçersiz');
@@ -173,6 +177,9 @@ function ec_listing_create(array $in, ?int $agent_id = null, string $source = 'p
     if (!$err && $d['mode'] === 'rent' && ($d['status'] ?? 'draft') !== 'draft' && empty($d['rent_term'])) {
         $err['rent_term'] = 'kiralık ilanda ödeme dönemi zorunlu';
     }
+    if (!$err && $d['mode'] === 'daily' && ($d['status'] ?? 'draft') !== 'draft' && empty($d['min_nights'])) {
+        $err['min_nights'] = 'günlük kiralıkta minimum konaklama zorunlu';
+    }
     if ($err) {
         return new WP_Error('ec_invalid', 'Geçersiz ilan verisi', ['status' => 400, 'fields' => $err]);
     }
@@ -180,6 +187,9 @@ function ec_listing_create(array $in, ?int $agent_id = null, string $source = 'p
     unset($d['i18n']);
     if ($d['mode'] !== 'sale') {
         $d['deed_type'] = null; // tapu türü sadece satılıkta
+    }
+    if ($d['mode'] !== 'daily') {
+        $d['min_nights'] = null; // minimum konaklama sadece günlükte
     }
     if ($d['mode'] !== 'rent') {
         $d['rent_term'] = $d['deposit_months'] = $d['commission'] = $d['commission_amount'] = null; // kira koşulları sadece kiralıkta
@@ -247,6 +257,10 @@ function ec_listing_update(int $id, array $in)
     if (!$err && $final['mode'] === 'rent' && in_array($final['status'], ['published', 'pending'], true) && empty($final['rent_term']) && $rentCheck) {
         $err['rent_term'] = 'kiralık ilanda ödeme dönemi zorunlu';
     }
+    $dailyCheck = array_key_exists('min_nights', $in) || array_key_exists('mode', $in) || (isset($d['status']) && in_array($row['status'], ['draft', 'rejected'], true));
+    if (!$err && $final['mode'] === 'daily' && in_array($final['status'], ['published', 'pending'], true) && empty($final['min_nights']) && $dailyCheck) {
+        $err['min_nights'] = 'günlük kiralıkta minimum konaklama zorunlu';
+    }
     if ($err) {
         return new WP_Error('ec_invalid', 'Geçersiz ilan verisi', ['status' => 400, 'fields' => $err]);
     }
@@ -254,6 +268,9 @@ function ec_listing_update(int $id, array $in)
     unset($d['i18n']);
     if ($final['mode'] !== 'sale') {
         $d['deed_type'] = null; // tapu türü sadece satılıkta
+    }
+    if ($final['mode'] !== 'daily') {
+        $d['min_nights'] = null;
     }
     if ($final['mode'] !== 'rent') {
         $d['rent_term'] = $d['deposit_months'] = $d['commission'] = $d['commission_amount'] = null;
@@ -384,6 +401,7 @@ function ec_listings_present(array $rows, string $lang, bool $full = false): arr
             'deposit_months' => $r['mode'] === 'rent' && isset($r['deposit_months']) && $r['deposit_months'] !== null ? (float) $r['deposit_months'] : null,
             'commission' => $r['mode'] === 'rent' ? ($r['commission'] ?? null) : null,
             'commission_amount' => $r['mode'] === 'rent' && !empty($r['commission_amount']) ? (float) $r['commission_amount'] : null,
+            'min_nights' => $r['mode'] === 'daily' && !empty($r['min_nights']) ? (int) $r['min_nights'] : null,
             'fee_type' => $r['mode'] !== 'daily' ? ($r['fee_type'] ?? null) : null,
             'fee_amount' => $r['mode'] !== 'daily' && !empty($r['fee_amount']) ? (float) $r['fee_amount'] : null,
             'pano_count' => $panoN[$id] ?? 0,

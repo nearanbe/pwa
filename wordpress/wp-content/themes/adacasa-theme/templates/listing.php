@@ -82,6 +82,7 @@ $details = [
         [ae_t('bedrooms'), $a['rooms']],
         [ae_t('baths'), $a['baths']],
         [ae_t('area'), $a['area_m2'] ? $a['area_m2'] . ' m²' : null],
+        [ae_t('ms_title'), $a['mode'] === 'daily' && !empty($a['min_nights']) ? ec_i18n_pick(ec_min_stay_options()[$a['min_nights']], $lang) : null],
         [ae_t('furnished'), $a['furnished'] !== null && $a['ptype'] === 'konut' ? ae_t($a['furnished'] ? 'furnished_yes' : 'furnished_no') : null],
     ],
     'dg_building' => [
@@ -277,6 +278,16 @@ echo ae_sticky_head(['logo' => $a['agent']['logo']['small'] ?? '', 'title' => $a
           <p class="deedname unknown"><b><?php ae_e('deed_unknown'); ?></b></p>
         <?php endif; ?>
         <p class="note"><?php ae_e('deed_warning'); ?></p>
+      </section>
+      <?php endif; ?>
+
+      <?php if ($a['mode'] === 'daily' && !empty($a['min_nights']) && $a['price_gbp'] > 0) : ?>
+      <section class="panel movein" id="konaklama">
+        <h2><?php ae_e('ms_title'); ?>: <?php echo esc_html(ec_i18n_pick(ec_min_stay_options()[$a['min_nights']], $lang)); ?></h2>
+        <table class="mvtable">
+          <tr class="mvtotal"><th scope="row"><?php echo esc_html(ae_t('ms_cost', (int) $a['min_nights'])); ?></th><td><?php echo ae_price((float) $a['price_gbp'] * (int) $a['min_nights'], 'sale'); // phpcs:ignore ?></td></tr>
+        </table>
+        <p class="sub"><?php ae_e('ms_note'); ?></p>
       </section>
       <?php endif; ?>
 
