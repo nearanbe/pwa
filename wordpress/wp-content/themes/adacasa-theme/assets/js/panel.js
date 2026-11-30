@@ -181,7 +181,11 @@
       $$('.rent-only', F).forEach(function (n) { n.hidden = !rent; });
       $$('.com-only', F).forEach(function (n) { n.hidden = owner; });
       $$('.com-fixed', F).forEach(function (n) { n.hidden = owner || F.commission.value !== 'fixed'; });
-      $$('.fee-amount', F).forEach(function (n) { n.hidden = F.fee_type.value !== 'amount'; });
+      var daily = mode() === 'daily';
+      $$('.no-daily', F).forEach(function (n) { n.hidden = daily; });
+      var inc = F.fee_type.querySelector('option[value=included]');
+      if (inc) { inc.hidden = inc.disabled = sale; if (sale && F.fee_type.value === 'included') F.fee_type.value = ''; } // satılıkta "kiraya dahil" yok
+      $$('.fee-amount', F).forEach(function (n) { n.hidden = daily || F.fee_type.value !== 'amount'; });
       $$('.segbtn', F).forEach(function (l) { l.classList.toggle('on', $('input', l).checked); });
     }
     $$('input[name=mode]', F).forEach(function (r) { r.addEventListener('change', function () { syncMode(); live(); }); });
@@ -238,8 +242,8 @@
         deposit_months: mode() === 'rent' && F.deposit_months.value !== '' ? parseFloat(F.deposit_months.value) : null,
         commission: mode() === 'rent' && !owner && F.commission.value ? F.commission.value : null,
         commission_amount: mode() === 'rent' && !owner && F.commission.value === 'fixed' ? num(F.commission_amount.value) : null,
-        fee_type: mode() === 'rent' && F.fee_type.value ? F.fee_type.value : null,
-        fee_amount: mode() === 'rent' && F.fee_type.value === 'amount' ? num(F.fee_amount.value) : null,
+        fee_type: mode() !== 'daily' && F.fee_type.value ? F.fee_type.value : null,
+        fee_amount: mode() !== 'daily' && F.fee_type.value === 'amount' ? num(F.fee_amount.value) : null,
         features: $$('input[name=features]:checked', F).map(function (c) { return c.value; }),
         video_url: F.video_url.value.trim(), tour_url: F.tour_url.value.trim(),
         i18n: i18n, source: 'panel'
@@ -263,6 +267,8 @@
         if (F.deposit_months.value === '') return invalid(F.deposit_months);
         if (!owner && !F.commission.value) return invalid(F.commission);
         if (!owner && F.commission.value === 'fixed' && !num(F.commission_amount.value)) return invalid(F.commission_amount);
+      }
+      if (step === 'details' && mode() !== 'daily') {
         if (!F.fee_type.value) return invalid(F.fee_type);
         if (F.fee_type.value === 'amount' && !num(F.fee_amount.value)) return invalid(F.fee_amount);
       }

@@ -580,10 +580,10 @@ function ec_tg_ai_to_listing(array $ai): array
             $in['commission'] = $ai['commission'];
             $in['commission_amount'] = $ai['commission'] === 'fixed' && !empty($ai['commission_amount']) ? (float) $ai['commission_amount'] : null;
         }
-        if (!empty($ai['fee_type'])) {
-            $in['fee_type'] = $ai['fee_type'];
-            $in['fee_amount'] = $ai['fee_type'] === 'amount' && !empty($ai['fee_amount']) ? (float) $ai['fee_amount'] : null;
-        }
+    }
+    if (in_array($ai['mode'] ?? '', ['sale', 'rent'], true) && !empty($ai['fee_type'])) {
+        $in['fee_type'] = $ai['fee_type'];
+        $in['fee_amount'] = $ai['fee_type'] === 'amount' && !empty($ai['fee_amount']) ? (float) $ai['fee_amount'] : null;
     }
     return $in;
 }
@@ -613,6 +613,7 @@ function ec_tg_preview(int $id): void
     ];
     if ($it['mode'] === 'sale') {
         $lines[] = '📜 Tapu: ' . ec_tg_esc($it['deed_name'] ?: '— (belirtilmemiş)');
+        $lines[] = '🏢 Aidat: ' . ec_tg_esc($it['fee_type'] ? ($it['fee_type'] === 'amount' && $it['fee_amount'] ? $sym . number_format($it['fee_amount'], 0, ',', '.') . ' / ay' : ec_fee_options()[$it['fee_type']]['tr']) : '— (belirtilmemiş)');
     }
     if ($it['mode'] === 'rent') {
         $lines[] = '🗓 Ödeme: ' . ec_tg_esc($it['rent_term'] ? ec_rent_terms()[$it['rent_term']]['tr'] : '— (belirtilmemiş, zorunlu)');

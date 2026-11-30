@@ -98,6 +98,7 @@ $details = [
         [ae_t('f_vat'), $a['mode'] === 'sale' && $a['vat_paid'] !== null ? ae_t($a['vat_paid'] ? 'paid' : 'not_paid') : null],
         [ae_t('f_transformer'), $a['mode'] === 'sale' && $a['transformer_paid'] !== null ? ae_t($a['transformer_paid'] ? 'paid' : 'not_paid') : null],
         [ae_t('payment_plan'), $a['payment_plan']],
+        [ae_t('rt_fee'), $a['mode'] === 'sale' && $a['fee_type'] ? (($fg = function_exists('ec_fee_gbp') ? ec_fee_gbp($a) : 0) > 0 ? ae_format_money($fg) . ae_price_suffix('rent') : ec_i18n_pick(ec_fee_options()[$a['fee_type']], $lang)) : null],
     ],
     'dg_location' => [
         [ae_t('city'), $a['city_name']],

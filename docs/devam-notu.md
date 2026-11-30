@@ -190,3 +190,4 @@ mkdir -p /tmp/wpdev && cd /tmp/wpdev && composer require -q johnpbloch/wordpress
 - Telegram: yapay zekâ şeması 0/-1/'' ile "belirtilmemiş" (boş bırakılabilir alan sınırı 16), yayında dönem yoksa bot sorar; önizlemede ödeme/depozito/komisyon. Yönetici "Yeni ilan" formunda alanlar var. 101evler aktarımı: dönem → `#payinterval`.
 - Test: yerelde 14/14 (scratchpad rent-test.php).
 - 1.13.0 (tema 1.11.0, uzantı 0.6.2): aidat — `fee_type` (none/included/amount), `fee_amount` (aylık, ilan para biriminde); DB 18. Formda zorunlu seçim. İlan sayfasında "Aylık giderler" (kira + aidat = aylık toplam); taşınma toplamına katılmaz. `ec_fee_gbp()`. Telegram ve yönetici formu destekler; 101evler aktarımında `#siteFee` + `#siteFeeCurrency`. Test 19/19.
+- 1.14.0 (tema 1.12.0): aidat satılıkta da (satılıkta "kiraya dahil" yok, günlükte aidat yok); DB 19 demo satılık konutlara aidat. İlan sayfasında "Satış bilgileri"nde "Aidat £X / ay". Test 25/25.
