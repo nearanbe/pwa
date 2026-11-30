@@ -28,7 +28,7 @@
   async function runFill(onlyEmpty) {
     const r = await window.EIA.fill(document, job.listing, job.site, { lang: job.lang, onlyEmpty });
     // Fotoğraf adımında form alanı yoktur: boşuna uyarı gösterme
-    if (!r.filled.length && document.querySelector('.dropzone, .dz-hidden-input')) { log('Fotoğraf adımı.', 'muted'); return r; }
+    if (!r.filled.length && document.querySelector('.dropzone, .dz-hidden-input')) { quietNoForm = true; log('Fotoğraf adımı.', 'muted'); return r; }
     if (!r.filled.length && !r.nomatch.length) {
       if (!quietNoForm) log('Bu adımda doldurulacak alan yok. Ödeme ya da onay adımıysa işlemi siz tamamlayın; ilan yayınlanınca “Yayınladım ✓”a basın.', 'muted');
       quietNoForm = true; return r;
