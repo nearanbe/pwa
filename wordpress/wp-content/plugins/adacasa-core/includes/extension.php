@@ -165,8 +165,8 @@ function ec_ext_default_config(): array
                 // "Tek yetkili" kutusunun açtığı pencerenin düğmeleri formu gönderir: asla basılmaz
                 // Sayfa bazı bölümleri (konum) geç oluşturuyor: bulunamayan alanlar birkaç kez yeniden aranır
                 'retry_missing' => ['city', 'district', 'latlon'],
-                // Canlı sitede düğme yazısı "Kaydet" (30.11.2026); eski adı da kalsın
-                'next' => ['texts' => ['Kaydet ve Fotoğraf Yükle', 'Kaydet'], 'never' => ['Okudum', 'Kabul Etmiyorum', 'Öde', 'Satın Al', 'Yayınla'], 'wait' => 8],
+                // Canlı sitede: detay sayfası "Kaydet", fotoğraf sayfası "Fotoğrafları Yükle ve Devam Et" (30.11.2026); ödeme sayfasında hiçbir düğmeye basılmaz
+                'next' => ['texts' => ['Kaydet ve Fotoğraf Yükle', 'Kaydet', 'Fotoğrafları Yükle ve Devam Et'], 'never' => ['Okudum', 'Kabul Etmiyorum', 'Öde', 'Satın Al', 'Yayınla'], 'wait' => 8],
                 'sms' => ['selectors' => ['input[name*="sms"]', 'input[autocomplete="one-time-code"]']],
                 'success' => ['url_contains' => ['tesekkur', 'basarili'], 'id_regex' => '(\\d{4,})'],
             ],
