@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AdaCasa tanıtım e-postaları
  * Description: Emlak ofislerine ve inşaat firmalarına tek tek, insan temposunda (hafta içi mesai, rastgele aralıklar, öğle arası ve kısa molalar) kibar tanıtım e-postası gönderir. Ret listesi tutulur, aynı adrese ikinci kez yazılmaz. Teslim (DSN) ve okundu bilgisi istenir; bildirimler bilgi@adacasa.com kutusuna gelir.
- * Version: 1.1.0
+ * Version: 1.2.0
  *
  * Seçenekler:
  *   ec_tn_aktif    (bool)  gönderim açık mı
@@ -132,10 +132,28 @@ function ec_tn_reddedildi(string $email): bool
 }
 
 /** Tek e-posta gönderir; sonuç: true | hata metni */
+/** Düz metinden sade HTML: "Etiket: adres" satırları tıklanabilir yazıya, diğer adresler bağlantıya döner */
+function ec_tn_html(string $metin): string
+{
+    $h = esc_html($metin);
+    $etiketli = [
+        'Buradan ulaşabilirsiniz', 'Reach me here',
+        'Kısa tanıtım rehberimiz (4 sayfa PDF)', 'Our short introduction guide (4-page PDF, in Turkish)',
+    ];
+    foreach ($etiketli as $e) {
+        $ee = preg_quote(esc_html($e), '~');
+        $h = preg_replace('~' . $ee . ': (https://\S+)~u', '<a href="$1" style="color:#0a5c8f;font-weight:bold">' . esc_html($e) . '</a>', $h);
+    }
+    $h = preg_replace('~(?<!href=")(https://[^\s<]+)~u', '<a href="$1" style="color:#0a5c8f">$1</a>', $h);
+    return '<!doctype html><html><body style="margin:0;padding:16px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1c2633">'
+        . '<div style="max-width:640px">' . nl2br($h) . '</div></body></html>';
+}
+
 function ec_tn_gonder_bir(array $k)
 {
     [$konu, $govde] = ec_tn_metin($k);
-    $ayar = function ($m) {
+    $ayar = function ($m) use ($govde) {
+        $m->AltBody = $govde; // HTML göstermeyen programlar için düz metin
         $m->Sender = EC_TN_GONDEREN; // zarf göndereni (SPF) alan adıyla aynı
         $m->CharSet = 'UTF-8';
         // Teslim bildirimi (DSN): sunucunun sendmail programına -N ile istenir (şifresiz SMTP aktarımı kapalı)
@@ -146,10 +164,10 @@ function ec_tn_gonder_bir(array $k)
         $m->ConfirmReadingTo = EC_TN_GONDEREN; // okundu bilgisi isteği (alıcının programı sorar)
     };
     add_action('phpmailer_init', $ayar);
-    $ok = wp_mail($k['email'], $konu, $govde, [
+    $ok = wp_mail($k['email'], $konu, ec_tn_html($govde), [
         'From: ' . EC_TN_AD . ' <' . EC_TN_GONDEREN . '>',
         'Reply-To: ' . EC_TN_GONDEREN,
-        'Content-Type: text/plain; charset=UTF-8',
+        'Content-Type: text/html; charset=UTF-8',
         'List-Unsubscribe: <mailto:' . EC_TN_GONDEREN . '?subject=Listeden%20cikar>',
     ]);
     remove_action('phpmailer_init', $ayar);
