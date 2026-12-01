@@ -40,9 +40,9 @@ function ec_tn_sonraki(string $sonuc): int
     if (in_array($sonuc, ['mesai dışı', 'mola', 'günlük sınır'], true)) {
         return wp_rand(240, 600);
     }
-    $b = wp_rand(6 * 60, 19 * 60);            // iki mail arası 6–19 dakika
-    if (wp_rand(1, 100) <= 12) {
-        $b += wp_rand(15 * 60, 35 * 60);      // ara sıra kahve / telefon molası
+    $b = wp_rand(3 * 60, 8 * 60);             // iki mail arası 3–8 dakika
+    if (wp_rand(1, 100) <= 6) {
+        $b += wp_rand(6 * 60, 12 * 60);       // ara sıra kısa mola
     }
     return $b;
 }
@@ -58,9 +58,6 @@ function ec_tn_mesai(DateTime $s): string
     $sap = fn($n) => (crc32($gun . $n) % 21) - 10; // gün başına sabit ±10 dk
     if ($dk < 9 * 60 + 15 + $sap('b') || $dk > 17 * 60 + 40 + $sap('s')) {
         return 'mesai dışı';
-    }
-    if ($dk >= 12 * 60 + 35 + $sap('o') && $dk < 13 * 60 + 40 + $sap('d')) {
-        return 'mola';
     }
     return '';
 }
