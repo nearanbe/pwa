@@ -175,12 +175,12 @@ td.yes{color:var(--ok);font-weight:600}
   .card h3{font-size:13pt;margin-bottom:2px}.card p{font-size:9.5pt}
   .tw{border-radius:10px}
   table{min-width:0;font-size:9.5pt}
-  th,td{padding:4px 8px}
+  th,td{padding:3px 8px}
   .tw{break-inside:avoid}
   th{font-size:7.5pt}
   .trust{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px}
   .trust div{padding-top:5px}.trust h3{font-size:13pt;margin-bottom:1px}.trust p{font-size:9.5pt}
-  .close{margin:5mm 0 3mm;padding:12px 16px;gap:6px;border-radius:12px}
+  .close{margin:3mm 0 2mm;padding:10px 16px;gap:6px;border-radius:12px}
   .close h2{font-size:18pt}
   .close ol{gap:1px;columns:2;column-gap:18px;display:block}
   .close ol li{margin-bottom:2px}
@@ -188,9 +188,9 @@ td.yes{color:var(--ok);font-weight:600}
   .pk2 .card{min-height:0}
   .reason,.step,.card,.trust div,.flow,.close,.msg,tr{break-inside:avoid}
   #kilavuz{break-before:page}
-  .kart{margin:4mm 0 0;padding:10px 16px;border-radius:12px;break-inside:avoid}
+  .kart{margin:2mm 0 0;padding:8px 16px;border-radius:12px;break-inside:avoid}
   .kart .kim b{font-size:18pt}.kart .kim p{font-size:10.5pt}.kart .kim small{font-size:8pt}
-  .kart .qr{font-size:8.5pt}.kart .qr svg{width:33mm;height:33mm}
+  .kart .qr{font-size:8.5pt}.kart .qr svg{width:27mm;height:27mm}
 
   thead{display:table-header-group}
   .wide{grid-column:1 / -1}
@@ -208,7 +208,7 @@ td.yes{color:var(--ok);font-weight:600}
     <div class="chain" aria-label="Bir ilanın gittiği yerler">
       <span><b>Telegram</b> ya da panel</span><i>→</i><span>AdaCasa (TR · EN · RU · DE · AR)</span><i>→</i><span>Diğer ilan siteleri</span><i>→</i><span>Facebook</span><span>Instagram</span>
     </div>
-    <p class="meta">Sürüm 3.1 · Kasım 2026 · adacasa.com · bilgi@adacasa.com</p>
+    <p class="meta">Sürüm 3.2 · Aralık 2026 · adacasa.com · bilgi@adacasa.com</p>
   </div>
 </header>
 
@@ -248,7 +248,8 @@ td.yes{color:var(--ok);font-weight:600}
     <div class="steps">
       <div class="step"><div><span class="where">Panelim → Telegram</span><h3>Telegram’ı bağlayın, ilanı oradan verin</h3>
         <ul><li><kbd>Telegram’ı bağla</kbd>’ya basın, açılan sohbette <kbd>Başlat</kbd>. Hesabınız yalnızca sizin Telegram’ınıza bağlanır.</li>
-        <li>Fotoğrafları gönderin; bilgileri WhatsApp’a yazar gibi yazın ya da 🎙 <b>sesli mesajla söyleyin</b>. <kbd>İlanı hazırla</kbd>’ya basın. Eksik bilgi varsa bot sorar.</li></ul>
+        <li>Fotoğrafları gönderin; bilgileri WhatsApp’a yazar gibi yazın ya da 🎙 <b>sesli mesajla söyleyin</b>. <kbd>İlanı hazırla</kbd>’ya basın. Eksik bilgi varsa bot sorar; aidatı yazmadıysanız “Aidat var mı?” diye ayrıca sorar.</li>
+        <li>Satılık, kiralık, günlük kiralık; konut, arsa ve ticari (dükkân, ofis, depo, devren). Kiralıkta ödeme dönemi (aylık / 6 aylık / yıllık peşin), depozito, komisyon; günlükte minimum konaklama; arsada imar oranı, kat izni, kat karşılığı, yol / elektrik / su.</li></ul>
         <div class="chat" aria-label="Telegram örneği">
           <div class="msg me">📷 📷 📷 📷 (4 fotoğraf)</div>
           <div class="msg me">🎙 0:12 (sesli mesaj)</div>
@@ -257,7 +258,7 @@ td.yes{color:var(--ok);font-weight:600}
           <div class="msg me">🎙 “fiyatı 139 bin yap”</div>
           <div class="msg bot">🎉 İlanınız yayında.</div>
         </div>
-        <p class="tip">Sesli mesaj en fazla 3 dakika. Bot önce ne anladığını yazar, yanlışı hemen görürsünüz.</p></div></div>
+        <p class="tip">Hangi bilgi zorunlu, hangisi müşteriye daha net bilgi verir? Telegram’da <kbd>/bilgi</kbd> yazın. Sesli mesaj en fazla 3 dakika; bot önce ne anladığını yazar.</p></div></div>
       <div class="step"><div><span class="where">Telegram → /ilanlarim</span><h3>İlanlarınızı Telegram’dan yönetin</h3>
         <ul><li><kbd>/ilanlarim</kbd> yazın; her ilanın altında <kbd>✏️</kbd> düğmesi çıkar. Değişikliği normal cümleyle yazın ya da söyleyin: “fiyat 175.000 sterlin”, “eşyalı, otopark da var”. Beş dildeki metin birlikte güncellenir.</li>
         <li><kbd>📷 Fotoğraflar</kbd> ile silin ya da kapak yapın; <kbd>🏷 Satıldı / Kiralandı</kbd>, <kbd>🗑 İlanı kaldır</kbd> (geri açılabilir).</li></ul>
@@ -287,7 +288,7 @@ td.yes{color:var(--ok);font-weight:600}
         <li><b>360° tur:</b> telefonun “Fotoğraf küresi” moduyla ya da 360° kamerayla çekip diğer fotoğraflarla yükleyin (Telegram’da <kbd>📎 → Dosya</kbd>).</li></ul></div></div>
       <div class="step"><div><span class="where">Chrome → İlan Aktarıcı (paket)</span><h3>Diğer ilan sitelerine aktarın</h3>
         <ul><li>Eklentiyi kurun, size verilen anahtarı yazın; ilan vermek istediğiniz diğer sitelere kendi hesabınızla giriş yapmış olun.</li>
-        <li>Eklentiden ilanı seçin → <kbd>Aktar</kbd>. Form ve fotoğraflar dolar; kontrol edip <b>“Yayınla”ya siz basarsınız</b>. SMS kodu gerekirse Telegram botu sorar.</li></ul></div></div>
+        <li>Eklentiden ilanı seçin → <kbd>Aktar</kbd>. Eklenti formu doldurur, sayfaları kendisi ilerletir ve fotoğrafları yükler; <b>ödeme ve “Yayınla” adımında durur</b>, son karar sizin. SMS kodu gerekirse Telegram botu sorar.</li></ul></div></div>
       <div class="step"><div><span class="where">Panelim → Ekip (ofis hesabı)</span><h3>Ofis ekibinizi kurun</h3>
         <ul><li>Danışmanlarınızı e-postayla davet edin; ilanları onay beklemeden yayına girer, paketinizi aylık sınırlarla paylaşabilirsiniz.</li>
         <li>Herkes yalnız kendi ilanını düzenler. Ekipte açılan ilanlar ofisin portföyüdür: danışman ayrılırsa ilanlar sizin bildirdiğiniz kişiye aktarılır.</li></ul></div></div>
@@ -298,7 +299,7 @@ td.yes{color:var(--ok);font-weight:600}
     <div class="sh"><span class="n">04</span><div><h2>Alıcının gördüğü: neden ilanınız daha çok iş getirir</h2><p>İyi ilan, alıcının sorusunu sormadan cevaplayan ve onu tekrar geri getiren ilandır.</p></div></div>
     <div class="two">
       <div class="card"><h3>Kendi dilinde, kendi para biriminde</h3><p>Beş dil; İngiliz alıcı sterlin, Avrupalı euro, Türk alıcı TL görür. TL kuru piyasadan yaklaşık 2 dakikada bir güncellenir; fiyatın TL karşılığı hep günceldir.</p></div>
-      <div class="card"><h3>Toplam maliyet hesaplayıcı</h3><p>Satılık her ilanda tapu harcı, KDV, damga pulu, avukat ve trafo masrafları alıcının uyruğuna göre yaklaşık hesaplanır. Resmî oranlara göre güncellenir.</p></div>
+      <div class="card"><h3>Toplam maliyet hesaplayıcı</h3><p>Satılıkta tapu harcı, KDV, damga, avukat, trafo; kiralıkta <b>taşınma maliyeti</b> (peşin kira, depozito, komisyon, aidat). Yanında “Ev satın alma rehberi” bağlantısı.</p></div>
       <div class="card"><h3>Fiyat düştü bildirimi</h3><p>Alıcı “Fiyat düşerse haber ver” der. Fiyatı indirdiğiniz an telefonuna bildirim gider; ilanda “🔻 Fiyat düştü” etiketi ve fiyat geçmişi görünür.</p></div>
       <div class="card"><h3>Kayıtlı arama bildirimi</h3><p>“Girne’de 2+1, 150 bin altı” arayan alıcı aramasını kaydeder. Yeni ilanınız eklenince ona “Aradığınız kriterlerde yeni ilan eklendi” bildirimi gider.</p></div>
       <div class="card"><h3>Akıllı arama + talep</h3><p>Alıcı cümleyle arar: “Girne’de denize yakın, bahçeli 2+1 kiralık”; beş dili de anlar. Bulamazsa tek tıkla emlak talebi bırakır, talep size gelir.</p></div>
@@ -332,7 +333,7 @@ td.yes{color:var(--ok);font-weight:600}
     <div class="sh"><span class="n">06</span><div><h2>Ne ücretsiz, ne paketli?</h2><p>İlan vermek her zaman ücretsiz. Paketler yalnızca zaman kazandıran otomasyonlar içindir.</p></div></div>
     <div class="two pk2">
       <div class="card wide2"><h3>Ücretsiz</h3><p>Sınırsız ilan · beş dilde otomatik çeviri · Telegram’dan yazılı ve sesli ilan verme ve yönetme · emlak talepleri · sanal eşya · doğrulanmış ilan rozeti · 30 günlük teyit · talepler ve müşteri takibi · hatırlatma bildirimleri · görüntülü gezi talepleri · 360° tur · ofis ekibi.</p></div>
-      <div class="card"><h3>Paketli</h3><p>Diğer ilan sitelerine aktarım (İlan Aktarıcı) · Facebook ve Instagram’da otomatik paylaşım · vitrin seçenekleri (ana sayfa, kategori, acil, öne çıkar). Lansman dönemindeki paket koşullarını görüşmemizde konuşalım.</p></div>
+      <div class="card"><h3>Paketli</h3><p>Diğer ilan sitelerine aktarım (İlan Aktarıcı) · Facebook ve Instagram’da otomatik paylaşım · vitrin seçenekleri (ana sayfa, kategori, acil, öne çıkar). Paket koşullarını görüşmede konuşalım.</p></div>
     </div>
   </section>
 
@@ -345,7 +346,7 @@ td.yes{color:var(--ok);font-weight:600}
       <li>Panelim → Talepler → <b>🔔 Hatırlatmaları bu cihazda aç</b>.</li>
     </ol>
     <p>Sorularınız için: <b>bilgi@adacasa.com</b> · <b>adacasa.com</b> · sitedeki “Sıkça sorulan sorular” sayfası.</p>
-    <p class="foot2">Kasım 2026. Ekran adları sitenin Türkçe arayüzüne göredir. Maliyet hesaplayıcı ve tapu bilgileri genel bilgidir; alıcılarınızı bağımsız bir avukata yönlendirin.</p>
+    <p class="foot2">Aralık 2026. Ekran adları sitenin Türkçe arayüzüne göredir. Maliyet hesaplayıcı ve tapu bilgileri genel bilgidir; alıcılarınızı bağımsız bir avukata yönlendirin.</p>
   </div>
   <div class="kart">
     <div class="kim"><small>İletişim</small><b>Umut Demir Özdemir</b><span>AdaCasa · Kurucu</span>
