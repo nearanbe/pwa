@@ -44,7 +44,7 @@ function ec_tn_metin(array $k): array
             . "- For agencies that want it, a browser extension fills your listing on other portals; you still press \"publish\" yourself.\n\n"
             . "Our site is now live; however, the listings you currently see are demo listings we published to showcase the system. Before we take on the first real listings, the views of experienced agents and agencies in the field are very valuable to us. After hearing your views, as a launch offer, every agency's first 50 listings will get all features free of charge, including those normally in paid packages (transfer to other listing portals, automatic Facebook and Instagram posting, featured placement).\n\n"
             . "Our short introduction guide (4-page PDF, in Turkish): " . EC_TN_PDF . "\n\n"
-            . "If convenient, I would be glad to arrange a 15-minute call or visit your office.\n\n"
+            . "I would be very glad to pay you a short visit at a time convenient for you.\n\n"
             . "Kind regards,\n"
             . "Umut Demir Özdemir\n"
             . "Founder, AdaCasa\n"
@@ -53,7 +53,7 @@ function ec_tn_metin(array $k): array
             . "--\n"
             . "We are sending this once to the contact address published on your company website. If you'd rather not hear from us again, simply reply \"no\" and we will remove you right away.";
     } else {
-        $konu = 'AdaCasa: KKTC için ücretsiz, 5 dilli emlak ilan sitesi';
+        $konu = 'AdaCasa: KKTC için ücretsiz, 5 dilde yayın yapan emlak ilan sitesi';
         $govde = ($firma !== '' ? "Merhaba $firma ekibi" : 'Merhaba') . ",\n\n"
             . "Ben Umut Demir Özdemir, AdaCasa'nın kurucusuyum. adacasa.com, Kuzey Kıbrıs için kurduğumuz; Türkçe, İngilizce, Rusça, Almanca ve Arapça yayın yapan bir emlak ilan sitesi. İlan vermek ücretsiz ve sınırsız.\n\n"
             . "Kısaca neler yapıyor:\n"
@@ -63,7 +63,7 @@ function ec_tn_metin(array $k): array
             . "- İsteyen ofisler için ilanı diğer ilan sitelerine dolduran bir tarayıcı eklentisi var; \"Yayınla\"ya yine siz basarsınız.\n\n"
             . "Sitemiz yayına girdi; ancak şu an gördüğünüz ilanlar, sistemi tanıtmak için yayına aldığımız demo ilanlardır. İlk gerçek ilanları almadan önce sahada deneyimli emlakçıların ve emlak ofislerinin görüşleri bizim için çok değerlidir. Görüşlerinizi aldıktan sonra, tanıtıma özel olarak her ofisin ilk 50 ilanında, normalde paketli olanlar dahil tüm özellikler (diğer ilan sitelerine aktarım, Facebook ve Instagram'da otomatik paylaşım, vitrin seçenekleri) ücretsiz olacaktır.\n\n"
             . "Kısa tanıtım rehberimiz (4 sayfa PDF): " . EC_TN_PDF . "\n\n"
-            . "Uygun olursanız 15 dakikalık bir telefon görüşmesi ya da ofisinize kısa bir ziyaret için memnuniyetle gelirim.\n\n"
+            . "Uygun bir zamanınızda kısa bir ziyaret için gelmek beni çok memnun eder.\n\n"
             . "Saygılarımla,\n"
             . "Umut Demir Özdemir\n"
             . "AdaCasa · Kurucu\n"
