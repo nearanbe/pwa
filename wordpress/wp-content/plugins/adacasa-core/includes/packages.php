@@ -46,12 +46,12 @@ function ec_packages_seed_defaults(): void
     }
     $all = 'syndication,social,telegram';
     foreach ([
-        ['Aylık 100 ilan', 30, 100, $all, '50 €', 1],
-        ['Haftalık 30 ilan', 7, 30, $all, '20 €', 2],
-        ['Tek ilan', 30, 1, $all, '2 €', 3],
+        ['Aylık 100 ilan', 30, 100, $all, '£50', 1],
+        ['Haftalık 30 ilan', 7, 30, $all, '£20', 2],
+        ['Tek ilan', 30, 1, $all, '£2', 3],
         ['Sadece sosyal medya (aylık)', 30, 0, 'social', '', 4],
     ] as [$n, $d, $q, $f, $p, $s]) {
-        $wpdb->insert(ec_table('packages'), ['name' => $n, 'days' => $d, 'quota' => $q, 'features' => $f, 'price' => $p, 'amount' => (float) preg_replace('/[^0-9.]/', '', $p) ?: null, 'currency' => 'EUR', 'active' => 1, 'sort' => $s, 'created_at' => ec_now()]);
+        $wpdb->insert(ec_table('packages'), ['name' => $n, 'days' => $d, 'quota' => $q, 'features' => $f, 'price' => $p, 'amount' => (float) preg_replace('/[^0-9.]/', '', $p) ?: null, 'currency' => 'GBP', 'active' => 1, 'sort' => $s, 'created_at' => ec_now()]);
     }
     ec_promo_packages_seed();
 }
@@ -79,7 +79,7 @@ function ec_promo_packages_seed(): void
         ['Vitrin: 5 × Yukarı taşı', 30, 'bump:5', 7, 4, 15],
         ['Vitrin Paketi Pro (aylık)', 30, 'featured:10,home:3,cat:10,urgent:10,bump:30', 7, 60, 16],
     ] as [$n, $d, $pr, $pd, $amt, $sort]) {
-        $wpdb->insert(ec_table('packages'), ['name' => $n, 'days' => $d, 'quota' => 0, 'features' => '', 'price' => $amt . ' €', 'amount' => $amt, 'currency' => 'EUR',
+        $wpdb->insert(ec_table('packages'), ['name' => $n, 'days' => $d, 'quota' => 0, 'features' => '', 'price' => '£' . $amt, 'amount' => $amt, 'currency' => 'GBP',
             'promos' => $pr, 'promo_days' => $pd, 'active' => 1, 'sort' => $sort, 'created_at' => ec_now()]);
     }
 }
