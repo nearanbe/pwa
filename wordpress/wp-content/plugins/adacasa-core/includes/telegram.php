@@ -223,6 +223,17 @@ function ec_tg_handle_update(array $u): void
         ec_tg_send($chat, 'Hesabınız askıya alınmış. Lütfen site yönetimiyle iletişime geçin.');
         return;
     }
+    if (preg_match('~^/hitap(?:@\S+)?\s*(.*)$~su', $text, $hm)) {
+        $hv = trim(wp_strip_all_tags($hm[1]));
+        if ($hv === '') {
+            ec_tg_send($chat, "Size nasıl hitap edeyim? Örnek: <i>/hitap Aylin Hanım</i> ya da <i>/hitap Ahmet Bey</i>.\nŞu an: <b>" . ec_tg_esc(ec_tg_hitap($agent)) . "</b>");
+        } else {
+            update_option('ec_tg_hitap_' . (int) $agent['id'], mb_substr($hv, 0, 40), false);
+            ec_tg_send($chat, '👍 Bundan sonra size <b>' . ec_tg_esc(mb_substr($hv, 0, 40)) . '</b> diye hitap edeceğim.');
+        }
+        return;
+    }
+    ec_tg_daily_hello($chat, $agent);
 
     // Sesli mesaj (ya da ses dosyası): yazıya çevrilir, sonra yazılı mesaj gibi işlenir
     if ($text === '' && (!empty($m['voice']) || !empty($m['audio']))) {
@@ -346,15 +357,46 @@ function ec_tg_handle_update(array $u): void
     wp_schedule_single_event(time() + 45, 'ec_tg_auto', [(int) $d['id']]);
 }
 
+/** Uzun tanışma mesajı: yalnızca hesap ilk bağlandığında bir kez */
+function ec_tg_welcome(array $agent): string
+{
+    return "Merhaba <b>" . ec_tg_esc(ec_tg_hitap($agent)) . "</b> 👋 Ben AdaCasa ilan asistanınızım. Siz bana görselleri gönderin, portföyünüzün özelliklerini yazın veya sesli mesaj atın; sizin için ilanınızı 1 dakika içinde hazırlar, onayınıza sunarım.";
+}
+
+/** Hitap: üyenin /hitap ile seçtiği (ör. "Aylin Hanım"), yoksa hesaptaki ad */
+function ec_tg_hitap(array $agent): string
+{
+    $h = trim((string) get_option('ec_tg_hitap_' . (int) $agent['id'], ''));
+    return $h !== '' ? $h : (string) $agent['name'];
+}
+
+/** Günün ilk işleminde kısa selam (saate göre); aynı gün bir daha gönderilmez */
+function ec_tg_daily_hello(string $chat, array $agent): void
+{
+    $tz = new DateTimeZone('Europe/Istanbul');
+    $today = wp_date('Y-m-d', null, $tz);
+    $key = 'ec_tg_selam_' . (int) $agent['id'];
+    if (get_option($key) === $today) {
+        return;
+    }
+    update_option($key, $today, false);
+    $h = (int) wp_date('G', null, $tz);
+    $n = '<b>' . ec_tg_esc(ec_tg_hitap($agent)) . '</b>';
+    $msg = $h >= 5 && $h < 11 ? "Günaydın $n ☀️ Umarım gününüz güzel geçer."
+        : ($h >= 11 && $h < 17 ? "Merhaba $n 👋 Umarım gününüz güzel geçiyordur."
+        : ($h >= 17 && $h < 22 ? "İyi akşamlar $n 🌇 Umarım gününüz güzel geçmiştir."
+        : "İyi geceler $n 🌙 Geç saatte de buradayım, buyurun."));
+    ec_tg_send($chat, $msg);
+}
+
 function ec_tg_help(array $agent): string
 {
-    return "Merhaba <b>" . ec_tg_esc($agent['name']) . "</b> 👋 Ben AdaCasa ilan asistanınızım. Siz bana görselleri gönderin, portföyünüzün özelliklerini yazın veya sesli mesaj atın; sizin için ilanınızı 1 dakika içinde hazırlar, onayınıza sunarım.\n\n"
-        . "📸 İlan vermek için fotoğrafları ve ilan metnini gönderin (sırası önemli değil).\n"
+    return "📸 İlan vermek için fotoğrafları ve ilan metnini gönderin (sırası önemli değil).\n"
         . "🎙 İsterseniz metni yazmak yerine <b>sesli mesaj</b> gönderin; yazıya çevrilip aynı şekilde işlenir (düzeltmeler de sesle olur).\n"
         . "🪄 Sonra <b>İlanı hazırla</b>'ya basın: yapay zekâ bilgileri çıkarır, Türkçe, İngilizce, Rusça, Almanca ve Arapçaya çevirir.\n"
         . "✅ Önizlemeyi kontrol edip <b>Yayınla</b> ya da <b>Düzelt</b> deyin.\n\n"
         . "✏️ Yayındaki bir ilanı değiştirmek, bilgi eklemek, fotoğraf eklemek/silmek ya da ilanı kaldırmak için /ilanlarim yazıp ilanın düğmesine basın (ya da <i>/duzenle 123</i>).\n\n"
-        . "Komutlar:\n/yeni – yeni ilana başla\n/iptal – açık taslağı ya da düzenlemeyi kapat\n/ilanlarim – son ilanlarım ve düzenleme\n/duzenle 123 – 123 numaralı ilanı düzenle\n/bilgi – ilan için gerekli ve önerilen bilgiler\n/yardim – bu mesaj"
+        . "Komutlar:\n/yeni – yeni ilana başla\n/iptal – açık taslağı ya da düzenlemeyi kapat\n/ilanlarim – son ilanlarım ve düzenleme\n/duzenle 123 – 123 numaralı ilanı düzenle\n/bilgi – ilan için gerekli ve önerilen bilgiler\n/hitap Aylin Hanım – size nasıl hitap edeyim\n/yardim – bu mesaj"
         . (!empty($agent['telegram_chat_id']) && ec_tg_is_admin((string) $agent['telegram_chat_id']) ? "\n\n🛠 Yönetici: /yonetim yazın (tüm ilanlar ve üyeler)." : '');
 }
 
@@ -404,7 +446,9 @@ function ec_tg_link(string $chat, string $code, array $from): void
         'telegram_opt_in' => 1,
         'updated_at' => ec_now(),
     ], ['id' => $a['id']]);
-    ec_tg_send($chat, "✅ Hesabınız bağlandı: <b>" . ec_tg_esc($a['name']) . "</b>\n\n" . ec_tg_help(ec_agent((int) $a['id'])));
+    $ag = ec_agent((int) $a['id']);
+    update_option('ec_tg_selam_' . (int) $a['id'], wp_date('Y-m-d', null, new DateTimeZone('Europe/Istanbul')), false); // bugün tekrar selam yok
+    ec_tg_send($chat, "✅ Hesabınız bağlandı.\n\n" . ec_tg_welcome($ag) . "\n\n" . ec_tg_help($ag));
     ec_tg_send($chat, ec_tg_ilan_rehberi());
 }
 
@@ -809,6 +853,9 @@ function ec_tg_handle_callback(array $q): void
     $data = (string) ($q['data'] ?? '');
     [$act, $arg] = array_pad(explode(':', $data, 2), 2, '');
     $ack = fn(string $t = '') => ec_tg_api('answerCallbackQuery', ['callback_query_id' => $q['id'], 'text' => $t], false);
+    if (($cbAgent = ec_tg_agent_by_chat($chat)) && $cbAgent['status'] !== 'suspended') {
+        ec_tg_daily_hello($chat, $cbAgent);
+    }
 
     if ($act === 'ax' && function_exists('ec_tga_callback')) {
         ec_tga_callback($chat, $arg, $ack, $q);
