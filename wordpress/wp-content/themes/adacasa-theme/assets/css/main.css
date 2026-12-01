@@ -1119,3 +1119,18 @@ html[dir=rtl] .price,html[dir=rtl] .ctbl td:last-child,html[dir=rtl] .phlist b{u
 .mvtable .money2{display:inline-block;margin-inline-start:4px}
 .mvtable .money2{font-size:13px}
 .movein .mvh{margin:16px 0 4px;font-size:18px}
+
+/* Emlakçılar İçin sayfası ve tanıtım notu */
+.agp-promo{background:var(--soft);border:1.5px solid var(--gold);border-radius:18px;padding:16px 20px;margin:18px 0}
+.agp-promo>b{display:block;font-family:"Cormorant Garamond",serif;font-size:24px;margin-bottom:4px}
+.agp-promo p{margin:6px 0}
+.agp-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.agp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:12px 0 8px}
+.agp-card{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:16px 18px}
+.agp-card h3{margin:0 0 6px;font-size:21px}
+.agp-card p{margin:0 0 6px;color:var(--muted)}
+.agentspage .gsteps li{padding-bottom:14px}
+.agp-yes{font-weight:600;color:var(--acc)}
+.agp-start ol{margin:6px 0;padding-inline-start:20px}
+.agentspage .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.agentspage .gtable th,.agentspage .gtable td{white-space:normal;min-width:110px}

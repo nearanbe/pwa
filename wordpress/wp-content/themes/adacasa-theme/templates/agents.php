@@ -1,0 +1,86 @@
+<?php
+/** Emlakçılar için tanıtım sayfası: /tr/emlakcilar-icin/ · /en/for-agents/ (içerik: inc/agents.php) */
+if (!defined('ABSPATH')) {
+    exit;
+}
+$lang = ec_lang();
+$a = ae_agents();
+$tl = $lang === 'tr' ? 'tr' : 'en'; // içerik şimdilik TR ve EN
+$p = fn(array $x) => (string) ($x[$tl] ?? $x['en'] ?? '');
+$alts = ['tr' => ec_url_section('agents', 'tr'), 'en' => ec_url_section('agents', 'en')];
+$title = $p($a['title']);
+ae_seo([
+    'title' => $title,
+    'description' => $p($a['sub']),
+    'canonical' => $alts[$tl],
+    'alternates' => $alts,
+    'jsonld' => ['@context' => 'https://schema.org', '@graph' => [
+        ae_breadcrumb_ld([[ae_t('home'), ec_url_home()], [$title, ec_url_section('agents')]]),
+        ['@type' => 'WebPage', 'name' => $title, 'description' => $p($a['sub']), 'inLanguage' => $tl, 'url' => $alts[$tl],
+            'publisher' => ['@type' => 'Organization', 'name' => ae_brand(), 'url' => ec_url_home()]],
+    ]],
+]);
+$contact = (array) get_option('ec_contact', []);
+$wa = preg_replace('/\D/', '', (string) ($contact['whatsapp'] ?? ''));
+$waText = $tl === 'tr' ? 'Merhaba, AdaCasa Emlakçılar İçin sayfasından yazıyorum.' : 'Hello, I am writing from the AdaCasa For Agents page.';
+get_header();
+?>
+<div class="pagehead slim"><div class="in">
+  <nav class="crumbs" aria-label="breadcrumb"><a href="<?php echo esc_url(ec_url_home()); ?>"><?php ae_e('home'); ?></a> › <span><?php echo esc_html($title); ?></span></nav>
+  <h1><?php echo esc_html($p($a['h1'])); ?></h1>
+</div></div>
+<main id="main" class="main agentspage">
+  <p class="lead"><?php echo esc_html($p($a['sub'])); ?></p>
+
+  <div class="agp-promo">
+    <b><?php echo esc_html($p($a['promo_h'])); ?></b>
+    <p><?php echo esc_html($p($a['promo'])); ?></p>
+    <p class="gnote"><?php echo esc_html($p($a['demo'])); ?></p>
+    <div class="agp-cta">
+      <a class="btn" href="<?php echo esc_url(ec_url_section('register')); ?>"><?php echo esc_html($p($a['cta_register'])); ?></a>
+      <?php if ($wa) : ?><a class="wa" href="https://wa.me/<?php echo esc_attr($wa); ?>?text=<?php echo esc_attr(rawurlencode($waText)); ?>" target="_blank" rel="noopener"><?php echo esc_html($p($a['cta_wa'])); ?></a><?php endif; ?>
+      <a class="ghost" href="<?php echo esc_url(AE_AGENTS_PDF); ?>" target="_blank" rel="noopener"><?php echo esc_html($p($a['cta_pdf'])); ?></a>
+    </div>
+  </div>
+
+  <h2 class="sec"><?php echo esc_html($p($a['why_h'])); ?></h2>
+  <p><?php echo esc_html($p($a['why_p'])); ?></p>
+  <div class="agp-grid">
+    <?php foreach ($a['why'] as [$h, $t]) : ?><div class="agp-card"><h3><?php echo esc_html($p($h)); ?></h3><p><?php echo esc_html($p($t)); ?></p></div><?php endforeach; ?>
+  </div>
+
+  <h2 class="sec"><?php echo esc_html($p($a['how_h'])); ?></h2>
+  <ol class="gsteps">
+    <?php foreach ($a['how'] as [$h, $t]) : ?><li><b><?php echo esc_html($p($h)); ?></b><span><?php echo esc_html($p($t)); ?></span></li><?php endforeach; ?>
+  </ol>
+
+  <h2 class="sec"><?php echo esc_html($p($a['buyer_h'])); ?></h2>
+  <div class="agp-grid">
+    <?php foreach ($a['buyer'] as [$h, $t]) : ?><div class="agp-card"><h3><?php echo esc_html($p($h)); ?></h3><p><?php echo esc_html($p($t)); ?></p></div><?php endforeach; ?>
+  </div>
+
+  <h2 class="sec"><?php echo esc_html($p($a['cmp_h'])); ?></h2>
+  <div class="tw"><table class="gtable">
+    <thead><tr><?php foreach ($a['cmp_cols'] as $c) : ?><th><?php echo esc_html($p($c)); ?></th><?php endforeach; ?></tr></thead>
+    <tbody><?php foreach ($a['cmp'] as [$x, $y, $z]) : ?><tr><td><?php echo esc_html($p($x)); ?></td><td><?php echo esc_html($p($y)); ?></td><td class="agp-yes"><?php echo esc_html($p($z)); ?></td></tr><?php endforeach; ?></tbody>
+  </table></div>
+
+  <h2 class="sec"><?php echo esc_html($p($a['pk_h'])); ?></h2>
+  <div class="agp-grid">
+    <div class="agp-card"><h3><?php echo esc_html($p($a['free_h'])); ?></h3><p><?php echo esc_html($p($a['free'])); ?></p></div>
+    <div class="agp-card"><h3><?php echo esc_html($p($a['paid_h'])); ?></h3><p><?php echo esc_html($p($a['paid'])); ?></p>
+      <p><a href="<?php echo esc_url(ec_url_section('add') . '#paketler'); ?>"><?php echo esc_html($p($a['pk_link'])); ?> →</a></p></div>
+  </div>
+
+  <div class="agp-promo agp-start">
+    <b><?php echo esc_html($p($a['start_h'])); ?></b>
+    <ol><?php foreach ($a['start'] as $s) : ?><li><?php echo esc_html($p($s)); ?></li><?php endforeach; ?></ol>
+    <p><?php echo esc_html($p($a['start_p'])); ?></p>
+    <div class="agp-cta">
+      <a class="btn" href="<?php echo esc_url(ec_url_section('register')); ?>"><?php echo esc_html($p($a['cta_register'])); ?></a>
+      <?php if ($wa) : ?><a class="wa" href="https://wa.me/<?php echo esc_attr($wa); ?>?text=<?php echo esc_attr(rawurlencode($waText)); ?>" target="_blank" rel="noopener"><?php echo esc_html($p($a['cta_wa'])); ?></a><?php endif; ?>
+    </div>
+  </div>
+</main>
+<?php
+get_footer();

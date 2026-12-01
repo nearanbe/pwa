@@ -162,6 +162,9 @@ if (class_exists('WP_Sitemaps_Provider')) {
                 foreach (['project', 'offices', 'index', 'faq', 'guide'] as $s) {
                     $out[] = ['loc' => ec_url_section($s, $l)];
                 }
+                if (in_array($l, ['tr', 'en'], true)) { // Emlakçılar İçin: şimdilik yalnız TR ve EN
+                    $out[] = ['loc' => ec_url_section('agents', $l)];
+                }
                 if (function_exists('ec_areas_all') && ($areas = ec_areas_all())) {
                     $out[] = ['loc' => ec_url_area(null, $l)];
                     foreach ($areas as $slug => $t) {

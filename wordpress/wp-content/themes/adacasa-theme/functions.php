@@ -28,6 +28,7 @@ require_once __DIR__ . '/inc/i18n-v14.php';
 require_once __DIR__ . '/inc/i18n-rent.php';
 require_once __DIR__ . '/inc/faq.php';
 require_once __DIR__ . '/inc/guide.php';
+require_once __DIR__ . '/inc/agents.php';
 require_once __DIR__ . '/inc/pwa.php';
 
 add_action('after_setup_theme', function () {
@@ -125,6 +126,7 @@ add_filter('template_include', function ($tpl) {
         'offices' => 'offices',
         'faq' => 'faq',
         'guide' => 'guide',
+        'agents' => 'agents',
         'legal' => 'legal',
         'area' => 'area',
     ];

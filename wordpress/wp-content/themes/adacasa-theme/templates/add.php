@@ -26,9 +26,11 @@ get_header();
     </li>
     <li><b>3</b><span><?php ae_e('add_step3'); ?></span></li>
   </ol>
+  <p class="center"><a class="ghost" href="<?php echo esc_url(ec_url_section('agents')); ?>"><?php ae_e('agents_more'); ?> →</a></p>
 
   <h2 class="sec" id="paketler"><?php ae_e('packages'); ?></h2>
   <p class="lead"><?php ae_e('packages_sub'); ?></p>
+  <p class="agp-promo"><?php ae_e('pk_promo'); ?> <a href="<?php echo esc_url(ec_url_section('agents')); ?>"><?php ae_e('agents_more'); ?> →</a></p>
   <div class="pkgs">
     <?php foreach ($packages as $pk) : $feats = array_filter(explode(',', $pk['features'])); ?>
       <div class="pkg<?php echo (int) $pk['quota'] === $best && $best > 1 ? ' hl' : ''; ?>">
