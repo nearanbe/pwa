@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AdaCasa tanıtım e-postaları
  * Description: Emlak ofislerine ve inşaat firmalarına tek tek, insan temposunda (hafta içi mesai, rastgele aralıklar, öğle arası ve kısa molalar) kibar tanıtım e-postası gönderir. Ret listesi tutulur, aynı adrese ikinci kez yazılmaz. Teslim (DSN) ve okundu bilgisi istenir; bildirimler bilgi@adacasa.com kutusuna gelir.
- * Version: 1.2.0
+ * Version: 1.3.0
  *
  * Seçenekler:
  *   ec_tn_aktif    (bool)  gönderim açık mı
@@ -208,8 +208,24 @@ function ec_tn_calis(bool $zorla = false): string
         $gonderim[$e] = [time(), $sonuc === true ? 'ok' : $sonuc, $k['firma'] ?? ''];
         update_option('ec_tn_kuyruk', $kuyruk, false);
         update_option('ec_tn_gonderim', $gonderim, false);
+        ec_tn_bildir($k, $sonuc, count($kuyruk), count($gonderim));
         return $e . ' → ' . ($sonuc === true ? 'gönderildi' : $sonuc);
     }
     update_option('ec_tn_kuyruk', [], false);
     return 'kuyruk boş';
+}
+
+/** Her gönderimden sonra yöneticiye Telegram bildirimi (AdaCasa botu) */
+function ec_tn_bildir(array $k, $sonuc, int $kalan, int $toplam): void
+{
+    if (!function_exists('ec_tg_send') || !function_exists('ec_tg_settings')) {
+        return;
+    }
+    $chat = ec_tg_settings()['admin_chat'] ?? '';
+    if (!$chat) {
+        return;
+    }
+    $saat = wp_date('H:i', null, new DateTimeZone('Europe/Istanbul'));
+    $durum = $sonuc === true ? '✅ gönderildi' : '⚠️ ' . $sonuc;
+    ec_tg_send($chat, "📧 Tanıtım maili $saat\n" . esc_html($k['firma'] ?? '') . "\n" . esc_html($k['email']) . " · " . (($k['dil'] ?? 'tr') === 'en' ? 'İngilizce' : 'Türkçe') . "\n$durum\nToplam $toplam gönderim · kuyrukta $kalan");
 }
