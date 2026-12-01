@@ -105,7 +105,7 @@ Anahtarın sahibi danışman, ilan sayıları ve tüm durumlardaki ilanları.
   "city": "girne", "city_name": "Girne", "district": "Lapta",
   "price": 385000, "currency": "GBP", "price_gbp": 385000,
   "area_m2": 240, "rooms": "4+1", "baths": 3,
-  "deed_type": "turk-kocani", "deed_name": "Türk Koçanı",
+  "deed_type": "turk-kocani", "deed_name": "Türk Koçan",
   "furnished": false,
   "featured": true,
   "title": "Havuzlu müstakil villa",

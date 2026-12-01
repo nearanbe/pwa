@@ -326,14 +326,14 @@ function ec_demo_posts(): array
     $legal = '<p><em>Bu yazı genel bilgilendirme amaçlıdır, hukuki danışmanlık değildir. Mevzuat ve uygulamalar değişebilir; işlem yapmadan önce mutlaka bir avukata danışın.</em></p>';
     return [
         [
-            'KKTC’de tapu türleri: Türk koçanı, eşdeğer ve tahsis arasındaki fark',
-            '<p>Kuzey Kıbrıs’ta ev bakarken ilanlarda sık sık “Türk koçanı”, “eşdeğer” ya da “tahsis” ifadelerini görürsünüz. Bu ifadeler mülkün tapu geçmişini anlatır ve özellikle yabancı alıcılar için fiyat kadar önemlidir.</p>'
-            . '<h2>Türk koçanı</h2><p>1974 öncesinde de Kıbrıslı Türklere ait olan veya kaydı Türk mülkiyetinde bulunan topraklar için verilen tapudur. Mülkiyet geçmişi en az tartışmalı kabul edildiği için genellikle en çok tercih edilen ve değerini en iyi koruyan tapu türüdür.</p>'
+            'KKTC’de tapu türleri: Türk koçan, eşdeğer ve tahsis arasındaki fark',
+            '<p>Kuzey Kıbrıs’ta ev bakarken ilanlarda sık sık “Türk koçan”, “eşdeğer” ya da “tahsis” ifadelerini görürsünüz. Bu ifadeler mülkün tapu geçmişini anlatır ve özellikle yabancı alıcılar için fiyat kadar önemlidir.</p>'
+            . '<h2>Türk koçan</h2><p>1974 öncesinde de Kıbrıslı Türklere ait olan veya kaydı Türk mülkiyetinde bulunan topraklar için verilen tapudur. Mülkiyet geçmişi en az tartışmalı kabul edildiği için genellikle en çok tercih edilen ve değerini en iyi koruyan tapu türüdür.</p>'
             . '<h2>Eşdeğer koçan</h2><p>1974 sonrasında güneyde mal bırakan Kıbrıslı Türklere, bu mallarının karşılığı olarak kuzeyde verilen mülkler için düzenlenen tapudur. Bugün yaygın olarak alınıp satılır; ancak mülkün 1974 öncesi geçmişine dair soruları avukatınıza sormanız önerilir.</p>'
             . '<h2>Tahsis</h2><p>Devlet tarafından belirli kişilere tahsis edilen mülklerdir. Hukuki durumu diğerlerine göre daha karmaşık olabilir; satın almadan önce tapunun eşdeğere dönüştürülüp dönüştürülmediğini ve devrin mümkün olup olmadığını mutlaka kontrol ettirin.</p>'
             . '<h2>Projeden alım</h2><p>Henüz bitmemiş projelerde tapu çoğu zaman proje arazisinin üzerindedir ve daireye ait ayrı tapu inşaat bitince çıkar. Bu durumda satış sözleşmesinin Tapu Dairesi’ne kaydettirilmesi alıcıyı korumanın en önemli adımıdır.</p>'
             . '<p>AdaCasa’da her satılık ilanda tapu türü ayrı bir alan olarak gösterilir ve aramada filtrelenebilir.</p>' . $legal,
-            'Türk koçanı, eşdeğer ve tahsis tapu ne demek? Kuzey Kıbrıs’ta ev alırken tapu türünün neden önemli olduğunu sade bir dille anlattık.',
+            'Türk koçan, eşdeğer ve tahsis tapu ne demek? Kuzey Kıbrıs’ta ev alırken tapu türünün neden önemli olduğunu sade bir dille anlattık.',
         ],
         [
             'Yabancılar Kuzey Kıbrıs’ta nasıl ev alır? Adım adım süreç',

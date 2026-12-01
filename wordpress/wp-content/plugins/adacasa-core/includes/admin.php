@@ -478,7 +478,7 @@ add_action('admin_post_ec_tool', function () {
             $msg = ec_dup_scan(2000) . ' ilanda benzerlik bulundu. Başka üyelerle eşleşenler onay panelinde “kopya ilan” bildirimi olarak listelenir.';
             break;
         case 'aitest':
-            $r = ec_ai_extract("Girne Alsancak'ta satılık 2+1 daire, 95 m2, deniz manzaralı, ortak havuz. Fiyat 145.000 stg. Türk koçanı, KDV ödendi.");
+            $r = ec_ai_extract("Girne Alsancak'ta satılık 2+1 daire, 95 m2, deniz manzaralı, ortak havuz. Fiyat 145.000 stg. Türk koçan, KDV ödendi.");
             $msg = is_wp_error($r) ? 'Yapay zekâ hatası: ' . esc_html($r->get_error_message()) : 'Yapay zekâ çalışıyor ✓ — “' . esc_html($r['i18n']['tr']['title'] ?? '') . '” / “' . esc_html($r['i18n']['en']['title'] ?? '') . '” · ' . esc_html(($r['city'] ?? '') . ', ' . ($r['district'] ?? '') . ', ' . ($r['price'] ?? '') . ' ' . ($r['currency'] ?? ''));
             break;
         case 'seed':

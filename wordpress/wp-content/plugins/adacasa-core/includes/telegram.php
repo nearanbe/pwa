@@ -367,7 +367,7 @@ function ec_tg_ilan_rehberi(): string
         . "• Emlak tipi: konut / arsa / ticari\n"
         . "• Şehir (Girne, Lefkoşa, Gazimağusa, İskele, Güzelyurt, Lefke)\n"
         . "• Fiyat ve para birimi (sterlin, euro, dolar, TL)\n"
-        . "• Satılıkta: tapu türü (Türk koçanı, eşdeğer, tahsis…)\n"
+        . "• Satılıkta: tapu türü (Türk koçan, eşdeğer, tahsis…)\n"
         . "• Kiralıkta: kira ödeme dönemi (aylık / 6 aylık peşin / yıllık peşin)\n"
         . "• Günlük kiralıkta: minimum konaklama (1, 3, 5 gece ya da 1 hafta)\n\n"
         . "💡 <b>Bunları da eklerseniz müşterinize daha net bilgi verirsiniz</b> (ilan aramalarda da daha çok çıkar):\n"
@@ -381,7 +381,7 @@ function ec_tg_ilan_rehberi(): string
         . "• Kiralıkta: depozito, komisyon\n"
         . "• Arsada: imar oranı, kat izni, kat karşılığı, yol / elektrik / su\n"
         . "• En az 5–6 net fotoğraf (ilk fotoğraf kapak olur)\n\n"
-        . "✍️ Örnek: <i>Girne Alsancak'ta satılık 2+1 daire, 85 m², 2. kat, site içinde ortak havuz, eşyalı, Türk koçanı, aidat aylık 40 sterlin, fiyat 145.000 sterlin.</i>\n\n"
+        . "✍️ Örnek: <i>Girne Alsancak'ta satılık 2+1 daire, 85 m², 2. kat, site içinde ortak havuz, eşyalı, Türk koçan, aidat aylık 40 sterlin, fiyat 145.000 sterlin.</i>\n\n"
         . "Bu listeyi tekrar görmek için: /bilgi";
 }
 
@@ -787,7 +787,7 @@ function ec_tg_publish(int $id): void
     if (is_wp_error($r)) {
         $f = array_keys((array) ($r->get_error_data()['fields'] ?? []));
         ec_tg_draft_save($id, ['state' => 'editing']);
-        ec_tg_send($d['chat_id'], '⛔ Yayınlamadan önce gerekli: <b>' . ec_tg_esc(implode(', ', array_map('ec_tg_field_name', $f))) . "</b>\nLütfen yazın (ör. \"tapu Türk koçanı\").");
+        ec_tg_send($d['chat_id'], '⛔ Yayınlamadan önce gerekli: <b>' . ec_tg_esc(implode(', ', array_map('ec_tg_field_name', $f))) . "</b>\nLütfen yazın (ör. \"tapu Türk koçan\").");
         return;
     }
     ec_tg_draft_save($id, ['state' => 'done']);
@@ -1126,7 +1126,7 @@ function ec_tg_edit_callback(array $d, string $act, string $sub, callable $ack):
             if (is_wp_error($r)) {
                 $ack();
                 $f = array_keys((array) ($r->get_error_data()['fields'] ?? []));
-                ec_tg_send($chat, '⛔ Yayınlamadan önce gerekli: <b>' . ec_tg_esc(implode(', ', array_map('ec_tg_field_name', $f))) . "</b>\nLütfen yazın (ör. \"tapu Türk koçanı\").");
+                ec_tg_send($chat, '⛔ Yayınlamadan önce gerekli: <b>' . ec_tg_esc(implode(', ', array_map('ec_tg_field_name', $f))) . "</b>\nLütfen yazın (ör. \"tapu Türk koçan\").");
                 return;
             }
             $ack($target === 'pending' ? 'Onaya gönderildi' : 'Yayında');

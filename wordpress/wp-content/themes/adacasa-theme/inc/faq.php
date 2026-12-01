@@ -24,7 +24,7 @@ function ae_faq(): array
                 ],
                 [
                     ['Tapu türleri ne anlama geliyor?', 'What do the title deed types mean?', 'Что означают типы титулов?'],
-                    ['Kuzey Kıbrıs’ta satılık her ilanda tapu türü yazar: Türk koçanı, eşdeğer, tahsis, vakıf (evkaf), projeden (sözleşmeli) ya da diğer. Her türün kısa açıklaması ilan sayfasındaki “Tapu türü” bölümündedir. Tapu türü satın alma riskini doğrudan etkiler; satın almadan önce tapuyu ve belgeleri mutlaka bağımsız bir avukata kontrol ettirin.',
+                    ['Kuzey Kıbrıs’ta satılık her ilanda tapu türü yazar: Türk koçan, eşdeğer, tahsis, vakıf (evkaf), projeden (sözleşmeli) ya da diğer. Her türün kısa açıklaması ilan sayfasındaki “Tapu türü” bölümündedir. Tapu türü satın alma riskini doğrudan etkiler; satın almadan önce tapuyu ve belgeleri mutlaka bağımsız bir avukata kontrol ettirin.',
                      'Every sale listing in North Cyprus shows the title deed type: Turkish title, exchange (eşdeğer), allocation (tahsis), Evkaf (foundation), off-plan (contract) or other. A short explanation of each is in the “Title deed” section of the listing. The deed type directly affects your risk; always have the deed and documents checked by an independent lawyer before buying.',
                      'В каждом объявлении о продаже указан тип титула: турецкий, эквивалентный (eşdeğer), по распределению (tahsis), Эвкаф, строящийся (по договору) или другой. Краткое описание — в разделе «Титул» объявления. Тип титула влияет на риск сделки; перед покупкой обязательно проверьте документы у независимого юриста.'],
                 ],

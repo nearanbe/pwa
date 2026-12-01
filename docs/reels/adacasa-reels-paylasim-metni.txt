@@ -22,7 +22,7 @@ North Cyprus property listings. Listing is free.
 
 === Kurgu notu (CapCut) ===
 1) 0–14 sn: gerçek çekim (karşılaşma + öneri).
-2) 14–30 sn: Ahmet telefona bakarken "adacasa-reels-telefon-ekrani.mp4" (16 sn) ekranı tam kaplar; arkada Ahmet'in sesli anlatımı.
+2) 14–30 sn: Ahmet telefona bakarken "adacasa-reels-telefon-ekrani.mp4" (18 sn; ilk 2 sn asistanın karşılama mesajı) ekranı tam kaplar; arkada Ahmet'in sesli anlatımı.
    İsterseniz ekranı küçültüp köşeye, Ahmet'in yüzünü arka plana koyun (picture-in-picture).
 3) 30–32 sn: "Bu kadar mı?" / "Kahve senden!" gerçek çekim.
 4) Son 3 sn: "adacasa-reels-kapanis.mp4".
