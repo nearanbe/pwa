@@ -1,0 +1,27 @@
+1
+00:00:00,000 --> 00:00:03,000
+— Ooo Ahmet! Gel bir kahve içelim.
+
+2
+00:00:03,000 --> 00:00:06,000
+— Valla hiç vaktim yok, akşama kadar üç sitede ilan girmem lazım.
+
+3
+00:00:06,000 --> 00:00:09,000
+— Hâlâ tek tek mi giriyorsun? Neden AdaCasa kullanmıyorsun?
+
+4
+00:00:09,000 --> 00:00:14,000
+— Fotoğrafları atıyorsun, sesli anlatıyorsun; ilan beş dilde hazır. Diğer sitelere de tek tıkla aktarıyor.
+
+5
+00:00:14,000 --> 00:00:22,000
+— Alsancak'ta satılık 2+1, 95 metrekare, deniz manzaralı, ortak havuz, 145 bin sterlin, Türk koçanı.
+
+6
+00:00:26,000 --> 00:00:29,000
+— Bu kadar mı?
+
+7
+00:00:29,000 --> 00:00:32,000
+— Bu kadar. Hadi şimdi kahve senden!
