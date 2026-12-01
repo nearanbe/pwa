@@ -138,13 +138,11 @@ function ec_tn_gonder_bir(array $k)
     $ayar = function ($m) {
         $m->Sender = EC_TN_GONDEREN; // zarf göndereni (SPF) alan adıyla aynı
         $m->CharSet = 'UTF-8';
-        // Yerel posta sunucusu üzerinden: teslim bildirimi (DSN) yalnız SMTP ile istenebilir
-        $m->isSMTP();
-        $m->Host = '127.0.0.1';
-        $m->Port = 25;
-        $m->SMTPAuth = false;
-        $m->SMTPAutoTLS = false;
-        $m->dsn = 'SUCCESS,FAILURE,DELAY';
+        // Teslim bildirimi (DSN): sunucunun sendmail programına -N ile istenir (şifresiz SMTP aktarımı kapalı)
+        if (is_executable('/usr/sbin/sendmail')) {
+            $m->isSendmail();
+            $m->Sendmail = '/usr/sbin/sendmail -N success,delay,failure';
+        }
         $m->ConfirmReadingTo = EC_TN_GONDEREN; // okundu bilgisi isteği (alıcının programı sorar)
     };
     add_action('phpmailer_init', $ayar);
