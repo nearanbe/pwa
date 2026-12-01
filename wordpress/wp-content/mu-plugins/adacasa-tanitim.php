@@ -1,12 +1,12 @@
 <?php
 /**
  * Plugin Name: AdaCasa tanıtım e-postaları
- * Description: Emlak ofislerine ve inşaat firmalarına tek tek, yavaş tempoda (iş günü 09:30–17:00, 20 dakikada en fazla bir) kibar tanıtım e-postası gönderir. Ret listesi tutulur, aynı adrese ikinci kez yazılmaz.
- * Version: 1.0.0
+ * Description: Emlak ofislerine ve inşaat firmalarına tek tek, insan temposunda (hafta içi mesai, rastgele aralıklar, öğle arası ve kısa molalar) kibar tanıtım e-postası gönderir. Ret listesi tutulur, aynı adrese ikinci kez yazılmaz. Teslim (DSN) ve okundu bilgisi istenir; bildirimler bilgi@adacasa.com kutusuna gelir.
+ * Version: 1.1.0
  *
  * Seçenekler:
  *   ec_tn_aktif    (bool)  gönderim açık mı
- *   ec_tn_gunluk   (int)   günlük üst sınır (varsayılan 20)
+ *   ec_tn_gunluk   (int)   isteğe bağlı günlük üst sınır (0 = yok, varsayılan)
  *   ec_tn_kuyruk   (array) [{email, firma, dil(tr|en), oncelik}]
  *   ec_tn_gonderim (array) email => [zaman, sonuç]
  *   ec_tn_ret      (array) email/alan adı => zaman (bir daha yazılmaz)
@@ -19,23 +19,69 @@ const EC_TN_GONDEREN = 'bilgi@adacasa.com';
 const EC_TN_AD = 'Umut Demir Özdemir · AdaCasa';
 const EC_TN_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Emlakci-Rehberi.pdf';
 
-add_filter('cron_schedules', function ($s) {
-    $s['ec_tn_20dk'] = ['interval' => 1200, 'display' => 'Her 20 dakika'];
-    return $s;
-});
 add_action('init', function () {
-    if (!wp_next_scheduled('ec_tn_gonder')) {
-        wp_schedule_event(time() + 300, 'ec_tn_20dk', 'ec_tn_gonder');
+    if (wp_get_scheduled_event('ec_tn_gonder') && wp_get_schedule('ec_tn_gonder')) {
+        wp_clear_scheduled_hook('ec_tn_gonder'); // eski 20 dakikalık tekrarlı olay
+    }
+    if (get_option('ec_tn_aktif') && !wp_next_scheduled('ec_tn_gonder')) {
+        wp_schedule_single_event(time() + 60, 'ec_tn_gonder');
     }
 });
-add_action('ec_tn_gonder', 'ec_tn_calis');
+add_action('ec_tn_gonder', function () {
+    $r = ec_tn_calis();
+    if (get_option('ec_tn_aktif')) {
+        wp_schedule_single_event(time() + ec_tn_sonraki($r), 'ec_tn_gonder');
+    }
+});
+
+/** Bir sonraki denemeye kadar beklenecek saniye: insan temposu */
+function ec_tn_sonraki(string $sonuc): int
+{
+    if (in_array($sonuc, ['mesai dışı', 'mola', 'günlük sınır'], true)) {
+        return wp_rand(240, 600);
+    }
+    $b = wp_rand(6 * 60, 19 * 60);            // iki mail arası 6–19 dakika
+    if (wp_rand(1, 100) <= 12) {
+        $b += wp_rand(15 * 60, 35 * 60);      // ara sıra kahve / telefon molası
+    }
+    return $b;
+}
+
+/** Mesai: hafta içi; başlangıç ve bitiş her gün birkaç dakika oynar, öğle arası 12:35–13:40 civarı */
+function ec_tn_mesai(DateTime $s): string
+{
+    if ((int) $s->format('N') > 5) {
+        return 'mesai dışı';
+    }
+    $dk = (int) $s->format('G') * 60 + (int) $s->format('i');
+    $gun = (int) $s->format('z');
+    $sap = fn($n) => (crc32($gun . $n) % 21) - 10; // gün başına sabit ±10 dk
+    if ($dk < 9 * 60 + 15 + $sap('b') || $dk > 17 * 60 + 40 + $sap('s')) {
+        return 'mesai dışı';
+    }
+    if ($dk >= 12 * 60 + 35 + $sap('o') && $dk < 13 * 60 + 40 + $sap('d')) {
+        return 'mola';
+    }
+    return '';
+}
+
+/** Hitap: parantez içi açıklamaları atar ("Tricon (Noyan & Dörter)" → "Tricon"); kişi adı verildiyse "Aysel Hanım" */
+function ec_tn_hitap(array $k): string
+{
+    if (!empty($k['kisi'])) {
+        return trim($k['kisi']);
+    }
+    $f = trim(preg_replace('/\s*\([^)]*\)/u', '', (string) ($k['firma'] ?? '')));
+    return trim(preg_replace('/\s+/u', ' ', $f));
+}
 
 function ec_tn_metin(array $k): array
 {
-    $firma = trim((string) ($k['firma'] ?? ''));
+    $firma = ec_tn_hitap($k);
+    $kisi = !empty($k['kisi']);
     if (($k['dil'] ?? 'tr') === 'en') {
         $konu = 'AdaCasa: a free, 5-language property listing site for North Cyprus';
-        $govde = "Dear " . ($firma !== '' ? "$firma team" : 'Sir or Madam') . ",\n\n"
+        $govde = "Dear " . ($firma === '' ? 'Sir or Madam' : ($kisi ? $firma : "$firma team")) . ",\n\n"
             . "My name is Umut Demir Özdemir, founder of AdaCasa (adacasa.com), a new property listing site for North Cyprus published in Turkish, English, Russian, German and Arabic. Listing is free and unlimited.\n\n"
             . "Why AdaCasa? We take over the tasks that cost estate agents the most time:\n"
             . "- No more typing listings into forms at a computer. Send the photos on Telegram and write a few sentences or simply record a voice message; your listing is ready in five languages within minutes.\n"
@@ -49,13 +95,13 @@ function ec_tn_metin(array $k): array
             . "Kind regards,\n"
             . "Umut Demir Özdemir\n"
             . "Founder, AdaCasa\n"
-            . "WhatsApp: +90 548 857 01 07\n"
+            . "WhatsApp: +90 548 857 01 07 · Reach me here: https://wa.me/905488570107\n"
             . "bilgi@adacasa.com · https://adacasa.com\n\n"
             . "--\n"
             . "We are sending this once to the contact address published on your company website. If you'd rather not hear from us again, simply reply \"no\" and we will remove you right away.";
     } else {
         $konu = 'AdaCasa: KKTC için ücretsiz, 5 dilde yayın yapan emlak ilan sitesi';
-        $govde = ($firma !== '' ? "Merhaba $firma ekibi" : 'Merhaba') . ",\n\n"
+        $govde = ($firma === '' ? 'Merhaba' : ($kisi ? "Merhaba $firma" : "Merhaba $firma ekibi")) . ",\n\n"
             . "Ben Umut Demir Özdemir, AdaCasa'nın kurucusuyum. adacasa.com, Kuzey Kıbrıs için kurduğumuz; Türkçe, İngilizce, Rusça, Almanca ve Arapça yayın yapan bir emlak ilan sitesi. İlan vermek ücretsiz ve sınırsız.\n\n"
             . "Neden AdaCasa? Emlakçının en çok vaktini alan işleri sizin yerinize yapıyoruz:\n"
             . "- İlanı bilgisayar başında form form girmenize gerek yok. Telegram'dan fotoğrafları gönderip birkaç cümle yazmanız ya da sesli mesajla anlatmanız yeterli; ilanınız birkaç dakikada beş dilde hazır olur.\n"
@@ -69,7 +115,7 @@ function ec_tn_metin(array $k): array
             . "Saygılarımla,\n"
             . "Umut Demir Özdemir\n"
             . "AdaCasa · Kurucu\n"
-            . "WhatsApp: +90 548 857 01 07\n"
+            . "WhatsApp: +90 548 857 01 07 · Buradan ulaşabilirsiniz: https://wa.me/905488570107\n"
             . "bilgi@adacasa.com · https://adacasa.com\n\n"
             . "--\n"
             . "Bu e-postayı firmanızın web sitesinde yayımlanan iletişim adresine bir kez gönderiyoruz. Bir daha yazmamızı istemezseniz \"hayır\" diye yanıtlamanız yeterli; adresinizi hemen listemizden çıkarırız.";
@@ -92,6 +138,14 @@ function ec_tn_gonder_bir(array $k)
     $ayar = function ($m) {
         $m->Sender = EC_TN_GONDEREN; // zarf göndereni (SPF) alan adıyla aynı
         $m->CharSet = 'UTF-8';
+        // Yerel posta sunucusu üzerinden: teslim bildirimi (DSN) yalnız SMTP ile istenebilir
+        $m->isSMTP();
+        $m->Host = '127.0.0.1';
+        $m->Port = 25;
+        $m->SMTPAuth = false;
+        $m->SMTPAutoTLS = false;
+        $m->dsn = 'SUCCESS,FAILURE,DELAY';
+        $m->ConfirmReadingTo = EC_TN_GONDEREN; // okundu bilgisi isteği (alıcının programı sorar)
     };
     add_action('phpmailer_init', $ayar);
     $ok = wp_mail($k['email'], $konu, $govde, [
@@ -114,16 +168,16 @@ function ec_tn_calis(bool $zorla = false): string
         if (!get_option('ec_tn_aktif')) {
             return 'kapalı';
         }
-        $s = new DateTime('now', new DateTimeZone('Europe/Istanbul'));
-        $dk = (int) $s->format('G') * 60 + (int) $s->format('i');
-        if ((int) $s->format('N') > 5 || $dk < 570 || $dk > 1020) {
-            return 'mesai dışı';
+        $m = ec_tn_mesai(new DateTime('now', new DateTimeZone('Europe/Istanbul')));
+        if ($m !== '') {
+            return $m;
         }
     }
     $gonderim = (array) get_option('ec_tn_gonderim', []);
     $bugun = wp_date('Y-m-d', null, new DateTimeZone('Europe/Istanbul'));
     $bugunku = count(array_filter($gonderim, fn($g) => wp_date('Y-m-d', $g[0], new DateTimeZone('Europe/Istanbul')) === $bugun));
-    if ($bugunku >= (int) get_option('ec_tn_gunluk', 20)) {
+    $sinir = (int) get_option('ec_tn_gunluk', 0);
+    if ($sinir > 0 && $bugunku >= $sinir) {
         return 'günlük sınır';
     }
     $kuyruk = (array) get_option('ec_tn_kuyruk', []);
