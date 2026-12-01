@@ -348,7 +348,7 @@ function ec_tg_handle_update(array $u): void
 
 function ec_tg_help(array $agent): string
 {
-    return "Merhaba <b>" . ec_tg_esc($agent['name']) . "</b> 👋\n\n"
+    return "Merhaba <b>" . ec_tg_esc($agent['name']) . "</b> 👋 Ben AdaCasa ilan asistanınızım. Siz bana görselleri gönderin, portföyünüzün özelliklerini yazın veya sesli mesaj atın; sizin için ilanınızı 1 dakika içinde hazırlar, onayınıza sunarım.\n\n"
         . "📸 İlan vermek için fotoğrafları ve ilan metnini gönderin (sırası önemli değil).\n"
         . "🎙 İsterseniz metni yazmak yerine <b>sesli mesaj</b> gönderin; yazıya çevrilip aynı şekilde işlenir (düzeltmeler de sesle olur).\n"
         . "🪄 Sonra <b>İlanı hazırla</b>'ya basın: yapay zekâ bilgileri çıkarır, Türkçe, İngilizce, Rusça, Almanca ve Arapçaya çevirir.\n"
