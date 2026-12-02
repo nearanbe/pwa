@@ -40,9 +40,9 @@ function ec_tn_sonraki(string $sonuc): int
     if (in_array($sonuc, ['mesai dışı', 'mola', 'günlük sınır'], true)) {
         return wp_rand(240, 600);
     }
-    $b = wp_rand(3 * 60, 8 * 60);             // iki mail arası 3–8 dakika
-    if (wp_rand(1, 100) <= 6) {
-        $b += wp_rand(6 * 60, 12 * 60);       // ara sıra kısa mola
+    $b = wp_rand(2 * 60, 5 * 60);             // iki mail arası 2–5 dakika
+    if (wp_rand(1, 100) <= 4) {
+        $b += wp_rand(4 * 60, 8 * 60);        // ara sıra kısa mola
     }
     return $b;
 }
