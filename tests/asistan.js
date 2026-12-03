@@ -19,7 +19,7 @@ const t = (ad, k) => { if (k) { ok++; console.log('✓ ' + ad); } else { bad++; 
     await p.screenshot({ path: `${dir}/${ad}-1-balon.png` });
     await btn.click();
     t(ad + ': panel açıldı', await p.locator('.eca-panel').isVisible());
-    t(ad + ': karşılama + öneri düğmeleri', (await p.locator('.eca-m.a').first().innerText()).includes('Merhaba') && await p.locator('.eca-chips button').count() === 4);
+    t(ad + ': karşılama + öneri düğmeleri', (await p.locator('.eca-m.a').first().innerText()).includes('Hoş geldiniz') && await p.locator('.eca-chips button').count() === 4);
     await p.locator('.eca-chips button').first().click(); // "Girne'de satılık 2+1 daire"
     await p.waitForSelector('.eca-card', { timeout: 15000 });
     t(ad + ': ilan kartları', await p.locator('.eca-card').count() > 0);
@@ -67,7 +67,7 @@ const t = (ad, k) => { if (k) { ok++; console.log('✓ ' + ad); } else { bad++; 
   // İngilizce
   const p = await (await b.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
   await p.goto(site + '/en/', { waitUntil: 'networkidle' });
-  t('EN: balon metni', (await p.locator('.eca-btn').innerText()).includes('Questions'));
+  t('EN: balon metni', (await p.locator('.eca-btn').innerText()).includes('Assistant'));
   await b.close();
   console.log(`\n${ok} geçti, ${bad} kaldı`);
 })();

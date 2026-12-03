@@ -1,4 +1,4 @@
-/* AdaCasa müşteri asistanı (adacasa-core 1.18.1). Sohbet yalnız bu sekmede (sessionStorage) tutulur. */
+/* AdaCasa müşteri asistanı (adacasa-core 1.18.2). Sohbet yalnız bu sekmede (sessionStorage) tutulur. */
 (function () {
   'use strict';
   var C = window.EC_ASISTAN;
@@ -7,9 +7,9 @@
   C.listing = parseInt(C.listing, 10) || 0;
   var T = {
     tr: {
-      btn: 'Sorunuz mu var?', title: C.site + ' Asistan', sub: 'Yapay zekâ · emlak sorularınız için',
-      hi: 'Merhaba 👋 Ben ' + C.site + ' asistanıyım. Ev arıyorsanız ne istediğinizi yazın, ilanları sizin için bulayım. Tapu, masraf ya da ilan verme konusunda da sorabilirsiniz.',
-      hiL: 'Merhaba 👋 Bu ilanla ilgili sorularınızı yanıtlayabilirim: masraflar, tapu türü, özellikler ya da görmeye gitmek.',
+      btn: C.site + ' Asistan', title: C.site + ' Asistan', sub: 'Emlak danışma hattı · 7/24',
+      hi: 'Hoş geldiniz. Ben ' + C.site + ' Asistan. Satılık, kiralık ve günlük kiralık ilanları bulmanıza; tapu türleri ve alım masrafları hakkında bilgi almanıza yardımcı olabilirim. Size nasıl yardımcı olabilirim?',
+      hiL: 'Hoş geldiniz. Bu ilanla ilgili sorularınızı yanıtlayabilirim: toplam masraflar, tapu türü, özellikler ya da görüntüleme randevusu. Size nasıl yardımcı olabilirim?',
       chips: ["Girne'de satılık 2+1 daire", 'Lefkoşa\'da kiralık ev arıyorum', 'Ev alırken masraflar ne tutar?', 'Emlakçıyım, ilan vermek istiyorum'],
       chipsL: ['Bu evin toplam masrafı ne olur?', 'Tapu türü ne demek?', 'Bu evi görmek istiyorum', 'Benzer ilanlar göster'],
       ph: 'Mesajınızı yazın…', send: 'Gönder', close: 'Kapat', wa: 'WhatsApp ile yazın', reset: 'Yeni sohbet',
@@ -20,9 +20,9 @@
       fSend: 'Gönder', fOk: 'Teşekkürler! Talebiniz iletildi, en kısa sürede size ulaşılacak.', fErr: 'Lütfen ad, telefon ve onay kutusunu doldurun.', fCap: 'Doğrulama başarısız, tekrar deneyin.'
     },
     en: {
-      btn: 'Questions?', title: C.site + ' Assistant', sub: 'AI · for your property questions',
-      hi: 'Hello 👋 I\'m the ' + C.site + ' assistant. Tell me what kind of home you are looking for and I\'ll find listings for you. You can also ask about title deeds, costs or listing your property.',
-      hiL: 'Hello 👋 I can answer questions about this listing: costs, title deed type, features or arranging a viewing.',
+      btn: C.site + ' Assistant', title: C.site + ' Assistant', sub: 'Property enquiries · 24/7',
+      hi: 'Welcome. I am the ' + C.site + ' Assistant. I can help you find properties for sale, long-term and holiday rent, and answer questions about title deeds and buying costs. How may I help you?',
+      hiL: 'Welcome. I can answer your questions about this listing: total costs, title deed type, features or arranging a viewing. How may I help you?',
       chips: ['2-bedroom flat for sale in Kyrenia', 'Looking for a rental in Nicosia', 'What are the buying costs?', 'I\'m an agent, I want to list'],
       chipsL: ['What would the total costs be?', 'What does the title deed type mean?', 'I\'d like to view this property', 'Show similar listings'],
       ph: 'Type your message…', send: 'Send', close: 'Close', wa: 'Message us on WhatsApp', reset: 'New chat',
@@ -33,9 +33,9 @@
       fSend: 'Send', fOk: 'Thank you! Your request was sent; you will be contacted soon.', fErr: 'Please fill in name, phone and the consent box.', fCap: 'Verification failed, please try again.'
     },
     ru: {
-      btn: 'Есть вопрос?', title: 'Ассистент ' + C.site, sub: 'ИИ · вопросы о недвижимости',
-      hi: 'Здравствуйте 👋 Я ассистент ' + C.site + '. Опишите, какое жильё вы ищете, и я подберу объявления. Можно спросить и о титулах, расходах или размещении объявления.',
-      hiL: 'Здравствуйте 👋 Отвечу на вопросы об этом объекте: расходы, тип титула, характеристики или просмотр.',
+      btn: 'Ассистент ' + C.site, title: 'Ассистент ' + C.site, sub: 'Консультации по недвижимости · 24/7',
+      hi: 'Добро пожаловать. Я ассистент ' + C.site + '. Помогу найти недвижимость для покупки, аренды и посуточной аренды, а также отвечу на вопросы о титулах и расходах при покупке. Чем могу помочь?',
+      hiL: 'Добро пожаловать. Отвечу на вопросы об этом объекте: общие расходы, тип титула, характеристики или запись на просмотр. Чем могу помочь?',
       chips: ['Квартира 2+1 на продажу в Кирении', 'Ищу аренду в Никосии', 'Какие расходы при покупке?', 'Я агент, хочу разместить объявления'],
       chipsL: ['Какие будут общие расходы?', 'Что означает тип титула?', 'Хочу посмотреть этот объект', 'Показать похожие'],
       ph: 'Напишите сообщение…', send: 'Отправить', close: 'Закрыть', wa: 'Написать в WhatsApp', reset: 'Новый чат',
@@ -46,9 +46,9 @@
       fSend: 'Отправить', fOk: 'Спасибо! Запрос отправлен, с вами скоро свяжутся.', fErr: 'Заполните имя, телефон и отметьте согласие.', fCap: 'Проверка не пройдена, попробуйте ещё раз.'
     },
     de: {
-      btn: 'Fragen?', title: C.site + ' Assistent', sub: 'KI · für Ihre Immobilienfragen',
-      hi: 'Hallo 👋 Ich bin der ' + C.site + '-Assistent. Beschreiben Sie, was Sie suchen, und ich finde passende Angebote. Fragen zu Grundbuch, Kosten oder Inserieren sind auch willkommen.',
-      hiL: 'Hallo 👋 Ich beantworte Fragen zu diesem Angebot: Kosten, Grundbuchart, Ausstattung oder Besichtigung.',
+      btn: C.site + ' Assistent', title: C.site + ' Assistent', sub: 'Immobilienberatung · 24/7',
+      hi: 'Willkommen. Ich bin der ' + C.site + ' Assistent. Ich helfe Ihnen, Immobilien zum Kauf, zur Miete und als Ferienunterkunft zu finden, und beantworte Fragen zu Grundbuch und Kaufnebenkosten. Wie kann ich Ihnen helfen?',
+      hiL: 'Willkommen. Ich beantworte Ihre Fragen zu diesem Angebot: Gesamtkosten, Grundbuchart, Ausstattung oder Besichtigungstermin. Wie kann ich Ihnen helfen?',
       chips: ['3-Zimmer-Wohnung kaufen in Kyrenia', 'Mietwohnung in Nikosia gesucht', 'Welche Kaufnebenkosten gibt es?', 'Ich bin Makler und möchte inserieren'],
       chipsL: ['Wie hoch wären die Gesamtkosten?', 'Was bedeutet die Grundbuchart?', 'Ich möchte besichtigen', 'Ähnliche Angebote zeigen'],
       ph: 'Nachricht schreiben…', send: 'Senden', close: 'Schließen', wa: 'Per WhatsApp schreiben', reset: 'Neuer Chat',
@@ -59,9 +59,9 @@
       fSend: 'Senden', fOk: 'Danke! Ihre Anfrage wurde gesendet, wir melden uns bald.', fErr: 'Bitte Name, Telefon und Einwilligung ausfüllen.', fCap: 'Überprüfung fehlgeschlagen, bitte erneut versuchen.'
     },
     ar: {
-      btn: 'هل لديك سؤال؟', title: 'مساعد ' + C.site, sub: 'ذكاء اصطناعي · لأسئلة العقارات',
-      hi: 'مرحباً 👋 أنا مساعد ' + C.site + '. اكتب ما تبحث عنه وسأجد لك الإعلانات المناسبة. يمكنك أيضاً السؤال عن سندات الملكية والتكاليف أو نشر إعلان.',
-      hiL: 'مرحباً 👋 يمكنني الإجابة عن هذا الإعلان: التكاليف، نوع سند الملكية، المواصفات أو ترتيب معاينة.',
+      btn: 'مساعد ' + C.site, title: 'مساعد ' + C.site, sub: 'استشارات عقارية · على مدار الساعة',
+      hi: 'أهلاً وسهلاً. أنا مساعد ' + C.site + '. يمكنني مساعدتك في العثور على عقارات للبيع والإيجار والإيجار اليومي، والإجابة عن أسئلة سندات الملكية وتكاليف الشراء. كيف يمكنني مساعدتك؟',
+      hiL: 'أهلاً وسهلاً. يمكنني الإجابة عن أسئلتك حول هذا الإعلان: التكاليف الإجمالية، نوع سند الملكية، المواصفات أو ترتيب معاينة. كيف يمكنني مساعدتك؟',
       chips: ['شقة غرفتين للبيع في كيرينيا', 'أبحث عن إيجار في نيقوسيا', 'ما تكاليف الشراء؟', 'أنا وسيط وأريد نشر إعلانات'],
       chipsL: ['كم ستكون التكاليف الإجمالية؟', 'ماذا يعني نوع السند؟', 'أريد معاينة هذا العقار', 'اعرض إعلانات مشابهة'],
       ph: 'اكتب رسالتك…', send: 'إرسال', close: 'إغلاق', wa: 'راسلنا عبر واتساب', reset: 'محادثة جديدة',
