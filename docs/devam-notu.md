@@ -6,6 +6,14 @@ Yeni oturumda **önce bu dosyayı oku**, sonra gerekirse `README.md`, `docs/kuru
 - **Paketleme:** `bash scripts/paketle.sh` → `dist/adacasa-core-X.zip`, `dist/adacasa-theme-X.zip`, `dist/ilan-aktarici-X.zip`. Sürüm numaraları dosya başlıklarından okunur.
 - Önceki ayrıntılı sürüm notları git geçmişinde: `git log`, `git show <commit>:docs/devam-notu.md`.
 
+## 0a. Müşteri asistanı (03.12.2026, adacasa-core 1.18.1, canlıda AÇIK)
+- Sağ altta sohbet balonu (5 dil). Kod: `includes/assistant.php`, `assets/asistan.js`, `assets/asistan.css`. Ayar: **Emlak → Müşteri asistanı** (`ec_asistan`: on, model `claude-haiku-5-5` | `claude-sonnet-5-5`, günlük 800 / kişi başı saatlik 40 mesaj). Anahtar mevcut `ec_ai` anahtarı.
+- Uç: `POST /api/v1/assistant` {messages, lang, listing_id} → {reply, cards, form}; `POST /api/v1/assistant/contact`. Araçlar: `search_listings` (ec_ai_search şeması → ec_listing_search, 5 kart), `get_listing`, `buying_costs` (ec_cost_rules), `offer_contact_form`. Yönergede SSS (temadaki `ae_faq()`), tapu açıklamaları, site adresleri, marka kuralları (Koçan, evlek yok, rakip adı yok, yatırım vaadi yok, demo ilan "örnek" denir).
+- Form: ilan → `ec_lead_create` (ilan sahibi + yönetici), arayış → `ec_request_create` (emlakçılara), emlakçı/diğer → `ec_notify_admin` (e-posta + Telegram). Onay kutusu, Turnstile, bal küpü, IP sınırı. Mesajın başında "🤖 Site asistanı üzerinden".
+- Sohbet metni sunucuda saklanmaz (tarayıcı sekmesi, sessionStorage); sayaçlar `ec_asistan_sayac`, son API hatası `ec_asistan_son_hata`. Gizlilik metni (TR/EN/RU) "Site asistanı" maddesi + Anthropic işleyen listesi güncellendi.
+- Gösterilmediği yerler: panel, onay, giriş, kayıt, doğrulama, ilan ver ekranları ve ofis alt alan adları. Telefonda çerez seçimi yapılana kadar balon çerez çubuğunun arkasında kalır; ilan sayfasında alt çubuğun üstüne çıkar.
+- Testler: `tests/asistan-test.php` (29) ve `tests/asistan.js` (32), Claude taklidi `tests/claude-taklit.php`.
+
 ## 0. 22.11 oturumu (tüm projeler tek oturumdan)
 - Bu ortamda erişim: adacasa.com, adavira.com, stetosgop.com, ferihacelik.com.tr, mavicinar.com (WP REST, proxy ekler). Depolar: nearanbe/pwa ve nearanbe/stetosgop (dal `claude/jolly-carson-l927uv`).
 - **Cloudflare anahtarı yenilendi:** Workers AI yalnızca ücretli hesapta (`f8f895b79ad9f366a28517dd3fe89e52`) çalışıyor; `b30a…` hesabında AI yetkisi yok. Zone okuma ve **önbellek temizleme artık çalışıyor** (adacasa a920477193d181a481d0e36b7a51955d, adavira 3bd7d938daeab16c4407b45c643178ff, stetosgop 7a196db28933088a585ba4041940ff12). Yalnızca `files` listesiyle temizle.

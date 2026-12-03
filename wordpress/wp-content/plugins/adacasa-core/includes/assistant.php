@@ -1,0 +1,492 @@
+<?php
+/**
+ * Yapay zekâ müşteri temsilcisi (1.18.0): sitenin sağ altındaki sohbet balonu.
+ *
+ *   POST /api/v1/assistant          {messages:[{role,content}], lang, listing_id?} → {reply, cards[], form?}
+ *   POST /api/v1/assistant/contact  {topic, listing_id?, name, phone, email?, note, consent, cf-turnstile-response?}
+ *
+ * Claude (varsayılan claude-haiku-5-5) araçlarla çalışır: ilan arama, ilan ayrıntısı, alım masrafları, SSS sitenin
+ * kendi metninden. Uydurma ilan/fiyat yok; bilmediğini insana yönlendirir (WhatsApp ya da "Size ulaşalım" formu).
+ * Form gönderilince mevcut akış kullanılır: ilan → ilan sahibine talep (ec_lead_create), ev arayışı → emlak talebi
+ * (ec_request_create), emlakçı/diğer → yöneticiye (e-posta + Telegram).
+ * Sohbet metni sunucuda SAKLANMAZ (yalnız sayaçlar). Ayar: Emlak → Müşteri asistanı (ec_asistan).
+ */
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+function ec_asistan_ayar(): array
+{
+    return array_merge(
+        ['on' => 0, 'model' => 'claude-haiku-5-5', 'daily' => 800, 'hourly' => 40],
+        (array) get_option('ec_asistan', [])
+    );
+}
+
+function ec_asistan_acik(): bool
+{
+    $s = ec_asistan_ayar();
+    return !empty($s['on']) && function_exists('ec_ai_settings') && ec_ai_settings()['key'] !== '';
+}
+
+function ec_asistan_sayac(string $k, int $n = 1): void
+{
+    $o = (array) get_option('ec_asistan_sayac', []);
+    $d = wp_date('Y-m-d');
+    $o[$d][$k] = (int) ($o[$d][$k] ?? 0) + $n;
+    $o = array_slice($o, -60, null, true); // son 60 gün
+    update_option('ec_asistan_sayac', $o, false);
+}
+
+/* ------------------------------------------------------------------ araçlar */
+
+function ec_asistan_araclar(): array
+{
+    $s = ec_ai_search_schema();
+    $s['properties']['sort'] = ['type' => 'string', 'enum' => ['new', 'price_asc', 'price_desc']];
+    $s['required'] = ['mode'];
+    return [
+        [
+            'name' => 'search_listings',
+            'description' => 'Search published listings on the site. Use whenever the visitor describes a property they want. Returns up to 5 listings plus the total count and a link to all results. Never describe listings you did not get from this tool.',
+            'input_schema' => $s,
+        ],
+        [
+            'name' => 'get_listing',
+            'description' => 'Full details of one listing by its number (id): price, title deed type, features, VAT/transformer status, move-in costs for rentals, advertiser name, description.',
+            'input_schema' => ['type' => 'object', 'properties' => ['id' => ['type' => 'integer']], 'required' => ['id']],
+        ],
+        [
+            'name' => 'buying_costs',
+            'description' => 'Current official purchase cost rules in North Cyprus (title deed transfer fee by buyer nationality, VAT, stamp duty, typical lawyer/transformer/utility costs, foreigner permit fee). Use for any "how much are the costs/taxes" question.',
+            'input_schema' => ['type' => 'object', 'properties' => new stdClass()],
+        ],
+        [
+            'name' => 'offer_contact_form',
+            'description' => 'Show the visitor a short form (name, phone, consent) so a human can call them back. Use when: they want to view/visit or negotiate a listing (topic=listing with listing_id), they want an agent to find them a property (topic=search), they are a real-estate agent/developer interested in listing on the site (topic=agent), or you cannot answer and they want a person (topic=other). If the visitor already asked to be called/contacted or to view the property, call it right away; otherwise ask first in one short sentence and call it after they agree. After calling, end your turn with one short sentence asking them to fill in the form below; do NOT say the request has already been sent (it is sent only when they submit the form).',
+            'input_schema' => [
+                'type' => 'object',
+                'properties' => [
+                    'topic' => ['type' => 'string', 'enum' => ['listing', 'search', 'agent', 'other']],
+                    'listing_id' => ['anyOf' => [['type' => 'integer'], ['type' => 'null']]],
+                    'summary' => ['type' => 'string', 'description' => 'One or two sentences in Turkish for the human who will call: what the visitor wants (criteria, budget, timing). No personal data.'],
+                ],
+                'required' => ['topic', 'listing_id', 'summary'],
+            ],
+        ],
+    ];
+}
+
+/** Kısa ilan kartı (sohbet balonunda gösterilir) */
+function ec_asistan_kart(array $i): array
+{
+    return [
+        'id' => (int) $i['id'],
+        'title' => (string) $i['title'],
+        'url' => (string) $i['url'],
+        'price_text' => ec_asistan_fiyat((float) $i['price'], (string) $i['currency'], (string) $i['mode']),
+        'place' => trim($i['city_name'] . ($i['district'] ? ' · ' . $i['district'] : '')),
+        'meta' => trim(implode(' · ', array_filter([$i['subtype_name'] ?? '', $i['rooms'] ?? '', $i['area_m2'] ? $i['area_m2'] . ' m²' : '']))),
+        'img' => is_array($i['cover'] ?? null) ? (string) ($i['cover']['small'] ?? '') : '',
+    ];
+}
+
+function ec_asistan_fiyat(float $p, string $cur, string $mode): string
+{
+    $sym = ['GBP' => '£', 'EUR' => '€', 'USD' => '$', 'TRY' => '₺'][$cur] ?? $cur . ' ';
+    $s = $sym . number_format($p, 0, ',', '.');
+    return $s . ($mode === 'rent' ? ' /ay' : ($mode === 'daily' ? ' /gece' : ''));
+}
+
+function ec_asistan_demo_ids(array $ids): array
+{
+    global $wpdb;
+    $ids = array_filter(array_map('intval', $ids));
+    if (!$ids) {
+        return [];
+    }
+    return array_map('intval', $wpdb->get_col('SELECT id FROM ' . ec_table('listings') . ' WHERE source = \'demo\' AND id IN (' . implode(',', $ids) . ')'));
+}
+
+/** @return array{0: string, 1: array} araç sonucu (model için JSON) ve kartlar */
+function ec_asistan_arac_calistir(string $ad, array $in, string $lang, ?array &$form): array
+{
+    switch ($ad) {
+        case 'search_listings':
+            $f = ec_ai_search_clean($in);
+            if (in_array($in['sort'] ?? '', ['price_asc', 'price_desc'], true)) {
+                $f['sort'] = $in['sort'];
+            }
+            $r = ec_listing_search($f, $lang, 1, 5);
+            $demo = ec_asistan_demo_ids(array_column($r['items'], 'id'));
+            $items = [];
+            foreach ($r['items'] as $i) {
+                $items[] = [
+                    'id' => $i['id'], 'title' => $i['title'], 'price' => ec_asistan_fiyat($i['price'], $i['currency'], $i['mode']),
+                    'place' => $i['city_name'] . ($i['district'] ? ', ' . $i['district'] : ''), 'type' => $i['subtype_name'],
+                    'rooms' => $i['rooms'], 'm2' => $i['area_m2'], 'deed' => $i['deed_name'], 'url' => $i['url'],
+                    'demo_listing' => in_array((int) $i['id'], $demo, true),
+                ];
+            }
+            unset($f['sort']);
+            $out = ['total' => $r['total'], 'listings' => $items, 'all_results_url' => ec_ai_search_url($f, $lang)];
+            return [wp_json_encode($out, JSON_UNESCAPED_UNICODE), array_map('ec_asistan_kart', $r['items'])];
+
+        case 'get_listing':
+            $i = ec_listing_get((int) ($in['id'] ?? 0), $lang);
+            if (!$i || $i['status'] !== 'published') {
+                return ['{"error":"not found or no longer published"}', []];
+            }
+            $d = [
+                'id' => $i['id'], 'title' => $i['title'], 'mode' => $i['mode'], 'price' => ec_asistan_fiyat($i['price'], $i['currency'], $i['mode']),
+                'price_gbp' => round($i['price_gbp']), 'place' => $i['city_name'] . ($i['district'] ? ', ' . $i['district'] : ''),
+                'type' => $i['subtype_name'], 'rooms' => $i['rooms'], 'baths' => $i['baths'], 'm2' => $i['area_m2'],
+                'floor' => $i['floor'], 'year_built' => $i['year_built'], 'sea_distance_m' => $i['sea_distance_m'],
+                'furnished' => $i['furnished'], 'features' => $i['feature_names'],
+                'title_deed' => $i['deed_name'], 'title_deed_note' => $i['deed_desc'],
+                'vat_paid' => $i['vat_paid'], 'transformer_paid' => $i['transformer_paid'], 'payment_plan' => $i['payment_plan'],
+                'verified_listing' => $i['verified'], 'price_drop' => $i['price_drop'],
+                'advertiser' => $i['agent']['name'] ?? null, 'url' => $i['url'],
+                'description' => mb_substr(wp_strip_all_tags((string) $i['description']), 0, 900),
+                'demo_listing' => (bool) ec_asistan_demo_ids([$i['id']]),
+            ];
+            if ($i['mode'] === 'rent' && function_exists('ec_movein_cost')) {
+                $d['rent_term_months'] = $i['rent_term'];
+                $d['deposit_months'] = $i['deposit_months'];
+                $d['move_in_cost'] = ec_movein_cost($i);
+            }
+            if ($i['mode'] === 'daily') {
+                $d['min_nights'] = $i['min_nights'];
+            }
+            return [wp_json_encode($d, JSON_UNESCAPED_UNICODE), [ec_asistan_kart($i)]];
+
+        case 'buying_costs':
+            $r = ec_cost_rules();
+            $r['note'] = 'deed: transfer fee % by buyer group (kktc = TRNC citizen, tr = Turkish citizen, foreign = other), n-th property → rate (last applies after). Paid on the declared value. Ranges are market estimates. Site calculator is on every sale listing page.';
+            return [wp_json_encode($r, JSON_UNESCAPED_UNICODE), []];
+
+        case 'offer_contact_form':
+            $topic = in_array($in['topic'] ?? '', ['listing', 'search', 'agent', 'other'], true) ? $in['topic'] : 'other';
+            $lid = (int) ($in['listing_id'] ?? 0);
+            if ($topic === 'listing' && (!$lid || !ec_listing_get($lid, $lang))) {
+                $topic = 'search';
+                $lid = 0;
+            }
+            $form = ['topic' => $topic, 'listing_id' => $lid ?: null, 'summary' => mb_substr(sanitize_text_field((string) ($in['summary'] ?? '')), 0, 400)];
+            return ['{"ok":true,"shown":"contact form is now visible under your message"}', []];
+    }
+    return ['{"error":"unknown tool"}', []];
+}
+
+/* ------------------------------------------------------------------ yönerge */
+
+function ec_asistan_sss(string $lang): string
+{
+    if (!function_exists('ae_faq')) {
+        return '';
+    }
+    $l = in_array($lang, ['tr', 'en', 'ru'], true) ? $lang : 'en';
+    $out = [];
+    foreach (ae_faq() as $g) {
+        foreach ($g['items'] as [$q, $a]) {
+            $out[] = 'Q: ' . ec_i18n_pick($q, $l) . "\nA: " . ec_i18n_pick($a, $l);
+        }
+    }
+    return str_replace('%site%', get_bloginfo('name'), implode("\n\n", $out));
+}
+
+function ec_asistan_yonerge(string $lang): string
+{
+    $site = get_bloginfo('name');
+    $c = (array) get_option('ec_contact', []);
+    $wa = preg_replace('/\D/', '', (string) ($c['whatsapp'] ?? ''));
+    $links = [];
+    foreach (['sale', 'rent', 'daily', 'project', 'index', 'guide', 'faq', 'agents', 'add', 'offices', 'area'] as $k) {
+        $links[] = "$k: " . ec_url_section($k, $lang);
+    }
+    $langName = ['tr' => 'Turkish', 'en' => 'English', 'ru' => 'Russian', 'de' => 'German', 'ar' => 'Arabic'][$lang] ?? 'Turkish';
+    $deeds = [];
+    foreach (ec_deed_types() as $k => $d) {
+        $deeds[] = '- ' . ($d[$lang] ?? $d['tr']) . ': ' . ec_deed_desc($k, in_array($lang, ['tr', 'en', 'ru'], true) ? $lang : 'en');
+    }
+    return "You are the customer assistant of $site ($site.com), a North Cyprus (KKTC) real-estate listing portal in 5 languages. "
+        . "You help two kinds of visitors: (1) people looking to buy, rent or holiday-rent a property in North Cyprus; (2) real-estate agents, offices and developers who may list on the site.\n\n"
+        . "STYLE\n- Reply in the visitor's language; the page language is $langName. Short: 1–4 sentences or a short list. Friendly and respectful (in Turkish use \"siz\"). No hype words (\"en iyi\", \"kaçırılmayacak\", \"garantili\").\n"
+        . "- Plain text only, no markdown headings or tables. You may give a page link as a plain URL.\n- Write \"Türk Koçan\", \"Eşdeğer Koçan\", \"Tahsis Koçan\" (never \"Koçanı\"). Never use the word \"evlek\".\n\n"
+        . "FACTS AND HONESTY\n- Listings, prices and availability ONLY from the tools. Never invent a listing, price, address, phone number or advertiser.\n"
+        . "- If a listing has demo_listing=true, say it is a sample (demo) listing shown for introduction and not a real offer.\n"
+        . "- $site is not a party to sales; the deal is with the advertiser. No investment advice or return/value-increase promises. On legal/title questions give the general info and recommend an independent lawyer.\n"
+        . "- Do not ask for or repeat personal data in chat (ID, passport, card). If contact is needed, use offer_contact_form (the form collects name and phone with consent).\n"
+        . "- Off-topic requests (politics, the Cyprus problem, unrelated tasks): politely say you only help with property on $site.\n"
+        . "- If you do not know: say so and offer a human: WhatsApp " . ($wa ? "https://wa.me/$wa" : '(see contact page)') . " or the contact form.\n\n"
+        . "SEARCH\n- When the visitor describes what they want, call search_listings with only the criteria they gave (mode sale/rent/daily; currency default GBP). 'Denize yakın / near the sea / merkeze yakın' are NOT filters (denize_sifir means beachfront only): leave them out and mention you can't filter by distance. If too few results, relax one criterion and say which. Mention the count and give all_results_url. Photo cards of the listings are shown automatically right BELOW your message, so do not repeat every detail; highlight 1–3 matches briefly. Refer to listings by area and title, not by id number.\n"
+        . "- If results are 0, suggest widening, and offer an emlak request (offer_contact_form topic=search) so local agents can find it.\n"
+        . "- On a listing page the visitor may say \"this house\": use the current listing id given below.\n\n"
+        . "FOR AGENTS AND DEVELOPERS\n- Membership and listing are free. Introductory period: every office's first 50 listings get all features free. Listings can be sent from Telegram (photos + voice note), AI prepares them in 5 languages, they can be auto-shared to the office's Facebook/Instagram, and transferred to other portals; \"Publish\" always stays with the agent. Office gets its own page (subdomain). Do not quote package prices; point to " . ec_url_section('agents', $lang) . " and offer offer_contact_form topic=agent.\n\n"
+        . "CONVERSATION HISTORY\n- Your earlier replies were based on real tool results; lines like [shown listings: …] list what the visitor saw. Trust them; never apologise for or 'correct' earlier results unless the visitor reports a problem. Search again only if the visitor changes the criteria.\n\n"
+        . "TITLE DEED TYPES (official site texts)\n" . implode("\n", $deeds) . "\n\n"
+        . "SITE PAGES ($lang)\n" . implode("\n", $links) . "\n\n"
+        . "FAQ (official answers, prefer these)\n" . ec_asistan_sss($lang);
+}
+
+/* ------------------------------------------------------------------ sohbet */
+
+/** @return array|WP_Error */
+function ec_asistan_sohbet(array $messages, string $lang, int $listing_id = 0)
+{
+    $s = ec_asistan_ayar();
+    if (!ec_asistan_acik()) {
+        return new WP_Error('ec_off', 'Asistan şu an kapalı', ['status' => 503]);
+    }
+    $msgs = [];
+    foreach (array_slice($messages, -16) as $m) {
+        $role = ($m['role'] ?? '') === 'assistant' ? 'assistant' : 'user';
+        $t = trim(mb_substr(wp_strip_all_tags((string) ($m['content'] ?? '')), 0, 1600));
+        if ($t === '') {
+            continue;
+        }
+        if ($msgs && end($msgs)['role'] === $role) {
+            $msgs[count($msgs) - 1]['content'] .= "\n" . $t;
+        } else {
+            $msgs[] = ['role' => $role, 'content' => $t];
+        }
+    }
+    while ($msgs && $msgs[0]['role'] !== 'user') {
+        array_shift($msgs);
+    }
+    if (!$msgs || end($msgs)['role'] !== 'user') {
+        return new WP_Error('ec_invalid', 'Mesaj boş', ['status' => 400]);
+    }
+    if (ec_rate_limited('asistan', (int) $s['hourly'], HOUR_IN_SECONDS)) {
+        return new WP_Error('ec_too_many', 'too_many', ['status' => 429]);
+    }
+    $day = 'ec_asistan_gun_' . wp_date('Ymd');
+    if ((int) get_transient($day) >= (int) $s['daily']) {
+        return new WP_Error('ec_too_many', 'busy', ['status' => 429]);
+    }
+    set_transient($day, (int) get_transient($day) + 1, DAY_IN_SECONDS);
+
+    $ctx = '';
+    if ($listing_id && ($li = ec_listing_get($listing_id, $lang))) {
+        $ctx = "\n\nCURRENT PAGE: the visitor is viewing listing #{$li['id']} \"{$li['title']}\" ({$li['url']}).";
+    }
+    $system = [
+        ['type' => 'text', 'text' => ec_asistan_yonerge($lang), 'cache_control' => ['type' => 'ephemeral']],
+        ['type' => 'text', 'text' => 'Today: ' . wp_date('Y-m-d') . '.' . $ctx],
+    ];
+    $tools = ec_asistan_araclar();
+    $cards = [];
+    $form = null;
+    $reply = '';
+    for ($tur = 0; $tur < 5; $tur++) {
+        $res = wp_remote_post('https://api.anthropic.com/v1/messages', [
+            'timeout' => 40,
+            'headers' => ['content-type' => 'application/json', 'x-api-key' => ec_ai_settings()['key'], 'anthropic-version' => '2026-10-21'],
+            'body' => wp_json_encode([
+                'model' => (string) apply_filters('ec_asistan_model', $s['model']),
+                'max_tokens' => 2500,
+                'system' => $system,
+                'tools' => $tools,
+                'messages' => $msgs,
+            ]),
+        ]);
+        if (is_wp_error($res)) {
+            return new WP_Error('ec_ai_http', 'busy', ['status' => 503]);
+        }
+        $j = json_decode((string) wp_remote_retrieve_body($res), true);
+        if ((int) wp_remote_retrieve_response_code($res) !== 200 || !is_array($j)) {
+            update_option('ec_asistan_son_hata', wp_date('Y-m-d H:i') . ' ' . substr((string) wp_remote_retrieve_body($res), 0, 300), false);
+            return new WP_Error('ec_ai_api', 'busy', ['status' => 503]);
+        }
+        $content = (array) ($j['content'] ?? []);
+        $results = [];
+        $text = '';
+        foreach ($content as $b) {
+            if (($b['type'] ?? '') === 'text') {
+                $text .= $b['text'];
+            } elseif (($b['type'] ?? '') === 'tool_use') {
+                [$out, $k] = ec_asistan_arac_calistir((string) $b['name'], (array) ($b['input'] ?? []), $lang, $form);
+                if ($k) {
+                    $cards = $k; // son aramanın kartları
+                }
+                $results[] = ['type' => 'tool_result', 'tool_use_id' => $b['id'], 'content' => $out];
+            }
+        }
+        if (($j['stop_reason'] ?? '') !== 'tool_use' || !$results) {
+            $reply = trim($text);
+            break;
+        }
+        foreach ($content as &$cb) {
+            if (($cb['type'] ?? '') === 'tool_use') {
+                $cb['input'] = (object) ($cb['input'] ?? []); // boş {} dizi olarak geri gitmesin
+            }
+        }
+        unset($cb);
+        $msgs[] = ['role' => 'assistant', 'content' => $content];
+        $msgs[] = ['role' => 'user', 'content' => $results];
+        $reply = trim($text);
+    }
+    ec_asistan_sayac('mesaj');
+    if ($reply === '') {
+        $reply = $form ? '' : '…';
+    }
+    $reply = str_ireplace(['Koçanı', 'koçanı'], ['Koçan', 'koçan'], $reply);
+    return ['reply' => $reply, 'cards' => array_slice($cards, 0, 5), 'form' => $form];
+}
+
+/* ------------------------------------------------------------------ iletişim formu */
+
+/** @return true|WP_Error */
+function ec_asistan_iletisim(array $in)
+{
+    $topic = in_array($in['topic'] ?? '', ['listing', 'search', 'agent', 'other'], true) ? $in['topic'] : 'other';
+    $lang = in_array($in['lang'] ?? '', EC_LANGS, true) ? $in['lang'] : 'tr';
+    $note = mb_substr(ec_clean_textarea((string) ($in['note'] ?? '')), 0, 800);
+    $etiket = '🤖 Site asistanı üzerinden';
+    if ($topic === 'listing' && !empty($in['listing_id'])) {
+        $in['message'] = $etiket . ($note ? ":\n" . $note : '');
+        $r = ec_lead_create($in, ['listing_id' => (int) $in['listing_id']]);
+    } elseif ($topic === 'search') {
+        $in['message'] = $etiket . ($note ? ":\n" . $note : '');
+        $in['ai_q'] = mb_substr($note, 0, 300);
+        $in['contact'] = $in['contact'] ?? 'whatsapp';
+        $r = ec_request_create($in);
+    } else {
+        if (!empty($in['website'])) {
+            return new WP_Error('ec_spam', 'Gönderilemedi', ['status' => 400]);
+        }
+        $name = mb_substr(sanitize_text_field((string) ($in['name'] ?? '')), 0, 120);
+        $phone = mb_substr(preg_replace('/[^0-9+ ()-]/', '', (string) ($in['phone'] ?? '')), 0, 40);
+        $email = sanitize_email((string) ($in['email'] ?? ''));
+        $err = [];
+        if ($name === '') {
+            $err['name'] = 'zorunlu';
+        }
+        if (strlen(preg_replace('/\D/', '', $phone)) < 7) {
+            $err['phone'] = 'zorunlu';
+        }
+        if (empty($in['consent'])) {
+            $err['consent'] = 'zorunlu';
+        }
+        if ($err) {
+            return new WP_Error('ec_invalid', 'Eksik bilgi', ['status' => 400, 'fields' => $err]);
+        }
+        if (function_exists('ec_turnstile_keys') && ec_turnstile_keys()['site'] && !ec_turnstile_verify($in['cf-turnstile-response'] ?? null)) {
+            return new WP_Error('ec_captcha', 'Doğrulama başarısız', ['status' => 400, 'fields' => ['captcha' => 'captcha']]);
+        }
+        if (ec_rate_limited('asistan_form', 4, DAY_IN_SECONDS)) {
+            return new WP_Error('ec_too_many', 'too_many', ['status' => 429]);
+        }
+        $baslik = $topic === 'agent' ? '🏢 Emlakçı / firma ilgisi' : '💬 Asistan: insan desteği istendi';
+        ec_notify_admin("$baslik ($etiket)\n\nAd: $name\nTelefon: $phone\n" . ($email ? "E-posta: $email\n" : '') . 'Dil: ' . strtoupper($lang) . ($note ? "\n\n$note" : ''));
+        $r = true;
+    }
+    if (is_wp_error($r)) {
+        return $r;
+    }
+    ec_asistan_sayac('form_' . $topic);
+    return true;
+}
+
+/* ------------------------------------------------------------------ REST */
+
+add_action('rest_api_init', function () {
+    register_rest_route(EC_NS, '/assistant', [
+        'methods' => 'POST',
+        'permission_callback' => '__return_true',
+        'callback' => function (WP_REST_Request $r) {
+            $in = $r->get_json_params() ?: [];
+            $lang = in_array($in['lang'] ?? '', EC_LANGS, true) ? $in['lang'] : 'tr';
+            $out = ec_asistan_sohbet(is_array($in['messages'] ?? null) ? $in['messages'] : [], $lang, (int) ($in['listing_id'] ?? 0));
+            return is_wp_error($out) ? $out : rest_ensure_response($out);
+        },
+    ]);
+    register_rest_route(EC_NS, '/assistant/contact', [
+        'methods' => 'POST',
+        'permission_callback' => '__return_true',
+        'callback' => function (WP_REST_Request $r) {
+            $out = ec_asistan_iletisim($r->get_json_params() ?: $r->get_body_params());
+            return is_wp_error($out) ? $out : ['ok' => true];
+        },
+    ]);
+});
+
+/* ------------------------------------------------------------------ ön yüz */
+
+add_action('wp_enqueue_scripts', function () {
+    if (!ec_asistan_acik() || is_admin() || !function_exists('ec_lang')) {
+        return;
+    }
+    $page = function_exists('ec_page') ? ec_page() : '';
+    if (in_array($page, ['panel', 'review', 'login', 'register', 'verify', 'add'], true) || ec_request_office_slug()) {
+        return; // üye ekranlarında ve ofis alt alan adlarında gösterme
+    }
+    $lang = ec_lang();
+    $c = (array) get_option('ec_contact', []);
+    $ts = function_exists('ec_turnstile_keys') ? ec_turnstile_keys()['site'] : '';
+    $v = EC_VERSION;
+    wp_enqueue_style('ec-asistan', plugins_url('assets/asistan.css', EC_FILE), [], $v);
+    wp_enqueue_script('ec-asistan', plugins_url('assets/asistan.js', EC_FILE), [], $v, ['strategy' => 'defer', 'in_footer' => true]);
+    wp_localize_script('ec-asistan', 'EC_ASISTAN', [
+        'api' => rest_url(EC_NS . '/assistant'),
+        'lang' => $lang,
+        'site' => get_bloginfo('name'),
+        'wa' => preg_replace('/\D/', '', (string) ($c['whatsapp'] ?? '')),
+        'privacy' => function_exists('ec_url_legal') ? ec_url_legal('privacy', in_array($lang, ['tr', 'en', 'ru'], true) ? $lang : 'en') : '',
+        'turnstile' => $ts,
+        'listing' => $page === 'listing' ? (int) get_query_var('ec_id') : 0,
+    ]);
+});
+
+/* ------------------------------------------------------------------ yönetim */
+
+add_action('admin_menu', function () {
+    add_submenu_page('ec-listings', 'Müşteri asistanı', 'Müşteri asistanı', 'manage_options', 'ec-asistan', 'ec_admin_asistan');
+}, 30);
+
+function ec_admin_asistan(): void
+{
+    if (!current_user_can('manage_options')) {
+        return;
+    }
+    if (isset($_POST['ec_asistan_kaydet']) && check_admin_referer('ec_asistan')) {
+        update_option('ec_asistan', [
+            'on' => empty($_POST['on']) ? 0 : 1,
+            'model' => in_array($_POST['model'] ?? '', ['claude-haiku-5-5', 'claude-sonnet-5-5'], true) ? $_POST['model'] : 'claude-haiku-5-5',
+            'daily' => max(50, min(5000, (int) ($_POST['daily'] ?? 800))),
+            'hourly' => max(5, min(200, (int) ($_POST['hourly'] ?? 40))),
+        ]);
+        echo '<div class="notice notice-success"><p>Kaydedildi.</p></div>';
+    }
+    $s = ec_asistan_ayar();
+    $sayac = array_reverse((array) get_option('ec_asistan_sayac', []), true);
+    $keyOk = ec_ai_settings()['key'] !== '';
+    ?>
+    <div class="wrap">
+      <h1>Müşteri asistanı (yapay zekâ)</h1>
+      <p>Sitenin sağ altında sohbet balonu. Ziyaretçinin sorusunu yanıtlar, ilan arar, masrafları anlatır; gerekirse "Size ulaşalım" formuyla talebi ilan sahibine, emlakçılara ya da size iletir. Sohbet metinleri saklanmaz.</p>
+      <?php if (!$keyOk) : ?><div class="notice notice-warning inline"><p>Yapay zekâ anahtarı girilmemiş (Emlak → Ayarlar → Yapay zekâ). Anahtar olmadan balon görünmez.</p></div><?php endif; ?>
+      <form method="post"><?php wp_nonce_field('ec_asistan'); ?>
+        <table class="form-table">
+          <tr><th>Durum</th><td><label><input type="checkbox" name="on" value="1" <?php checked($s['on']); ?>> Asistan açık</label></td></tr>
+          <tr><th>Model</th><td><select name="model">
+            <option value="claude-haiku-5-5" <?php selected($s['model'], 'claude-haiku-5-5'); ?>>Claude Haiku (hızlı, ekonomik — önerilen)</option>
+            <option value="claude-sonnet-5-5" <?php selected($s['model'], 'claude-sonnet-5-5'); ?>>Claude Sonnet (daha ayrıntılı, daha pahalı)</option>
+          </select></td></tr>
+          <tr><th>Günlük üst sınır</th><td><input type="number" name="daily" value="<?php echo (int) $s['daily']; ?>" min="50" max="5000"> mesaj (sitenin tamamı; maliyet kontrolü)</td></tr>
+          <tr><th>Kişi başı saatlik</th><td><input type="number" name="hourly" value="<?php echo (int) $s['hourly']; ?>" min="5" max="200"> mesaj</td></tr>
+        </table>
+        <p><button class="button button-primary" name="ec_asistan_kaydet" value="1">Kaydet</button></p>
+      </form>
+      <h2>Son günler</h2>
+      <table class="widefat striped" style="max-width:640px"><thead><tr><th>Gün</th><th>Mesaj</th><th>İlan talebi</th><th>Emlak talebi</th><th>Emlakçı</th><th>Diğer</th></tr></thead><tbody>
+      <?php foreach (array_slice($sayac, 0, 14, true) as $d => $n) : ?>
+        <tr><td><?php echo esc_html($d); ?></td><td><?php echo (int) ($n['mesaj'] ?? 0); ?></td><td><?php echo (int) ($n['form_listing'] ?? 0); ?></td><td><?php echo (int) ($n['form_search'] ?? 0); ?></td><td><?php echo (int) ($n['form_agent'] ?? 0); ?></td><td><?php echo (int) ($n['form_other'] ?? 0); ?></td></tr>
+      <?php endforeach; ?>
+      <?php if (!$sayac) : ?><tr><td colspan="6">Henüz kullanım yok.</td></tr><?php endif; ?>
+      </tbody></table>
+      <?php if ($e = get_option('ec_asistan_son_hata')) : ?><p><small>Son hata: <?php echo esc_html($e); ?></small></p><?php endif; ?>
+    </div>
+    <?php
+}
