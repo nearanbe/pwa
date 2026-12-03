@@ -129,7 +129,9 @@ function ec_fb_redirect_uri(): string
 function ec_fb_login_url(): string
 {
     $s = ec_social_settings();
-    $state = wp_create_nonce('ec_fb_state');
+    // Oturuma bağlı nonce yerine kısa ömürlü rastgele anahtar: Facebook'tan dönüşte oturum çerezi yenilenmiş olsa da çalışır
+    $state = wp_generate_password(32, false, false);
+    set_transient('ec_fb_state_' . get_current_user_id(), $state, 30 * MINUTE_IN_SECONDS);
     return 'https://www.facebook.com/' . $s['graph_ver'] . '/dialog/oauth?' . http_build_query([
         'client_id' => $s['app_id'], 'redirect_uri' => ec_fb_redirect_uri(), 'state' => $state, 'scope' => EC_FB_SCOPES, 'response_type' => 'code',
     ]);

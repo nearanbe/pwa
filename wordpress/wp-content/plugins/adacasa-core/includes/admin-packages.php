@@ -263,9 +263,12 @@ add_action('admin_post_ec_fb_callback', function () {
     if (!current_user_can('manage_options')) {
         wp_die('Yetkisiz');
     }
-    if (!wp_verify_nonce($_GET['state'] ?? '', 'ec_fb_state')) {
+    $beklenen = (string) get_transient('ec_fb_state_' . get_current_user_id());
+    $gelen = sanitize_text_field(wp_unslash($_GET['state'] ?? ''));
+    if ($beklenen === '' || !hash_equals($beklenen, $gelen)) {
         ec_admin_back('ec-social', 'Güvenlik kontrolü başarısız; tekrar deneyin.');
     }
+    delete_transient('ec_fb_state_' . get_current_user_id());
     if (!empty($_GET['error'])) {
         ec_admin_back('ec-social', 'Facebook izin vermedi: ' . esc_html(sanitize_text_field(wp_unslash($_GET['error_description'] ?? $_GET['error']))));
     }
