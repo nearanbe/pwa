@@ -1,4 +1,4 @@
-/* AdaCasa müşteri asistanı (adacasa-core 1.18.2). Sohbet yalnız bu sekmede (sessionStorage) tutulur. */
+/* AdaCasa müşteri asistanı (adacasa-core 1.18.3: geri al düğmesi, sorunlarda yöneticiye bildirim). Sohbet yalnız bu sekmede (sessionStorage) tutulur. */
 (function () {
   'use strict';
   var C = window.EC_ASISTAN;
@@ -12,7 +12,7 @@
       hiL: 'Hoş geldiniz. Bu ilanla ilgili sorularınızı yanıtlayabilirim: toplam masraflar, tapu türü, özellikler ya da görüntüleme randevusu. Size nasıl yardımcı olabilirim?',
       chips: ["Girne'de satılık 2+1 daire", 'Lefkoşa\'da kiralık ev arıyorum', 'Ev alırken masraflar ne tutar?', 'Emlakçıyım, ilan vermek istiyorum'],
       chipsL: ['Bu evin toplam masrafı ne olur?', 'Tapu türü ne demek?', 'Bu evi görmek istiyorum', 'Benzer ilanlar göster'],
-      ph: 'Mesajınızı yazın…', send: 'Gönder', close: 'Kapat', wa: 'WhatsApp ile yazın', reset: 'Yeni sohbet',
+      ph: 'Mesajınızı yazın…', send: 'Gönder', close: 'Kapat', wa: 'WhatsApp ile yazın', reset: 'Yeni sohbet', undo: 'Geri al', undoP: 'Önceki sohbete dön',
       note: 'Yapay zekâ ile yanıt verir, hata yapabilir. Kişisel bilgilerinizi sohbete yazmayın.',
       busy: 'Şu an yanıt veremiyorum. İsterseniz WhatsApp\'tan yazın.', many: 'Çok fazla mesaj gönderdiniz, biraz sonra tekrar deneyin.',
       fT: 'Size ulaşalım', fName: 'Ad soyad', fPhone: 'Telefon (WhatsApp)', fMail: 'E-posta (isteğe bağlı)', fNote: 'Kısa not',
@@ -25,7 +25,7 @@
       hiL: 'Welcome. I can answer your questions about this listing: total costs, title deed type, features or arranging a viewing. How may I help you?',
       chips: ['2-bedroom flat for sale in Kyrenia', 'Looking for a rental in Nicosia', 'What are the buying costs?', 'I\'m an agent, I want to list'],
       chipsL: ['What would the total costs be?', 'What does the title deed type mean?', 'I\'d like to view this property', 'Show similar listings'],
-      ph: 'Type your message…', send: 'Send', close: 'Close', wa: 'Message us on WhatsApp', reset: 'New chat',
+      ph: 'Type your message…', send: 'Send', close: 'Close', wa: 'Message us on WhatsApp', reset: 'New chat', undo: 'Undo', undoP: 'Back to previous chat',
       note: 'AI answers may contain mistakes. Please don\'t share personal details in the chat.',
       busy: 'I can\'t answer right now. You can message us on WhatsApp.', many: 'Too many messages, please try again a little later.',
       fT: 'We\'ll get back to you', fName: 'Full name', fPhone: 'Phone (WhatsApp)', fMail: 'Email (optional)', fNote: 'Short note',
@@ -38,7 +38,7 @@
       hiL: 'Добро пожаловать. Отвечу на вопросы об этом объекте: общие расходы, тип титула, характеристики или запись на просмотр. Чем могу помочь?',
       chips: ['Квартира 2+1 на продажу в Кирении', 'Ищу аренду в Никосии', 'Какие расходы при покупке?', 'Я агент, хочу разместить объявления'],
       chipsL: ['Какие будут общие расходы?', 'Что означает тип титула?', 'Хочу посмотреть этот объект', 'Показать похожие'],
-      ph: 'Напишите сообщение…', send: 'Отправить', close: 'Закрыть', wa: 'Написать в WhatsApp', reset: 'Новый чат',
+      ph: 'Напишите сообщение…', send: 'Отправить', close: 'Закрыть', wa: 'Написать в WhatsApp', reset: 'Новый чат', undo: 'Отменить', undoP: 'Вернуться к прошлому чату',
       note: 'Ответы ИИ могут содержать ошибки. Не пишите личные данные в чат.',
       busy: 'Сейчас не могу ответить. Напишите нам в WhatsApp.', many: 'Слишком много сообщений, попробуйте чуть позже.',
       fT: 'Мы свяжемся с вами', fName: 'Имя и фамилия', fPhone: 'Телефон (WhatsApp)', fMail: 'E-mail (необязательно)', fNote: 'Короткая заметка',
@@ -51,7 +51,7 @@
       hiL: 'Willkommen. Ich beantworte Ihre Fragen zu diesem Angebot: Gesamtkosten, Grundbuchart, Ausstattung oder Besichtigungstermin. Wie kann ich Ihnen helfen?',
       chips: ['3-Zimmer-Wohnung kaufen in Kyrenia', 'Mietwohnung in Nikosia gesucht', 'Welche Kaufnebenkosten gibt es?', 'Ich bin Makler und möchte inserieren'],
       chipsL: ['Wie hoch wären die Gesamtkosten?', 'Was bedeutet die Grundbuchart?', 'Ich möchte besichtigen', 'Ähnliche Angebote zeigen'],
-      ph: 'Nachricht schreiben…', send: 'Senden', close: 'Schließen', wa: 'Per WhatsApp schreiben', reset: 'Neuer Chat',
+      ph: 'Nachricht schreiben…', send: 'Senden', close: 'Schließen', wa: 'Per WhatsApp schreiben', reset: 'Neuer Chat', undo: 'Rückgängig', undoP: 'Zurück zum vorherigen Chat',
       note: 'KI-Antworten können Fehler enthalten. Bitte keine persönlichen Daten in den Chat schreiben.',
       busy: 'Ich kann gerade nicht antworten. Schreiben Sie uns gern per WhatsApp.', many: 'Zu viele Nachrichten, bitte versuchen Sie es später erneut.',
       fT: 'Wir melden uns', fName: 'Name', fPhone: 'Telefon (WhatsApp)', fMail: 'E-Mail (optional)', fNote: 'Kurze Notiz',
@@ -64,7 +64,7 @@
       hiL: 'أهلاً وسهلاً. يمكنني الإجابة عن أسئلتك حول هذا الإعلان: التكاليف الإجمالية، نوع سند الملكية، المواصفات أو ترتيب معاينة. كيف يمكنني مساعدتك؟',
       chips: ['شقة غرفتين للبيع في كيرينيا', 'أبحث عن إيجار في نيقوسيا', 'ما تكاليف الشراء؟', 'أنا وسيط وأريد نشر إعلانات'],
       chipsL: ['كم ستكون التكاليف الإجمالية؟', 'ماذا يعني نوع السند؟', 'أريد معاينة هذا العقار', 'اعرض إعلانات مشابهة'],
-      ph: 'اكتب رسالتك…', send: 'إرسال', close: 'إغلاق', wa: 'راسلنا عبر واتساب', reset: 'محادثة جديدة',
+      ph: 'اكتب رسالتك…', send: 'إرسال', close: 'إغلاق', wa: 'راسلنا عبر واتساب', reset: 'محادثة جديدة', undo: 'تراجع', undoP: 'العودة إلى المحادثة السابقة',
       note: 'قد تحتوي إجابات الذكاء الاصطناعي على أخطاء. لا تكتب بياناتك الشخصية في المحادثة.',
       busy: 'لا أستطيع الرد الآن. يمكنك مراسلتنا عبر واتساب.', many: 'رسائل كثيرة، يرجى المحاولة لاحقاً.',
       fT: 'سنتواصل معك', fName: 'الاسم الكامل', fPhone: 'الهاتف (واتساب)', fMail: 'البريد الإلكتروني (اختياري)', fNote: 'ملاحظة قصيرة',
@@ -74,10 +74,16 @@
   };
   var t = T[L] || T.tr;
   var KEY = 'ec_asistan_v1';
-  var st = { msgs: [], open: false };
+  var st = { msgs: [], open: false, prev: null };
   try { var raw = sessionStorage.getItem(KEY); if (raw) st = JSON.parse(raw) || st; } catch (e) {}
   if (!Array.isArray(st.msgs)) st.msgs = [];
-  function save() { try { sessionStorage.setItem(KEY, JSON.stringify({ msgs: st.msgs.slice(-30), open: st.open })); } catch (e) {} }
+  function save() { try { sessionStorage.setItem(KEY, JSON.stringify({ msgs: st.msgs.slice(-30), open: st.open, prev: st.prev ? st.prev.slice(-30) : null })); } catch (e) {} }
+  // Sorunu yöneticiye bildir (sunucu yanıt veremediğinde ya da yanıt bozuk geldiğinde)
+  function report(where, status) {
+    try { fetch(C.api + '/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ where: where, status: status || 0, lang: L, page: location.pathname, listing_id: C.listing || 0 }), credentials: 'same-origin', keepalive: true }).catch(function () {}); } catch (e) {}
+  }
+  // Yanıtı güvenle oku: JSON değilse j = null
+  function readJ(r) { return r.text().then(function (tx) { var j = null; try { j = JSON.parse(tx); } catch (e) {} return { ok: r.ok && !!j, s: r.status, j: j }; }); }
 
   function h(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -99,6 +105,7 @@
     x: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     send: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
     wa: '<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>',
+    back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
     rs: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
     house: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>'
   };
@@ -109,6 +116,7 @@
   var panel = h('div', 'eca-panel'); panel.id = 'eca-panel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', t.title);
   var head = h('div', 'eca-head', '<span class="eca-av">' + I.house + '</span><span class="eca-ht"><b>' + esc(t.title) + '</b><small>' + esc(t.sub) + '</small></span>');
   if (C.wa) { var wa = h('a', '', I.wa); wa.href = 'https://wa.me/' + C.wa; wa.target = '_blank'; wa.rel = 'noopener'; wa.title = wa.ariaLabel = t.wa; wa.setAttribute('aria-label', t.wa); head.appendChild(wa); }
+  var ub = h('button', 'eca-undo'); ub.type = 'button';
   var rs = h('button', '', I.rs); rs.type = 'button'; rs.title = t.reset; rs.setAttribute('aria-label', t.reset); head.appendChild(rs);
   var xb = h('button', '', I.x); xb.type = 'button'; xb.title = t.close; xb.setAttribute('aria-label', t.close); head.appendChild(xb);
   var log = h('div', 'eca-log'); log.setAttribute('aria-live', 'polite');
@@ -161,7 +169,7 @@
     var w = h('div', 'eca-chips');
     (C.listing ? t.chipsL : t.chips).forEach(function (q) {
       var b = h('button', '', esc(q)); b.type = 'button';
-      b.onclick = function () { w.remove(); send(q); };
+      b.onclick = function () { w.remove(); send(q, true); };
       w.appendChild(b);
     });
     log.appendChild(w);
@@ -199,9 +207,11 @@
       if (!d.name || d.phone.replace(/\D/g, '').length < 7 || !d.consent) { fe.textContent = t.fErr; fe.hidden = false; return; }
       if (C.turnstile && window.turnstile && tsEl._tw !== undefined) d['cf-turnstile-response'] = window.turnstile.getResponse(tsEl._tw) || '';
       var b = w.querySelector('button'); b.disabled = true; fe.hidden = true;
+      d.page = location.pathname;
       fetch(C.api + '/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d), credentials: 'same-origin' })
-        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j, s: r.status }; }); })
+        .then(readJ)
         .then(function (r) {
+          if (!r.j) report('form', r.s);
           if (r.ok) {
             w.replaceWith(addMsgEl(t.fOk));
             st.msgs.push({ role: 'assistant', content: t.fOk }); save(); scroll();
@@ -211,7 +221,7 @@
             if (C.turnstile && window.turnstile && tsEl._tw !== undefined) try { window.turnstile.reset(tsEl._tw); } catch (e) {}
           }
         })
-        .catch(function () { fe.textContent = t.busy; fe.hidden = false; b.disabled = false; });
+        .catch(function () { fe.textContent = t.busy; fe.hidden = false; b.disabled = false; report('form', 0); });
     };
     setTimeout(function () { w.name.focus(); }, 50);
   }
@@ -222,14 +232,38 @@
     addMsg('assistant', C.listing ? t.hiL : t.hi);
     st.msgs.forEach(function (m) { addMsg(m.role, m.content); if (m.cards) addCards(m.cards); });
     if (!st.msgs.length) addChips();
-    scroll();
+    scroll(); upd();
+  }
+  // "Geri al" düğmesi sohbetin en altında durur (yanlış dokunuşu tek dokunuşla geri almak için)
+  function upd() {
+    if (ub.parentNode) ub.parentNode.removeChild(ub);
+    if (busy) return;
+    var prev = !st.msgs.length && st.prev && st.prev.length;
+    if (!st.msgs.length && !prev) return;
+    ub.innerHTML = I.back + '<span>' + esc(prev ? t.undoP : t.undo) + '</span>';
+    ub.title = prev ? t.undoP : t.undo;
+    var alt = log.scrollHeight - log.scrollTop - log.clientHeight < 80; // en alttaysa düğme de görünsün
+    log.appendChild(ub);
+    if (alt) scroll();
+  }
+  // Geri al: son ziyaretçi mesajını ve ona verilen yanıtı siler. Sohbet boşsa "Yeni sohbet" ile silineni geri getirir.
+  function undo() {
+    if (busy) return;
+    if (!st.msgs.length) { if (st.prev && st.prev.length) { st.msgs = st.prev; st.prev = null; save(); render(); } return; }
+    var i = -1; st.msgs.forEach(function (m, k) { if (m.role === 'user') i = k; });
+    if (i < 0) return;
+    var last = st.msgs[i];
+    st.msgs = st.msgs.slice(0, i); save(); render();
+    if (!last.chip) { ta.value = last.content; grow(); }
+    ta.focus();
   }
 
-  function send(text) {
+  function send(text, chip) {
     text = (text || '').trim();
     if (!text || busy) return;
-    busy = true; sb.disabled = true;
-    st.msgs.push({ role: 'user', content: text }); save();
+    busy = true; sb.disabled = true; upd();
+    st.prev = null;
+    st.msgs.push(chip ? { role: 'user', content: text, chip: 1 } : { role: 'user', content: text }); save();
     addMsg('user', text); ta.value = ''; grow();
     var typing = h('div', 'eca-typing', '<i></i><i></i><i></i>'); log.appendChild(typing); scroll();
     var hist = st.msgs.map(function (m) {
@@ -237,10 +271,11 @@
       if (m.cards && m.cards.length) c += '\n[shown listings: ' + m.cards.map(function (k) { return k.title + ' · ' + k.price_text + ' · ' + k.place + ' · ' + k.url; }).join(' | ') + ']';
       return { role: m.role, content: c.slice(0, 1150) };
     });
-    fetch(C.api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: hist, lang: L, listing_id: C.listing || 0 }), credentials: 'same-origin' })
-      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, s: r.status, j: j }; }); })
+    fetch(C.api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: hist.map(function (m) { return { role: m.role, content: m.content }; }), lang: L, listing_id: C.listing || 0, page: location.pathname }), credentials: 'same-origin' })
+      .then(readJ)
       .then(function (r) {
         typing.remove();
+        if (!r.j) report('chat', r.s); // sunucu hatası (PHP) ya da bozuk yanıt; bilinen hataları sunucu kendisi bildirir
         if (!r.ok) { addMsg('assistant', r.s === 429 && r.j && r.j.message === 'too_many' ? t.many : t.busy, 'err'); st.msgs.pop(); save(); return; }
         var m = { role: 'assistant', content: r.j.reply || '' };
         if (r.j.cards && r.j.cards.length) m.cards = r.j.cards;
@@ -250,8 +285,8 @@
         st.msgs.push(m); save();
         if (r.j.form) addForm(r.j.form);
       })
-      .catch(function () { typing.remove(); addMsg('assistant', t.busy, 'err'); st.msgs.pop(); save(); })
-      .then(function () { busy = false; sb.disabled = false; scroll(); });
+      .catch(function () { typing.remove(); addMsg('assistant', t.busy, 'err'); st.msgs.pop(); save(); report('chat', 0); })
+      .then(function () { busy = false; sb.disabled = false; scroll(); upd(); });
   }
   function grow() { ta.style.height = 'auto'; ta.style.height = Math.min(120, ta.scrollHeight) + 'px'; }
 
@@ -264,7 +299,8 @@
   }
   btn.onclick = function () { open(true); };
   xb.onclick = function () { open(false); };
-  rs.onclick = function () { st.msgs = []; save(); render(); };
+  rs.onclick = function () { if (busy) return; if (st.msgs.length) st.prev = st.msgs; st.msgs = []; save(); render(); };
+  ub.onclick = undo;
   inw.onsubmit = function (e) { e.preventDefault(); send(ta.value); };
   ta.addEventListener('input', grow);
   ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(ta.value); } });

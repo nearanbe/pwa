@@ -10,6 +10,7 @@
  * Form gönderilince mevcut akış kullanılır: ilan → ilan sahibine talep (ec_lead_create), ev arayışı → emlak talebi
  * (ec_request_create), emlakçı/diğer → yöneticiye (e-posta + Telegram).
  * Sohbet metni sunucuda SAKLANMAZ (yalnız sayaçlar). Ayar: Emlak → Müşteri asistanı (ec_asistan).
+ * 1.18.3: geri al düğmesi (istemci), sorunlarda yöneticiye Telegram (ec_asistan_sorun, report_problem aracı, /assistant/report).
  */
 
 if (!defined('ABSPATH')) {
@@ -37,6 +38,62 @@ function ec_asistan_sayac(string $k, int $n = 1): void
     $o[$d][$k] = (int) ($o[$d][$k] ?? 0) + $n;
     $o = array_slice($o, -60, null, true); // son 60 gün
     update_option('ec_asistan_sayac', $o, false);
+}
+
+/**
+ * Sorun bildirimi (1.18.3): asistanda teknik hata, sınır aşımı ya da ziyaretçinin bildirdiği sorun olduğunda
+ * yöneticiye Telegram + e-posta. Aynı türden sorun 30 dakikada bir kez gönderilir (bildirim yağmuru olmasın).
+ * Ziyaretçinin sohbet metni GÖNDERİLMEZ; yalnız hata ayrıntısı ve yapay zekânın kişisel veri içermeyen özeti.
+ */
+function ec_asistan_sorun(string $tur, string $detay, array $ctx = [], int $sessiz = 1800): void
+{
+    $k = 'ec_asistan_sorun_' . md5($tur);
+    if ($sessiz > 0 && get_transient($k)) {
+        set_transient($k . '_n', (int) get_transient($k . '_n') + 1, 2 * $sessiz); // susturulan tekrar sayısı
+        return;
+    }
+    $tekrar = (int) get_transient($k . '_n');
+    delete_transient($k . '_n');
+    set_transient($k, 1, max(60, $sessiz));
+    $basliklar = [
+        'api' => 'Yapay zekâ servisine ulaşılamadı',
+        'gunluk' => 'Günlük mesaj sınırı doldu, asistan yanıt vermiyor',
+        'kisi' => 'Bir ziyaretçi saatlik mesaj sınırına takıldı',
+        'bos' => 'Asistan boş yanıt döndü',
+        'form' => 'Asistan formu iletilemedi',
+        'istemci' => 'Ziyaretçinin tarayıcısında asistan yanıt alamadı',
+        'ziyaretci' => 'Ziyaretçi bir sorun bildirdi',
+    ];
+    $t = '⚠️ AdaCasa Asistan: ' . ($basliklar[explode(':', $tur)[0]] ?? $tur) . "
+
+" . $detay;
+    $ek = [];
+    if (!empty($ctx['lang'])) {
+        $ek[] = 'Dil: ' . strtoupper((string) $ctx['lang']);
+    }
+    if (!empty($ctx['page'])) {
+        $ek[] = 'Sayfa: ' . home_url((string) $ctx['page']);
+    }
+    if (!empty($ctx['listing_id'])) {
+        $ek[] = 'İlan no: ' . (int) $ctx['listing_id'];
+    }
+    $ek[] = 'Saat: ' . wp_date('d.m.Y H:i');
+    if ($tekrar) {
+        $ek[] = "Son bildirimden beri $tekrar kez daha oldu.";
+    }
+    ec_asistan_sayac('sorun');
+    update_option('ec_asistan_son_sorun', wp_date('Y-m-d H:i') . ' ' . $tur . ' ' . mb_substr($detay, 0, 200), false);
+    ec_notify_admin($t . "
+
+" . implode("
+", $ek));
+}
+
+/** Ziyaretçinin bulunduğu sayfa yolu (yalnız bu sitenin yolu, sorgu dizgesi yok) */
+function ec_asistan_sayfa($p): string
+{
+    $p = (string) wp_parse_url((string) $p, PHP_URL_PATH);
+    return ($p !== '' && $p[0] === '/') ? mb_substr(preg_replace('#[^\w/\-.%]#u', '', $p), 0, 200) : '';
 }
 
 /* ------------------------------------------------------------------ araçlar */
@@ -75,6 +132,18 @@ function ec_asistan_araclar(): array
                 'required' => ['topic', 'listing_id', 'summary'],
             ],
         ],
+        [
+            'name' => 'report_problem',
+            'description' => 'Immediately alert the site owner on Telegram. Use when the visitor reports a problem with the site (a page, form, photo, link or button not working, an error message), says listing information is wrong or outdated, complains about an advertiser or the service, or is clearly upset and needs a person urgently. Call it once per problem, then tell the visitor in one short sentence that the team has been informed (and still offer offer_contact_form if they want a call back). Do not use it for normal questions.',
+            'input_schema' => [
+                'type' => 'object',
+                'properties' => [
+                    'kind' => ['type' => 'string', 'enum' => ['site_error', 'wrong_info', 'complaint', 'needs_human', 'other']],
+                    'summary' => ['type' => 'string', 'description' => 'One or two sentences IN TURKISH for the site owner: what went wrong, where, which listing if any. No personal data (no names, phone numbers, emails).'],
+                ],
+                'required' => ['kind', 'summary'],
+            ],
+        ],
     ];
 }
 
@@ -110,7 +179,7 @@ function ec_asistan_demo_ids(array $ids): array
 }
 
 /** @return array{0: string, 1: array} araç sonucu (model için JSON) ve kartlar */
-function ec_asistan_arac_calistir(string $ad, array $in, string $lang, ?array &$form): array
+function ec_asistan_arac_calistir(string $ad, array $in, string $lang, ?array &$form, array $ctx = []): array
 {
     switch ($ad) {
         case 'search_listings':
@@ -175,6 +244,15 @@ function ec_asistan_arac_calistir(string $ad, array $in, string $lang, ?array &$
             }
             $form = ['topic' => $topic, 'listing_id' => $lid ?: null, 'summary' => mb_substr(sanitize_text_field((string) ($in['summary'] ?? '')), 0, 400)];
             return ['{"ok":true,"shown":"contact form is now visible under your message"}', []];
+
+        case 'report_problem':
+            $tur = ['site_error' => 'Site hatası', 'wrong_info' => 'Yanlış/eski ilan bilgisi', 'complaint' => 'Şikâyet', 'needs_human' => 'Acil insan desteği isteniyor', 'other' => 'Diğer'][$in['kind'] ?? 'other'] ?? 'Diğer';
+            if (ec_rate_limited('asistan_rapor', 3, HOUR_IN_SECONDS)) {
+                return ['{"ok":true,"note":"already reported recently"}', []];
+            }
+            $ozet = mb_substr(sanitize_text_field((string) ($in['summary'] ?? '')), 0, 500);
+            ec_asistan_sorun('ziyaretci:' . md5($ozet), "Tür: $tur\n$ozet", $ctx, 0);
+            return ['{"ok":true,"reported":"the site owner has been notified on Telegram"}', []];
     }
     return ['{"error":"unknown tool"}', []];
 }
@@ -219,6 +297,7 @@ function ec_asistan_yonerge(string $lang): string
         . "- $site is not a party to sales; the deal is with the advertiser. No investment advice or return/value-increase promises. On legal/title questions give the general info and recommend an independent lawyer.\n"
         . "- Do not ask for or repeat personal data in chat (ID, passport, card). If contact is needed, use offer_contact_form (the form collects name and phone with consent).\n"
         . "- Off-topic requests (politics, the Cyprus problem, unrelated tasks): politely say you only help with property on $site.\n"
+        . "- If the visitor reports something broken or wrong on the site, complains, or is upset: call report_problem (the owner gets a Telegram alert right away), apologise briefly and say the team has been informed.\n"
         . "- If you do not know: say so and offer a human: WhatsApp " . ($wa ? "https://wa.me/$wa" : '(see contact page)') . " or the contact form.\n\n"
         . "SEARCH\n- When the visitor describes what they want, call search_listings with only the criteria they gave (mode sale/rent/daily; currency default GBP). 'Denize yakın / near the sea / merkeze yakın' are NOT filters (denize_sifir means beachfront only): leave them out and mention you can't filter by distance. If too few results, relax one criterion and say which. Mention the count and give all_results_url. Photo cards of the listings are shown automatically right BELOW your message, so do not repeat every detail; highlight 1–3 matches briefly. Refer to listings by area and title, not by id number.\n"
         . "- If results are 0, suggest widening, and offer an emlak request (offer_contact_form topic=search) so local agents can find it.\n"
@@ -233,7 +312,7 @@ function ec_asistan_yonerge(string $lang): string
 /* ------------------------------------------------------------------ sohbet */
 
 /** @return array|WP_Error */
-function ec_asistan_sohbet(array $messages, string $lang, int $listing_id = 0)
+function ec_asistan_sohbet(array $messages, string $lang, int $listing_id = 0, string $page = '')
 {
     $s = ec_asistan_ayar();
     if (!ec_asistan_acik()) {
@@ -258,22 +337,25 @@ function ec_asistan_sohbet(array $messages, string $lang, int $listing_id = 0)
     if (!$msgs || end($msgs)['role'] !== 'user') {
         return new WP_Error('ec_invalid', 'Mesaj boş', ['status' => 400]);
     }
+    $ctx = ['lang' => $lang, 'page' => $page, 'listing_id' => $listing_id];
     if (ec_rate_limited('asistan', (int) $s['hourly'], HOUR_IN_SECONDS)) {
+        ec_asistan_sorun('kisi', 'Bir ziyaretçi saatte ' . (int) $s['hourly'] . ' mesaj sınırını aştı; o kişiye bir süre "çok fazla mesaj" yazıyor. Sık tekrarlanırsa kötüye kullanım olabilir ya da sınır düşük kalıyor olabilir (Emlak → Müşteri asistanı).', $ctx, 3 * HOUR_IN_SECONDS);
         return new WP_Error('ec_too_many', 'too_many', ['status' => 429]);
     }
     $day = 'ec_asistan_gun_' . wp_date('Ymd');
     if ((int) get_transient($day) >= (int) $s['daily']) {
+        ec_asistan_sorun('gunluk', 'Bugünkü ' . (int) $s['daily'] . ' mesajlık sınır doldu; asistan gece yarısına kadar ziyaretçilere "şu an yanıt veremiyorum" diyor. Sınırı Emlak → Müşteri asistanı ekranından yükseltebilirsiniz.', $ctx, DAY_IN_SECONDS);
         return new WP_Error('ec_too_many', 'busy', ['status' => 429]);
     }
     set_transient($day, (int) get_transient($day) + 1, DAY_IN_SECONDS);
 
-    $ctx = '';
+    $sayfa = '';
     if ($listing_id && ($li = ec_listing_get($listing_id, $lang))) {
-        $ctx = "\n\nCURRENT PAGE: the visitor is viewing listing #{$li['id']} \"{$li['title']}\" ({$li['url']}).";
+        $sayfa = "\n\nCURRENT PAGE: the visitor is viewing listing #{$li['id']} \"{$li['title']}\" ({$li['url']}).";
     }
     $system = [
         ['type' => 'text', 'text' => ec_asistan_yonerge($lang), 'cache_control' => ['type' => 'ephemeral']],
-        ['type' => 'text', 'text' => 'Today: ' . wp_date('Y-m-d') . '.' . $ctx],
+        ['type' => 'text', 'text' => 'Today: ' . wp_date('Y-m-d') . '.' . $sayfa],
     ];
     $tools = ec_asistan_araclar();
     $cards = [];
@@ -292,11 +374,16 @@ function ec_asistan_sohbet(array $messages, string $lang, int $listing_id = 0)
             ]),
         ]);
         if (is_wp_error($res)) {
+            ec_asistan_sorun('api', 'Bağlantı hatası: ' . $res->get_error_message() . "\nZiyaretçiye \"şu an yanıt veremiyorum\" gösterildi.", $ctx);
             return new WP_Error('ec_ai_http', 'busy', ['status' => 503]);
         }
         $j = json_decode((string) wp_remote_retrieve_body($res), true);
         if ((int) wp_remote_retrieve_response_code($res) !== 200 || !is_array($j)) {
+            $kod = (int) wp_remote_retrieve_response_code($res);
             update_option('ec_asistan_son_hata', wp_date('Y-m-d H:i') . ' ' . substr((string) wp_remote_retrieve_body($res), 0, 300), false);
+            $neden = ['401' => 'API anahtarı geçersiz', '403' => 'API anahtarının yetkisi yok', '429' => 'Yapay zekâ servisinde kota/hız sınırı', '529' => 'Yapay zekâ servisi aşırı yoğun'][(string) $kod] ?? ($kod >= 500 ? 'Yapay zekâ servisinde geçici arıza' : 'Beklenmeyen yanıt');
+            $msg = is_array($j) ? (string) ($j['error']['message'] ?? '') : '';
+            ec_asistan_sorun('api', "$neden (HTTP $kod)" . ($msg ? "\n" . mb_substr($msg, 0, 200) : '') . "\nZiyaretçiye \"şu an yanıt veremiyorum\" gösterildi.", $ctx);
             return new WP_Error('ec_ai_api', 'busy', ['status' => 503]);
         }
         $content = (array) ($j['content'] ?? []);
@@ -306,7 +393,7 @@ function ec_asistan_sohbet(array $messages, string $lang, int $listing_id = 0)
             if (($b['type'] ?? '') === 'text') {
                 $text .= $b['text'];
             } elseif (($b['type'] ?? '') === 'tool_use') {
-                [$out, $k] = ec_asistan_arac_calistir((string) $b['name'], (array) ($b['input'] ?? []), $lang, $form);
+                [$out, $k] = ec_asistan_arac_calistir((string) $b['name'], (array) ($b['input'] ?? []), $lang, $form, $ctx);
                 if ($k) {
                     $cards = $k; // son aramanın kartları
                 }
@@ -328,8 +415,9 @@ function ec_asistan_sohbet(array $messages, string $lang, int $listing_id = 0)
         $reply = trim($text);
     }
     ec_asistan_sayac('mesaj');
-    if ($reply === '') {
-        $reply = $form ? '' : '…';
+    if ($reply === '' && !$form) {
+        ec_asistan_sorun('bos', 'Yapay zekâ ' . ($tur >= 5 ? 'araç döngüsünü bitiremedi' : 'boş yanıt verdi') . '; ziyaretçi yalnız "…" gördü.', $ctx);
+        $reply = '…';
     }
     $reply = str_ireplace(['Koçanı', 'koçanı'], ['Koçan', 'koçan'], $reply);
     return ['reply' => $reply, 'cards' => array_slice($cards, 0, 5), 'form' => $form];
@@ -383,6 +471,11 @@ function ec_asistan_iletisim(array $in)
         $r = true;
     }
     if (is_wp_error($r)) {
+        $d = $r->get_error_data();
+        $durum = is_array($d) ? (int) ($d['status'] ?? 0) : 0;
+        if (!in_array($r->get_error_code(), ['ec_invalid', 'ec_captcha', 'ec_spam', 'ec_too_many'], true) && $durum !== 400 && $durum !== 429) {
+            ec_asistan_sorun('form', "Ziyaretçi \"Size ulaşalım\" formunu gönderdi ama talep kaydedilemedi.\nKonu: $topic\nHata: " . $r->get_error_code() . ' ' . $r->get_error_message() . "\nZiyaretçi geri dönüş bekliyor olabilir; panelde talep görünmüyorsa WhatsApp hattını kontrol edin.", ['lang' => $lang, 'page' => ec_asistan_sayfa($in['page'] ?? ''), 'listing_id' => (int) ($in['listing_id'] ?? 0)], 600);
+        }
         return $r;
     }
     ec_asistan_sayac('form_' . $topic);
@@ -398,8 +491,27 @@ add_action('rest_api_init', function () {
         'callback' => function (WP_REST_Request $r) {
             $in = $r->get_json_params() ?: [];
             $lang = in_array($in['lang'] ?? '', EC_LANGS, true) ? $in['lang'] : 'tr';
-            $out = ec_asistan_sohbet(is_array($in['messages'] ?? null) ? $in['messages'] : [], $lang, (int) ($in['listing_id'] ?? 0));
+            $out = ec_asistan_sohbet(is_array($in['messages'] ?? null) ? $in['messages'] : [], $lang, (int) ($in['listing_id'] ?? 0), ec_asistan_sayfa($in['page'] ?? ''));
             return is_wp_error($out) ? $out : rest_ensure_response($out);
+        },
+    ]);
+    // Tarayıcı yanıt alamadığında (ağ hatası, sunucu hatası, bozuk yanıt) haber verir; sunucuda PHP hatası olsa da çalışır
+    register_rest_route(EC_NS, '/assistant/report', [
+        'methods' => 'POST',
+        'permission_callback' => '__return_true',
+        'callback' => function (WP_REST_Request $r) {
+            $in = $r->get_json_params() ?: [];
+            if (!ec_asistan_acik() || ec_rate_limited('asistan_istemci', 6, HOUR_IN_SECONDS)) {
+                return ['ok' => true];
+            }
+            $st = max(0, min(999, (int) ($in['status'] ?? 0)));
+            $ne = in_array($in['where'] ?? '', ['chat', 'form'], true) ? $in['where'] : 'chat';
+            $acik = $st === 0 ? 'Sunucuya ulaşılamadı ya da yanıt okunamadı (ziyaretçinin interneti kopmuş olabilir)' : "Sunucu HTTP $st döndü";
+            if ($st >= 500 || $st === 0) {
+                $lang = in_array($in['lang'] ?? '', EC_LANGS, true) ? $in['lang'] : 'tr';
+                ec_asistan_sorun('istemci:' . $ne . $st, $acik . ($ne === 'form' ? ' — "Size ulaşalım" formu gönderilirken.' : ' — sohbet mesajı gönderilirken.') . "\nTek seferlik ağ kopması olabilir; tekrar ederse siteyi kontrol edin.", ['lang' => $lang, 'page' => ec_asistan_sayfa($in['page'] ?? ''), 'listing_id' => (int) ($in['listing_id'] ?? 0)], $st === 0 ? 3 * HOUR_IN_SECONDS : 1800);
+            }
+            return ['ok' => true];
         },
     ]);
     register_rest_route(EC_NS, '/assistant/contact', [
@@ -486,6 +598,7 @@ function ec_admin_asistan(): void
       <?php endforeach; ?>
       <?php if (!$sayac) : ?><tr><td colspan="6">Henüz kullanım yok.</td></tr><?php endif; ?>
       </tbody></table>
+      <?php if ($e = get_option('ec_asistan_son_sorun')) : ?><p><small>Son Telegram sorun bildirimi: <?php echo esc_html($e); ?></small></p><?php endif; ?>
       <?php if ($e = get_option('ec_asistan_son_hata')) : ?><p><small>Son hata: <?php echo esc_html($e); ?></small></p><?php endif; ?>
     </div>
     <?php

@@ -1,4 +1,4 @@
-/* AdaCasa müşteri asistanı (adacasa-core 1.18.0) */
+/* AdaCasa müşteri asistanı (adacasa-core 1.18.3) */
 .eca{--eca-navy:#14284b;--eca-blue:#4a8fc7;--eca-gold:#b8893f;--eca-card:var(--card,#fff);--eca-text:var(--text,#14284b);--eca-muted:var(--muted,#5b6b82);--eca-line:var(--line,#dde5ef);--eca-soft:var(--soft,#eef3f9);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.45}
 .eca *{box-sizing:border-box}
 .eca-btn{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px) + var(--eca-up,0px));z-index:44;display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:12px 16px 12px 13px;background:var(--eca-navy);color:#fff;font:600 14px/1 Inter,system-ui,sans-serif;box-shadow:0 10px 28px rgba(12,26,49,.28);cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
@@ -68,3 +68,9 @@
 [dir="rtl"] .eca-btn,[dir="rtl"] .eca-panel{right:auto;left:16px}
 @media (max-width:560px){[dir="rtl"] .eca-panel{left:0;right:0}}
 @media print{.eca{display:none}}
+
+/* 1.18.3 geri al */
+.eca-undo{align-self:flex-end;display:inline-flex;align-items:center;gap:5px;margin-top:-4px;border:1px solid var(--eca-line);background:var(--eca-card);color:var(--eca-muted);border-radius:999px;padding:5px 11px 5px 9px;font:500 12.5px/1.2 Inter,system-ui,sans-serif;cursor:pointer}
+.eca-undo svg{width:15px;height:15px}
+.eca-undo:hover{color:var(--eca-text);border-color:var(--eca-blue)}
+[dir="rtl"] .eca-undo svg{transform:scaleX(-1)}
