@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>AdaCasa Z Broşür</title>
+<link rel="stylesheet" href="ortak.css">
+<style>
+/* Z-kırım (akordeon) broşür: A4 yatay (297 x 210 mm), çift yüz, 3 eşit panel (99 mm).
+   Baskı: çift taraflı, "uzun kenardan çevir". Kırım çizgileri 99 mm ve 198 mm; zikzak katlayın, kapak üstte kalsın.
+   1. yüz: [Kapak] [Neden AdaCasa] [Ücretsiz / paketli]
+   2. yüz: [Arka kapak: iletişim] [4 adımda başlayın] [Müşteri, ölçüm, güven]
+   (2. yüzün sol paneli, 1. yüzün sağ panelinin arkasıdır; katlanınca arka kapak olur.) */
+@page{size:297mm 210mm;margin:0}
+.sayfa{width:297mm;height:210mm;position:relative;overflow:hidden;break-after:page;font-size:9.5pt;line-height:1.45}
+.sayfa:last-child{break-after:auto}
+.p{position:absolute;top:0;width:99mm;height:210mm;padding:11mm 8.5mm 10mm}
+.p1{left:0}.p2{left:99mm}.p3{left:198mm}
+.p2{border-left:.25mm solid var(--line);border-right:.25mm solid var(--line)}
+.koyu{background:var(--soft)}
+h2{font-size:17pt;margin-bottom:1.5mm}
+.ustb{font:600 6.4pt/1 Int;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:2mm}
+.giris{color:var(--muted);margin-bottom:3mm}
+h3{font-size:11.5pt;margin:3.2mm 0 .6mm}
+ul.t{display:grid;gap:1.1mm}
+/* kapak */
+.kapak .marka img{width:24mm}
+.kapak .marka .w{font-size:22pt}
+.kapak h1{font-size:28pt;line-height:1.02;margin-top:20mm}
+.kapak .alti{font-size:10.2pt;color:var(--muted);margin-top:4mm}
+.kapak .ozet{margin-top:8mm;display:grid;gap:3mm}
+.kapak .ozet div{border-left:.6mm solid var(--navy);padding-left:3mm;color:var(--muted)}
+.kapak .ozet b{display:block;font:600 12.5pt/1.1 Cor;color:var(--navy)}
+.kapak .kutu{position:absolute;left:8.5mm;right:8.5mm;bottom:10mm;font-size:8.6pt;padding:3mm 3.5mm}
+.kapak .kutu b{display:block;font:600 11.5pt/1.15 Cor;color:var(--navy);margin-bottom:1mm}
+table{font-size:8.8pt}
+th,td{padding:1.6mm 1.6mm}
+th{background:#fff;font-size:7.4pt}
+td.ok{color:var(--ok);font-weight:600;white-space:nowrap}
+.adim{display:grid;grid-template-columns:7mm 1fr;gap:2.5mm;padding:2.4mm 0;border-bottom:.25mm solid var(--line)}
+.adim .n{width:6.5mm;height:6.5mm;border-radius:50%;background:var(--navy);color:#fff;font:600 10.5pt/6.5mm Cor;text-align:center}
+.adim h3{margin:0 0 .5mm;font-size:11pt}
+.yol{display:inline-block;font:600 7pt/1.2 Int;color:var(--navy);background:var(--soft);border-radius:1.2mm;padding:.6mm 1.5mm;margin-bottom:.8mm}
+.ornek{margin-top:2.5mm;border-left:.5mm solid var(--gold);padding-left:2.5mm;color:var(--muted);font-size:8.3pt}
+.qr{display:block;width:36mm;height:36mm;margin:4mm auto 1.5mm}
+.qrn{text-align:center;font-size:7.8pt;color:var(--muted)}
+.kim{margin-top:6mm;text-align:center}
+.kim b{display:block;font:600 13pt/1.2 Cor;color:var(--navy)}
+.not{font-size:7.3pt;color:var(--muted);margin-top:3mm}
+</style></head><body>
+
+<!-- 1. YÜZ -->
+<section class="sayfa">
+  <div class="p p1 kapak">
+    <div class="marka"><img src="../../wordpress/wp-content/themes/adacasa-theme/assets/img/logo-mark.svg" alt=""><div><div class="w">Ada<em>Casa</em></div><small>EMLAK İLAN PLATFORMU</small></div></div>
+    <h1>Emlakçılar için AdaCasa</h1>
+    <p class="alti">İlanı bir kez girin; beş dilde, sosyal medyada ve diğer ilan sitelerinde yayında olsun.</p>
+    <div class="ozet">
+      <div><b>Telegram’dan ilan</b>Fotoğraf + birkaç satır ya da sesli mesaj.</div>
+      <div><b>5 dil</b>Türkçe · İngilizce · Rusça · Almanca · Arapça</div>
+      <div><b>İlan vermek ücretsiz</b>İlan sayısı sınırı yok.</div>
+    </div>
+    <div class="kutu"><b>🏅 İlk 100 üyeye 12 ay ücretsiz</b>Paketli özellikler (diğer sitelere aktarım, Facebook ve Instagram paylaşımı) kurucu üyelere 12 ay ücretsiz. Taahhüt yok, kart istenmez.</div>
+  </div>
+
+  <div class="p p2">
+    <div class="ustb">Bir bakışta</div>
+    <h2>Neden AdaCasa?</h2>
+    <p class="giris">Aynı ilanı birçok yere girmek, yabancı müşteriye kendi dilinde cevap vermek, gelen müşteriyi takip etmek: bu işleri sistem yapar.</p>
+    <h3>Telegram’dan, sesle de</h3><p>Fotoğrafları gönderin, bilgileri yazın ya da söyleyin. İlan birkaç dakikada beş dilde hazır; önizlemeyi onaylayınca yayında.</p>
+    <h3>Tek cümleyle güncelleme</h3><p>“Fiyat 175 bin sterlin”, “satıldı”: beş dildeki metin birlikte değişir.</p>
+    <h3>Sosyal medya ve diğer siteler</h3><p>Yayına girince Facebook ve Instagram’da otomatik paylaşım. Eklenti ilanı diğer ilan sitelerine aktarır; “Yayınla”ya siz basarsınız.</p>
+    <h3>Müşteri gelir, kaçmaz</h3><p>Mesaj, WhatsApp, görüntülü gezi ve emlak talepleri telefonunuza, Telegram’a ve e-postaya gelir; panelde not, durum, hatırlatma.</p>
+    <h3>Rakamla sonuç <span class="yeni">YENİ</span></h3><p>İlan başına görüntülenme, telefon ve WhatsApp tıklaması; her ayın başında rapor.</p>
+  </div>
+
+  <div class="p p3 koyu">
+    <div class="ustb">Ücretler</div>
+    <h2>Ne ücretsiz, ne paketli?</h2>
+    <p class="giris">İlan vermek her zaman ücretsizdir.</p>
+    <table>
+      <tr><th>Özellik</th><th>Durum</th></tr>
+      <tr><td>Sınırsız ilan, 5 dile çeviri</td><td class="ok">Ücretsiz</td></tr>
+      <tr><td>Telegram’dan yazılı ve sesli ilan</td><td class="ok">Ücretsiz</td></tr>
+      <tr><td>Emlak talepleri, müşteri takibi, hatırlatma</td><td class="ok">Ücretsiz</td></tr>
+      <tr><td>Doğrulanmış ilan rozeti, 30 günlük teyit</td><td class="ok">Ücretsiz</td></tr>
+      <tr><td>Sanal eşya, 360° tur, görüntülü gezi</td><td class="ok">Ücretsiz</td></tr>
+      <tr><td>Ofis ekibi, istatistik, aylık rapor, filigran</td><td class="ok">Ücretsiz</td></tr>
+      <tr><td>Diğer ilan sitelerine aktarım</td><td class="ok">Kurucuya 12 ay ücretsiz</td></tr>
+      <tr><td>Facebook ve Instagram paylaşımı</td><td class="ok">Kurucuya 12 ay ücretsiz</td></tr>
+      <tr><td>Vitrin (öne çıkarma)</td><td>Ayrı, ücretli</td></tr>
+    </table>
+    <h3>Kurucu üye koşulları</h3>
+    <ul class="t">
+      <li>İlk 100 üye; hesap onaylanınca kendiliğinden tanımlanır.</li>
+      <li>12 ay ücretsiz, taahhüt yok, kart bilgisi istenmez.</li>
+      <li>Ücretli plana geçersek 30 gün önceden haber veririz.</li>
+      <li>Profilde “🏅 Kurucu Üye” rozeti.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 2. YÜZ -->
+<section class="sayfa">
+  <div class="p p1 koyu">
+    <div class="ustb">İletişim</div>
+    <h2>Bugün başlayın</h2>
+    <p class="giris">Sorularınız ve önerileriniz için WhatsApp’tan yazın; isterseniz ofisinize gelip ilk kurulumu birlikte yapalım.</p>
+    <img class="qr" src="qr-whatsapp.svg" alt="WhatsApp QR kodu">
+    <div class="qrn">Okutun, WhatsApp’tan yazın</div>
+    <div class="kim"><b>Umut Demir Özdemir</b>AdaCasa Kurucu<br>WhatsApp: +90 548 857 01 07<br>bilgi@adacasa.com · adacasa.com</div>
+    <h3 style="margin-top:7mm">Dürüst bilgi</h3>
+    <p>AdaCasa yeni bir site; Google’da yerimizi her gün büyütüyoruz. Bu yüzden ilanınızı sosyal medyaya ve diğer sitelere de taşıyor, sonucu her ay rakamla gösteriyoruz. Şu an sitedeki bazı ilanlar tanıtım amaçlıdır ve “Örnek ilan” etiketiyle işaretlidir.</p>
+  </div>
+
+  <div class="p p2">
+    <div class="ustb">Kullanım</div>
+    <h2>4 adımda ilk ilan</h2>
+    <p class="giris">İlk ilan yaklaşık 10 dakika; sonrakiler birkaç dakika.</p>
+    <div class="adim"><div class="n">1</div><div><span class="yol">adacasa.com → Kayıt ol</span><h3>Üye olun</h3>Emlak ofisi, inşaat firması, danışman ya da mülk sahibi. Google veya Facebook ile de olur.</div></div>
+    <div class="adim"><div class="n">2</div><div><span class="yol">Panelim → Profil ve vitrin</span><h3>Vitrininizi hazırlayın</h3>Logo, adres, ruhsat no, sosyal medya; kartvizitte kullanacağınız vitrin adresi.</div></div>
+    <div class="adim"><div class="n">3</div><div><span class="yol">Panelim → Telegram’ı bağla</span><h3>Telegram’ı bağlayın</h3>Açılan sohbette “Başlat”. <b>/bilgi</b> ile gerekli bilgileri görün.</div></div>
+    <div class="adim"><div class="n">4</div><div><span class="yol">Telegram</span><h3>İlanı gönderin</h3>Fotoğraflar + yazı ya da 🎙 sesli mesaj → “İlanı hazırla” → önizleme → ✅ Yayınla.</div></div>
+    <div class="ornek">Örnek: “Alsancak’ta satılık 2+1, 95 metrekare, deniz manzaralı, ortak havuz. 145 bin sterlin, Türk koçan.”</div>
+    <h3>Telegram komutları</h3>
+    <ul class="t"><li><b>/ilanlarim</b>: ilanlar ve ✏️ düzenle</li><li><b>/duzenle</b>: fotoğraf, belge, satıldı, kaldır</li><li><b>/bilgi</b>: zorunlu ve önerilen bilgiler</li></ul>
+  </div>
+
+  <div class="p p3">
+    <div class="ustb">Müşteri · ölçüm · güven</div>
+    <h2>İlandan sonra</h2>
+    <h3>Talepler tek listede</h3><p>Mesaj formu, WhatsApp, görüntülü gezi, emlak talebi ve site asistanından gelen alıcı. Durum, not ve 1 gün / 1 saat / 5 dakika önce hatırlatma bildirimi.</p>
+    <h3>Emlak talepleri</h3><p>Aradığını bulamayan alıcının talebi tüm kayıtlı ofislere aynı anda gider. İlk arayan siz olun.</p>
+    <h3>İstatistik ve aylık rapor <span class="yeni">YENİ</span></h3><p>Son 30 günde görüntülenme, telefon, WhatsApp, paylaşım ve talep sayısı panelde; her ay rapor Telegram ve e-postayla.</p>
+    <h3>Güven</h3><p>Tapu ya da yetki belgesiyle “✔ Doğrulanmış ilan”; ayda bir “hâlâ satışta mı?” teyidi; kopya ilan denetimi.</p>
+    <h3>Fotoğraf filigranı <span class="yeni">YENİ</span></h3><p>Büyük fotoğraflarda AdaCasa logosu; diğer sitelere aktarımda filigransız asıl fotoğraf gider.</p>
+    <h3>Alıcının gördüğü</h3><p>Kendi dili ve para birimi, toplam maliyet hesabı, fiyat düştü ve kayıtlı arama bildirimi, sanal eşya, 360° tur.</p>
+    <p class="not">Aralık 2026 · Maliyet ve tapu bilgileri genel bilgidir.</p>
+  </div>
+</section>
+</body></html>

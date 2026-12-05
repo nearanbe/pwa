@@ -7,7 +7,7 @@ description: AdaCasa'ya emlakçı/ofis kazanma ve tutma. Emlakçıya ilk temas m
 
 Önce `docs/emlakci-kazanim/RAPOR-2026-12-05.md` dosyasını oku (rakip denetimi + araştırma + kaynaklar).
 Firma listesi: `docs/KKTC-Emlak-Firmalari-Listesi.xlsx` ("Mail durumu", "WhatsApp yazıldı mı?" sütunları).
-Emlakçı rehberi: `docs/emlakci-rehberi.html` / `AdaCasa-Emlakci-Rehberi.pdf`. Satış sayfası: adacasa.com/tr/emlakcilar-icin/.
+Emlakçı rehberi (Aralık 2026, sürüm 4): `docs/rehber/rehber-a4.html` (A4, 8 sayfa) ve `docs/rehber/z-brosur.html` (Z-kırım), PDF için `cd docs/rehber && node ciz.js`. Sitedeki indirme: uploads/2026/12/AdaCasa-Emlakci-Rehberi-v4.pdf. Satış sayfası: adacasa.com/tr/emlakcilar-icin/.
 
 ## Değişmez kurallar
 - Dürüstlük: Google'da yeni olduğumuzu saklama; "alıcı garantisi", "en büyük", ilan/ziyaretçi sayısı şişirme YOK. Rakam yalnız ölçülmüş gerçek veri.

@@ -1,0 +1,14 @@
+// Kullanım: node ciz.js  → PDF + önizleme PNG + taşma kontrolü
+const {chromium}=require('playwright');const path=require('path');
+const isler=[['rehber-a4.html','AdaCasa-Emlakci-Rehberi.pdf','A4'],['z-brosur.html','AdaCasa-Z-Brosur.pdf','yatay']];
+(async()=>{const b=await chromium.launch();
+for(const [src,pdf,tur] of isler){if(process.argv[2]&&!src.startsWith(process.argv[2]))continue;
+ const p=await b.newPage({deviceScaleFactor:1});await p.goto('file://'+path.resolve(src));await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(400);
+ const t=await p.evaluate(()=>[...document.querySelectorAll('.sayfa,.p')].map((e,i)=>{const r=e.getBoundingClientRect();let m=0;
+  e.querySelectorAll('*').forEach(c=>{if(c.closest('.alt'))return;const s=getComputedStyle(c);if(s.position!=='absolute'&&c.children.length===0)m=Math.max(m,c.getBoundingClientRect().bottom)});
+  return (e.className)+':'+Math.round((r.bottom-m)/3.78)+'mm'}));
+ console.log(src,t.join(' | '));
+ await p.pdf({path:pdf,preferCSSPageSize:true,printBackground:true});
+ const s=await p.$$('.sayfa');for(let i=0;i<s.length;i++)await s[i].screenshot({path:`onizleme-${src.split('.')[0]}-${i+1}.png`});
+ await p.close()}
+await b.close()})();
