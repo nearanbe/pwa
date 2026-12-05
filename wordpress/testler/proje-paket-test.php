@@ -25,15 +25,27 @@ $made = [];
 try {
     $p = ec_plans();
     $t('proje paketleri kuruldu', isset($codes['proje'], $codes['proje_premium'], $codes['proje_yil'], $codes['proje_premium_yil']), $codes);
-    $t('proje fiyatları 250/450/2500/4500', [$p['proje']['amount'], $p['proje_premium']['amount'], $p['proje_yil']['amount'], $p['proje_premium_yil']['amount']] == [250, 450, 2500, 4500]);
+    $t('proje fiyatları 119/199/1190/1990', [$p['proje']['amount'], $p['proje_premium']['amount'], $p['proje_yil']['amount'], $p['proje_premium_yil']['amount']] == [119, 199, 1190, 1990], [$p['proje']['amount'], $p['proje_premium']['amount']]);
+    $dop = $wpdb->get_col('SELECT amount FROM ' . ec_table('packages') . " WHERE promos <> '' AND active = 1 ORDER BY sort");
+    $t('doping fiyatları 3/9/5/2/2/29 (tekrarsız)', array_values(array_unique(array_map('floatval', $dop))) == [3.0, 9.0, 5.0, 2.0, 29.0], $dop);
     $t('proje paket gerektirir', ec_feature_requires_package('project'));
 
     update_option('ec_kurucu', array_fill_keys(range(900001, 900100), ec_now()), false); // kontenjan dolu
+    // Lansman: ilk 10 projeye 3 ay (kurucu olmasa da)
+    update_option('ec_kurucu_proje', array_fill_keys(range(900001, 900009), ec_now()), false); // 9 hediye verilmiş
+    $t('lansman: 1 hak kaldı', ec_lansman_proje_left() === 1);
+    $L = $mk('insaat', 'Test Lansman İnşaat');
+    $made[] = $L;
+    $idL = $proj($L);
+    $t('lansman: kurucu olmayanın ilk projesi hediye ile yayında', ec_project_row($idL)['status'] === 'published');
+    $t('lansman: hak bitti', ec_lansman_proje_left() === 0);
+    $idL2 = $proj($L);
+    $t('lansman: ikinci proje paket ister', ec_project_row($idL2)['status'] === 'draft');
     $A = $mk('insaat', 'Test İnşaat Paketsiz');
     $made[] = $A;
     $id = $proj($A);
     $t('paketsiz: proje taslak', is_int($id) && ec_project_row($id)['status'] === 'draft', ec_project_row($id)['status'] ?? $id);
-    $t('paketsiz: kapı hatası', !empty($GLOBALS['ec_project_gate_error']) && str_contains($GLOBALS['ec_project_gate_error']->get_error_message(), '£250'));
+    $t('paketsiz: kapı hatası', !empty($GLOBALS['ec_project_gate_error']) && str_contains($GLOBALS['ec_project_gate_error']->get_error_message(), '£119'));
     $r = ec_project_update($id, ['status' => 'published', 'units' => 40]);
     $t('paketsiz: yayına alma engellendi', is_wp_error($r) && $r->get_error_code() === 'ec_no_package');
     $t('paketsiz: diğer alan kaydedildi', (int) ec_project_row($id)['units'] === 40 && ec_project_row($id)['status'] === 'draft');

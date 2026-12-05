@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-const AE_AGENTS_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Emlakci-Rehberi-v9.pdf';
+const AE_AGENTS_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Emlakci-Rehberi-v10.pdf';
 
 function ae_agents(): array
 {
@@ -21,8 +21,8 @@ function ae_agents(): array
         ],
         'promo_h' => ['tr' => '🏅 Kurucu üye teklifi: ilk 100 ofise Premium paket 12 ay ücretsiz', 'en' => '🏅 Founding member offer: Premium free for 12 months for the first 100 agencies'],
         'promo' => [
-            'tr' => 'Emlak ofisi, inşaat firması ya da danışman olarak kaydolan ilk 100 üye, Premium paketi (aylık 150 sterlin değerinde) 12 ay boyunca ücretsiz kullanır: sınırsız ilan, beş dilde çeviri, Telegram’dan ilan, diğer ilan sitelerine aktarım, Facebook ve Instagram’da otomatik paylaşım. Taahhüt yok, kart bilgisi istenmez. Süre bitmeden 30 gün önce haber veririz; devam edip etmemek size kalır, devam etmezseniz ilanlarınız yayında kalır, yalnızca yeni ilan ekleme ve paket özellikleri durur. Vitrin (öne çıkarma) seçenekleri teklife dahil değildir. Kurucu üyeler profillerinde “Kurucu Üye” rozeti taşır.',
-            'en' => 'The first 100 members registering as an agency, developer or consultant use the Premium package (worth £150 a month) free for 12 months: unlimited listings, translation into five languages, listing via Telegram, transfer to other listing portals, automatic Facebook and Instagram posting. No contract, no card required. We will tell you 30 days before it ends; staying is your choice, and if you leave your listings stay live; only adding new listings and package features stop. Featured placement options are not included. Founding members carry a “Founding Member” badge on their profile.',
+            'tr' => 'Emlak ofisi, inşaat firması ya da danışman olarak kaydolan ilk 100 üye, Premium paketi (aylık 59 sterlin değerinde) 12 ay boyunca ücretsiz kullanır: sınırsız ilan, beş dilde çeviri, Telegram’dan ilan, diğer ilan sitelerine aktarım, Facebook ve Instagram’da otomatik paylaşım. Taahhüt yok, kart bilgisi istenmez. Süre bitmeden 30 gün önce haber veririz; devam edip etmemek size kalır, devam etmezseniz ilanlarınız yayında kalır, yalnızca yeni ilan ekleme ve paket özellikleri durur. Vitrin (öne çıkarma) seçenekleri teklife dahil değildir. Kurucu üyeler profillerinde “Kurucu Üye” rozeti taşır.',
+            'en' => 'The first 100 members registering as an agency, developer or consultant use the Premium package (worth £59 a month) free for 12 months: unlimited listings, translation into five languages, listing via Telegram, transfer to other listing portals, automatic Facebook and Instagram posting. No contract, no card required. We will tell you 30 days before it ends; staying is your choice, and if you leave your listings stay live; only adding new listings and package features stop. Featured placement options are not included. Founding members carry a “Founding Member” badge on their profile.',
         ],
         'demo' => [
             'tr' => 'Sitemiz yeni yayına girdi; şu an gördüğünüz ilanlar sistemi tanıtmak için hazırlanmış demo ilanlardır. İlk gerçek ilanları almadan önce sahadaki emlakçıların görüşleri bizim için çok değerli.',

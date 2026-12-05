@@ -4,17 +4,17 @@
  *
  * Planlar (fiyatlar Emlak → Paketler'den değiştirilebilir; kod ↔ paket eşleşmesi ec_pkg_codes seçeneğinde):
  *   tek          Tek İlan       £10   180 gün, 1 ilan               listing, telegram
- *   standart     Standart Paket £100  aylık, sınırsız ilan         listing, telegram
- *   premium      Premium Paket  £150  aylık, sınırsız ilan         listing, telegram, syndication, social
- *   standart_yil Standart yıllık £1.000 (2 ay bedava)
- *   premium_yil  Premium yıllık  £1.500 (2 ay bedava)
+ *   standart     Standart Paket £39  aylık, sınırsız ilan         listing, telegram
+ *   premium      Premium Paket  £59  aylık, sınırsız ilan         listing, telegram, syndication, social
+ *   standart_yil Standart yıllık £390 (2 ay bedava)
+ *   premium_yil  Premium yıllık  £590 (2 ay bedava)
  * Kurucu üye (ilk 100 emlak ofisi / inşaat firması / danışman): 12 ay Premium ücretsiz (founding.php).
  *
  * Proje paketleri (1.24.0): her paket 1 proje içindir (quota 1; usage.listing_id = EC_PROJECT_USAGE + proje no).
- *   proje             Proje Standart  £250/ay   project
- *   proje_premium     Proje Premium   £450/ay   project, project_plus (ana sayfada ve listenin başında öne çıkar)
- *   proje_yil         £2.500/yıl      proje_premium_yil £4.500/yıl
- *   Kurucu üyenin ilk projesi: Proje Standart 3 ay ücretsiz (bir kez, ec_kurucu_proje).
+ *   proje             Proje Standart  £119/ay   project
+ *   proje_premium     Proje Premium   £199/ay   project, project_plus (ana sayfada ve listenin başında öne çıkar)
+ *   proje_yil         £1.190/yıl      proje_premium_yil £1.990/yıl
+ *   İlk proje hediyesi: Proje Standart 3 ay ücretsiz (üye başına bir kez, ec_kurucu_proje): kurucu üyeler + lansman (toplam ilk 10).
  *
  * Yayın kapısı: bir ilan yayına (ya da onaya) çıkarken üyenin "listing" özellikli geçerli bir paketi olmalı.
  *   Taslak kaydetmek serbest. Zaten yayında olan ilanı düzenlemek serbest. Yönetici ve muaf hesaplar
@@ -83,29 +83,29 @@ function ec_plans(): array
             'name' => ['tr' => 'Tek İlan', 'en' => 'Single Listing', 'ru' => 'Одно объявление', 'de' => 'Einzelinserat', 'ar' => 'إعلان واحد'],
             'for' => ['tr' => 'Mülk sahipleri ve ara sıra ilan verenler', 'en' => 'For owners and occasional listers', 'ru' => 'Для собственников и разовых объявлений', 'de' => 'Für Eigentümer und gelegentliche Inserenten', 'ar' => 'للمالكين ومن ينشرون أحياناً'],
             'items' => $one],
-        'standart' => ['amount' => 100, 'days' => 30, 'quota' => 0, 'features' => 'listing,telegram', 'sort' => 2,
+        'standart' => ['amount' => 39, 'days' => 30, 'quota' => 0, 'features' => 'listing,telegram', 'sort' => 2,
             'name' => ['tr' => 'Standart Paket', 'en' => 'Standard', 'ru' => 'Стандарт', 'de' => 'Standard', 'ar' => 'الباقة القياسية'],
             'for' => ['tr' => 'Emlak ofisleri ve danışmanlar', 'en' => 'For agencies and consultants', 'ru' => 'Для агентств и агентов', 'de' => 'Für Maklerbüros und Makler', 'ar' => 'للمكاتب العقارية والوكلاء'],
             'items' => $std],
-        'premium' => ['amount' => 150, 'days' => 30, 'quota' => 0, 'features' => 'listing,telegram,syndication,social', 'sort' => 3,
+        'premium' => ['amount' => 59, 'days' => 30, 'quota' => 0, 'features' => 'listing,telegram,syndication,social', 'sort' => 3,
             'name' => ['tr' => 'Premium Paket', 'en' => 'Premium', 'ru' => 'Премиум', 'de' => 'Premium', 'ar' => 'الباقة المميزة'],
             'for' => ['tr' => 'Her yerde görünmek isteyen ofisler', 'en' => 'For agencies that want to be everywhere', 'ru' => 'Для агентств, которым нужен максимальный охват', 'de' => 'Für Büros, die überall sichtbar sein wollen', 'ar' => 'للمكاتب التي تريد الظهور في كل مكان'],
             'items' => $prem],
-        'standart_yil' => ['amount' => 1000, 'days' => 365, 'quota' => 0, 'features' => 'listing,telegram', 'sort' => 4, 'year_of' => 'standart',
+        'standart_yil' => ['amount' => 390, 'days' => 365, 'quota' => 0, 'features' => 'listing,telegram', 'sort' => 4, 'year_of' => 'standart',
             'name' => ['tr' => 'Standart Paket (yıllık)', 'en' => 'Standard (yearly)', 'ru' => 'Стандарт (год)', 'de' => 'Standard (jährlich)', 'ar' => 'الباقة القياسية (سنوية)'], 'items' => $std],
-        'premium_yil' => ['amount' => 1500, 'days' => 365, 'quota' => 0, 'features' => 'listing,telegram,syndication,social', 'sort' => 5, 'year_of' => 'premium',
+        'premium_yil' => ['amount' => 590, 'days' => 365, 'quota' => 0, 'features' => 'listing,telegram,syndication,social', 'sort' => 5, 'year_of' => 'premium',
             'name' => ['tr' => 'Premium Paket (yıllık)', 'en' => 'Premium (yearly)', 'ru' => 'Премиум (год)', 'de' => 'Premium (jährlich)', 'ar' => 'الباقة المميزة (سنوية)'], 'items' => $prem],
-        'proje' => ['amount' => 250, 'days' => 30, 'quota' => 1, 'features' => 'project', 'sort' => 6, 'set' => 'project',
+        'proje' => ['amount' => 119, 'days' => 30, 'quota' => 1, 'features' => 'project', 'sort' => 6, 'set' => 'project',
             'name' => ['tr' => 'Proje Standart', 'en' => 'Project Standard', 'ru' => 'Проект «Стандарт»', 'de' => 'Projekt Standard', 'ar' => 'المشروع القياسي'],
             'for' => ['tr' => 'Satıştaki bir proje için eksiksiz proje sayfası', 'en' => 'A complete page for one project on sale', 'ru' => 'Полная страница для одного проекта', 'de' => 'Eine vollständige Seite für ein Projekt im Verkauf', 'ar' => 'صفحة كاملة لمشروع واحد معروض للبيع'],
             'items' => $pStd],
-        'proje_premium' => ['amount' => 450, 'days' => 30, 'quota' => 1, 'features' => 'project,project_plus', 'sort' => 7, 'set' => 'project',
+        'proje_premium' => ['amount' => 199, 'days' => 30, 'quota' => 1, 'features' => 'project,project_plus', 'sort' => 7, 'set' => 'project',
             'name' => ['tr' => 'Proje Premium', 'en' => 'Project Premium', 'ru' => 'Проект «Премиум»', 'de' => 'Projekt Premium', 'ar' => 'المشروع المميز'],
             'for' => ['tr' => 'Lansman ve hızlı satış dönemi için', 'en' => 'For launches and fast sales periods', 'ru' => 'Для старта продаж и активных продаж', 'de' => 'Für Markteinführung und schnelle Verkaufsphasen', 'ar' => 'لفترات الإطلاق والبيع السريع'],
             'items' => $pPrem],
-        'proje_yil' => ['amount' => 2500, 'days' => 365, 'quota' => 1, 'features' => 'project', 'sort' => 8, 'set' => 'project', 'year_of' => 'proje',
+        'proje_yil' => ['amount' => 1190, 'days' => 365, 'quota' => 1, 'features' => 'project', 'sort' => 8, 'set' => 'project', 'year_of' => 'proje',
             'name' => ['tr' => 'Proje Standart (yıllık)', 'en' => 'Project Standard (yearly)', 'ru' => 'Проект «Стандарт» (год)', 'de' => 'Projekt Standard (jährlich)', 'ar' => 'المشروع القياسي (سنوية)'], 'items' => $pStd],
-        'proje_premium_yil' => ['amount' => 4500, 'days' => 365, 'quota' => 1, 'features' => 'project,project_plus', 'sort' => 9, 'set' => 'project', 'year_of' => 'proje_premium',
+        'proje_premium_yil' => ['amount' => 1990, 'days' => 365, 'quota' => 1, 'features' => 'project,project_plus', 'sort' => 9, 'set' => 'project', 'year_of' => 'proje_premium',
             'name' => ['tr' => 'Proje Premium (yıllık)', 'en' => 'Project Premium (yearly)', 'ru' => 'Проект «Премиум» (год)', 'de' => 'Projekt Premium (jährlich)', 'ar' => 'المشروع المميز (سنوية)'], 'items' => $pPrem],
     ];
     // Güncel fiyatlar paket tablosundan (yönetici değiştirdiyse)
@@ -132,7 +132,7 @@ function ec_plan_pick(array $x, string $lang)
     return $x[$lang] ?? $x['en'] ?? reset($x);
 }
 
-/** "£1.000" biçimi */
+/** "£390" biçimi */
 function ec_plan_money(float $v): string
 {
     return '£' . number_format($v, 0, ',', '.');
@@ -149,14 +149,14 @@ function ec_pricing_migrate(): void
 {
     global $wpdb;
     $ver = (int) get_option('ec_pkg_v2');
-    if ($ver >= 3 || !function_exists('ec_table')) {
+    if ($ver >= 4 || !function_exists('ec_table')) {
         return;
     }
     $t = ec_table('packages');
     if (!$wpdb->get_var("SHOW TABLES LIKE '$t'")) {
         return;
     }
-    update_option('ec_pkg_v2', 3);
+    update_option('ec_pkg_v2', 4);
     if ($ver < 1) {
         // Vitrin (promos) paketleri kalır; ilan/otomasyon paketleri satıştan kalkar (aboneliği olanlar etkilenmez)
         $wpdb->query("UPDATE $t SET active = 0 WHERE (promos IS NULL OR promos = '') AND features NOT LIKE '%listing%'");
@@ -176,6 +176,21 @@ function ec_pricing_migrate(): void
         $tekId = (int) array_search('tek', $codes, true);
         if ($tekId) {
             $wpdb->update($t, ['days' => (int) ec_plans()['tek']['days']], ['id' => $tekId]);
+        }
+    }
+    if ($ver < 4) {
+        // 4: yeni fiyatlar (05.12 kullanıcı kararı): Standart £39, Premium £59, Proje £119 / £199; yıllık = 10 ay.
+        // Yalnız eski fiyatı duran satırlar güncellenir (yönetici elle değiştirdiyse dokunulmaz).
+        $yeni = ['standart' => [100, 39], 'premium' => [150, 59], 'standart_yil' => [1000, 390], 'premium_yil' => [1500, 590],
+            'proje' => [250, 119], 'proje_premium' => [450, 199], 'proje_yil' => [2500, 1190], 'proje_premium_yil' => [4500, 1990]];
+        foreach ($codes as $id => $code) {
+            if (isset($yeni[$code])) {
+                $wpdb->query($wpdb->prepare("UPDATE $t SET amount = %f, price = %s WHERE id = %d AND amount = %f", $yeni[$code][1], ec_plan_money($yeni[$code][1]), (int) $id, $yeni[$code][0]));
+            }
+        }
+        // Doping (vitrin) fiyatları, paket fiyatlarıyla orantılı
+        foreach ([['featured:1', 5, 3], ['home:1', 15, 9], ['cat:1', 8, 5], ['urgent:1', 3, 2], ['bump:5', 4, 2], ['featured:10,home:3,cat:10,urgent:10,bump:30', 60, 29]] as [$pr, $o, $n]) {
+            $wpdb->query($wpdb->prepare("UPDATE $t SET amount = %f, price = %s WHERE promos = %s AND amount = %f", $n, ec_plan_money($n), $pr, $o));
         }
     }
     // Muaf hesaplar: site sahibinin kendi hesapları (test, kurucu, AdaCasa)
@@ -368,24 +383,43 @@ function ec_no_project_package_msg(string $lang = 'tr'): string
     return sprintf($m[$lang] ?? $m['tr'], ec_plan_money($p['proje']['amount']), ec_plan_money($p['proje_premium']['amount']));
 }
 
-/** Kurucu üyenin ilk projesi: Proje Standart 3 ay ücretsiz (bir kez). @return bool verildi mi */
+const EC_LANSMAN_PROJE = 10; // lansman: sitedeki ilk 10 projeye 3 ay ücretsiz (kurucu olsun olmasın)
+
+/**
+ * İlk proje hediyesi: Proje Standart 3 ay ücretsiz, üye başına bir kez.
+ * Hak kazananlar: kurucu üyeler (her zaman) ve lansman döneminde (toplam ilk 10 hediye) herkes.
+ * @return bool verildi mi
+ */
 function ec_kurucu_project_gift(array $agent): bool
 {
     $given = (array) get_option('ec_kurucu_proje', []);
-    if (!function_exists('ec_is_kurucu') || !ec_is_kurucu((int) $agent['id']) || isset($given[(int) $agent['id']])) {
+    $aid = (int) $agent['id'];
+    if (isset($given[$aid])) {
         return false;
     }
-    $given[(int) $agent['id']] = 'verildi';
+    $kurucu = function_exists('ec_is_kurucu') && ec_is_kurucu($aid);
+    $lansman = count($given) < EC_LANSMAN_PROJE;
+    if (!$kurucu && !$lansman) {
+        return false;
+    }
+    $given[$aid] = 'verildi';
     update_option('ec_kurucu_proje', $given, false); // önce işaretle (grant kancası yeniden çağırırsa ikinci kez verilmesin)
-    $sid = ec_subscription_grant((int) $agent['id'], ['name' => 'Proje Standart: kurucu üye hediyesi (3 ay)', 'days' => 90, 'quota' => 1, 'features' => ['project'], 'note' => 'Kurucu üye hediyesi: ilk proje 3 ay ücretsiz']);
+    $ad = $kurucu ? 'kurucu üye hediyesi' : 'lansman hediyesi';
+    $sid = ec_subscription_grant($aid, ['name' => 'Proje Standart: ' . $ad . ' (3 ay)', 'days' => 90, 'quota' => 1, 'features' => ['project'], 'note' => ucfirst($ad) . ': ilk proje 3 ay ücretsiz']);
     if (is_wp_error($sid)) {
-        unset($given[(int) $agent['id']]);
+        unset($given[$aid]);
         update_option('ec_kurucu_proje', $given, false);
         return false;
     }
-    $given[(int) $agent['id']] = ec_now();
+    $given[$aid] = ec_now();
     update_option('ec_kurucu_proje', $given, false);
     return true;
+}
+
+/** Lansman hediyesinden kalan proje sayısı */
+function ec_lansman_proje_left(): int
+{
+    return max(0, EC_LANSMAN_PROJE - count((array) get_option('ec_kurucu_proje', [])));
 }
 
 /**

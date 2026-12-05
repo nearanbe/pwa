@@ -78,12 +78,12 @@ function ec_promo_packages_seed(): void
         }
     }
     foreach ([
-        ['Vitrin: Öne çıkar (7 gün)', 7, 'featured:1', 7, 5, 11],
-        ['Vitrin: Ana sayfa vitrini (7 gün)', 7, 'home:1', 7, 15, 12],
-        ['Vitrin: Kategori vitrini (7 gün)', 7, 'cat:1', 7, 8, 13],
-        ['Vitrin: Acil etiketi (7 gün)', 7, 'urgent:1', 7, 3, 14],
-        ['Vitrin: 5 × Yukarı taşı', 30, 'bump:5', 7, 4, 15],
-        ['Vitrin Paketi Pro (aylık)', 30, 'featured:10,home:3,cat:10,urgent:10,bump:30', 7, 60, 16],
+        ['Vitrin: Öne çıkar (7 gün)', 7, 'featured:1', 7, 3, 11],
+        ['Vitrin: Ana sayfa vitrini (7 gün)', 7, 'home:1', 7, 9, 12],
+        ['Vitrin: Kategori vitrini (7 gün)', 7, 'cat:1', 7, 5, 13],
+        ['Vitrin: Acil etiketi (7 gün)', 7, 'urgent:1', 7, 2, 14],
+        ['Vitrin: 5 × Yukarı taşı', 30, 'bump:5', 7, 2, 15],
+        ['Vitrin Paketi Pro (aylık)', 30, 'featured:10,home:3,cat:10,urgent:10,bump:30', 7, 29, 16],
     ] as [$n, $d, $pr, $pd, $amt, $sort]) {
         $wpdb->insert(ec_table('packages'), ['name' => $n, 'days' => $d, 'quota' => 0, 'features' => '', 'price' => '£' . $amt, 'amount' => $amt, 'currency' => 'GBP',
             'promos' => $pr, 'promo_days' => $pd, 'active' => 1, 'sort' => $sort, 'created_at' => ec_now()]);

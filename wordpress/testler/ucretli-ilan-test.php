@@ -26,7 +26,7 @@ try {
     $t('paketler kuruldu (5 ilan + 4 proje planı)', count($codes) === 9, $codes);
     $t('ilan yayınlama paket gerektiriyor', ec_feature_requires_package('listing'));
     $p = ec_plans();
-    $t('fiyatlar 10/100/150/1000/1500', [$p['tek']['amount'], $p['standart']['amount'], $p['premium']['amount'], $p['standart_yil']['amount'], $p['premium_yil']['amount']] == [10, 100, 150, 1000, 1500]);
+    $t('fiyatlar 10/39/59/390/590', [$p['tek']['amount'], $p['standart']['amount'], $p['premium']['amount'], $p['standart_yil']['amount'], $p['premium_yil']['amount']] == [10, 39, 59, 390, 590]);
 
     // Kurucu kontenjanı dolu gibi davran (100 sahte kayıt)
     update_option('ec_kurucu', array_fill_keys(range(900001, 900100), ec_now()), false);
@@ -39,7 +39,7 @@ try {
     $t('paketsiz: yayına alma engellendi', is_wp_error($r) && $r->get_error_code() === 'ec_no_package', $r);
     $t('paketsiz: diğer değişiklik kaydedildi', (float) ec_listing_row($id)['price'] === 140000.0);
     $t('paketsiz: durum taslak kaldı', ec_listing_row($id)['status'] === 'draft');
-    $t('mesajda fiyatlar var', is_wp_error($r) && str_contains($r->get_error_message(), '£10') && str_contains($r->get_error_message(), '£100') && str_contains($r->get_error_message(), '£150'));
+    $t('mesajda fiyatlar var', is_wp_error($r) && str_contains($r->get_error_message(), '£10') && str_contains($r->get_error_message(), '£39') && str_contains($r->get_error_message(), '£59'));
 
     // Tek İlan
     $s1 = ec_subscription_grant($A, ['package_id' => $codes['tek']]);

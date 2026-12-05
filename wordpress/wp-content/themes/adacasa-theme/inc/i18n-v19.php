@@ -12,11 +12,11 @@ add_filter('emlak_tema_strings_extra', function (array $s): array {
     return array_merge($s, [
         'add_title' => ['İlanınızı 5 dilde yayınlayın', 'Publish your listing in 5 languages', 'Публикуйте объявления на 5 языках', 'Inserieren Sie in 5 Sprachen', 'انشر إعلانك بخمس لغات'],
         'add_sub' => [
-            'Telegram’dan fotoğrafları ve notlarınızı gönderin; ilanınızı Türkçe, İngilizce, Rusça, Almanca ve Arapça hazırlayıp yayınlayalım. Tek ilan 10 sterlin, ofisler için sınırsız ilan aylık 100 sterlinden başlar; ilk 100 kurucu ofise 12 ay ücretsiz.',
-            'Send your photos and notes on Telegram and we will prepare and publish your listing in Turkish, English, Russian, German and Arabic. A single listing is £10; unlimited listings for agencies start at £100 a month. The first 100 founding agencies get 12 months free.',
-            'Отправьте фото и описание в Telegram — мы подготовим и опубликуем объявление на турецком, английском, русском, немецком и арабском. Одно объявление — £10, безлимит для агентств — от £100 в месяц. Первые 100 агентств-основателей — 12 месяцев бесплатно.',
-            'Senden Sie Fotos und Notizen per Telegram – wir erstellen und veröffentlichen Ihr Inserat auf Türkisch, Englisch, Russisch, Deutsch und Arabisch. Ein Einzelinserat kostet £10; unbegrenzte Inserate für Büros ab £100 im Monat. Die ersten 100 Gründungsbüros erhalten 12 Monate gratis.',
-            'أرسل صورك وملاحظاتك عبر تيليجرام وسنُعدّ إعلانك وننشره بالتركية والإنجليزية والروسية والألمانية والعربية. الإعلان الواحد بـ10 جنيهات، والإعلانات غير المحدودة للمكاتب تبدأ من 100 جنيه شهرياً. أول 100 مكتب مؤسس يحصلون على 12 شهراً مجاناً.',
+            'Telegram’dan fotoğrafları ve notlarınızı gönderin; ilanınızı Türkçe, İngilizce, Rusça, Almanca ve Arapça hazırlayıp yayınlayalım. Tek ilan 10 sterlin, ofisler için sınırsız ilan aylık 39 sterlinden başlar; ilk 100 kurucu ofise 12 ay ücretsiz.',
+            'Send your photos and notes on Telegram and we will prepare and publish your listing in Turkish, English, Russian, German and Arabic. A single listing is £10; unlimited listings for agencies start at £39 a month. The first 100 founding agencies get 12 months free.',
+            'Отправьте фото и описание в Telegram — мы подготовим и опубликуем объявление на турецком, английском, русском, немецком и арабском. Одно объявление — £10, безлимит для агентств — от £39 в месяц. Первые 100 агентств-основателей — 12 месяцев бесплатно.',
+            'Senden Sie Fotos und Notizen per Telegram – wir erstellen und veröffentlichen Ihr Inserat auf Türkisch, Englisch, Russisch, Deutsch und Arabisch. Ein Einzelinserat kostet £10; unbegrenzte Inserate für Büros ab £39 im Monat. Die ersten 100 Gründungsbüros erhalten 12 Monate gratis.',
+            'أرسل صورك وملاحظاتك عبر تيليجرام وسنُعدّ إعلانك وننشره بالتركية والإنجليزية والروسية والألمانية والعربية. الإعلان الواحد بـ10 جنيهات، والإعلانات غير المحدودة للمكاتب تبدأ من 39 جنيه شهرياً. أول 100 مكتب مؤسس يحصلون على 12 شهراً مجاناً.',
         ],
         'packages' => ['Paketler ve fiyatlar', 'Packages and prices', 'Пакеты и цены', 'Pakete und Preise', 'الباقات والأسعار'],
         'packages_sub' => [
