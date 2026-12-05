@@ -1042,7 +1042,7 @@ html.ec-ads-on .ad-g .adsbygoogle{display:block!important}html.ec-ads-on .ad-g .
 .arbody h2{font-size:22px;margin:22px 0 8px}.arbody p{line-height:1.7}.ardisc{margin-top:18px;font-size:12px}
 .arlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}.arcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;color:var(--text);display:flex;flex-direction:column;gap:6px}.arcard b{font-size:17px}
 .arsib a{display:inline-block}.argo{margin:6px 0 10px}
-.gslide,.gv-ph{position:relative}.stagecap{position:absolute;left:10px;top:10px;background:rgba(10,20,35,.78);color:#fff;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;pointer-events:none}
+.gv-ph{position:relative}.stagecap{position:absolute;left:10px;top:10px;background:rgba(10,20,35,.78);color:#fff;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;pointer-events:none}
 /* 1.7: Arapça (sağdan sola) */
 html[dir=rtl] body{direction:rtl;text-align:right}
 html[lang=ar] body,html[lang=ar] input,html[lang=ar] select,html[lang=ar] textarea,html[lang=ar] button{font-family:"Noto Sans Arabic","Segoe UI","Tahoma","Geeza Pro",system-ui,sans-serif}
