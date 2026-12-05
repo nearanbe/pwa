@@ -126,6 +126,34 @@ function ec_url_project(int $id, string $slug, ?string $lang = null): string
 }
 
 /**
+ * Hız: kök adres (/) yönlendirmesi WordPress'in sorgu ve tema yüklemesini beklemeden, eklentiler yüklenir yüklenmez yapılır.
+ * Yalnız ana alan adında, sorgu dizgesi olmayan GET/HEAD isteğinde; diğer her durum aşağıdaki template_redirect'e kalır.
+ */
+add_action('plugins_loaded', function () {
+    if (is_admin() || wp_doing_ajax() || (defined('REST_REQUEST') && REST_REQUEST) || (defined('WP_CLI') && WP_CLI)) {
+        return;
+    }
+    if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true) || ($_SERVER['QUERY_STRING'] ?? '') !== '') {
+        return;
+    }
+    $home = wp_parse_url(home_url('/'));
+    $path = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+    if (trim($path, '/') !== trim((string) ($home['path'] ?? ''), '/')) {
+        return;
+    }
+    $host = preg_replace('/:\d+$/', '', strtolower((string) ($_SERVER['HTTP_HOST'] ?? '')));
+    if ($host !== strtolower((string) ($home['host'] ?? ''))) {
+        return; // www ve ofis alt alan adları her zamanki yoldan
+    }
+    $accept = strtolower($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '');
+    $lang = str_starts_with($accept, 'ru') ? 'ru' : (str_starts_with($accept, 'tr') || $accept === '' ? 'tr' : 'en');
+    header('Vary: Accept-Language');
+    header('Cache-Control: private, max-age=0');
+    wp_redirect(home_url('/' . $lang . '/'), 302);
+    exit;
+}, 1);
+
+/**
  * Kök adres (/) ziyaretçinin tarayıcı diline göre /tr/, /en/ veya /ru/ adresine gider.
  * Yanlış slug ile gelen ilan linkleri doğru adrese 301 ile yönlendirilir.
  */
