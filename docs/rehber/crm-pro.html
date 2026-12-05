@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>AdaCasa CRM Pro</title>
+<link rel="stylesheet" href="ortak.css">
+<style>
+/* A4 dikey rehber. Her .sayfa bir A4. Bilgi odaklı, sade: büyük okunaklı yazı, ince çizgiler, az renk. */
+@page{size:A4;margin:0}
+.sayfa{width:210mm;height:297mm;padding:17mm 18mm 16mm;position:relative;overflow:hidden;break-after:page;font-size:10.2pt;line-height:1.5}
+.sayfa:last-child{break-after:auto}
+.ust{display:flex;justify-content:space-between;align-items:center;font:600 7.4pt/1 Int;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-bottom:.3mm solid var(--line);padding-bottom:3mm;margin-bottom:8mm}
+.ust .w{font:600 12pt/1 Cor;letter-spacing:0;text-transform:none;color:var(--navy)}.ust .w em{font-style:normal;color:#b8893f}
+.alt{position:absolute;left:18mm;right:18mm;bottom:10mm;display:flex;justify-content:space-between;font-size:7.6pt;color:var(--muted)}
+h2{font-size:25pt;margin-bottom:2mm}
+h2 .no{color:var(--gold);margin-right:3mm}
+.giris{color:var(--muted);font-size:10.4pt;margin-bottom:6mm;max-width:155mm}
+h3{font-size:14.5pt;margin:5.5mm 0 1.5mm}
+p+p{margin-top:2mm}
+ul.t{display:grid;gap:1.6mm;margin-top:1.5mm}
+.iki{display:grid;grid-template-columns:1fr 1fr;gap:0 9mm}
+.iki h3{margin-top:4.5mm}
+.blok{break-inside:avoid}
+.yol{display:inline-block;font:600 7.8pt/1.2 Int;color:var(--navy);background:var(--soft);border-radius:1.5mm;padding:1mm 2mm;margin-bottom:1.2mm}
+.adim{display:grid;grid-template-columns:9mm 1fr;gap:3.5mm;padding:3.6mm 0;border-bottom:.25mm solid var(--line);break-inside:avoid}
+.adim:first-of-type{border-top:.25mm solid var(--line)}
+.adim .n{width:8mm;height:8mm;border-radius:50%;background:var(--navy);color:#fff;font:600 13pt/8mm Cor;text-align:center}
+.adim h3{margin:0 0 1mm;font-size:13.5pt}
+.ornek{margin-top:2mm;border-left:.6mm solid var(--gold);padding:1mm 0 1mm 3mm;color:var(--muted);font-size:9.4pt}
+table{font-size:9.6pt}
+th,td{padding:2.2mm 2.5mm}
+th{background:var(--soft);font-size:8.4pt;letter-spacing:.04em}
+td:first-child{font-weight:600;color:var(--navy);width:36mm}
+.ok{color:var(--ok);font-weight:600}
+.not{font-size:8.6pt;color:var(--muted);margin-top:3mm}
+/* kapak */
+.kapak{padding:22mm 20mm 18mm}
+.kapak .marka img{width:30mm}
+.kapak .marka .w{font-size:30pt}
+.kapak .ustb{margin-top:30mm;font:600 8pt/1 Int;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.kapak h1{font-size:44pt;line-height:1;margin-top:4mm}
+.kapak .alti{font-size:13pt;color:var(--muted);margin-top:5mm;max-width:150mm;line-height:1.45}
+.kapak .ozet{margin-top:12mm;display:grid;grid-template-columns:repeat(3,1fr);gap:5mm}
+.kapak .ozet div{border-top:.6mm solid var(--navy);padding-top:3mm;font-size:9.6pt;color:var(--muted)}
+.kapak .ozet b{display:block;font:600 15pt/1.1 Cor;color:var(--navy);margin-bottom:1.5mm}
+.kapak .kutu{margin-top:12mm;font-size:10.2pt}
+.kapak .kutu h3{margin:0 0 1.5mm;font-size:16pt}
+.kapak .icindekiler{margin-top:10mm;columns:2;column-gap:10mm;font-size:9.6pt;color:var(--muted)}
+.kapak .icindekiler div{break-inside:avoid;padding:1.2mm 0;border-bottom:.25mm dotted var(--line)}
+.kapak .icindekiler b{color:var(--gold);margin-right:2mm}
+.iletisim{display:grid;grid-template-columns:1fr 34mm;gap:8mm;align-items:center;border:.35mm solid var(--navy);border-radius:2.5mm;padding:5mm 6mm;margin-top:6mm;break-inside:avoid}
+.iletisim img{width:34mm;height:34mm}
+.iletisim h3{margin:0 0 1.5mm}
+</style></head><body>
+
+<style>
+.sor{display:grid;grid-template-columns:1fr;gap:2.4mm;margin-top:2mm}
+.sor div{border-left:.6mm solid var(--gold);padding:.6mm 0 .6mm 3.5mm;break-inside:avoid}
+.sor b{color:var(--navy);display:block;margin-bottom:.6mm}
+.saat{display:grid;grid-template-columns:16mm 1fr;gap:2.2mm 4mm;margin-top:2mm}
+.saat .s{font:600 12pt/1.3 Cor;color:var(--gold)}
+.buyuk{font:600 30pt/1 Cor;color:var(--navy)}
+.para{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm;margin:4mm 0}
+.para div{border-top:.6mm solid var(--navy);padding-top:3mm;font-size:9.4pt;color:var(--muted)}
+.soz{font:600 13pt/1.45 Cor;color:var(--navy);border:.35mm solid var(--navy);border-radius:2.5mm;padding:5mm 6mm;margin-top:4mm}
+</style>
+
+<!-- 1 KAPAK -->
+<section class="sayfa kapak">
+  <div class="marka"><img src="../../wordpress/wp-content/themes/adacasa-theme/assets/img/logo-mark.svg" alt=""><div><div class="w">Ada<em>Casa</em></div><small>EMLAK İLAN PLATFORMU</small></div></div>
+  <div class="ustb">Premium paket · emlak ofisleri ve danışmanlar</div>
+  <h1>CRM Pro</h1>
+  <p class="alti">Hiçbir müşteriyi unutmayın. Kimi ne zaman arayacağınızı sistem hatırlatsın; portföyünüze giren her yeni ev, onu arayan müşteriyle kendiliğinden eşleşsin.</p>
+  <div class="ozet">
+    <div><b>Tek pano</b>Formdan, WhatsApp’tan, talepten gelen tüm müşteriler tek ekranda, aşama aşama.</div>
+    <div><b>Zamanında</b>Görev saati gelince telefonunuza bildirim; her sabah 08:30’da günün özeti.</div>
+    <div><b>5 dil</b>Uyan ilanı müşteriye kendi dilinde (TR, EN, RU, DE, AR) hazır WhatsApp mesajıyla gönderin.</div>
+  </div>
+  <div class="kutu">
+    <h3>Neden şimdi?</h3>
+    Emlakçının sorunu çoğu zaman müşteri bulmak değil, elindeki müşteriyi kaybetmektir: “cuma ararım” denir, cuma unutulur; üç ay önce 2+1 isteyen müşteriye tam uyan ev bugün girer ama kimse onu hatırlamaz. CRM Pro bu kayıpları durdurmak için yapıldı.
+  </div>
+  <div class="icindekiler">
+    <div><b>1</b>Emlakçı parayı nerede kaybediyor?</div>
+    <div><b>2</b>CRM Pro neler yapar?</div>
+    <div><b>3</b>Kira ve günlük kiralık takibi</div>
+    <div><b>4</b>Bir gününüz CRM Pro ile</div>
+    <div><b>5</b>Kendini nasıl öder?</div>
+    <div><b>6</b>Güven ve sık sorulanlar</div>
+  </div>
+  <div class="alt"><span>AdaCasa CRM Pro · Aralık 2026</span><span>adacasa.com · bilgi@adacasa.com</span></div>
+</section>
+
+<!-- 2 SORUN + ÖZELLİKLER -->
+<section class="sayfa">
+  <div class="ust"><span class="w">Ada<em>Casa</em></span><span>CRM Pro</span></div>
+  <h2><span class="no">1</span>Emlakçı parayı nerede kaybediyor?</h2>
+  <ul class="t" style="margin-bottom:4mm">
+    <li><b>Dağınık bilgi:</b> bir müşteri WhatsApp’ta, biri telefon rehberinde, biri kâğıtta, biri e-postada.</li>
+    <li><b>Hatırlatan yok:</b> “cuma ararım” denir, unutulur; müşteri o arada başka ofisten alır.</li>
+    <li><b>Eski müşteri unutulur:</b> aradığı ev portföye girer ama kimse onu hatırlamaz.</li>
+    <li><b>Geç dönüş:</b> hızlı dönülen müşteriyle satış şansı çok daha yüksektir; geç kalınan müşteri başkasıyla konuşmaya başlamıştır.</li>
+    <li><b>Ofis göremez:</b> kim kaç müşteriyle konuştu, kim dönmedi, müşteri nereden geldi, bilinmez.</li>
+  </ul>
+  <h2><span class="no">2</span>CRM Pro neler yapar?</h2>
+  <span class="yol">Panelim → CRM Pro</span>
+  <div class="iki">
+    <div class="blok"><h3>📋 Satış panosu</h3><p>Her müşteri bir kart. Kartı sütunlar arasında sürükleyin: Yeni → Arandı → Gezi → Teklif → Satış oldu. Satış tutarı ve komisyon yüzdesini yazın; üstte <b>beklenen komisyon</b> toplamı çıkar. Kırmızı kart: henüz dönülmemiş ya da görevi gecikmiş. Sarı kart: bir haftadır aranmamış. Sitedeki form, görüntülü gezi ve emlak talepleri panoya kendiliğinden düşer.</p></div>
+    <div class="blok"><h3>⏰ Görev ve hatırlatma</h3><p>“Fiyat listesini gönder, cuma 10:00” yazın ya da hazır düğmelerden seçin (1 saat sonra, yarın 10:00, 3 gün sonra). Saati gelince telefonunuza bildirim, yoksa Telegram mesajı gelir. “Aradım, Yazıştım, Gezdirdim, Teklif” düğmeleri her teması müşterinin geçmişine yazar.</p></div>
+    <div class="blok"><h3>☀️ Sabah özeti</h3><p>Her sabah 08:30’da tek mesaj: bugünkü görevler, geciken işler, dönüş bekleyen müşteriler, müşterilerinize uyan yeni ilanlar, kirası gelen mülkler. Güne listeyle başlarsınız.</p></div>
+    <div class="blok"><h3>🔎 Uyan ilan eşleştirme</h3><p>Müşterinin ne aradığını kaydedin; bir ilan hakkında yazdıysa sistem bunu kendisi çıkarır. Uygun yeni ilan girdiği anda haber gelir; <b>“WhatsApp’la gönder”</b> müşterinin dilinde hazır mesaj açar. Mesaj kendiliğinden gitmez, siz gönderirsiniz.</p></div>
+    <div class="blok"><h3>🎙 Telegram’dan sesli müşteri</h3><p>Görüşmeden çıkınca sesli mesaj: “Yeni müşteri Ahmet, 0533…, Girne’de 2+1, 150 bine kadar, cuma ara.” Kart, aradığı ev ve görev hazırlanır; ✅ deyince kaydedilir. /gorevler ve /bugun ile günün listesi.</p></div>
+    <div class="blok"><h3>🤖 Mesaj taslağı</h3><p>Fiyat itirazına nazik cevap, gezi sonrası teşekkür, yabancı müşteriye ödeme planı… Müşterinin dilinde saniyeler içinde hazır; siz düzeltip gönderirsiniz.</p></div>
+    <div class="blok"><h3>🏢 Ofis yönetimi</h3><p>Müşteriyi danışmana atayın ya da gelen talepler danışmanlara sırayla dağıtılsın. Raporlar: dönüş oranı, ilk dönüş süresi, kazanılan satış, müşteri kaynağı, danışman karşılaştırması. Tek tıkla Excel (CSV).</p></div>
+  </div>
+  <div class="alt"><span>AdaCasa CRM Pro</span><span>2</span></div>
+</section>
+
+<!-- 3 KİRA + BİR GÜN -->
+<section class="sayfa">
+  <div class="ust"><span class="w">Ada<em>Casa</em></span><span>CRM Pro</span></div>
+  <h2><span class="no">3</span>Kira ve günlük kiralık takibi</h2>
+  <div class="iki">
+    <div class="blok"><h3>🏠 Yönettiğiniz kiralıklar</h3><ul class="t">
+      <li>Kira tutarı ve ödeme günü takip edilir; geciken kira kırmızı yanar, size bildirim gelir.</li>
+      <li>“Kiracıya hatırlat”: kiracının kendi dilinde hazır WhatsApp mesajı.</li>
+      <li>Ev sahibine yıllık özet: toplam tahsilat, yönetim ücreti, ev sahibine kalan net, depozito.</li>
+      <li>Sözleşme bitişinden 60, 30 ve 7 gün önce uyarı: yenileme fırsatı kaçmaz.</li>
+    </ul></div>
+    <div class="blok"><h3>📅 Günlük kiralık takvimi</h3><ul class="t">
+      <li>Bütün evleriniz tek takvimde.</li>
+      <li>Airbnb ve Booking takvimleri saatte bir kendiliğinden eşitlenir; kendi takviminizi onlara da verebilirsiniz.</li>
+      <li>Aynı günlere iki rezervasyon girilirse uyarır.</li>
+      <li>Doluluk oranı ve aylık gelir; AdaCasa ilanınızda ziyaretçi dolu ve boş günleri görür (misafir bilgisi görünmez).</li>
+    </ul></div>
+  </div>
+  <h2 style="margin-top:9mm"><span class="no">4</span>Bir gününüz CRM Pro ile</h2>
+  <div class="saat">
+    <span class="s">08:30</span><p>Telefonunuza sabah özeti gelir: “3 görev, 1 geciken kira, 2 müşteriye yeni uyan ilan.”</p>
+    <span class="s">09:00</span><p>Bir İngiliz alıcı sitedeki ilanınıza yazar. Kart panoya kendiliğinden düşer, kırmızı yanar. Ararsınız, “Aradım”a basarsınız; kart “Arandı”ya geçer.</p>
+    <span class="s">11:00</span><p>Ofise yeni bir Girne 2+1 girer. Sistem bunun üç ay önceki iki müşteriye uyduğunu söyler. İki tıkla iki WhatsApp mesajı: biri İngilizce, biri Rusça.</p>
+    <span class="s">15:00</span><p>Geziden çıkınca arabada Telegram’a sesli not bırakırsınız; teklif görevi kendiliğinden kaydedilir.</p>
+    <span class="s">18:00</span><p>Ofis sahibi raporlara bakar: bu ayın ilk dönüş süresi, kazanılan satışlar, hangi danışmanın nerede takıldığı.</p>
+  </div>
+  <h3 style="margin-top:8mm">Elle mi, CRM Pro ile mi?</h3>
+  <table style="margin-top:2mm">
+    <tr><th>İş</th><th>Elle</th><th>CRM Pro ile</th></tr>
+    <tr><td>Gelen müşteri</td><td>WhatsApp, rehber, kâğıt</td><td>Tek panoda, kendiliğinden</td></tr>
+    <tr><td>Geri arama</td><td>Akılda tutulur, unutulur</td><td>Saatinde bildirim</td></tr>
+    <tr><td>Yeni giren ev</td><td>Kimin istediği hatırlanmaz</td><td>Uyan müşteriler listelenir</td></tr>
+    <tr><td>Yabancı müşteri</td><td>Çeviri için uğraş</td><td>Kendi dilinde hazır mesaj</td></tr>
+    <tr><td>Kira tahsilatı</td><td>Defter, hatırlatma yok</td><td>Gecikme uyarısı, ev sahibine özet</td></tr>
+    <tr><td>Günlük kiralık</td><td>Airbnb ve Booking ayrı ayrı</td><td>Tek takvim, çifte rezervasyon uyarısı</td></tr>
+    <tr><td>Ofis takibi</td><td>Kim ne yaptı bilinmez</td><td>Rapor ve danışman karşılaştırması</td></tr>
+  </table>
+  <div class="alt"><span>AdaCasa CRM Pro</span><span>3</span></div>
+</section>
+
+<!-- 4 PARA + GÜVEN + SSS -->
+<section class="sayfa">
+  <div class="ust"><span class="w">Ada<em>Casa</em></span><span>CRM Pro</span></div>
+  <h2><span class="no">5</span>Kendini nasıl öder?</h2>
+  <div class="para">
+    <div><span class="buyuk">£59</span><br>Premium paket, aylık. Yıllık alınırsa £590 (2 ay bedava).</div>
+    <div><span class="buyuk">£4.500</span><br>£150.000’lık bir satışta %3 komisyon.</div>
+    <div><span class="buyuk">1 satış</span><br>Yılda bir satışı kurtarması, ücretinin altı katından fazlasını geri getirir.</div>
+  </div>
+  <div class="kutu"><b>🏅 Kurucu üye teklifi:</b> emlak ofisi, inşaat firması ya da danışman olarak kaydolan ilk 100 üye Premium’u (CRM Pro dahil) <b>12 ay ücretsiz</b> kullanır. Kart istenmez, taahhüt yok; süre bitmeden 30 gün önce haber veririz.</div>
+
+  <h2 style="margin-top:7mm"><span class="no">6</span>Güven ve sık sorulanlar</h2>
+  <div class="sor">
+    <div><b>Müşterilerim başkasına gider mi?</b>Hayır. Kayıtlar yalnızca sizin (ofiste: ofisinizin) panelinizdedir. AdaCasa bu bilgileri başka amaçla kullanmaz, kimseyle paylaşmaz.</div>
+    <div><b>Yapay zekâ müşterimin telefonunu görüyor mu?</b>Hayır. Telefon ve e-posta, metin yapay zekâya gitmeden önce ayıklanır.</div>
+    <div><b>Mesajları sistem kendisi mi gönderiyor?</b>Hayır. Sistem hazırlar, son karar sizindir; “gönder”e siz basarsınız.</div>
+    <div><b>Silmek istersem?</b>“Müşteriyi sil” müşteriyi notları ve görevleriyle birlikte kalıcı olarak siler.</div>
+    <div><b>“Ben her şeyi aklımda tutarım.”</b>5 müşteri için belki. 50 müşteride unutulan her biri kaçan bir komisyondur; sistem unutmaz.</div>
+    <div><b>“Program öğrenecek vaktim yok.”</b>Sesli mesajla müşteri eklenir, hatırlatma kendiliğinden gelir. Telefonda WhatsApp kullanan, bunu da kullanır.</div>
+    <div><b>“Excel’im var.”</b>Excel sizi zamanında uyarmaz, yeni ilanı eski müşteriyle eşleştirmez, Rus müşteriye mesaj yazmaz.</div>
+  </div>
+  <div class="iletisim" style="margin-top:6mm">
+    <div><h3>Bugün başlayın</h3>
+      <p>1. adacasa.com → Kayıt ol · 2. Panelim → CRM Pro · 3. 🔔 Bildirimleri aç · 4. Panelim → Telegram’ı bağla</p>
+      <p style="margin-top:3mm"><b>Umut Demir Özdemir</b> · AdaCasa Kurucu<br>WhatsApp: +90 548 857 01 07 · bilgi@adacasa.com · adacasa.com</p></div>
+    <img src="qr-whatsapp.svg" alt="WhatsApp QR kodu">
+  </div>
+  <div class="alt"><span>AdaCasa CRM Pro</span><span>4</span></div>
+</section>
+</body></html>
