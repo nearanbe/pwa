@@ -20,9 +20,11 @@
  *   Taslak kaydetmek serbest. Zaten yayında olan ilanı düzenlemek serbest. Yönetici ve muaf hesaplar
  *   (ec_paket_muaf: site sahibinin kendi hesapları) ile demo hesapları kapıdan geçmez.
  *   Kapı ec_listing_create / ec_listing_update içinde çalışır; panel, Telegram, XML, eklenti hepsi aynı kuralı izler.
- * Süre bitimi: paketi biten üyenin, paketle yayına çıkmış ilanları günlük görevde "passive" olur (silinmez) ve
- *   ec_pkg_paused seçeneğine yazılır; üye yeniden paket alınca bu ilanlar kendiliğinden yayına döner.
- *   Bu kural yalnızca ücretli model açıldıktan sonra paketle yayına çıkan ilanlara uygulanır (usage kaydı olanlar).
+ * Süre bitimi (05.12 kullanıcı kararı "B"): Standart / Premium / kurucu (sınırsız, quota 0) paketle yayına çıkmış
+ *   ilanlar paket bitince YAYINDA KALIR; yalnızca yeni ilan ekleme ve paket özellikleri (aktarım, sosyal) durur.
+ *   Bu ilanlar teyitte pasife düşse bile paketsiz yeniden yayına alınabilir (ec_listing_kept).
+ *   Yalnızca Tek İlan (sınırlı kota) süresi bitince ilan günlük görevde "passive" olur (silinmez), ec_pkg_paused'a
+ *   yazılır ve yeni paketle kendiliğinden yayına döner.
  */
 
 if (!defined('ABSPATH')) {
@@ -227,6 +229,9 @@ function ec_listing_gate(?array $agent, int $listing_id = 0)
     if (ec_subscription_for((int) $agent['id'], 'listing', $listing_id ?: null)) {
         return true;
     }
+    if ($listing_id && ec_listing_kept($listing_id)) {
+        return true; // sınırsız paketle yayına çıkmış ilan: paket bitse de yeniden yayına alınabilir
+    }
     // Kurucu üye kontenjanı varsa yeni onaylanan üyeyi saatlik taramayı beklemeden kurucu yap
     if (function_exists('ec_kurucu_sweep') && ec_kurucu_left() > 0 && !ec_is_kurucu((int) $agent['id']) && ($agent['status'] ?? '') === 'active') {
         ec_kurucu_sweep();
@@ -249,7 +254,16 @@ function ec_listing_gate_record(?array $agent, int $listing_id): void
     }
 }
 
-/** Günlük: paketi biten üyenin paketle yayına çıkmış ilanlarını pasife al (silinmez). */
+/** İlan bir sınırsız paketle (Standart/Premium/kurucu, quota 0) yayına çıktı mı? Öyleyse paket bitince yayında kalır. */
+function ec_listing_kept(int $listing_id): bool
+{
+    global $wpdb;
+    $U = ec_table('usage');
+    $S = ec_table('subscriptions');
+    return (bool) $wpdb->get_var($wpdb->prepare("SELECT u.id FROM $U u JOIN $S s ON s.id = u.subscription_id AND FIND_IN_SET('listing', s.features) AND s.quota = 0 WHERE u.listing_id = %d LIMIT 1", $listing_id));
+}
+
+/** Günlük: süresi biten Tek İlan'ın ilanını pasife al (silinmez). Sınırsız paketle çıkan ilanlar yayında kalır. */
 function ec_pricing_expire(): void
 {
     global $wpdb;
@@ -264,7 +278,7 @@ function ec_pricing_expire(): void
     $by = [];
     foreach ($rows as $r) {
         $a = ec_agent((int) $r['agent_id']);
-        if (!$a || ec_package_exempt($a) || ec_subscription_for((int) $a['id'], 'listing', (int) $r['id'])) {
+        if (!$a || ec_package_exempt($a) || ec_listing_kept((int) $r['id']) || ec_subscription_for((int) $a['id'], 'listing', (int) $r['id'])) {
             continue;
         }
         if (!is_wp_error(ec_listing_update((int) $r['id'], ['status' => 'passive']))) {
@@ -275,7 +289,7 @@ function ec_pricing_expire(): void
     update_option('ec_pkg_paused', $paused, false);
     foreach ($by as $aid => $ids) {
         $a = ec_agent($aid);
-        $msg = 'Paketinizin süresi doldu; ' . count($ids) . ' ilanınız (#' . implode(', #', $ids) . ') yayından kaldırıldı. İlanlar silinmedi: yeni paket aldığınızda kendiliğinden yeniden yayına girer. ' . add_query_arg('bolum', 'paket', ec_url_section('panel', 'tr'));
+        $msg = 'Tek İlan paketinizin süresi doldu; ' . count($ids) . ' ilanınız (#' . implode(', #', $ids) . ') yayından kaldırıldı. İlanlar silinmedi: yeni paket aldığınızda kendiliğinden yeniden yayına girer. ' . add_query_arg('bolum', 'paket', ec_url_section('panel', 'tr'));
         ec_notify_member($a, 'İlanlarınız yayından kaldırıldı', $msg);
         if (!empty($a['telegram_chat_id']) && function_exists('ec_tg_send') && ec_tg_ready()) {
             ec_tg_send($a['telegram_chat_id'], '⏸ ' . $msg);
@@ -326,7 +340,7 @@ add_action('ec_daily', function () {
             continue;
         }
         $p = ec_plans();
-        $msg = 'Kurucu üye paketiniz ' . wp_date('d.m.Y', strtotime($s['ends_at'] . ' UTC')) . ' tarihinde bitiyor. Devam etmek isterseniz Standart ' . ec_plan_money($p['standart']['amount']) . '/ay ya da Premium ' . ec_plan_money($p['premium']['amount']) . '/ay; yıllık alırsanız 2 ay ücretsiz. Devam etmezseniz ilanlarınız yayından kalkar ama silinmez. ' . add_query_arg('bolum', 'paket', ec_url_section('panel', 'tr'));
+        $msg = 'Kurucu üye paketiniz ' . wp_date('d.m.Y', strtotime($s['ends_at'] . ' UTC')) . ' tarihinde bitiyor. Devam etmek isterseniz Standart ' . ec_plan_money($p['standart']['amount']) . '/ay ya da Premium ' . ec_plan_money($p['premium']['amount']) . '/ay; yıllık alırsanız 2 ay ücretsiz. Devam etmezseniz mevcut ilanlarınız yayında kalır; yalnızca yeni ilan ekleme, başka sitelere aktarım ve sosyal medya paylaşımı durur. ' . add_query_arg('bolum', 'paket', ec_url_section('panel', 'tr'));
         ec_notify_member($a, 'Kurucu üye paketiniz 30 gün sonra bitiyor', $msg);
         if (!empty($a['telegram_chat_id']) && function_exists('ec_tg_send') && ec_tg_ready()) {
             ec_tg_send($a['telegram_chat_id'], '🏅 ' . $msg);

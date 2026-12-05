@@ -623,7 +623,7 @@ H,
 <li><b>Standart Paket (aylık ya da yıllık):</b> süre boyunca sınırsız ilan; beş dilde çeviri, Telegram’dan yazılı ve sesli ilan, vitrin sayfası ve ilan vitrini, XML aktarma, emlak talepleri, müşteri takibi, istatistik ve aylık rapor, doğrulanmış ilan rozeti, sanal eşya, 360° tur, ofis ekibi.</li>
 <li><b>Premium Paket (aylık ya da yıllık):</b> Standart paketteki her şeye ek olarak başka ilan sitelerine üyenin kendi tarayıcısından aktarım (Chrome eklentisi), Facebook ve Instagram’da otomatik paylaşım ve çekim hizmetlerinde %10 indirim.</li>
 <li><b>Vitrin paketleri:</b> öne çıkarma, ana sayfa vitrini, kategori vitrini, acil etiketi (her biri paketinde belirtilen gün sayısınca) ve yukarı taşıma. Vitrin, yayında bir ilan paketi olan üyelerin ilanlarına uygulanır.</li>
-<li><b>Kurucu üyelik:</b> emlak ofisi, inşaat firması ya da danışman olarak kaydolan ilk 100 üyeye Premium paket 12 ay ücretsiz tanımlanır. Taahhüt ve kart bilgisi istenmez; süre bitmeden 30 gün önce haber verilir, devam edilmezse ilanlar yayından kalkar ama silinmez.</li>
+<li><b>Kurucu üyelik:</b> emlak ofisi, inşaat firması ya da danışman olarak kaydolan ilk 100 üyeye Premium paket 12 ay ücretsiz tanımlanır. Taahhüt ve kart bilgisi istenmez; süre bitmeden 30 gün önce haber verilir, devam edilmezse ilanlar yayında kalır, yalnızca yeni ilan ekleme ve paket özellikleri durur.</li>
 <li><b>Proje paketleri (inşaat firmaları ve ofisler için, her paket bir proje):</b> Proje Standart (aylık ya da yıllık): beş dilde proje sayfası, daire stok tablosu, ödeme planı ve taksit hesaplayıcı, inşaat günlüğü, kat planı, broşür, video ve harita. Proje Premium (aylık ya da yıllık): buna ek olarak ana sayfada ve proje listesinin başında öne çıkarma, Facebook ve Instagram’da lansman ve aylık ilerleme paylaşımı, aylık rapor. Kurucu üyelerin ilk projesi 3 ay ücretsizdir. Proje paketi bitince proje yayından kalkar, silinmez. Proje bilgilerinin (izin, fiyat, teslim tarihi, satış durumu) doğruluğundan projeyi yayınlayan üye sorumludur.</li>
 </ul>
 <p>Paketlerin içeriği, süresi ve fiyatı satın alma ekranında gösterilir. Fiyatlar sterlin (GBP) cinsindendir; aksi belirtilmedikçe vergiler dâhildir. Fiyat değişiklikleri satın alınmış paketleri etkilemez.</p>
@@ -639,7 +639,7 @@ H,
 <ul>
 <li>Bir ilanın yayına (ya da onaya) gönderilmesi için geçerli bir ilan paketi gerekir; taslak kaydetmek ücretsizdir.</li>
 <li>Tek İlan paketi bir ilan için kullanılır; ilan yayından kaldırılsa da paket başka ilana aktarılmaz.</li>
-<li>Paket süresi bitince, paketle yayına çıkmış ilanlar yayından kaldırılır ancak silinmez. Yeni paket alındığında bu ilanlar kendiliğinden yeniden yayına girer.</li>
+<li>Standart, Premium ya da kurucu üye paketi bitince bu paketle yayına çıkmış ilanlar yayında kalır; yalnızca yeni ilan ekleme ve paket özellikleri (başka sitelere aktarım, sosyal medya paylaşımı vb.) durur. İlanlar üye kaldırmadıkça ya da ilan teyidine yanıt vermedikçe yayından kalkmaz. Tek İlan süresi bitince ilan yayından kaldırılır ancak silinmez; yeni paket alındığında kendiliğinden yeniden yayına girer.</li>
 <li>Kullanılmayan vitrin kredileri paket süresi bitince sona erer, sonraki döneme devretmez. Uygulanmış bir vitrin başka bir ilana aktarılamaz.</li>
 <li>Ofis paketleri, ofisin izin verdiği ve belirlediği sınırlar içinde ekip üyelerince kullanılabilir.</li>
 </ul>
@@ -676,7 +676,7 @@ H,
 <li><b>Standard (monthly or yearly):</b> unlimited listings for the period; translation into five languages, text and voice listings via Telegram, showcase page and listing widget, XML import, property requests, client tracking, statistics and monthly report, verified listing badge, virtual staging, 360° tours, agency team.</li>
 <li><b>Premium (monthly or yearly):</b> everything in Standard, plus transfer to other listing portals from the member’s own browser (Chrome extension), automatic Facebook and Instagram posting and 10% off photography services.</li>
 <li><b>Showcase packages:</b> featured, homepage showcase, category showcase, urgent label (each for the number of days stated in the package) and bump to top. Showcases apply to listings of members with a valid listing package.</li>
-<li><b>Founding membership:</b> the first 100 members registering as an agency, developer or consultant receive Premium free for 12 months. No contract or card is required; we notify you 30 days before it ends, and if you do not continue your listings go offline but are not deleted.</li>
+<li><b>Founding membership:</b> the first 100 members registering as an agency, developer or consultant receive Premium free for 12 months. No contract or card is required; we notify you 30 days before it ends, and if you do not continue your listings stay live; only adding new listings and package features stop.</li>
 <li><b>Project packages (for developers and agencies, one project per package):</b> Project Standard (monthly or yearly): a project page in five languages, unit stock table, payment plan and instalment calculator, construction log, floor plans, brochure, video and map. Project Premium (monthly or yearly): in addition, featured placement on the home page and at the top of the projects list, launch and monthly progress posts on Facebook and Instagram, and a monthly report. Founding members get their first project free for 3 months. When a project package ends the project goes offline but is not deleted. The member publishing a project is responsible for the accuracy of its details (permits, prices, delivery date, availability).</li>
 </ul>
 <p>Package contents, duration and price are shown on the purchase screen. Prices are in pounds sterling (GBP) and include taxes unless stated otherwise. Price changes do not affect packages already purchased.</p>
@@ -692,7 +692,7 @@ H,
 <ul>
 <li>A valid listing package is needed to publish a listing (or submit it for review); saving drafts is free.</li>
 <li>A Single Listing package is used for one listing and cannot be moved to another listing, even if that listing is taken offline.</li>
-<li>When a package ends, listings published with it are taken offline but not deleted. When a new package is purchased they are republished automatically.</li>
+<li>When a Standard, Premium or founding membership package ends, listings published with it stay live; only adding new listings and package features (transfer to other portals, social media sharing, etc.) stop. Listings are not taken offline unless the member removes them or does not answer a listing confirmation. When a Single Listing package ends, the listing is taken offline but not deleted; it is republished automatically when a new package is purchased.</li>
 <li>Unused showcase credits expire at the end of the package period and do not carry over. A showcase cannot be transferred to another listing once applied.</li>
 <li>Agency packages may be used by team members within the permissions and limits set by the agency.</li>
 </ul>
@@ -729,7 +729,7 @@ H,
 <li><b>Стандарт (на месяц или год):</b> неограниченное число объявлений на срок пакета; перевод на пять языков, объявления через Telegram текстом и голосом, страница-витрина и виджет объявлений, импорт XML, запросы покупателей, учёт клиентов, статистика и ежемесячный отчёт, значок «Проверено», виртуальная меблировка, туры 360°, команда агентства.</li>
 <li><b>Премиум (на месяц или год):</b> всё из «Стандарта», а также перенос на другие порталы из браузера участника (расширение Chrome), автопубликация в Facebook и Instagram и скидка 10% на услуги съёмки.</li>
 <li><b>Пакеты витрины:</b> выделение, витрина на главной, витрина категории, метка «срочно» (каждая — на указанное в пакете число дней) и поднятие объявления. Витрина применяется к объявлениям участников с действующим пакетом объявлений.</li>
-<li><b>Участники-основатели:</b> первые 100 участников, зарегистрированных как агентство, застройщик или агент, получают «Премиум» бесплатно на 12 месяцев. Без договора и без карты; за 30 дней до окончания мы предупредим, и если вы не продолжите, объявления снимаются с публикации, но не удаляются.</li>
+<li><b>Участники-основатели:</b> первые 100 участников, зарегистрированных как агентство, застройщик или агент, получают «Премиум» бесплатно на 12 месяцев. Без договора и без карты; за 30 дней до окончания мы предупредим, и если вы не продолжите, объявления остаются на сайте, прекращаются только добавление новых объявлений и функции пакета.</li>
 <li><b>Пакеты для проектов (для застройщиков и агентств, один проект на пакет):</b> «Стандарт» (на месяц или на год): страница проекта на пяти языках, таблица квартир, план оплаты и калькулятор рассрочки, журнал строительства, планировки, брошюра, видео и карта. «Премиум» (на месяц или на год): дополнительно — показ на главной и вверху списка проектов, публикации о запуске и ежемесячном ходе строительства в Facebook и Instagram, ежемесячный отчёт. Первый проект участников-основателей — 3 месяца бесплатно. По окончании пакета проект снимается с публикации, но не удаляется. За достоверность данных проекта (разрешения, цены, срок сдачи, наличие) отвечает опубликовавший его участник.</li>
 </ul>
 <p>Состав, срок и цена пакетов указываются на экране покупки. Цены в фунтах стерлингов (GBP), налоги включены, если не указано иное. Изменение цен не затрагивает уже купленные пакеты.</p>
@@ -745,7 +745,7 @@ H,
 <ul>
 <li>Для публикации объявления (или отправки на проверку) нужен действующий пакет объявлений; сохранение черновиков бесплатно.</li>
 <li>Пакет «Одно объявление» используется для одного объявления и не переносится на другое, даже если объявление снято с публикации.</li>
-<li>По окончании пакета опубликованные с ним объявления снимаются с публикации, но не удаляются. После покупки нового пакета они автоматически публикуются снова.</li>
+<li>По окончании пакета «Стандарт», «Премиум» или пакета участника-основателя опубликованные с ним объявления остаются на сайте; прекращаются только добавление новых объявлений и функции пакета (передача на другие порталы, публикации в соцсетях и т. п.). Объявления не снимаются, если участник сам их не снимет или не ответит на подтверждение актуальности. По окончании пакета «Одно объявление» объявление снимается с публикации, но не удаляется и автоматически публикуется снова после покупки нового пакета.</li>
 <li>Неиспользованные кредиты витрины сгорают по окончании срока пакета. Применённую витрину нельзя перенести на другое объявление.</li>
 <li>Пакеты агентства могут использовать участники команды в пределах разрешений и лимитов агентства.</li>
 </ul>

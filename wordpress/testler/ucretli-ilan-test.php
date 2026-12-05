@@ -84,6 +84,20 @@ try {
     $idB = $listing($B);
     $t('Premium: doğrudan yayında', ec_listing_row($idB)['status'] === 'published');
 
+    // Karar B (05.12): Standart/Premium bitince ilanlar yayında kalır
+    $wpdb->query($wpdb->prepare('UPDATE ' . ec_table('subscriptions') . ' SET ends_at = %s WHERE agent_id = %d', gmdate('Y-m-d H:i:s', time() - 60), $B));
+    ec_pricing_expire();
+    $t('B: Premium bitince ilan yayında kaldı', ec_listing_row($idB)['status'] === 'published');
+    $t('B: pasif listesine girmedi', !isset(get_option('ec_pkg_paused', [])[$idB]));
+    $t('B: sosyal ve aktarım durdu', !ec_member_can(ec_agent($B), 'social') && !ec_member_can(ec_agent($B), 'syndication'));
+    $idB2 = $listing($B);
+    $t('B: yeni ilan paket ister (taslak)', ec_listing_row($idB2)['status'] === 'draft');
+    ec_listing_update($idB, ['status' => 'passive']);
+    $r = ec_listing_update($idB, ['status' => 'published']);
+    $t('B: teyitte pasife düşen eski ilan paketsiz yeniden yayına alınır', $r === true && ec_listing_row($idB)['status'] === 'published', $r);
+    $r = ec_listing_update($idB2, ['status' => 'published']);
+    $t('B: hiç yayına çıkmamış ilan paketsiz yayınlanamaz', is_wp_error($r));
+
     // Muaf hesap
     $mu = (array) get_option('ec_paket_muaf', []);
     $C = $mk('ofis', 'Test Muaf');

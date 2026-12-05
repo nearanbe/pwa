@@ -255,7 +255,7 @@ add_action('ec_daily', function () {
         $a = ec_agent((int) $s['agent_id']);
         $next = (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $t WHERE agent_id = %d AND status = 'active' AND id <> %d AND ends_at > %s AND features = %s", $s['agent_id'], $s['id'], $s['ends_at'], $s['features']));
         if ($a && !$next) {
-            $msg = "“{$s['name']}” paketiniz " . wp_date('d.m.Y', strtotime($s['ends_at'] . ' UTC')) . ' tarihinde bitiyor. Uzatmak için Panelim → Paketim bölümünden yeniden alabilirsiniz; kalan günleriniz kaybolmaz. Paket biterse ilanlarınız yayından kalkar ama silinmez, yeni paketle kendiliğinden geri gelir. ' . add_query_arg('bolum', 'paket', ec_url_section('panel', 'tr'));
+            $msg = "“{$s['name']}” paketiniz " . wp_date('d.m.Y', strtotime($s['ends_at'] . ' UTC')) . ' tarihinde bitiyor. Uzatmak için Panelim → Paketim bölümünden yeniden alabilirsiniz; kalan günleriniz kaybolmaz. Standart ya da Premium biterse mevcut ilanlarınız yayında kalır; yalnızca yeni ilan ekleme ve paket özellikleri durur. Tek İlan biterse ilan yayından kalkar ama silinmez, yeni paketle geri gelir. ' . add_query_arg('bolum', 'paket', ec_url_section('panel', 'tr'));
             ec_notify_member($a, 'Paketiniz bitmek üzere', $msg);
             if (!empty($a['telegram_chat_id']) && function_exists('ec_tg_send') && ec_tg_ready()) {
                 ec_tg_send($a['telegram_chat_id'], '⏳ ' . $msg);
