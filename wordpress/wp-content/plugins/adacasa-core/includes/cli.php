@@ -66,4 +66,14 @@ WP_CLI::add_command('emlak live-rates', function () {
     $r = ec_rates_live_update();
     is_wp_error($r) ? WP_CLI::warning($r->get_error_message()) : WP_CLI::success('1 GBP = ' . $r['rates']['TRY'] . ' TRY (' . $r['source'] . ', sapma %' . $r['deviation'] . ')');
 });
+/**
+ * Aylık emlakçı raporu. wp emlak rapor [--ay=2026-11] [--uye=12] [--deneme]
+ */
+WP_CLI::add_command('emlak rapor', function ($args, $assoc) {
+    $r = ec_stats_send_reports((string) ($assoc['ay'] ?? ''), (int) ($assoc['uye'] ?? 0), !empty($assoc['deneme']));
+    foreach ($r as $id => $rep) {
+        WP_CLI::log("--- Üye $id ---\n" . $rep['plain']);
+    }
+    WP_CLI::success(count($r) . ' rapor' . (!empty($assoc['deneme']) ? ' (deneme, gönderilmedi)' : ' gönderildi'));
+});
 WP_CLI::add_command('emlak', 'EC_CLI');

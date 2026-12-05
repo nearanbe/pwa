@@ -1,0 +1,223 @@
+<?php
+/**
+ * İlan etkileşim istatistiği ve emlakçıya aylık rapor (1.19.0).
+ *
+ * - İlan sayfası tarayıcıdan bir "beacon" gönderir: POST /api/v1/stats {id, ev}
+ *   ev: view (sayfa açıldı) · tel (telefon göster/ara) · wa (WhatsApp) · share (paylaş)
+ *   Sayfa önbellekten gelse de sayılır; robotlar (User-Agent) sayılmaz; aynı IP aynı ilanda
+ *   aynı olayı 12 saatte bir kez sayar. IP saklanmaz (yalnız geçici, tuzlu özet).
+ * - Günlük toplam wp_ec_stats tablosunda (listing_id, day). Talepler (form) leads tablosundan sayılır.
+ * - Her ayın 1'inde (KKTC saati) önceki ayın raporu, o ay yayında ilanı olan her üyeye
+ *   Telegram (bağlıysa) ve e-posta ile gider. Demo ilanlar rapora girmez. Yöneticiye kısa özet.
+ *   Elle: wp emlak rapor [--ay=2026-11] [--uye=12] [--deneme]
+ */
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+const EC_STATS_EVENTS = ['view', 'tel', 'wa', 'share'];
+
+function ec_stats_tz(): DateTimeZone
+{
+    return new DateTimeZone('Asia/Famagusta');
+}
+
+function ec_stats_is_bot(): bool
+{
+    $ua = (string) ($_SERVER['HTTP_USER_AGENT'] ?? '');
+    return $ua === '' || (bool) preg_match('~bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|headless|lighthouse|curl|wget|python|monitor~i', $ua);
+}
+
+function ec_stats_add(int $id, string $ev): bool
+{
+    global $wpdb;
+    if (!in_array($ev, EC_STATS_EVENTS, true) || $id <= 0) {
+        return false;
+    }
+    $day = (new DateTime('now', ec_stats_tz()))->format('Y-m-d');
+    $k = 'ec_st_' . substr(md5(ec_ip_hash() . '|' . $id . '|' . $ev), 0, 20);
+    if (get_transient($k)) {
+        return false;
+    }
+    set_transient($k, 1, 12 * HOUR_IN_SECONDS);
+    $t = ec_table('stats');
+    $col = $ev === 'view' ? 'views' : $ev;
+    $wpdb->query($wpdb->prepare("INSERT INTO $t (listing_id, day, $col) VALUES (%d, %s, 1) ON DUPLICATE KEY UPDATE $col = $col + 1", $id, $day));
+    return true;
+}
+
+add_action('rest_api_init', function () {
+    register_rest_route(EC_NS, '/stats', [
+        'methods' => 'POST',
+        'permission_callback' => '__return_true',
+        'callback' => function (WP_REST_Request $r) {
+            $p = $r->get_json_params() ?: $r->get_body_params();
+            $id = (int) ($p['id'] ?? 0);
+            $ev = (string) ($p['ev'] ?? '');
+            if (ec_stats_is_bot() || ec_rate_limited('stats', 120, HOUR_IN_SECONDS)) {
+                return new WP_REST_Response(null, 204);
+            }
+            global $wpdb;
+            $ok = $id && (bool) $wpdb->get_var($wpdb->prepare('SELECT 1 FROM ' . ec_table('listings') . " WHERE id = %d AND status IN ('published','sold')", $id));
+            if ($ok) {
+                ec_stats_add($id, $ev);
+            }
+            return new WP_REST_Response(null, 204);
+        },
+    ]);
+});
+
+/**
+ * Bir üyenin [başlangıç, bitiş) tarih aralığındaki toplamları (KKTC günleri, 'Y-m-d').
+ * @return array{total: array, rows: array<int, array>}
+ */
+function ec_stats_for_agent(int $agent_id, string $from, string $to, bool $skip_demo = true): array
+{
+    global $wpdb;
+    $L = ec_table('listings');
+    $S = ec_table('stats');
+    $Ld = ec_table('leads');
+    $demo = $skip_demo ? " AND l.source <> 'demo'" : '';
+    $rows = $wpdb->get_results($wpdb->prepare(
+        "SELECT l.id, COALESCE(SUM(s.views),0) views, COALESCE(SUM(s.tel),0) tel, COALESCE(SUM(s.wa),0) wa, COALESCE(SUM(s.share),0) share
+         FROM $L l LEFT JOIN $S s ON s.listing_id = l.id AND s.day >= %s AND s.day < %s
+         WHERE l.agent_id = %d$demo GROUP BY l.id",
+        $from, $to, $agent_id
+    ), ARRAY_A);
+    // Talepler (UTC kayıtlı; ay sınırında birkaç saatlik kayma önemsiz)
+    $leads = $wpdb->get_results($wpdb->prepare(
+        "SELECT ld.listing_id id, COUNT(*) n FROM $Ld ld JOIN $L l ON l.id = ld.listing_id
+         WHERE l.agent_id = %d$demo AND ld.created_at >= %s AND ld.created_at < %s GROUP BY ld.listing_id",
+        $agent_id, $from . ' 00:00:00', $to . ' 00:00:00'
+    ), OBJECT_K);
+    $total = ['views' => 0, 'tel' => 0, 'wa' => 0, 'share' => 0, 'leads' => 0];
+    $out = [];
+    foreach ($rows as $r) {
+        $r = array_map('intval', $r);
+        $r['leads'] = (int) ($leads[$r['id']]->n ?? 0);
+        foreach ($total as $k => $_) {
+            $total[$k] += $r[$k];
+        }
+        $out[$r['id']] = $r;
+    }
+    return ['total' => $total, 'rows' => $out];
+}
+
+/** Panel için: son 30 gün (bugün dahil) */
+function ec_stats_last30(int $agent_id): array
+{
+    $now = new DateTime('now', ec_stats_tz());
+    $to = (clone $now)->modify('+1 day')->format('Y-m-d');
+    $from = (clone $now)->modify('-29 days')->format('Y-m-d');
+    return ec_stats_for_agent($agent_id, $from, $to, false);
+}
+
+/** Bir üyenin aylık rapor metni (Telegram HTML ve düz e-posta). null: raporlanacak ilan yok. */
+function ec_stats_report_text(array $agent, string $month): ?array
+{
+    global $wpdb;
+    $from = $month . '-01';
+    $to = (new DateTime($from))->modify('+1 month')->format('Y-m-d');
+    $L = ec_table('listings');
+    // O ay yayında olmuş (ya da hâlâ yayında) gerçek ilan var mı?
+    $live = (int) $wpdb->get_var($wpdb->prepare(
+        "SELECT COUNT(*) FROM $L WHERE agent_id = %d AND source <> 'demo' AND status IN ('published','sold') AND created_at < %s",
+        $agent['id'], $to . ' 00:00:00'
+    ));
+    if (!$live) {
+        return null;
+    }
+    $st = ec_stats_for_agent((int) $agent['id'], $from, $to);
+    $t = $st['total'];
+    $ay = ['01' => 'Ocak', '02' => 'Şubat', '03' => 'Mart', '04' => 'Nisan', '05' => 'Mayıs', '06' => 'Haziran', '07' => 'Temmuz', '08' => 'Ağustos', '09' => 'Eylül', '10' => 'Ekim', '11' => 'Kasım', '12' => 'Aralık'][substr($month, 5, 2)] . ' ' . substr($month, 0, 4);
+
+    // En çok ilgi gören 3 ilan
+    $rows = $st['rows'];
+    uasort($rows, fn($a, $b) => ($b['tel'] + $b['wa'] + $b['leads']) * 100 + $b['views'] <=> ($a['tel'] + $a['wa'] + $a['leads']) * 100 + $a['views']);
+    $top = array_slice(array_filter($rows, fn($r) => $r['views'] > 0), 0, 3, true);
+    $titles = $top ? $wpdb->get_results('SELECT listing_id, title, slug FROM ' . ec_table('listing_i18n') . " WHERE lang = 'tr' AND listing_id IN (" . implode(',', array_map('intval', array_keys($top))) . ')', OBJECT_K) : [];
+
+    $head = "📊 AdaCasa aylık raporu · $ay";
+    $sum = "👁 İlan görüntülenme: {$t['views']}\n📞 Telefon gösterme/arama: {$t['tel']}\n💬 WhatsApp tıklaması: {$t['wa']}\n✉️ Mesaj formu (talep): {$t['leads']}\n🔗 Paylaşım: {$t['share']}\n🏠 Yayındaki ilan: $live";
+    $topTxt = '';
+    $topHtml = '';
+    foreach ($top as $id => $r) {
+        $ti = $titles[$id]->title ?? ('#' . $id);
+        $u = isset($titles[$id]) ? ec_url_listing((int) $id, $titles[$id]->slug, 'tr') : '';
+        $s = "#$id $ti — 👁 {$r['views']} · 📞 {$r['tel']} · 💬 {$r['wa']} · ✉️ {$r['leads']}";
+        $topTxt .= "• $s\n  $u\n";
+        $topHtml .= '• ' . ec_tg_esc($s) . ($u ? "\n  " . $u : '') . "\n";
+    }
+    $note = "Sayılar gerçek ziyaretçilerdir: arama motoru robotları ve aynı kişinin tekrar tıklamaları (12 saat içinde) sayılmaz. Facebook/Instagram paylaşımlarının erişimi bu rakamlara dahil değildir.";
+    $tip = $t['views'] === 0
+        ? 'İpucu: İlanlarınıza fotoğraf ve kısa bir video eklemek ilgiyi artırır. Yeni ilanı Telegram\'dan 1 dakikada gönderebilirsiniz.'
+        : 'İpucu: En çok ilgi gören ilanınızın fiyatını ve fotoğraflarını güncel tutun; fiyat düşünce takip eden alıcılara otomatik bildirim gider.';
+    $panel = ec_url_section('panel', 'tr');
+    $hitap = trim((string) ($agent['contact_person'] ?: $agent['name']));
+
+    $plain = "Merhaba $hitap,\n\n$head\n\n$sum\n\n" . ($topTxt ? "En çok ilgi gören ilanlarınız:\n$topTxt\n" : '') . "$tip\n\nAyrıntılar Panelim'de: $panel\n\n$note\n\nAdaCasa";
+    $html = '<b>' . ec_tg_esc($head) . "</b>\n\n" . ec_tg_esc($sum) . "\n\n" . ($topHtml ? "<b>En çok ilgi gören ilanlarınız</b>\n" . $topHtml . "\n" : '') . ec_tg_esc($tip) . "\n\n<i>" . ec_tg_esc($note) . '</i>';
+    return ['subject' => "Aylık raporunuz · $ay", 'plain' => $plain, 'html' => $html, 'total' => $t, 'live' => $live, 'panel' => $panel];
+}
+
+/**
+ * Aylık raporları gönderir. $month 'Y-m' (boşsa önceki ay). $only: yalnız bu üye. $dry: göndermeden döndür.
+ * @return array<int, array> üye no => rapor
+ */
+function ec_stats_send_reports(string $month = '', int $only = 0, bool $dry = false): array
+{
+    global $wpdb;
+    if (!preg_match('/^\d{4}-\d{2}$/', $month)) {
+        $month = (new DateTime('first day of last month', ec_stats_tz()))->format('Y-m');
+    }
+    $A = ec_table('agents');
+    $ids = $only ? [$only] : array_map('intval', $wpdb->get_col("SELECT id FROM $A WHERE status = 'active'"));
+    $sent = [];
+    foreach ($ids as $id) {
+        $agent = ec_agent($id);
+        if (!$agent) {
+            continue;
+        }
+        $rep = ec_stats_report_text($agent, $month);
+        if (!$rep) {
+            continue;
+        }
+        $sent[$id] = $rep;
+        if ($dry) {
+            continue;
+        }
+        if (!empty($agent['telegram_chat_id']) && function_exists('ec_tg_send') && ec_tg_ready()) {
+            ec_tg_send($agent['telegram_chat_id'], $rep['html'], [[['text' => '📋 Panelim', 'url' => $rep['panel']]]]);
+        }
+        if (!empty($agent['email'])) {
+            wp_mail($agent['email'], 'AdaCasa: ' . $rep['subject'], $rep['plain']);
+        }
+    }
+    if (!$dry && !$only && $sent) {
+        $t = ['views' => 0, 'tel' => 0, 'wa' => 0, 'leads' => 0];
+        foreach ($sent as $r) {
+            foreach ($t as $k => $_) {
+                $t[$k] += $r['total'][$k];
+            }
+        }
+        ec_notify_admin("📊 $month aylık raporları " . count($sent) . " üyeye gönderildi.\nToplam: 👁 {$t['views']} · 📞 {$t['tel']} · 💬 {$t['wa']} · ✉️ {$t['leads']}");
+    }
+    return $sent;
+}
+
+/** Günlük görevde: ayın 1'inde (KKTC) bir kez */
+add_action('ec_daily', function () {
+    $now = new DateTime('now', ec_stats_tz());
+    $month = (new DateTime('first day of last month', ec_stats_tz()))->format('Y-m');
+    if ((int) $now->format('j') <= 3 && get_option('ec_stats_report_month') !== $month) {
+        update_option('ec_stats_report_month', $month, false);
+        ec_stats_send_reports($month);
+    }
+}, 20);
+
+/** 13 aydan eski günlük satırları temizle (rapor için yeterli) */
+add_action('ec_daily', function () {
+    global $wpdb;
+    $wpdb->query($wpdb->prepare('DELETE FROM ' . ec_table('stats') . ' WHERE day < %s', (new DateTime('-13 months', ec_stats_tz()))->format('Y-m-01')));
+}, 30);

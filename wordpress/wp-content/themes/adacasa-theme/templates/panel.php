@@ -157,6 +157,16 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
       <div class="stat"><b><?php echo $cnt('draft') + $cnt('rejected'); ?></b><span><?php ae_e('p_stat_draft'); ?></span></div>
       <div class="stat"><b><?php echo number_format_i18n($views); ?></b><span><?php ae_e('p_stat_views'); ?></span></div>
     </div>
+    <?php if (function_exists('ec_stats_last30')) : $s30 = ec_stats_last30((int) $agent['id'])['total']; ?>
+      <h3 class="st30h"><?php ae_e('st30_title'); ?></h3>
+      <div class="stats st30">
+        <div class="stat"><b><?php echo number_format_i18n($s30['views']); ?></b><span>👁 <?php ae_e('st_views'); ?></span></div>
+        <div class="stat"><b><?php echo number_format_i18n($s30['tel']); ?></b><span>📞 <?php ae_e('st_tel'); ?></span></div>
+        <div class="stat"><b><?php echo number_format_i18n($s30['wa']); ?></b><span>💬 WhatsApp</span></div>
+        <div class="stat"><b><?php echo number_format_i18n($s30['leads']); ?></b><span>✉️ <?php ae_e('st_leads'); ?></span></div>
+      </div>
+      <p class="sub"><?php ae_e('st_note'); ?></p>
+    <?php endif; ?>
     <div class="quick">
       <a class="btn" href="<?php echo $url('ilan'); ?>">＋ <?php ae_e('p_new_listing'); ?></a>
       <?php if ($canProjects) : ?><a class="ghost" href="<?php echo $url('proje'); ?>">＋ <?php ae_e('p_new_project'); ?></a><?php endif; ?>
@@ -171,7 +181,8 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
       $dupOf = array_column($rows, 'dup_of', 'id');
       $rowById = array_column($rows, null, 'id');
       $credits = function_exists('ec_promo_credits') ? ec_promo_credits((int) $agent['id']) : [];
-      $kinds = function_exists('ec_promo_kinds') ? ec_promo_kinds() : []; ?>
+      $kinds = function_exists('ec_promo_kinds') ? ec_promo_kinds() : [];
+      $s30rows = function_exists('ec_stats_last30') ? ec_stats_last30((int) $agent['id'])['rows'] : []; ?>
     <?php if ($kinds) : ?>
       <div class="note promobar"><b><?php ae_e('pr_credits'); ?>:</b>
         <?php foreach ($kinds as $k => $d) : ?><span class="pcred" data-k="<?php echo esc_attr($k); ?>"><?php echo esc_html($d['icon'] . ' ' . $d['name'][$lang]); ?> <b><?php echo (int) ($credits[$k] ?? 0); ?></b></span><?php endforeach; ?>
@@ -184,6 +195,7 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
           <div class="mythumb"><?php echo $a['cover'] ? '<img src="' . esc_url($a['cover']['small']) . '" alt="" loading="lazy">' : AE_ICON; ?></div>
           <div class="myinfo">
             <div><?php echo $statusLabel($a['status']); ?> <span class="sub">#<?php echo (int) $a['id']; ?> · <?php echo (int) $a['views']; ?> <?php ae_e('views'); ?></span></div>
+            <?php $r30 = $s30rows[$a['id']] ?? null; if ($r30 && ($r30['views'] || $r30['tel'] || $r30['wa'] || $r30['leads'])) : ?><div class="sub st30row" title="<?php ae_e('st30_title'); ?>"><?php ae_e('st30_short'); ?>: 👁 <?php echo (int) $r30['views']; ?> · 📞 <?php echo (int) $r30['tel']; ?> · 💬 <?php echo (int) $r30['wa']; ?> · ✉️ <?php echo (int) $r30['leads']; ?></div><?php endif; ?>
             <h3><?php echo esc_html($a['title']); ?></h3>
             <div class="sub"><?php echo esc_html($a['subtype_name'] . ' · ' . trim(($a['district'] ? $a['district'] . ', ' : '') . $a['city_name'])); ?> · <b><?php echo ae_price($a['price_gbp'], $a['mode'], false); ?></b></div>
             <?php $held = !empty($rowById[$a['id']]['hold_office_id']); if ($held) : ?><p class="ferr"><?php ae_e('hold_note'); ?></p><?php endif; ?>

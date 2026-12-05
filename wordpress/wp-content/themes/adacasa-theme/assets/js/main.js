@@ -209,6 +209,27 @@
       .catch(function () { alert(AE.msg.notFoundNo); });
   });
 
+  /* ---- İlan istatistiği: görüntülenme, telefon, WhatsApp, paylaş (emlakçının aylık raporu) ---- */
+  var dmain = document.querySelector('main.detail[data-listing]');
+  if (dmain) {
+    var stat = function (ev) {
+      var body = JSON.stringify({ id: +dmain.dataset.listing, ev: ev });
+      try {
+        if (navigator.sendBeacon && navigator.sendBeacon(AE.api + 'stats', new Blob([body], { type: 'application/json' }))) return;
+        fetch(AE.api + 'stats', { method: 'POST', body: body, headers: { 'Content-Type': 'application/json' }, keepalive: true }).catch(function () {});
+      } catch (e) {}
+    };
+    stat('view');
+    document.addEventListener('click', function (e) {
+      var el = e.target.closest && e.target.closest('a,button');
+      if (!el) return;
+      var h = el.getAttribute('href') || '';
+      if (el.id === 'telbtn' || h.indexOf('tel:') === 0) stat('tel');
+      else if (h.indexOf('wa.me/') > -1 || h.indexOf('whatsapp') > -1) stat('wa');
+      else if (el.id === 'sharebtn') stat('share');
+    }, true);
+  }
+
   /* ---- İlan detay: telefon ve paylaş ---- */
   var tel = $('#telbtn');
   if (tel) tel.addEventListener('click', function () {
