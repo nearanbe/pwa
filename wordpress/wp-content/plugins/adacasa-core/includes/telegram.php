@@ -289,17 +289,21 @@ function ec_tg_handle_update(array $u): void
             return;
         case '/bilgi':
         case '/rehber':
+        case '/info':
             ec_tg_send($chat, ec_tg_ilan_rehberi());
             return;
         case '/yeni':
+        case '/new':
         case '/iptal':
         case '/cancel':
             ec_tg_cancel_open($chat);
-            ec_tg_send($chat, $text === '/yeni' ? "🆕 Yeni ilan için fotoğrafları ve metni gönderin.\n\n" . ec_tg_ilan_rehberi() : '🗑 Açık taslak silindi.');
+            ec_tg_send($chat, in_array(strtolower(strtok($text, ' @')), ['/yeni', '/new'], true) ? "🆕 Yeni ilan için fotoğrafları ve metni gönderin.\n\n" . ec_tg_ilan_rehberi() : '🗑 Açık taslak silindi.');
             return;
         case '/ilanlarim':
+        case '/listings':
         case '/duzenle':
-            if (preg_match('~^/duzenle\s+#?(\d+)~', $text, $em)) {
+        case '/edit':
+            if (preg_match('~^/(?:duzenle|edit)\s+#?(\d+)~i', $text, $em)) {
                 ec_tg_edit_start($chat, $agent, (int) $em[1]);
             } else {
                 ec_tg_my_listings($chat, $agent);

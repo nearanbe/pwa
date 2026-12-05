@@ -1,6 +1,6 @@
 // Kullanım: node ciz.js  → PDF + önizleme PNG + taşma kontrolü
 const {chromium}=require('playwright');const path=require('path');
-const isler=[['rehber-a4.html','AdaCasa-Emlakci-Rehberi.pdf','A4'],['crm-pro.html','AdaCasa-CRM-Pro.pdf','A4'],['crm-pro-en.html','AdaCasa-CRM-Pro-EN.pdf','A4'],['crm-pro-ru.html','AdaCasa-CRM-Pro-RU.pdf','A4'],['crm-pro-de.html','AdaCasa-CRM-Pro-DE.pdf','A4'],['crm-pro-ar.html','AdaCasa-CRM-Pro-AR.pdf','A4'],['z-brosur.html','AdaCasa-Z-Brosur.pdf','yatay']];
+const isler=[['rehber-a4.html','AdaCasa-Emlakci-Rehberi.pdf','A4'],['rehber-a4-en.html','AdaCasa-Agent-Guide-EN.pdf','A4'],['crm-pro.html','AdaCasa-CRM-Pro.pdf','A4'],['crm-pro-en.html','AdaCasa-CRM-Pro-EN.pdf','A4'],['crm-pro-ru.html','AdaCasa-CRM-Pro-RU.pdf','A4'],['crm-pro-de.html','AdaCasa-CRM-Pro-DE.pdf','A4'],['crm-pro-ar.html','AdaCasa-CRM-Pro-AR.pdf','A4'],['z-brosur.html','AdaCasa-Z-Brosur.pdf','yatay'],['z-brosur-en.html','AdaCasa-Z-Brochure-EN.pdf','yatay']];
 (async()=>{const b=await chromium.launch();
 for(const [src,pdf,tur] of isler){if(process.argv[2]&&!src.startsWith(process.argv[2]))continue;
  const p=await b.newPage({deviceScaleFactor:1});await p.goto('file://'+path.resolve(src));await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(400);

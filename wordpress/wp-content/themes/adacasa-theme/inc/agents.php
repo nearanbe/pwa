@@ -9,6 +9,7 @@ if (!defined('ABSPATH')) {
 }
 
 const AE_AGENTS_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Emlakci-Rehberi-v11.pdf';
+const AE_AGENTS_PDF_EN = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Agents-Guide-EN.pdf';
 const AE_CRM_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-CRM-Pro.pdf';
 
 /** CRM Pro tanıtım PDF'i: her dilin kendi dosyası ve düğme yazısı. */
@@ -45,7 +46,7 @@ function ae_agents(): array
         ],
         'cta_register' => ['tr' => 'Kayıt olun', 'en' => 'Register'],
         'cta_wa' => ['tr' => 'WhatsApp’tan yazın', 'en' => 'Message us on WhatsApp'],
-        'cta_pdf' => ['tr' => 'Rehberi indirin (PDF)', 'en' => 'Download the guide (PDF, Turkish)'],
+        'cta_pdf' => ['tr' => 'Rehberi indirin (PDF)', 'en' => 'Download the guide (PDF)'],
         'why_h' => ['tr' => 'Neden AdaCasa?', 'en' => 'Why AdaCasa?'],
         'why_p' => [
             'tr' => 'Emlakçının en çok vaktini alan işler: aynı ilanı birçok yere tek tek girmek, yabancı müşteriye kendi dilinde cevap vermek ve gelen müşteriyi takip etmek. AdaCasa bu işleri sizin yerinize yapar.',
