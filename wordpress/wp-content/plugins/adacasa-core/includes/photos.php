@@ -73,6 +73,9 @@ function ec_photo_delete(int $listing_id, int $photo_id): bool
     foreach (['l', 's'] as $s) {
         @unlink($dir . '/' . $row['path'] . '-' . $s . '.webp');
     }
+    if (function_exists('ec_wm_clean_rel')) {
+        @unlink($dir . '/' . ec_wm_clean_rel($row['path']));
+    }
     $wpdb->delete($t, ['id' => $photo_id]);
     return true;
 }

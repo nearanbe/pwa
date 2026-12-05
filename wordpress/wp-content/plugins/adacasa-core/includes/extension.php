@@ -221,6 +221,14 @@ add_action('rest_api_init', function () {
             foreach ($it['features'] as $k) {
                 $it['feature_labels'][$k] = ec_features()[$k] ?? [];
             }
+            // Diğer sitelere filigransız temiz kopya gönderilir
+            $paths = $wpdb->get_results($wpdb->prepare('SELECT id, path FROM ' . ec_table('photos') . ' WHERE listing_id = %d', $id), OBJECT_K);
+            foreach ($it['photos'] as &$ph) {
+                if (isset($paths[$ph['id']])) {
+                    $ph['large'] = ec_photo_clean_url($paths[$ph['id']]->path);
+                }
+            }
+            unset($ph);
             $it['syndication'] = ec_syndication_for($id);
             return $it;
         },

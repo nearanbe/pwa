@@ -76,4 +76,24 @@ WP_CLI::add_command('emlak rapor', function ($args, $assoc) {
     }
     WP_CLI::success(count($r) . ' rapor' . (!empty($assoc['deneme']) ? ' (deneme, gönderilmedi)' : ' gönderildi'));
 });
+/**
+ * İlan fotoğraflarına filigran: wp emlak filigran [--ilan=<no>] [--geri] [--deneme]
+ * --geri filigranı kaldırır (temiz kopyayı geri koyar).
+ */
+WP_CLI::add_command('emlak filigran', function ($args, $assoc) {
+    global $wpdb;
+    $where = !empty($assoc['ilan']) ? $wpdb->prepare(' WHERE listing_id = %d', (int) $assoc['ilan']) : '';
+    $rows = $wpdb->get_col('SELECT path FROM ' . ec_table('photos') . $where . ' ORDER BY id');
+    $n = ['tamam' => 0, 'atla' => 0, 'hata' => 0];
+    foreach ($rows as $rel) {
+        if (!empty($assoc['deneme'])) {
+            $n['tamam']++;
+            continue;
+        }
+        $r = !empty($assoc['geri']) ? (ec_wm_remove($rel) ?: 'atla') : ec_wm_apply($rel);
+        $n[$r === true ? 'tamam' : ($r === 'atla' ? 'atla' : 'hata')]++;
+    }
+    WP_CLI::success(count($rows) . ' fotoğraf · ' . json_encode($n));
+});
+
 WP_CLI::add_command('emlak', 'EC_CLI');

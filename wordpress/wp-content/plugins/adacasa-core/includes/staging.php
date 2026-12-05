@@ -200,7 +200,7 @@ function ec_stage_make(int $draftId): void
         if (!$room) {
             continue;
         }
-        $j = ec_stage_jpeg(ec_photo_base()['dir'] . '/' . $p['path'] . '-l.webp');
+        $j = ec_stage_jpeg(ec_photo_clean_file($p['path']));
         if (!$j) {
             continue;
         }
