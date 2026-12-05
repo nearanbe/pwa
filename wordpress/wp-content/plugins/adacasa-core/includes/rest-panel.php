@@ -178,6 +178,9 @@ add_action('rest_api_init', function () {
                 return new WP_Error('ec_no_agent', 'Üye hesabı gerekli', ['status' => 400]);
             }
             $code = ec_member_telegram_code((int) $a['id']);
+            if (function_exists('ec_tg_lang_pending_set')) {
+                ec_tg_lang_pending_set((int) $a['id'], (string) ($r['lang'] ?? '') ?: ec_tg_lang_from_referer());
+            }
             return ['code' => $code, 'expires_in' => 600, 'link' => $bot ? 'https://t.me/' . $bot . '?start=' . $code : null];
         },
     ]);

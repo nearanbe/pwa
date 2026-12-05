@@ -44,6 +44,9 @@ function ec_tg_api(string $method, array $params = [], bool $blocking = true)
     if (!$s['token']) {
         return new WP_Error('ec_tg_token', 'Bot anahtarı girilmemiş');
     }
+    if (function_exists('ec_tg_localize_params')) {
+        $params = ec_tg_localize_params($method, $params); // emlakçının dilinde (tg-lang.php)
+    }
     $res = wp_remote_post('https://api.telegram.org/bot' . $s['token'] . '/' . $method, [
         'timeout' => 15,
         'blocking' => $blocking,
@@ -186,6 +189,7 @@ function ec_tg_handle_update(array $u): void
         return;
     }
     $chat = (string) $m['chat']['id'];
+    $GLOBALS['ec_tg_cur_chat'] = $chat;
     $text = trim((string) ($m['text'] ?? $m['caption'] ?? ''));
     $agent = ec_tg_agent_by_chat($chat);
 
@@ -200,6 +204,9 @@ function ec_tg_handle_update(array $u): void
     }
 
     // Yönetici: red sebebi bekleniyor mu?
+    if (function_exists('ec_tg_lang_command') && ec_tg_lang_command($chat, $text)) {
+        return;
+    }
     if (ec_tg_is_admin($chat) && ($lid = get_transient('ec_tg_reject_' . $chat))) {
         delete_transient('ec_tg_reject_' . $chat);
         $reason = $text === '/atla' ? '' : $text;
@@ -401,7 +408,7 @@ function ec_tg_help(array $agent): string
         . "🪄 Sonra <b>İlanı hazırla</b>'ya basın: yapay zekâ bilgileri çıkarır, Türkçe, İngilizce, Rusça, Almanca ve Arapçaya çevirir.\n"
         . "✅ Önizlemeyi kontrol edip <b>Yayınla</b> ya da <b>Düzelt</b> deyin.\n\n"
         . "✏️ Yayındaki bir ilanı değiştirmek, bilgi eklemek, fotoğraf eklemek/silmek ya da ilanı kaldırmak için /ilanlarim yazıp ilanın düğmesine basın (ya da <i>/duzenle 123</i>).\n\n"
-        . "Komutlar:\n/yeni – yeni ilana başla\n/iptal – açık taslağı ya da düzenlemeyi kapat\n/ilanlarim – son ilanlarım ve düzenleme\n/duzenle 123 – 123 numaralı ilanı düzenle\n/bilgi – ilan için gerekli ve önerilen bilgiler\n/hitap Aylin Hanım – size nasıl hitap edeyim\n/yardim – bu mesaj"
+        . "Komutlar:\n/yeni – yeni ilana başla\n/iptal – açık taslağı ya da düzenlemeyi kapat\n/ilanlarim – son ilanlarım ve düzenleme\n/duzenle 123 – 123 numaralı ilanı düzenle\n/bilgi – ilan için gerekli ve önerilen bilgiler\n/hitap Aylin Hanım – size nasıl hitap edeyim\n/dil – bot dili (Türkçe, English, Русский, Deutsch, العربية)\n/yardim – bu mesaj"
         . "\n\n👤 <b>Müşteri takibi (CRM Pro):</b> <i>Müşteri: Ahmet Yılmaz 0533…, Girne’de 2+1 satılık arıyor, bütçe 150 bin £, yarın 11’de ara</i> yazın ya da sesli söyleyin; müşteri kaydedilir, görev kurulur, uygun ilanlar bulunur.\n/gorevler – bugünkü görevler ve aranmayan müşteriler"
         . (!empty($agent['telegram_chat_id']) && ec_tg_is_admin((string) $agent['telegram_chat_id']) ? "\n\n🛠 Yönetici: /yonetim yazın (tüm ilanlar ve üyeler)." : '');
 }
@@ -453,6 +460,9 @@ function ec_tg_link(string $chat, string $code, array $from): void
         'updated_at' => ec_now(),
     ], ['id' => $a['id']]);
     $ag = ec_agent((int) $a['id']);
+    if (function_exists('ec_tg_lang_on_link')) {
+        ec_tg_lang_on_link($chat, (int) $a['id'], $from);
+    }
     update_option('ec_tg_selam_' . (int) $a['id'], wp_date('Y-m-d', null, new DateTimeZone('Europe/Istanbul')), false); // bugün tekrar selam yok
     ec_tg_send($chat, "✅ Hesabınız bağlandı.\n\n" . ec_tg_welcome($ag) . "\n\n" . ec_tg_help($ag));
     ec_tg_send($chat, ec_tg_ilan_rehberi());
@@ -866,7 +876,12 @@ function ec_tg_handle_callback(array $q): void
     $chat = (string) ($q['message']['chat']['id'] ?? $q['from']['id'] ?? '');
     $data = (string) ($q['data'] ?? '');
     [$act, $arg] = array_pad(explode(':', $data, 2), 2, '');
+    $GLOBALS['ec_tg_cur_chat'] = $chat;
     $ack = fn(string $t = '') => ec_tg_api('answerCallbackQuery', ['callback_query_id' => $q['id'], 'text' => $t], false);
+    if ($act === 'lg' && function_exists('ec_tg_lang_callback')) {
+        ec_tg_lang_callback($chat, $arg, $ack);
+        return;
+    }
     if (($cbAgent = ec_tg_agent_by_chat($chat)) && $cbAgent['status'] !== 'suspended') {
         ec_tg_daily_hello($chat, $cbAgent);
     }
