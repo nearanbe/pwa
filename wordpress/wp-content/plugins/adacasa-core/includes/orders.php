@@ -10,7 +10,7 @@
  *
  * Ayarlar: ec_payment = [bank_name, holder, iban, bank_note, pos_on, pos_client, pos_key(şifreli), pos_url, pos_test]
  * Havale: tutar sipariş anında güncel kurla TL'ye çevrilip siparişe sabitlenir (amount_try, fx_rate);
- *         üye EFT açıklamasına yalnızca kısa sipariş kodunu (ör. AC7K3M9P) yazar.
+ *         üye EFT açıklamasına yalnızca sıra numaralı sipariş kodunu (AdaCasa01, AdaCasa02 …) yazar.
  * Sipariş durumu: pending (yeni) → review (dekont yüklendi) → paid (ödendi, paket verildi) | cancelled | failed
  *
  * REST:
@@ -45,21 +45,30 @@ function ec_payment_methods(): array
     return $m;
 }
 
-/** Kısa, karışmayan harf/rakamlarla sipariş kodu (0/O, 1/I yok): AC + 6 karakter */
+/** Sıra numaralı, yazması kolay sipariş kodu: AdaCasa01, AdaCasa02, … (99'dan sonra AdaCasa100) */
 function ec_order_new_ref(): string
 {
     global $wpdb;
-    $abc = 'ABCDEFGHJKLMNPRSTUVYZ23456789';
-    for ($i = 0; $i < 20; $i++) {
-        $ref = 'AC';
-        for ($j = 0; $j < 6; $j++) {
-            $ref .= $abc[random_int(0, strlen($abc) - 1)];
-        }
-        if (!$wpdb->get_var($wpdb->prepare('SELECT id FROM ' . ec_table('orders') . ' WHERE ref = %s', $ref))) {
+    $t = ec_table('orders');
+    $max = (int) $wpdb->get_var("SELECT MAX(CAST(SUBSTRING(ref, 8) AS UNSIGNED)) FROM $t WHERE ref REGEXP '^AdaCasa[0-9]+$'");
+    $n = max($max, (int) get_option('ec_order_seq', 0)) + 1;
+    for ($i = 0; $i < 50; $i++, $n++) {
+        $ref = 'AdaCasa' . str_pad((string) $n, 2, '0', STR_PAD_LEFT);
+        if (!$wpdb->get_var($wpdb->prepare("SELECT id FROM $t WHERE ref = %s", $ref))) {
+            update_option('ec_order_seq', $n, false);
             return $ref;
         }
     }
-    return 'AC' . gmdate('ymd') . strtoupper(wp_generate_password(6, false, false));
+    return 'AdaCasa' . gmdate('ymdHis');
+}
+
+/** Açıklamaya yazılan metinden sipariş kodunu bulur: "adacasa 7", "ADACASA07", "AdaCasa-07" → AdaCasa07 */
+function ec_order_ref_normalize(string $q): string
+{
+    if (preg_match('/ada\s*-?\s*casa\s*[-#:]?\s*0*(\d+)/i', $q, $m)) {
+        return 'AdaCasa' . str_pad($m[1], 2, '0', STR_PAD_LEFT);
+    }
+    return '';
 }
 
 /** Güncel kurla TL karşılığı (yukarı yuvarlanmış tam TL). @return array [tl, kur (1 birim = ? TL)] */
@@ -349,15 +358,17 @@ add_action('rest_api_init', function () {
 function ec_admin_orders_html(): string
 {
     global $wpdb;
-    $ara = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) wp_unslash($_GET['ara'] ?? '')));
-    $where = $ara !== '' ? $wpdb->prepare(' WHERE o.ref LIKE %s OR a.name LIKE %s', '%' . $wpdb->esc_like($ara) . '%', '%' . $wpdb->esc_like($ara) . '%') : '';
+    $ara = trim(sanitize_text_field(wp_unslash($_GET['ara'] ?? '')));
+    $kod = ec_order_ref_normalize($ara);
+    $where = $ara === '' ? '' : ($kod ? $wpdb->prepare(' WHERE o.ref = %s', $kod)
+        : $wpdb->prepare(' WHERE o.ref LIKE %s OR a.name LIKE %s', '%' . $wpdb->esc_like($ara) . '%', '%' . $wpdb->esc_like($ara) . '%'));
     $rows = $wpdb->get_results('SELECT o.*, a.name agent_name, p.name pkg_name FROM ' . ec_table('orders') . ' o LEFT JOIN ' . ec_table('agents') . ' a ON a.id = o.agent_id LEFT JOIN '
         . ec_table('packages') . ' p ON p.id = o.package_id' . $where . ' ORDER BY (o.status = \'review\') DESC, o.id DESC LIMIT 100', ARRAY_A) ?: [];
     $lbl = ['pending' => 'Ödeme bekleniyor', 'review' => '🧾 Dekont geldi — onay bekliyor', 'paid' => '✅ Ödendi', 'cancelled' => 'İptal', 'failed' => '✗ Başarısız'];
     $h = '<h2 id="siparisler">Siparişler</h2>'
         . '<form method="get" style="margin:0 0 10px"><input type="hidden" name="page" value="ec-packages"><input name="ara" value="' . esc_attr($ara) . '" placeholder="EFT açıklamasındaki kod ya da üye adı" class="regular-text"> <button class="button">Bul</button>'
         . ($ara !== '' ? ' <a class="button-link" href="' . esc_url(admin_url('admin.php?page=ec-packages#siparisler')) . '">Tümünü göster</a>' : '') . '</form>'
-        . '<p class="description">Havale gelince Enpara’daki açıklamada yazan kodu (ör. AC7K3M9P) buraya yazın; sipariş bulunur, tutarı karşılaştırıp “Ödendi — paketi ver”e basın.</p><table class="widefat striped"><thead><tr><th>Kod</th><th>Üye</th><th>Paket</th><th>Tutar</th><th>Yöntem</th><th>Durum</th><th>Tarih</th><th></th></tr></thead><tbody>';
+        . '<p class="description">Havale gelince Enpara’daki açıklamada yazan kodu (ör. AdaCasa07; “adacasa 7” gibi yazılmışsa da bulunur) buraya yazın; sipariş bulunur, tutarı karşılaştırıp “Ödendi — paketi ver”e basın.</p><table class="widefat striped"><thead><tr><th>Kod</th><th>Üye</th><th>Paket</th><th>Tutar</th><th>Yöntem</th><th>Durum</th><th>Tarih</th><th></th></tr></thead><tbody>';
     if (!$rows) {
         $h .= '<tr><td colspan="8">Henüz sipariş yok.</td></tr>';
     }
