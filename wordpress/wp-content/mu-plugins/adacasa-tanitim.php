@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AdaCasa tanıtım e-postaları
  * Description: Emlak ofislerine ve inşaat firmalarına tek tek, insan temposunda (hafta içi mesai, rastgele aralıklar, öğle arası ve kısa molalar) kibar tanıtım e-postası gönderir. Ret listesi tutulur, aynı adrese ikinci kez yazılmaz. Teslim (DSN) ve okundu bilgisi istenir; bildirimler bilgi@adacasa.com kutusuna gelir.
- * Version: 1.5.0
+ * Version: 1.5.1
  *
  * Seçenekler:
  *   ec_tn_aktif    (bool)  gönderim açık mı
@@ -86,7 +86,7 @@ function ec_tn_metin(array $k): array
             . "- Price changes, removing photos or marking a property as sold are done on Telegram in one sentence; the listing updates in all five languages.\n"
             . "- New clients come to you: buyers who can't find what they need leave a property request that goes to every registered agency at once.\n"
             . "- Foreign buyers see your listing in their own language and currency, with an estimated total cost, so the enquiries you get are better prepared and more serious.\n\n"
-            . "Our site is now live; however, the listings you currently see are demo listings we published to showcase the system. Before we take on the first real listings, the views of experienced agents and agencies in the field are very valuable to us. After hearing your views, as a launch offer, every agency's first 50 listings will get all features free of charge, including those normally in paid packages (transfer to other listing portals, automatic Facebook and Instagram posting, featured placement).\n\n"
+            . "Our site is now live; however, the listings you currently see are demo listings we published to showcase the system. Before we take on the first real listings, the views of experienced agents and agencies in the field are very valuable to us. After hearing your views, as a launch offer, our first 100 members will use all package features free of charge for 12 months (transfer to other listing portals, automatic Facebook and Instagram posting, listing via Telegram), with no contract and no card required; if we ever introduce a paid plan, we will let you know 30 days in advance.\n\n"
             . "Our page for estate agents: https://adacasa.com/en/for-agents/\n"
             . "Our short introduction guide (4-page PDF, in Turkish): " . EC_TN_PDF . "\n\n"
             . "I would be very glad to pay you a short visit at a time convenient for you.\n\n"
@@ -107,7 +107,7 @@ function ec_tn_metin(array $k): array
             . "- Fiyat değişikliği, fotoğraf silme ya da \"satıldı\" bilgisi de Telegram'dan tek cümleyle yapılır; ilan beş dilde birlikte güncellenir.\n"
             . "- Yeni müşteri size gelir: sitede aradığını bulamayan alıcının emlak talebi tüm kayıtlı ofislere aynı anda iletilir.\n"
             . "- Yabancı alıcı ilanı kendi dilinde, kendi para biriminde ve yaklaşık toplam maliyetiyle görür; size daha hazırlıklı ve ciddi müşteri gelir.\n\n"
-            . "Sitemiz yayına girdi; ancak şu an gördüğünüz ilanlar, sistemi tanıtmak için yayına aldığımız demo ilanlardır. İlk gerçek ilanları almadan önce sahada deneyimli emlakçıların ve emlak ofislerinin görüşleri bizim için çok değerlidir. Görüşlerinizi aldıktan sonra, tanıtıma özel olarak her ofisin ilk 50 ilanında, normalde paketli olanlar dahil tüm özellikler (diğer ilan sitelerine aktarım, Facebook ve Instagram'da otomatik paylaşım, vitrin seçenekleri) ücretsiz olacaktır.\n\n"
+            . "Sitemiz yayına girdi; ancak şu an gördüğünüz ilanlar, sistemi tanıtmak için yayına aldığımız demo ilanlardır. İlk gerçek ilanları almadan önce sahada deneyimli emlakçıların ve emlak ofislerinin görüşleri bizim için çok değerlidir. Görüşlerinizi aldıktan sonra, tanıtıma özel olarak ilk 100 üyemiz paketli tüm özellikleri (diğer ilan sitelerine aktarım, Facebook ve Instagram'da otomatik paylaşım, Telegram'dan ilan) 12 ay boyunca ücretsiz kullanacaktır; taahhüt yok, kart istenmez, ileride ücretli plana geçersek 30 gün önceden haber veririz.\n\n"
             . "Emlakçılar için tanıtım sayfamız: https://adacasa.com/tr/emlakcilar-icin/\n"
             . "Kısa tanıtım rehberimiz (4 sayfa PDF): " . EC_TN_PDF . "\n\n"
             . "Uygun bir zamanınızda kısa bir ziyaret için gelmek beni çok memnun eder.\n\n"

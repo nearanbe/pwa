@@ -35,6 +35,7 @@ get_header();
   <div class="agp-promo">
     <b><?php echo esc_html($p($a['promo_h'])); ?></b>
     <p><?php echo esc_html($p($a['promo'])); ?></p>
+    <?php if (function_exists('ec_kurucu_left')) : ?><p class="kleft"><b><?php ae_e('kurucu_left', ec_kurucu_left()); ?></b></p><?php endif; ?>
     <p class="gnote"><?php echo esc_html($p($a['demo'])); ?></p>
     <div class="agp-cta">
       <a class="btn" href="<?php echo esc_url(ec_url_section('register')); ?>"><?php echo esc_html($p($a['cta_register'])); ?></a>

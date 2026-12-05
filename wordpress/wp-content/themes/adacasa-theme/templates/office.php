@@ -38,7 +38,7 @@ get_header();
     <div class="ologo"><?php echo $o['logo'] ? '<img src="' . esc_url($o['logo']['small']) . '" alt="' . esc_attr($o['name']) . '">' : '<span>' . esc_html(mb_substr($o['name'], 0, 1)) . '</span>'; ?></div>
     <div>
       <h1><?php echo esc_html($o['name']); ?></h1>
-      <p><?php echo esc_html($kind . ($o['city'] ? ' · ' . ec_city_name($o['city'], $lang) : '')); ?><?php if ($o['verified']) : ?> · <span class="vbadge">✔ <?php ae_e('of_verified'); ?></span><?php endif; ?></p>
+      <p><?php echo esc_html($kind . ($o['city'] ? ' · ' . ec_city_name($o['city'], $lang) : '')); ?><?php if ($o['verified']) : ?> · <span class="vbadge">✔ <?php ae_e('of_verified'); ?></span><?php endif; ?><?php if (!empty($o['kurucu'])) : ?> · <span class="kbadge">🏅 <?php ae_e('kurucu_badge'); ?></span><?php endif; ?></p>
     </div>
   </div>
 </div></div>

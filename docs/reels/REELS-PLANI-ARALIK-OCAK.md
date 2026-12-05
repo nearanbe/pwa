@@ -17,7 +17,7 @@ Rakip notu (02.12.2026): Rakiplerde emlakçıya "zaman kazandırma" anlatan vide
 | 1 (8–13 Ara) | **A1** Kahveye vakit yok (HAZIR) | **Y1** 60 saniyede ilan | **5** Beş site, beş form |
 | 2 (15–20 Ara) | **2** Rusça bilmiyorum ki! | **Y2** Paylaşımı unuttum mu? | **3** Gece 2'de gelen müşteri |
 | 3 (22–27 Ara) | **Y3** "Ahmet bey, ilanınız hazır" | **4** "Satıldı mı?" telefonları bitti | **6** Boş oda satmaz |
-| 4 (29 Ara–3 Oca) | **7** Toplam ne tutar? | **Y4** Bu fiyat pahalı mı? | **Y5** Yeni yılda ilk 50 ilan ücretsiz |
+| 4 (29 Ara–3 Oca) | **7** Toplam ne tutar? | **Y4** Bu fiyat pahalı mı? | **Y5** İlk 100 üyeye 12 ay ücretsiz |
 Numaralı olanlar REELS-SENARYOLARI.md'de hazır. Y1–Y5 yeni senaryolar aşağıda.
 
 ---
@@ -51,12 +51,12 @@ Numaralı olanlar REELS-SENARYOLARI.md'de hazır. Y1–Y5 yeni senaryolar aşağ
 - **Açıklama TR:** "Pahalı mı?" sorusuna veriyle cevap verin. AdaCasa her ilanda m² fiyatını bölge ortalamasıyla karşılaştırır. 👉 adacasa.com/tr/fiyat-endeksi/
 - **EN:** Answer "is it overpriced?" with data: every AdaCasa listing compares its price per m² with the area average.
 
-## Y5 · "Yeni yılda ilk 50 ilan ücretsiz" (tanıtım dönemi)
+## Y5 · "İlk 100 üyeye 12 ay ücretsiz" (tanıtım dönemi)
 - **Kanca:** "2027'ye ilan ücreti ödeyerek mi gireceksiniz?" (abartısız, sakin ton)
-- **Akış:** Hızlı kurgu: Telegram'dan ilan → 5 dil → sosyal medya paylaşımı → diğer sitelere aktarım. Son: "Tanıtım döneminde her ofisin ilk 50 ilanında tüm özellikler ücretsiz."
+- **Akış:** Hızlı kurgu: Telegram'dan ilan → 5 dil → sosyal medya paylaşımı → diğer sitelere aktarım. Son: "Tanıtım döneminde ilk 100 üyeye tüm özellikler 12 ay ücretsiz."
 - **Kural:** Teklif metni sitedeki ve e-postadaki ifadeyle birebir aynı olmalı. Süre sınırı belirlenmediyse "son gün" gibi sahte aciliyet yok.
-- **Açıklama TR:** Tanıtım dönemine özel: her ofisin ilk 50 ilanında tüm özellikler ücretsiz. Görüşleriniz bizim için çok değerli. 👉 wa.me/905488570107
-- **EN:** Launch offer: all features free for each office's first 50 listings.
+- **Açıklama TR:** Tanıtım dönemine özel: ilk 100 üyeye tüm özellikler 12 ay ücretsiz. Görüşleriniz bizim için çok değerli. 👉 wa.me/905488570107
+- **EN:** Launch offer: all features free for 12 months for our first 100 members.
 
 ## Çekim kolaylığı
 - Hepsi tek telefonla çekilir. Ekran kayıtları için telefonun kendi ekran kaydı kullanılır (bildirimleri kapatın).

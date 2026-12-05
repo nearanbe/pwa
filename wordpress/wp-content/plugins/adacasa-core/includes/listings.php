@@ -442,6 +442,7 @@ function ec_listings_present(array $rows, string $lang, bool $full = false): arr
             'price_drop' => $drops[$id] ?? null,
             'confirmed_at' => $r['confirmed_at'] ?? null,
             'verified' => !empty($r['verified_at']),
+            'demo' => ($r['source'] ?? '') === 'demo',
         ];
         if ($full) {
             $feat = $r['features'] ? (array) json_decode($r['features'], true) : [];

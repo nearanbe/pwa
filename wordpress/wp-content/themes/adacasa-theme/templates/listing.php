@@ -173,6 +173,7 @@ echo ae_sticky_head(['logo' => $a['agent']['logo']['small'] ?? '', 'title' => $a
   <header class="dhead" id="dhead">
     <div>
       <h1 class="dtitle"><?php echo esc_html($a['title']); ?></h1>
+      <?php if (!empty($a['demo'])) : ?><p class="demonote"><span class="xbadge st"><?php ae_e('demo_badge'); ?></span> <?php ae_e('demo_lnote'); ?></p><?php endif; ?>
       <div class="sub"><?php echo ae_icon('pin', 16); ?> <?php echo esc_html($loc); ?> · <?php ae_e('ref'); ?> #<?php echo (int) $a['id']; ?><?php if ($coords) : ?> · <a href="#konum" class="link"><?php ae_e('see_on_map'); ?></a><?php endif; ?></div>
       <div class="dtrust">
         <?php if (!empty($a['verified'])) : ?><span class="vfbadge" title="<?php ae_e('vf_desc'); ?>">✔ <?php ae_e('vf_badge'); ?></span><?php endif; ?>

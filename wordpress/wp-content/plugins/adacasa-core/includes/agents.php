@@ -43,6 +43,7 @@ function ec_agent_public(array $a): array
         'website' => $a['website'] ?? null,
         'bio' => $a['bio'] ?? '',
         'verified' => !empty($a['verified']),
+        'kurucu' => function_exists('ec_is_kurucu') && ec_is_kurucu((int) $a['id']),
         'logo' => !empty($a['logo_path']) ? ec_image_urls($a['logo_path']) : null,
         'socials' => !empty($a['socials']) ? (array) json_decode($a['socials'], true) : [],
         'url' => !empty($a['slug']) ? ec_url_office($a['slug']) : null,

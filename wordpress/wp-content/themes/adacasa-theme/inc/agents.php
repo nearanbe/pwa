@@ -19,10 +19,10 @@ function ae_agents(): array
             'tr' => 'Emlak ofisleri, inşaat firmaları ve danışmanlar için: ilanınızı Telegram’dan yazarak ya da sesli mesajla verin; çeviri, diğer ilan sitelerine aktarım ve sosyal medya paylaşımını sistem yapsın. İlan vermek ücretsiz.',
             'en' => 'For estate agencies, developers and consultants: list by typing or sending a voice message on Telegram; the system handles translation, transfer to other listing portals and social media posting. Listing is free.',
         ],
-        'promo_h' => ['tr' => 'Tanıtım dönemi', 'en' => 'Launch offer'],
+        'promo_h' => ['tr' => '🏅 Kurucu üye teklifi: ilk 100 üyeye 12 ay ücretsiz', 'en' => '🏅 Founding member offer: 12 months free for the first 100 members'],
         'promo' => [
-            'tr' => 'Her ofisin ilk 50 ilanında, normalde paketli olanlar dahil tüm özellikler ücretsiz: diğer ilan sitelerine aktarım, Facebook ve Instagram’da otomatik paylaşım, vitrin seçenekleri.',
-            'en' => 'Every agency’s first 50 listings get all features free, including those normally in paid packages: transfer to other listing portals, automatic Facebook and Instagram posting, featured placement.',
+            'tr' => 'İlk 100 üye, normalde paketli olan özellikleri 12 ay boyunca ücretsiz kullanır: diğer ilan sitelerine aktarım, Facebook ve Instagram’da otomatik paylaşım, Telegram’dan ilan. Taahhüt yok, kart bilgisi istenmez. İleride ücretli plana geçersek 30 gün önceden haber veririz; devam edip etmemek size kalır. Vitrin (öne çıkarma) seçenekleri bu teklife dahil değildir. Kurucu üyeler profillerinde “Kurucu Üye” rozeti taşır.',
+            'en' => 'The first 100 members get the features normally in paid packages free for 12 months: transfer to other listing portals, automatic Facebook and Instagram posting, listing via Telegram. No contract, no card required. If we introduce a paid plan later, we will tell you 30 days in advance; staying is your choice. Featured placement options are not included. Founding members carry a “Founding Member” badge on their profile.',
         ],
         'demo' => [
             'tr' => 'Sitemiz yeni yayına girdi; şu an gördüğünüz ilanlar sistemi tanıtmak için hazırlanmış demo ilanlardır. İlk gerçek ilanları almadan önce sahadaki emlakçıların görüşleri bizim için çok değerli.',
@@ -84,7 +84,7 @@ function ae_agents(): array
             'tr' => 'Sınırsız ilan · beş dilde otomatik çeviri · Telegram’dan yazılı ve sesli ilan · emlak talepleri · müşteri takibi ve hatırlatmalar · doğrulanmış ilan rozeti · sanal eşya · görüntülü gezi talepleri · 360° tur · ofis ekibi.',
             'en' => 'Unlimited listings · automatic translation into five languages · text and voice listings via Telegram · property requests · client tracking and reminders · verified listing badge · virtual staging · video viewing requests · 360° tours · agency team.',
         ],
-        'paid_h' => ['tr' => 'Paketli (tanıtım döneminde ilk 50 ilanda ücretsiz)', 'en' => 'In packages (free for your first 50 listings during the launch)'],
+        'paid_h' => ['tr' => 'Paketli (ilk 100 kurucu üyeye 12 ay ücretsiz; vitrin hariç)', 'en' => 'In packages (free for 12 months for the first 100 founding members; featured placement excluded)'],
         'paid' => [
             'tr' => 'Diğer ilan sitelerine aktarım · Facebook ve Instagram’da otomatik paylaşım · vitrin seçenekleri (ana sayfa, kategori, acil, öne çıkar).',
             'en' => 'Transfer to other listing portals · automatic Facebook and Instagram posting · featured placement (home page, category, urgent, highlight).',

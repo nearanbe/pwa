@@ -90,6 +90,9 @@ function ec_review_agent(int $id, string $action): bool
             }
             $wpdb->query($wpdb->prepare('UPDATE ' . ec_table('projects') . " SET status = 'published' WHERE agent_id = %d AND status = 'pending'", $id));
         }
+        if (function_exists('ec_kurucu_sweep')) {
+            ec_kurucu_sweep(); // 1.20: ilk 100 üyeye kurucu üye paketi
+        }
     }
     return true;
 }

@@ -26,6 +26,7 @@ get_header();
   <div class="panel authbox wide">
     <h1><?php ae_e('register_title'); ?></h1>
     <p class="sub"><?php ae_e('register_sub'); ?></p>
+    <?php if (function_exists('ec_kurucu_left') && ec_kurucu_left() > 0) : ?><p class="agp-promo kreg"><?php ae_e('pk_promo'); ?> <b><?php ae_e('kurucu_left', ec_kurucu_left()); ?></b> <a href="<?php echo esc_url(ec_url_section('agents')); ?>"><?php ae_e('agents_more'); ?> →</a></p><?php endif; ?>
     <?php echo ae_social_error(); ?>
     <?php if ($e) : ?><p class="errmsg" role="alert"><?php ae_e(isset($e['form']) && in_array($e['form'], ['expired', 'social_expired'], true) ? ($e['form'] === 'expired' ? 'err_expired' : 'err_social_expired') : 'err_form'); ?></p><?php endif; ?>
     <?php if ($sg) : ?><p class="okmsg" role="status"><?php echo esc_html(ae_t($sg['email'] !== '' ? 'social_reg_note' : 'social_reg_note_noemail', $sg['p'] === 'google' ? 'Google' : 'Facebook')); ?></p><?php else : echo ae_social_buttons('register'); endif; ?>
