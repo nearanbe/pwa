@@ -10,6 +10,15 @@ if (!defined('ABSPATH')) {
 
 add_filter('emlak_tema_strings_extra', function (array $s): array {
     return array_merge($s, [
+        // Havale / EFT (1.21)
+        'pay_tl_eq' => ['≈ %s (bugünkü kur)', '≈ %s (today’s rate)', '≈ %s (по курсу сегодня)', '≈ %s (heutiger Kurs)', '≈ %s (سعر اليوم)'],
+        'pay_send' => ['Gönderilecek tutar', 'Amount to send', 'Сумма к переводу', 'Zu überweisender Betrag', 'المبلغ المطلوب تحويله'],
+        'pay_rate' => ['%1$s · kur %2$s (sipariş anında sabitlendi)', '%1$s · rate %2$s (fixed when ordered)', '%1$s · курс %2$s (зафиксирован при заказе)', '%1$s · Kurs %2$s (bei Bestellung fixiert)', '%1$s · السعر %2$s (ثُبّت عند الطلب)'],
+        'pay_ref_code' => ['Referans kodu', 'Reference code', 'Код платежа', 'Referenzcode', 'رمز المرجع'],
+        'pay_ref_hint' => ['EFT / havale açıklamasına yalnızca bu kodu yazın. Ödemenizi bu kodla eşleştiririz.', 'Write only this code in the transfer description. We match your payment with it.', 'Укажите в назначении платежа только этот код — по нему мы найдём ваш платёж.', 'Geben Sie im Verwendungszweck nur diesen Code an. Damit ordnen wir Ihre Zahlung zu.', 'اكتب هذا الرمز فقط في وصف التحويل؛ نطابق دفعتك به.'],
+        'pay_bank_info' => ['Havale bilgileri', 'Transfer details', 'Реквизиты', 'Überweisungsdaten', 'بيانات التحويل'],
+        'pay_bank_hint2' => ['Ödeme hesabımıza geçince paketiniz tanımlanır. İsterseniz dekontu aşağıdaki Siparişlerim listesinden yükleyin; bu bilgiler e-postanıza da gönderildi.', 'Your package is activated once the payment reaches our account. You can upload the receipt in My orders below; these details were also emailed to you.', 'Пакет активируется после поступления оплаты. Квитанцию можно загрузить в «Мои заказы» ниже; реквизиты также отправлены вам на почту.', 'Ihr Paket wird aktiviert, sobald die Zahlung eingeht. Den Beleg können Sie unten unter Meine Bestellungen hochladen; die Daten wurden Ihnen auch per E-Mail gesendet.', 'تُفعَّل باقتك عند وصول الدفعة إلى حسابنا. يمكنك رفع الإيصال من طلباتي أدناه؛ وأُرسلت هذه البيانات إلى بريدك أيضاً.'],
+        'pay_copied' => ['Kopyalandı', 'Copied', 'Скопировано', 'Kopiert', 'تم النسخ'],
         // Panel formu
         'pf_key_pct' => ['Teslimde ödeme (%)', 'Paid on handover (%)', 'Оплата при сдаче (%)', 'Bei Übergabe (%)', 'الدفع عند التسليم (%)'],
         'pf_post_months' => ['Bunların kaçı teslimden sonra (ay)', 'Of which after handover (months)', 'Из них после сдачи (мес.)', 'Davon nach Übergabe (Monate)', 'منها بعد التسليم (أشهر)'],

@@ -55,8 +55,8 @@ add_action('admin_notices', function () {
     }
 });
 
-define('EC_VERSION', '1.24.0');
-define('EC_DB_VERSION', '23');
+define('EC_VERSION', '1.25.0');
+define('EC_DB_VERSION', '24');
 define('EC_DIR', __DIR__);
 define('EC_FILE', __FILE__);
 

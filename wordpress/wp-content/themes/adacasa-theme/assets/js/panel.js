@@ -849,12 +849,26 @@
           document.body.appendChild(f); bb.textContent = T.payRedirect; f.submit(); return;
         }
         var box = document.getElementById('bankbox'), b = r.bank || {};
-        var row = function (l, v) { return '<p><span class="sub">' + l + '</span><br><b class="copy">' + String(v || '—').replace(/</g, '&lt;') + '</b></p>'; };
-        box.innerHTML = '<h3>🏦 ' + (b.bank || '') + '</h3>' + row(T.payHolder, b.holder) + row(T.payIban, b.iban) + row(T.payAmount, r.amount.toFixed(2) + ' ' + r.currency) + row(T.payRef, r.ref) + (b.note ? '<p class="sub">' + b.note.replace(/</g, '&lt;') + '</p>' : '') + '<p class="note">' + T.payBankHint + '</p>';
+        var esc = function (v) { return String(v == null || v === '' ? '—' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+        var row = function (l, v, c) { return '<p' + (c ? ' class="' + c + '"' : '') + '><span class="sub">' + l + '</span><br><b class="copy' + (c ? ' reftxt' : '') + '" data-copy>' + esc(v) + '</b></p>'; };
+        var gbp = r.amount.toLocaleString('tr-TR', { minimumFractionDigits: 2 }) + ' ' + r.currency;
+        var tl = r.amount_try ? Math.round(r.amount_try).toLocaleString('tr-TR') + ' TL' : '';
+        box.innerHTML = '<h3>🏦 ' + esc(b.bank || '') + '</h3>' + row(T.payHolder, b.holder) + row(T.payIban, b.iban)
+          + row(T.paySend, tl || gbp) + (tl ? '<p class="sub">' + esc(T.payRate.replace('%1$s', gbp).replace('%2$s', String(r.fx_rate).replace('.', ','))) + '</p>' : '')
+          + row(T.payRefCode, r.ref, 'refbox') + '<p class="note warn">' + esc(T.payRefHint) + '</p>'
+          + (b.note ? '<p class="sub">' + esc(b.note) + '</p>' : '') + '<p class="note">' + esc(T.payBankHint) + '</p>';
         box.hidden = false; box.scrollIntoView({ behavior: 'smooth' });
-        setTimeout(function () { location.reload(); }, 15000);
       }).catch(function (er) { alert(er.message); bb.disabled = false; });
     }
+  });
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest('[data-copy]');
+    if (!c || !navigator.clipboard) return;
+    var v = c.textContent.trim(); v = /TL$/.test(v) ? v.replace(/[^\d]/g, '') : /^[A-Z]{2}\d{2}[\dA-Z ]+$/.test(v) ? v.replace(/\s/g, '') : v;
+    navigator.clipboard.writeText(v).then(function () {
+      var old = c.getAttribute('data-t') || c.textContent; c.setAttribute('data-t', old); c.classList.add('copied');
+      setTimeout(function () { c.classList.remove('copied'); }, 1200);
+    }).catch(function () {});
   });
   document.addEventListener('change', function (e) {
     var fi = e.target.closest('[data-receipt]');

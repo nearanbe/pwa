@@ -55,6 +55,14 @@ function ae_plans_html(array $o = []): string
     $isProj = ($o['set'] ?? '') === 'project';
     $set = $isProj ? ['proje', 'proje_premium'] : ['tek', 'standart', 'premium'];
     $money = fn($v) => ec_plan_money((float) $v);
+    $showTl = function_exists('ec_try_equiv') && in_array('bank', function_exists('ec_payment_methods') ? ec_payment_methods() : [], true) && ($mode === 'buy' || $lang === 'tr');
+    $tl = function ($v) use ($showTl) {
+        if (!$showTl) {
+            return '';
+        }
+        [$t] = ec_try_equiv((float) $v, 'GBP');
+        return $t > 0 ? '<small class="pltl">' . esc_html(ae_t('pay_tl_eq', ec_tl_money($t))) . '</small>' : '';
+    };
     $buttons = function (array $p, string $code) use ($mode, $methods, $wa, $lang) {
         $name = ec_plan_pick($p['name'], $lang);
         if ($mode !== 'buy') {
@@ -91,11 +99,11 @@ function ae_plans_html(array $o = []): string
             <?php if ($hl) : ?><span class="pltag"><?php echo esc_html(ae_pl('popular')); ?></span><?php endif; ?>
             <h3><?php echo esc_html(ec_plan_pick($p['name'], $lang)); ?></h3>
             <p class="plfor"><?php echo esc_html(ec_plan_pick($p['for'], $lang)); ?></p>
-            <div class="plprice pm"><b><?php echo esc_html($money($p['amount'])); ?></b><span><?php echo esc_html(ae_pl($code === 'tek' ? 'per_listing' : 'per_month')); ?></span></div>
+            <div class="plprice pm"><b><?php echo esc_html($money($p['amount'])); ?></b><span><?php echo esc_html(ae_pl($code === 'tek' ? 'per_listing' : 'per_month')); ?></span><?php echo $tl($p['amount']); ?></div>
             <?php if ($y) : ?>
-              <div class="plprice py"><b><?php echo esc_html($money($y['amount'])); ?></b><span><?php echo esc_html(ae_pl('per_year')); ?></span><small><?php echo esc_html(ae_pl('year_eq', $money(round($y['amount'] / 12)))); ?></small></div>
+              <div class="plprice py"><b><?php echo esc_html($money($y['amount'])); ?></b><span><?php echo esc_html(ae_pl('per_year')); ?></span><small><?php echo esc_html(ae_pl('year_eq', $money(round($y['amount'] / 12)))); ?></small><?php echo $tl($y['amount']); ?></div>
             <?php else : ?>
-              <div class="plprice py"><b><?php echo esc_html($money($p['amount'])); ?></b><span><?php echo esc_html(ae_pl('per_listing')); ?></span></div>
+              <div class="plprice py"><b><?php echo esc_html($money($p['amount'])); ?></b><span><?php echo esc_html(ae_pl('per_listing')); ?></span><?php echo $tl($p['amount']); ?></div>
             <?php endif; ?>
             <ul class="plitems"><?php foreach (ec_plan_pick($p['items'], $lang) as $it) : ?><li><?php echo esc_html($it); ?></li><?php endforeach; ?></ul>
             <?php if (in_array($code, $current, true) || ($y && in_array($code . '_yil', $current, true))) : ?><p class="plcur">✓ <?php echo esc_html(ae_pl('current')); ?></p><?php endif; ?>

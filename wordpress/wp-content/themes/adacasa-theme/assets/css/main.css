@@ -937,7 +937,12 @@ details.promo summary::-webkit-details-marker{display:none}
 .buycard{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:6px;background:var(--card)}
 .buycard .price{font-size:24px}
 .buycard .row{display:flex;gap:6px;flex-wrap:wrap}
-.bankbox .copy{font-size:17px;user-select:all}
+.bankbox .copy,.bankgrid .copy{font-size:17px;user-select:all}
+[data-copy]{cursor:copy;position:relative}[data-copy].copied::after{content:'✓';margin-left:6px;color:var(--ok,#16a34a)}
+.refbox .reftxt{font-size:22px;letter-spacing:.08em;font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--gold2,#f5c451);color:#0f1e36;padding:2px 10px;border-radius:8px;display:inline-block;margin:2px 0}
+.pltl{display:block;color:var(--muted,#64748b);font-size:12.5px;margin-top:2px}
+.ordbank td{padding-top:0}.ordbank summary{cursor:pointer;font-weight:600;padding:4px 0}
+.bankgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 16px;padding:8px 0}.bankgrid p{margin:4px 0}.bankgrid .refbox{grid-column:1/-1}
 .ordtable{width:100%;border-collapse:collapse;font-size:14px}.ordtable td{padding:8px 6px;border-bottom:1px solid var(--line)}
 .btn.gold{background:var(--gold2);color:#0f1e36}
 .dside .row{flex-wrap:wrap}.dside .row>*{flex:1 1 auto}.dside .row .wa{white-space:normal;text-align:center}

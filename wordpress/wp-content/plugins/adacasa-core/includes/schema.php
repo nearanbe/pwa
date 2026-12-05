@@ -495,6 +495,8 @@ function ec_install_schema(): void
   receipt_path varchar(255) DEFAULT NULL,
   bank_ref varchar(80) DEFAULT NULL,
   note varchar(255) DEFAULT NULL,
+  amount_try decimal(12,2) DEFAULT NULL,
+  fx_rate decimal(10,4) DEFAULT NULL,
   subscription_id bigint(20) unsigned DEFAULT NULL,
   created_at datetime NOT NULL,
   paid_at datetime DEFAULT NULL,

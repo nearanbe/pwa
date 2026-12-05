@@ -106,7 +106,7 @@ $data = [
     'project' => $editProject,
     't' => [
         'required' => ae_t('f_required'), 'deedRequired' => ae_t('f_deed_required'), 'rentTermRequired' => ae_t('rt_term_required'), 'minStayRequired' => ae_t('ms_required'), 'saved' => ae_t('f_saved'), 'errSave' => ae_t('f_err_save'), 'getPkg' => ae_t('pk_get'), 'stockAdded' => ae_t('pf_stock_added', '%s'),
-        'pendingAfter' => ae_t('f_status_pending_after'), 'liveAfter' => ae_t('f_status_live_after'), 'uploading' => ae_t('f_uploading'), 'teamInvited' => ae_t('team_invited_ok', '%s'), 'prDone' => ae_t('pr_done'), 'payRef' => ae_t('pay_ref'), 'payAmount' => ae_t('pay_amount'), 'payIban' => ae_t('pay_iban'), 'payHolder' => ae_t('pay_holder'), 'payBankHint' => ae_t('pay_bank_hint'), 'payRedirect' => ae_t('pay_redirect'), 'payReceiptOk' => ae_t('pay_receipt_ok'), 'videoDone' => ae_t('f_video_done'), 'videoBig' => ae_t('f_video_big', size_format(wp_max_upload_size())), 'videoMax' => wp_max_upload_size(),
+        'pendingAfter' => ae_t('f_status_pending_after'), 'liveAfter' => ae_t('f_status_live_after'), 'uploading' => ae_t('f_uploading'), 'teamInvited' => ae_t('team_invited_ok', '%s'), 'prDone' => ae_t('pr_done'), 'payRef' => ae_t('pay_ref'), 'payAmount' => ae_t('pay_amount'), 'payIban' => ae_t('pay_iban'), 'payHolder' => ae_t('pay_holder'), 'payBankHint' => ae_t('pay_bank_hint2'), 'paySend' => ae_t('pay_send'), 'payRate' => ae_t('pay_rate', '%1$s', '%2$s'), 'payRefCode' => ae_t('pay_ref_code'), 'payRefHint' => ae_t('pay_ref_hint'), 'payCopied' => ae_t('pay_copied'), 'payRedirect' => ae_t('pay_redirect'), 'payReceiptOk' => ae_t('pay_receipt_ok'), 'videoDone' => ae_t('f_video_done'), 'videoBig' => ae_t('f_video_big', size_format(wp_max_upload_size())), 'videoMax' => wp_max_upload_size(),
         'below' => ae_t('idx_compare_below', '%c', '%p'), 'above' => ae_t('idx_compare_above', '%c', '%p'), 'equal' => ae_t('idx_compare_equal', '%c'),
         'perMonth' => ae_t('per_month'), 'perNight' => ae_t('per_night'), 'confirm' => ae_t('act_delete_confirm'),
         'calc' => ae_t('pf_calc', '%1', '%2', '%3'), 'saveFirst' => ae_t('pf_save_first'), 'tgSoon' => ae_t('tg_bot_soon'), 'tgHint' => ae_t('tg_code_hint'),
@@ -382,6 +382,7 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
               <span class="sub"><?php echo (int) $pk['days']; ?> <?php ae_e('pk_days'); ?></span>
               <?php if ($pr) : ?><span class="sub">✦ <?php echo esc_html(implode(' · ', array_map(fn($k, $n) => $n . '× ' . ec_promo_name($k, $lang), array_keys($pr), $pr))); ?></span><?php endif; ?>
               <span class="price"><?php echo esc_html(ec_plan_money((float) $pk['amount'])); ?></span>
+              <?php if (in_array('bank', $methods, true) && function_exists('ec_try_equiv') && ($t = ec_try_equiv((float) $pk['amount'], $pk['currency'] ?? 'GBP')[0]) > 0) : ?><small class="pltl"><?php echo esc_html(ae_t('pay_tl_eq', ec_tl_money($t))); ?></small><?php endif; ?>
               <div class="row">
                 <?php if (in_array('card', $methods, true)) : ?><button type="button" class="btn sm" data-buy="<?php echo (int) $pk['id']; ?>" data-method="card">💳 <?php ae_e('pay_card'); ?></button><?php endif; ?>
                 <?php if (in_array('bank', $methods, true)) : ?><button type="button" class="ghost sm" data-buy="<?php echo (int) $pk['id']; ?>" data-method="bank">🏦 <?php ae_e('pay_bank'); ?></button><?php endif; ?>
@@ -394,10 +395,21 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
       <div class="bankbox panel" id="bankbox" hidden></div>
       <?php $orders = function_exists('ec_orders_for') ? ec_orders_for((int) $agent['id']) : []; if ($orders) : ?>
         <h3><?php ae_e('pay_orders'); ?></h3>
+        <?php $bi = function_exists('ec_bank_info') ? ec_bank_info() : []; ?>
         <table class="ordtable"><tbody>
-          <?php foreach ($orders as $o) : ?>
-            <tr><td><code><?php echo esc_html($o['ref']); ?></code></td><td><?php echo esc_html((string) $o['package']); ?></td><td><?php echo esc_html(number_format($o['amount'], 2, ',', '.') . ' ' . $o['currency']); ?></td><td><?php ae_e('pay_st_' . $o['status']); ?></td>
-              <td><?php if ($o['method'] === 'bank' && in_array($o['status'], ['pending', 'review'], true)) : ?><label class="ghost sm filebtn">📎 <?php ae_e($o['receipt'] ? 'pay_receipt_again' : 'pay_receipt'); ?><input type="file" accept="image/*,application/pdf" data-receipt="<?php echo (int) $o['id']; ?>" hidden></label><?php endif; ?></td></tr>
+          <?php foreach ($orders as $o) : $open = $o['method'] === 'bank' && in_array($o['status'], ['pending', 'review'], true); ?>
+            <tr><td><code><?php echo esc_html($o['ref']); ?></code></td><td><?php echo esc_html((string) $o['package']); ?></td><td><?php echo esc_html(number_format($o['amount'], 2, ',', '.') . ' ' . $o['currency']); ?><?php if (!empty($o['amount_try'])) : ?><br><b><?php echo esc_html(ec_tl_money((float) $o['amount_try'])); ?></b><?php endif; ?></td><td><?php ae_e('pay_st_' . $o['status']); ?></td>
+              <td><?php if ($open) : ?><label class="ghost sm filebtn">📎 <?php ae_e($o['receipt'] ? 'pay_receipt_again' : 'pay_receipt'); ?><input type="file" accept="image/*,application/pdf" data-receipt="<?php echo (int) $o['id']; ?>" hidden></label><?php endif; ?></td></tr>
+            <?php if ($open && $o['status'] === 'pending' && !empty($bi['iban'])) : ?>
+              <tr class="ordbank"><td colspan="5"><details><summary>🏦 <?php ae_e('pay_bank_info'); ?></summary>
+                <div class="bankgrid">
+                  <?php if ($bi['bank']) : ?><p><span class="sub"><?php echo esc_html($bi['bank']); ?></span></p><?php endif; ?>
+                  <p><span class="sub"><?php ae_e('pay_holder'); ?></span><br><b class="copy"><?php echo esc_html($bi['holder']); ?></b></p>
+                  <p><span class="sub"><?php ae_e('pay_iban'); ?></span><br><b class="copy" data-copy><?php echo esc_html($bi['iban']); ?></b></p>
+                  <p><span class="sub"><?php ae_e('pay_send'); ?></span><br><b class="copy"><?php echo esc_html(!empty($o['amount_try']) ? ec_tl_money((float) $o['amount_try']) : number_format($o['amount'], 2, ',', '.') . ' ' . $o['currency']); ?></b></p>
+                  <p class="refbox"><span class="sub"><?php ae_e('pay_ref_code'); ?></span><br><b class="copy reftxt" data-copy><?php echo esc_html($o['ref']); ?></b><br><span class="sub"><?php ae_e('pay_ref_hint'); ?></span></p>
+                </div></details></td></tr>
+            <?php endif; ?>
           <?php endforeach; ?>
         </tbody></table>
       <?php endif; ?>
