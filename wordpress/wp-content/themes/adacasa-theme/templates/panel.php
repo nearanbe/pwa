@@ -50,7 +50,7 @@ if ($canProjects) {
 }
 $unread = ec_leads_unread((int) $agent['id']);
 $canSocial = ec_member_can($agent, 'social');
-$tabs += ['talepler' => 'p_leads', 'paket' => 'p_package', 'sosyal' => 'p_social', 'profil' => 'p_profile', 'telegram' => 'p_telegram'];
+$tabs += ['talepler' => 'p_leads', 'paket' => 'p_package', 'sosyal' => 'p_social', 'sitem' => 'p_site', 'profil' => 'p_profile', 'telegram' => 'p_telegram'];
 if (function_exists('ec_team_can_lead') && ec_team_can_lead($agent)) {
     $tabs = array_slice($tabs, 0, array_search('paket', array_keys($tabs), true), true) + ['ekip' => 'team_tab'] + array_slice($tabs, array_search('paket', array_keys($tabs), true), null, true);
 }
@@ -418,6 +418,40 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
         <h3><?php ae_e('so_recent'); ?></h3>
         <ul class="sorecent"><?php foreach ($recent as $r) : ?><li><span class="st st-<?php echo $r['status'] === 'done' ? 'published' : ($r['status'] === 'queued' ? 'pending' : 'rejected'); ?>"><?php echo esc_html(ae_t('so_st_' . $r['status'])); ?></span> #<?php echo (int) $r['listing_id']; ?> · <?php echo $r['network'] === 'instagram' ? 'Instagram' : 'Facebook'; ?> · <span class="sub"><?php echo esc_html(get_date_from_gmt($r['updated_at'], 'd.m H:i')); ?></span><?php if ($r['permalink']) : ?> · <a href="<?php echo esc_url($r['permalink']); ?>" target="_blank" rel="noopener"><?php ae_e('act_view'); ?> ↗</a><?php endif; ?><?php if ($r['error'] && $r['status'] !== 'done') : ?><div class="sub"><?php echo esc_html($r['error']); ?></div><?php endif; ?></li><?php endforeach; ?></ul>
       <?php endif; ?>
+    </div>
+  <?php endif; ?>
+
+  <?php if ($tab === 'sitem') :
+      $wcode = function_exists('ec_widget_code') ? ec_widget_code($agent, $lang) : '';
+      $xs = function_exists('ec_xml_get') ? ec_xml_public(ec_xml_get((int) $agent['id'])) : null; ?>
+    <div class="panel form" id="sitebox">
+      <h2><?php ae_e('st_title'); ?></h2>
+      <p><?php ae_e('st_intro'); ?></p>
+      <?php if (empty($agent['slug'])) : ?><p class="note"><?php ae_e('st_noslug'); ?> <a href="<?php echo $url('profil'); ?>"><?php ae_e('p_profile'); ?> →</a></p><?php endif; ?>
+      <label><?php ae_e('st_code'); ?><textarea id="wcode" rows="3" readonly spellcheck="false" style="font-family:monospace;font-size:13px"><?php echo esc_textarea($wcode); ?></textarea></label>
+      <div class="row"><button class="btn" type="button" id="wcopy" data-ok="<?php echo esc_attr(ae_t('st_copied')); ?>"><?php ae_e('st_copy'); ?></button></div>
+      <ul class="sub stopts"><li><code>data-dil="en"</code> — <?php ae_e('st_opt_lang'); ?></li><li><code>data-tur="sale"</code> / <code>"rent"</code> / <code>"daily"</code> — <?php ae_e('st_opt_mode'); ?></li><li><code>data-para="EUR"</code> — <?php ae_e('st_opt_cur'); ?></li><li><code>data-adet="6"</code> — <?php ae_e('st_opt_n'); ?></li></ul>
+      <p class="sub"><?php ae_e('st_how'); ?></p>
+      <h3><?php ae_e('st_preview'); ?></h3>
+      <div class="wprev"><?php echo $wcode; // phpcs:ignore -- kendi kodumuz ?></div>
+
+      <h2 style="margin-top:28px"><?php ae_e('xm_title'); ?></h2>
+      <p><?php ae_e('xm_intro'); ?></p>
+      <form id="xmlform">
+        <label><?php ae_e('xm_url'); ?><input name="url" type="url" placeholder="https://.../ilanlar.xml" value="<?php echo esc_attr($xs['url'] ?? ''); ?>"></label>
+        <label class="chk"><input type="checkbox" name="consent" <?php checked(!empty($xs['on'])); ?>> <?php ae_e('xm_consent'); ?></label>
+        <p class="formmsg" role="status"></p>
+        <div class="row"><button class="btn" type="submit"><?php ae_e('pr_save'); ?></button><?php if (!empty($xs['on'])) : ?> <button class="ghost" type="button" id="xmcheck"><?php ae_e('xm_check'); ?></button><?php endif; ?></div>
+      </form>
+      <?php if ($xs && $xs['on']) : ?>
+        <ul class="xmstat">
+          <li><?php ae_e('xm_last'); ?>: <b><?php echo $xs['last_fetch'] ? esc_html(get_date_from_gmt($xs['last_fetch'], 'd.m.Y H:i')) : '—'; ?></b></li>
+          <li><?php ae_e('xm_found'); ?>: <b><?php echo (int) $xs['found']; ?></b> · <?php ae_e('xm_imported'); ?>: <b><?php echo (int) $xs['imported']; ?></b> · <?php ae_e('xm_queue'); ?>: <b><?php echo (int) $xs['queue']; ?></b></li>
+          <?php if ($xs['last_error']) : ?><li class="err">⚠ <?php echo esc_html($xs['last_error']); ?></li><?php endif; ?>
+          <?php foreach (array_slice($xs['failed'], 0, 10) as $f) : ?><li class="sub">#<?php echo esc_html($f['ref']); ?>: <?php echo esc_html($f['error']); ?><?php if ($f['listing']) : ?> · <a href="<?php echo $url('ilan', ['id' => (int) $f['listing']]); ?>"><?php ae_e('act_edit'); ?></a><?php endif; ?></li><?php endforeach; ?>
+        </ul>
+      <?php endif; ?>
+      <p class="sub"><?php ae_e('xm_rules'); ?></p>
     </div>
   <?php endif; ?>
 

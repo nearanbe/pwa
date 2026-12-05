@@ -34,7 +34,7 @@ function ec_request_cacheable(): bool
         return false;
     }
     $page = function_exists('ec_page') ? ec_page() : '';
-    if (in_array($page, ['panel', 'review', 'login', 'register', 'verify', 'favs', 'add'], true)) {
+    if (in_array($page, ['panel', 'review', 'login', 'register', 'verify', 'favs', 'add', 'compare'], true)) {
         return false;
     }
     // Kök adres dile göre yönlendirir; yönlendirme önbelleğe alınmamalı

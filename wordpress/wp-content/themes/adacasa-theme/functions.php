@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('AE_VER', '1.17.1');
+define('AE_VER', '1.18.0');
 
 if (!function_exists('ec_table')) {
     // Eklenti kapalıysa: hiçbir eklenti fonksiyonu TANIMLANMAZ (aksi halde eklenti etkinleştirilirken
@@ -26,6 +26,7 @@ require_once __DIR__ . '/inc/helpers-detail.php';
 require_once __DIR__ . '/inc/i18n-detail.php';
 require_once __DIR__ . '/inc/i18n-v14.php';
 require_once __DIR__ . '/inc/i18n-rent.php';
+require_once __DIR__ . '/inc/i18n-v18.php';
 require_once __DIR__ . '/inc/faq.php';
 require_once __DIR__ . '/inc/guide.php';
 require_once __DIR__ . '/inc/agents.php';
@@ -53,6 +54,9 @@ add_action('wp_enqueue_scripts', function () {
         'sym' => AE_SYM,
         'api' => home_url('/api/v1/'),
         'favsUrl' => ec_url_section('favs'),
+        'cmpUrl' => ec_url_section('compare'),
+        'cmpLabel' => ae_t('cmp_go'),
+        'cmpMax' => ae_t('cmp_max'),
         'rateInfo' => function_exists('ec_rates_info') ? (function () {
             $i = ec_rates_info();
             $src = ['tcmb' => 'TCMB', 'kktcmb' => 'KKTC Merkez Bankası', 'frankfurter' => 'ECB', 'er-api' => 'open.er-api.com'][$i['source_key']] ?? $i['source'];
@@ -117,6 +121,7 @@ add_filter('template_include', function ($tpl) {
         'index' => 'price-index',
         'add' => 'add',
         'favs' => 'favs',
+        'compare' => 'compare',
         'login' => 'login',
         'register' => 'register',
         'verify' => 'verify',

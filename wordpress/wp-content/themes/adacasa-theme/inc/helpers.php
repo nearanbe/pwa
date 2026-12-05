@@ -147,6 +147,7 @@ function ae_card(array $a): string
     <?php if ($a['status'] === 'sold') : ?><span class="sbadge"><?php ae_e('sold'); ?></span><?php elseif (!empty($a['price_drop'])) : ?><span class="dbadge">🔻 <?php ae_e('ph_drop_badge'); ?></span><?php endif; ?>
     <span class="cbadges"><?php if (!empty($a['photo_count'])) : ?><span class="phbadge" title="<?php ae_e('all_photos', (int) $a['photo_count']); ?>"><?php echo ae_icon('grid', 13); ?> <?php echo (int) $a['photo_count']; ?></span><?php endif; ?><?php if (!empty($a['pano_count'])) : ?><span class="pbadge" title="<?php ae_e('pano_tour'); ?>">360°</span><?php endif; ?></span>
     <button class="heart<?php echo $fav ? ' on' : ''; ?>" type="button" data-fav="<?php echo (int) $a['id']; ?>" aria-pressed="<?php echo $fav ? 'true' : 'false'; ?>" aria-label="<?php ae_e('favourites'); ?>">♥</button>
+    <button class="cmpb" type="button" data-cmp="<?php echo (int) $a['id']; ?>" aria-pressed="false" title="<?php ae_e('cmp_add'); ?>" aria-label="<?php ae_e('cmp_add'); ?>">⇄</button>
   </div>
   <div class="body">
     <div class="price"><?php echo ae_price($a['price_gbp'], $a['mode']); ?><?php if (!empty($a['verified'])) : ?> <span class="vfmini" title="<?php ae_e('vf_badge'); ?>">✔</span><?php endif; ?></div>

@@ -42,6 +42,41 @@
     $$('[data-fav="' + id + '"]').forEach(function (x) { x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   });
 
+  /* ---- Karşılaştırma (çerez ec_cmp, en çok 4 ilan) ---- */
+  function cmps() { return getCookie('ec_cmp').split(',').filter(Boolean).map(Number); }
+  function cmpUrl(l) { return (window.AE && AE.cmpUrl ? AE.cmpUrl : '/') + (l.length ? '?ids=' + l.join(',') : ''); }
+  function cmpPaint() {
+    var l = cmps();
+    $$('[data-cmp]').forEach(function (x) { var on = l.indexOf(Number(x.dataset.cmp)) !== -1; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    var bar = document.getElementById('cmpbar');
+    if (!l.length || document.querySelector('.cmptbl')) { if (bar) bar.remove(); return; }
+    if (!bar) { bar = document.createElement('a'); bar.id = 'cmpbar'; bar.className = 'cmpbar'; document.body.appendChild(bar); }
+    bar.href = cmpUrl(l);
+    bar.textContent = '⇄ ' + ((window.AE && AE.cmpLabel) || 'Compare') + ' (' + l.length + ')';
+  }
+  cmpPaint();
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-cmp]'), r = e.target.closest('[data-cmprm]'), c = e.target.closest('[data-cmpclear]');
+    if (b) {
+      e.preventDefault(); e.stopPropagation();
+      var id = Number(b.dataset.cmp), l = cmps();
+      if (l.indexOf(id) !== -1) l = l.filter(function (x) { return x !== id; });
+      else if (l.length >= 4) { toast((window.AE && AE.cmpMax) || 'Max 4'); return; }
+      else l.push(id);
+      setCookie('ec_cmp', l.join(','));
+      cmpPaint();
+    } else if (r) {
+      var l2 = cmps().filter(function (x) { return x !== Number(r.dataset.cmprm); });
+      var t = document.querySelector('.cmptbl');
+      var shown = t ? t.dataset.ids.split(',').map(Number).filter(function (x) { return x !== Number(r.dataset.cmprm); }) : l2;
+      setCookie('ec_cmp', l2.join(','));
+      location.href = cmpUrl(shown);
+    } else if (c) {
+      setCookie('ec_cmp', '');
+      location.href = cmpUrl([]);
+    }
+  });
+
   /* ---- Ortak kaydırıcı: hero slider ve ilan galerisi ---- */
   function slider(root, opt) {
     var slides = $$(opt.slide, root);

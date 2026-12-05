@@ -95,6 +95,7 @@ function ec_sections(): array
         'legal'   => ['tr' => 'yasal', 'en' => 'legal', 'ru' => 'pravo', 'de' => 'rechtliches', 'ar' => 'qanuni'],
         'guide'   => ['tr' => 'satin-alma-rehberi', 'en' => 'buying-guide', 'ru' => 'gid-pokupatelya', 'de' => 'kaufratgeber', 'ar' => 'dalil-alshira'],
         'agents'  => ['tr' => 'emlakcilar-icin', 'en' => 'for-agents', 'ru' => 'dlya-agentov', 'de' => 'fuer-makler', 'ar' => 'lil-wukala'],
+        'compare' => ['tr' => 'karsilastir', 'en' => 'compare', 'ru' => 'sravnenie', 'de' => 'vergleich', 'ar' => 'muqarana'],
         'area'    => ['tr' => 'bolge', 'en' => 'area', 'ru' => 'rayon', 'de' => 'gebiete', 'ar' => 'manatiq'],
     ];
 }

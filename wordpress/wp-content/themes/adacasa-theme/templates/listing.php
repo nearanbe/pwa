@@ -144,6 +144,9 @@ $sections['iletisim'] = ae_t('sec_contact');
 $waLink = $wa ? 'https://wa.me/' . $wa . '?text=' . $waText : '';
 $priceHist = function_exists('ec_price_history') ? ec_price_history($a['id']) : [];
 $showCosts = $a['mode'] === 'sale' && $a['status'] === 'published' && function_exists('ec_cost_rules') && $a['price_gbp'] > 0;
+if ($a['ptype'] === 'arsa' && !empty($a['area_m2'])) {
+    wp_enqueue_script('ae-calc', get_theme_file_uri('assets/js/calc.js'), ['ae-main'], AE_VER, ['in_footer' => true, 'strategy' => 'defer']);
+}
 if ($showCosts) {
     $cr = ec_cost_rules();
     wp_enqueue_script('ae-costs', get_theme_file_uri('assets/js/costs.js'), ['ae-main'], AE_VER, ['in_footer' => true, 'strategy' => 'defer']);
@@ -154,6 +157,8 @@ if ($showCosts) {
     if ($cr['promo']) {
         $ct['promoNote'] = ae_t('co_promo_note', wp_date('d.m.Y', strtotime($cr['promo_until'] . ' 12:00')));
     }
+    wp_enqueue_script('ae-calc', get_theme_file_uri('assets/js/calc.js'), ['ae-main'], AE_VER, ['in_footer' => true, 'strategy' => 'defer']);
+    wp_localize_script('ae-calc', 'AECALC', ['t' => ['loan' => ae_t('mg_loan'), 'monthly' => ae_t('mg_monthly'), 'total' => ae_t('mg_total'), 'interest' => ae_t('mg_interest'), 'gross' => ae_t('yl_gross'), 'net' => ae_t('yl_net'), 'payback' => ae_t('yl_payback'), 'years' => ae_t('yl_years', '%s')]]);
     wp_localize_script('ae-costs', 'AECOST', ['r' => $cr, 'price' => (float) $a['price_gbp'], 'area' => (int) $a['area_m2'], 't' => $ct]);
 }
 $cfDays = $a['confirmed_at'] ? max(0, (int) floor((time() - strtotime($a['confirmed_at'] . ' UTC')) / DAY_IN_SECONDS)) : null;
@@ -339,6 +344,43 @@ echo ae_sticky_head(['logo' => $a['agent']['logo']['small'] ?? '', 'title' => $a
         <section class="panel" id="konum"><h2><?php ae_e('location'); ?> · <?php echo esc_html($loc); ?></h2>
           <?php echo ae_map_box((float) $coords[0], (float) $coords[1], $coords[2], $a['title']); ?>
         </section>
+      <?php endif; ?>
+
+      <?php if ($showCosts) : $feeY = (($a['fee_type'] ?? '') === 'amount' && !empty($a['fee_amount'])) ? round(ec_to_gbp((float) $a['fee_amount'], $a['currency']) * 12) : 0; ?>
+      <section class="panel" id="kredi" data-price="<?php echo esc_attr((string) (float) $a['price_gbp']); ?>" data-fee="<?php echo (int) $feeY; ?>">
+        <h2><?php ae_e('mg_title'); ?> · <?php ae_e('yl_title'); ?></h2>
+        <div class="kcols">
+          <form class="cform kform" onsubmit="return false">
+            <label><?php ae_e('mg_down'); ?><input type="number" name="down" value="30" min="0" max="100" step="5" inputmode="decimal"></label>
+            <label><?php ae_e('mg_years'); ?><input type="number" name="years" value="10" min="1" max="35" inputmode="numeric"></label>
+            <label><?php ae_e('mg_rate'); ?><input type="number" name="rate" value="8" min="0" max="60" step="0.1" inputmode="decimal"></label>
+          </form>
+          <div class="kout" data-k="mg" aria-live="polite"></div>
+        </div>
+        <p class="sub cdisc">⚠️ <?php ae_e('mg_note'); ?></p>
+        <h3 class="ksub"><?php ae_e('yl_title'); ?></h3>
+        <div class="kcols">
+          <form class="cform yform" onsubmit="return false">
+            <label><span><?php ae_e('yl_rent'); ?> (<span class="kcur">£</span>)</span><input type="number" name="rent" min="0" step="50" inputmode="decimal" placeholder="0"></label>
+            <label><span><?php ae_e('yl_cost'); ?> (<span class="kcur">£</span>)</span><input type="number" name="cost" min="0" step="50" inputmode="decimal" placeholder="0"></label>
+            <label><?php ae_e('yl_occ'); ?><input type="number" name="occ" value="11" min="1" max="12" inputmode="numeric"></label>
+          </form>
+          <div class="kout" data-k="yl" aria-live="polite"></div>
+        </div>
+        <p class="sub cdisc">ℹ️ <?php ae_e('yl_note'); ?> <a href="<?php echo esc_url(ec_url_section('rent', null, $a['city'])); ?>"><?php ae_e('yl_hint'); ?> →</a></p>
+      </section>
+      <?php endif; ?>
+      <?php if ($a['ptype'] === 'arsa' && !empty($a['area_m2'])) : ?>
+      <section class="panel" id="alan" data-m2="<?php echo (int) $a['area_m2']; ?>">
+        <h2><?php ae_e('ac_title'); ?></h2>
+        <form class="cform aform" onsubmit="return false">
+          <label>m²<input type="number" name="m2" min="0" step="any" inputmode="decimal" value="<?php echo (int) $a['area_m2']; ?>"></label>
+          <label><?php ae_e('ac_donum'); ?><input type="number" name="donum" min="0" step="any" inputmode="decimal"></label>
+          <label><?php ae_e('ac_sqft'); ?><input type="number" name="sqft" min="0" step="any" inputmode="decimal"></label>
+          <label><?php ae_e('ac_acre'); ?><input type="number" name="acre" min="0" step="any" inputmode="decimal"></label>
+        </form>
+        <p class="sub cdisc">ℹ️ <?php ae_e('ac_note'); ?></p>
+      </section>
       <?php endif; ?>
 
       <?php if (count($series) >= 2) : $cmp = ec_index_compare($a); ?>

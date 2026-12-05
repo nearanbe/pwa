@@ -717,6 +717,31 @@
     });
   });
 
+  /* Sitem ve XML: vitrin kodunu kopyala, XML ayarı */
+  var WC = $('#wcopy');
+  if (WC) WC.addEventListener('click', function () {
+    var ta = $('#wcode'); ta.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).catch(function () { document.execCommand('copy'); })
+      .then(function () { WC.textContent = WC.dataset.ok; });
+  });
+  var XF = $('#xmlform');
+  if (XF) {
+    var xm = $('.formmsg', XF);
+    XF.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var b = $('button[type=submit]', XF); b.disabled = true;
+      api('POST', 'me/xml', { url: XF.url.value, consent: XF.consent.checked })
+        .then(function () { msg(xm, T.saved + ' ✓', true); setTimeout(function () { location.reload(); }, 700); })
+        .catch(function (er) { msg(xm, er.message, false); b.disabled = false; });
+    });
+    var XC = $('#xmcheck');
+    if (XC) XC.addEventListener('click', function () {
+      XC.disabled = true;
+      api('POST', 'me/xml', { action: 'check' }).then(function () { location.reload(); })
+        .catch(function (er) { msg(xm, er.message, false); XC.disabled = false; });
+    });
+  }
+
   /* ---------- Vitrin (İlanlarım) ve paket satın alma (Paketim) ---------- */
   document.addEventListener('click', function (e) {
     var pb = e.target.closest('[data-promo]');
