@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>AdaCasa CRM Pro</title>
+<link rel="stylesheet" href="ortak.css">
+<style>
+/* A4 dikey rehber. Her .sayfa bir A4. Bilgi odaklı, sade: büyük okunaklı yazı, ince çizgiler, az renk. */
+@page{size:A4;margin:0}
+.sayfa{width:210mm;height:297mm;padding:17mm 18mm 16mm;position:relative;overflow:hidden;break-after:page;font-size:10.2pt;line-height:1.5}
+.sayfa:last-child{break-after:auto}
+.ust{display:flex;justify-content:space-between;align-items:center;font:600 7.4pt/1 Int;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-bottom:.3mm solid var(--line);padding-bottom:3mm;margin-bottom:8mm}
+.ust .w{font:600 12pt/1 Cor;letter-spacing:0;text-transform:none;color:var(--navy)}.ust .w em{font-style:normal;color:#b8893f}
+.alt{position:absolute;left:18mm;right:18mm;bottom:10mm;display:flex;justify-content:space-between;font-size:7.6pt;color:var(--muted)}
+h2{font-size:25pt;margin-bottom:2mm}
+h2 .no{color:var(--gold);margin-right:3mm}
+.giris{color:var(--muted);font-size:10.4pt;margin-bottom:6mm;max-width:155mm}
+h3{font-size:14.5pt;margin:5.5mm 0 1.5mm}
+p+p{margin-top:2mm}
+ul.t{display:grid;gap:1.6mm;margin-top:1.5mm}
+.iki{display:grid;grid-template-columns:1fr 1fr;gap:0 9mm}
+.iki h3{margin-top:4.5mm}
+.blok{break-inside:avoid}
+.yol{display:inline-block;font:600 7.8pt/1.2 Int;color:var(--navy);background:var(--soft);border-radius:1.5mm;padding:1mm 2mm;margin-bottom:1.2mm}
+.adim{display:grid;grid-template-columns:9mm 1fr;gap:3.5mm;padding:3.6mm 0;border-bottom:.25mm solid var(--line);break-inside:avoid}
+.adim:first-of-type{border-top:.25mm solid var(--line)}
+.adim .n{width:8mm;height:8mm;border-radius:50%;background:var(--navy);color:#fff;font:600 13pt/8mm Cor;text-align:center}
+.adim h3{margin:0 0 1mm;font-size:13.5pt}
+.ornek{margin-top:2mm;border-left:.6mm solid var(--gold);padding:1mm 0 1mm 3mm;color:var(--muted);font-size:9.4pt}
+table{font-size:9.6pt}
+th,td{padding:2.2mm 2.5mm}
+th{background:var(--soft);font-size:8.4pt;letter-spacing:.04em}
+td:first-child{font-weight:600;color:var(--navy);width:36mm}
+.ok{color:var(--ok);font-weight:600}
+.not{font-size:8.6pt;color:var(--muted);margin-top:3mm}
+/* kapak */
+.kapak{padding:22mm 20mm 18mm}
+.kapak .marka img{width:30mm}
+.kapak .marka .w{font-size:30pt}
+.kapak .ustb{margin-top:30mm;font:600 8pt/1 Int;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.kapak h1{font-size:44pt;line-height:1;margin-top:4mm}
+.kapak .alti{font-size:13pt;color:var(--muted);margin-top:5mm;max-width:150mm;line-height:1.45}
+.kapak .ozet{margin-top:12mm;display:grid;grid-template-columns:repeat(3,1fr);gap:5mm}
+.kapak .ozet div{border-top:.6mm solid var(--navy);padding-top:3mm;font-size:9.6pt;color:var(--muted)}
+.kapak .ozet b{display:block;font:600 15pt/1.1 Cor;color:var(--navy);margin-bottom:1.5mm}
+.kapak .kutu{margin-top:12mm;font-size:10.2pt}
+.kapak .kutu h3{margin:0 0 1.5mm;font-size:16pt}
+.kapak .icindekiler{margin-top:10mm;columns:2;column-gap:10mm;font-size:9.6pt;color:var(--muted)}
+.kapak .icindekiler div{break-inside:avoid;padding:1.2mm 0;border-bottom:.25mm dotted var(--line)}
+.kapak .icindekiler b{color:var(--gold);margin-right:2mm}
+.iletisim{display:grid;grid-template-columns:1fr 34mm;gap:8mm;align-items:center;border:.35mm solid var(--navy);border-radius:2.5mm;padding:5mm 6mm;margin-top:6mm;break-inside:avoid}
+.iletisim img{width:34mm;height:34mm}
+.iletisim h3{margin:0 0 1.5mm}
+</style></head><body>
+
+<style>
+.sor{display:grid;grid-template-columns:1fr;gap:2.4mm;margin-top:2mm}
+.sor div{border-left:.6mm solid var(--gold);padding:.6mm 0 .6mm 3.5mm;break-inside:avoid}
+.sor b{color:var(--navy);display:block;margin-bottom:.6mm}
+.saat{display:grid;grid-template-columns:16mm 1fr;gap:2.2mm 4mm;margin-top:2mm}
+.saat .s{font:600 12pt/1.3 Cor;color:var(--gold)}
+.buyuk{font:600 30pt/1 Cor;color:var(--navy)}
+.para{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm;margin:4mm 0}
+.para div{border-top:.6mm solid var(--navy);padding-top:3mm;font-size:9.4pt;color:var(--muted)}
+.soz{font:600 13pt/1.45 Cor;color:var(--navy);border:.35mm solid var(--navy);border-radius:2.5mm;padding:5mm 6mm;margin-top:4mm}
+</style>
+
+<style>
+@font-face{font-family:Cor;src:url(../../wordpress/wp-content/themes/adacasa-theme/assets/fonts/cormorant-garamond-cyrillic-600-normal.woff2);font-weight:600;unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Int;src:url(../../wordpress/wp-content/themes/adacasa-theme/assets/fonts/inter-cyrillic-400-normal.woff2);font-weight:400;unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Int;src:url(../../wordpress/wp-content/themes/adacasa-theme/assets/fonts/inter-cyrillic-600-normal.woff2);font-weight:600;unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:SansAr;src:url(fonts/noto-sans-arabic-arabic-400-normal.woff2);font-weight:400}
+@font-face{font-family:SansAr;src:url(fonts/noto-sans-arabic-arabic-600-normal.woff2);font-weight:600}
+@font-face{font-family:NaskhAr;src:url(fonts/noto-naskh-arabic-arabic-700-normal.woff2);font-weight:600}
+body{font-family:Int,SansAr,Arial,sans-serif}
+h1,h2,h3,.ust .w,.marka .w,.saat .s,.buyuk,.soz{font-family:Cor,NaskhAr,Georgia,serif}
+</style>
+<style>
+.sayfa:not(.kapak){font-size:9.65pt;line-height:1.46}
+.sayfa:not(.kapak) h2{font-size:22pt}
+.iki h3{margin-top:3.2mm;font-size:13.5pt}
+.iki{gap:0 7mm}
+h2[style]{margin-top:6mm!important}
+h3[style]{margin-top:5mm!important}
+th,td{padding:1.6mm 2.2mm}
+.saat{gap:1.6mm 4mm}
+ul.t{gap:1.2mm}
+.sor{gap:1.8mm}
+.iletisim{padding:4mm 5mm}
+</style>
+<!-- 1 ОБЛОЖКА -->
+<section class="sayfa kapak">
+  <div class="marka"><img src="../../wordpress/wp-content/themes/adacasa-theme/assets/img/logo-mark.svg" alt=""><div><div class="w">Ada<em>Casa</em></div><small>ПЛАТФОРМА ОБЪЯВЛЕНИЙ О НЕДВИЖИМОСТИ</small></div></div>
+  <div class="ustb">Пакет Premium · агентства недвижимости и агенты</div>
+  <h1>CRM Pro</h1>
+  <p class="alti">Больше ни один клиент не будет забыт. Система напомнит, кому и когда позвонить, а каждый новый объект в вашем портфеле сам найдёт клиента, который его ищет.</p>
+  <div class="ozet">
+    <div><b>Одна доска</b>Все клиенты — из формы, WhatsApp или заявки — на одном экране, по этапам.</div>
+    <div><b>Вовремя</b>Уведомление на телефон, когда подходит время задачи, и сводка дня каждое утро в 08:30.</div>
+    <div><b>5 языков</b>Отправьте подходящий объект клиенту на его языке (TR, EN, RU, DE, AR) готовым сообщением в WhatsApp.</div>
+  </div>
+  <div class="kutu">
+    <h3>Почему сейчас?</h3>
+    Проблема агента чаще всего не в том, чтобы найти клиента, а в том, чтобы не потерять уже найденного. «Позвоню в пятницу» — и пятница забыта. Три месяца назад клиент искал 2+1, сегодня приходит идеальный вариант, но о нём никто не помнит. CRM Pro создан, чтобы остановить эти потери.
+  </div>
+  <div class="icindekiler">
+    <div><b>1</b>Где агент теряет деньги?</div>
+    <div><b>2</b>Что умеет CRM Pro?</div>
+    <div><b>3</b>Аренда и посуточная сдача</div>
+    <div><b>4</b>Ваш день с CRM Pro</div>
+    <div><b>5</b>Как он окупается?</div>
+    <div><b>6</b>Доверие и частые вопросы</div>
+  </div>
+  <div class="alt"><span>AdaCasa CRM Pro · декабрь 2026</span><span>adacasa.com · bilgi@adacasa.com</span></div>
+</section>
+
+<!-- 2 ПРОБЛЕМА + ВОЗМОЖНОСТИ -->
+<section class="sayfa">
+  <div class="ust"><span class="w">Ada<em>Casa</em></span><span>CRM Pro</span></div>
+  <h2><span class="no">1</span>Где агент теряет деньги?</h2>
+  <ul class="t" style="margin-bottom:4mm">
+    <li><b>Разрозненная информация:</b> один клиент в WhatsApp, другой в контактах телефона, третий на бумаге, четвёртый в почте.</li>
+    <li><b>Никто не напоминает:</b> «позвоню в пятницу» забывается, а клиент тем временем покупает через другое агентство.</li>
+    <li><b>Старых клиентов забывают:</b> нужный им объект появляется в портфеле, но о них никто не вспоминает.</li>
+    <li><b>Медленный ответ:</b> клиент, которому ответили быстро, покупает гораздо чаще; пока вы перезваниваете, он уже говорит с другим агентом.</li>
+    <li><b>Офис ничего не видит:</b> кто с какими клиентами говорил, кто не перезвонил, откуда пришёл клиент — неизвестно.</li>
+  </ul>
+  <h2><span class="no">2</span>Что умеет CRM Pro?</h2>
+  <span class="yol">Кабинет → CRM Pro</span>
+  <div class="iki">
+    <div class="blok"><h3>📋 Доска продаж</h3><p>Каждый клиент — карточка. Перетаскивайте её между колонками: Новый → Связались → Показ запланирован → Предложение → Сделка. Укажите цену и процент комиссии — сверху появится сумма <b>ожидаемой комиссии</b>. Красная карточка: клиенту ещё не ответили или задача просрочена. Жёлтая: с клиентом не связывались неделю. Заявки с сайта, запросы видеопросмотра и запросы на недвижимость попадают на доску сами.</p></div>
+    <div class="blok"><h3>⏰ Задачи и напоминания</h3><p>Напишите «Отправить прайс, пятница 10:00» или выберите готовую кнопку (через час, завтра 10:00, через 3 дня). В нужное время придёт уведомление на телефон или сообщение в Telegram. Кнопки «Позвонил», «Переписка», «Показ», «Предложение» записывают каждый контакт в историю клиента.</p></div>
+    <div class="blok"><h3>☀️ Утренняя сводка</h3><p>Каждое утро в 08:30 одно сообщение: задачи на сегодня, просроченные дела, клиенты, ждущие ответа, новые объекты для ваших клиентов, арендные платежи к оплате. День начинается со списка.</p></div>
+    <div class="blok"><h3>🔎 Подбор объектов</h3><p>Сохраните, что ищет клиент; если он писал по объявлению, система определит это сама. Как только появляется подходящий объект, вы получаете сигнал; <b>«Отправить в WhatsApp»</b> открывает готовое сообщение на языке клиента. Ничего не уходит само — отправляете вы.</p></div>
+    <div class="blok"><h3>🎙 Клиент голосом в Telegram</h3><p>После встречи — голосовое сообщение: «Новый клиент Иван, +7…, 2+1 в Кирении, до 150 тысяч, позвонить в пятницу». Карточка, критерии поиска и задача готовы; нажмите ✅, чтобы сохранить. Команды /tasks и /today покажут список дня.</p></div>
+    <div class="blok"><h3>🤖 Черновики сообщений</h3><p>Вежливый ответ на возражение по цене, благодарность после показа, план оплаты для иностранного покупателя… Готово за секунды на языке клиента; вы правите и отправляете.</p></div>
+    <div class="blok"><h3>🏢 Управление офисом</h3><p>Назначайте клиента агенту или распределяйте заявки по агентам по очереди. Отчёты: конверсия, время первого ответа, закрытые сделки, источники клиентов, сравнение агентов. Выгрузка в Excel (CSV) одним нажатием.</p></div>
+  </div>
+  <div class="alt"><span>AdaCasa CRM Pro</span><span>2</span></div>
+</section>
+
+<!-- 3 АРЕНДА + ДЕНЬ -->
+<section class="sayfa">
+  <div class="ust"><span class="w">Ada<em>Casa</em></span><span>CRM Pro</span></div>
+  <h2><span class="no">3</span>Аренда и посуточная сдача</h2>
+  <div class="iki">
+    <div class="blok"><h3>🏠 Объекты в управлении</h3><ul class="t">
+      <li>Сумма аренды и дата оплаты под контролем; просроченный платёж горит красным, вы получаете уведомление.</li>
+      <li>«Напомнить арендатору»: готовое сообщение в WhatsApp на языке арендатора.</li>
+      <li>Годовой отчёт владельцу: всего получено, плата за управление, чистая сумма владельцу, депозит.</li>
+      <li>Напоминания за 60, 30 и 7 дней до окончания договора — продление не будет упущено.</li>
+    </ul></div>
+    <div class="blok"><h3>📅 Календарь посуточной аренды</h3><ul class="t">
+      <li>Все ваши объекты в одном календаре.</li>
+      <li>Календари Airbnb и Booking синхронизируются каждый час; свой календарь вы тоже можете передать им.</li>
+      <li>Предупреждение, если на одни даты внесены два бронирования.</li>
+      <li>Заполняемость и доход за месяц; посетитель вашего объявления на AdaCasa видит занятые и свободные дни (данные гостей не показываются).</li>
+    </ul></div>
+  </div>
+  <h2 style="margin-top:9mm"><span class="no">4</span>Ваш день с CRM Pro</h2>
+  <div class="saat">
+    <span class="s">08:30</span><p>На телефон приходит утренняя сводка: «3 задачи, 1 просроченная аренда, новые объекты для 2 клиентов».</p>
+    <span class="s">09:00</span><p>Покупатель из Великобритании пишет по вашему объявлению на сайте. Карточка сама появляется на доске и горит красным. Вы звоните и нажимаете «Позвонил» — карточка переходит в «Связались».</p>
+    <span class="s">11:00</span><p>В офис поступает новая 2+1 в Кирении. Система сообщает, что она подходит двум клиентам трёхмесячной давности. Два нажатия — два сообщения в WhatsApp: одно на английском, другое на русском.</p>
+    <span class="s">15:00</span><p>После показа вы прямо из машины оставляете голосовое в Telegram — задача по предложению сохраняется сама.</p>
+    <span class="s">18:00</span><p>Руководитель офиса смотрит отчёты: время первого ответа в этом месяце, закрытые сделки и где застрял каждый агент.</p>
+  </div>
+  <h3 style="margin-top:8mm">Вручную или с CRM Pro?</h3>
+  <table style="margin-top:2mm">
+    <tr><th>Задача</th><th>Вручную</th><th>С CRM Pro</th></tr>
+    <tr><td>Новый клиент</td><td>WhatsApp, контакты, бумага</td><td>На одной доске, автоматически</td></tr>
+    <tr><td>Перезвонить</td><td>Держится в голове, забывается</td><td>Уведомление вовремя</td></tr>
+    <tr><td>Новый объект</td><td>Никто не помнит, кому он нужен</td><td>Список подходящих клиентов</td></tr>
+    <tr><td>Иностранный клиент</td><td>Мучения с переводом</td><td>Готовое сообщение на его языке</td></tr>
+    <tr><td>Сбор аренды</td><td>Тетрадь, без напоминаний</td><td>Сигнал о просрочке, отчёт владельцу</td></tr>
+    <tr><td>Посуточная аренда</td><td>Airbnb и Booking по отдельности</td><td>Один календарь, сигнал о двойной брони</td></tr>
+    <tr><td>Контроль офиса</td><td>Неизвестно, кто что сделал</td><td>Отчёты и сравнение агентов</td></tr>
+  </table>
+  <div class="alt"><span>AdaCasa CRM Pro</span><span>3</span></div>
+</section>
+
+<!-- 4 ДЕНЬГИ + ДОВЕРИЕ + ВОПРОСЫ -->
+<section class="sayfa">
+  <div class="ust"><span class="w">Ada<em>Casa</em></span><span>CRM Pro</span></div>
+  <h2><span class="no">5</span>Как он окупается?</h2>
+  <div class="para">
+    <div><span class="buyuk">£59</span><br>Пакет Premium в месяц. При оплате за год £590 (2 месяца бесплатно).</div>
+    <div><span class="buyuk">£4 500</span><br>Комиссия 3% с продажи за £150 000.</div>
+    <div><span class="buyuk">1 сделка</span><br>Одна спасённая сделка в год возвращает более чем в шесть раз больше стоимости.</div>
+  </div>
+  <div class="kutu"><b>🏅 Предложение для основателей:</b> первые 100 участников, зарегистрировавшихся как агентство недвижимости, застройщик или агент, пользуются Premium (включая CRM Pro) <b>бесплатно 12 месяцев</b>. Карта не нужна, никаких обязательств; мы предупредим за 30 дней до окончания срока.</div>
+
+  <h2 style="margin-top:7mm"><span class="no">6</span>Доверие и частые вопросы</h2>
+  <div class="sor">
+    <div><b>Мои клиенты не уйдут к кому-то другому?</b>Нет. Записи есть только в вашем кабинете (в офисе — в кабинете вашего офиса). AdaCasa не использует эти данные в других целях и ни с кем ими не делится.</div>
+    <div><b>Видит ли ИИ телефон моего клиента?</b>Нет. Телефон и e-mail удаляются из текста до того, как он попадает к ИИ.</div>
+    <div><b>Система сама отправляет сообщения?</b>Нет. Система готовит, решение за вами — «отправить» нажимаете вы.</div>
+    <div><b>А если я захочу удалить?</b>«Удалить клиента» навсегда удаляет клиента вместе с заметками и задачами.</div>
+    <div><b>«Я всё держу в голове».</b>Для 5 клиентов — возможно. При 50 клиентах каждый забытый — это потерянная комиссия; система не забывает.</div>
+    <div><b>«Нет времени изучать программу».</b>Клиента можно добавить голосовым сообщением, напоминания приходят сами. Кто пользуется WhatsApp на телефоне, справится и с этим.</div>
+    <div><b>«У меня есть Excel».</b>Excel не предупредит вовремя, не сопоставит новый объект со старым клиентом и не напишет английскому клиенту по-английски.</div>
+  </div>
+  <div class="iletisim" style="margin-top:6mm">
+    <div><h3>Начните сегодня</h3>
+      <p>1. adacasa.com → Регистрация · 2. Кабинет → CRM Pro · 3. 🔔 Включите уведомления · 4. Кабинет → Подключить Telegram</p>
+      <p style="margin-top:3mm"><b>Umut Demir Özdemir</b> · основатель AdaCasa<br>WhatsApp: +90 548 857 01 07 · bilgi@adacasa.com · adacasa.com</p></div>
+    <img src="qr-whatsapp.svg" alt="QR-код WhatsApp">
+  </div>
+  <div class="alt"><span>AdaCasa CRM Pro</span><span>4</span></div>
+</section>
+
+</body></html>

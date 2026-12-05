@@ -11,6 +11,20 @@ if (!defined('ABSPATH')) {
 const AE_AGENTS_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Emlakci-Rehberi-v11.pdf';
 const AE_CRM_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-CRM-Pro.pdf';
 
+/** CRM Pro tanıtım PDF'i: her dilin kendi dosyası ve düğme yazısı. */
+function ae_crm_pdf(string $lang): array
+{
+    $u = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-CRM-Pro';
+    $x = [
+        'tr' => [AE_CRM_PDF, 'CRM Pro tanıtımı (PDF)'],
+        'en' => [$u . '-EN.pdf', 'CRM Pro overview (PDF)'],
+        'ru' => [$u . '-RU.pdf', 'Обзор CRM Pro (PDF)'],
+        'de' => [$u . '-DE.pdf', 'CRM Pro im Überblick (PDF)'],
+        'ar' => [$u . '-AR.pdf', 'نظرة على CRM Pro (PDF)'],
+    ];
+    return $x[$lang] ?? $x['en'];
+}
+
 function ae_agents(): array
 {
     return [
@@ -32,7 +46,6 @@ function ae_agents(): array
         'cta_register' => ['tr' => 'Kayıt olun', 'en' => 'Register'],
         'cta_wa' => ['tr' => 'WhatsApp’tan yazın', 'en' => 'Message us on WhatsApp'],
         'cta_pdf' => ['tr' => 'Rehberi indirin (PDF)', 'en' => 'Download the guide (PDF, Turkish)'],
-        'cta_crm' => ['tr' => 'CRM Pro tanıtımı (PDF)', 'en' => 'CRM Pro overview (PDF, Turkish)'],
         'why_h' => ['tr' => 'Neden AdaCasa?', 'en' => 'Why AdaCasa?'],
         'why_p' => [
             'tr' => 'Emlakçının en çok vaktini alan işler: aynı ilanı birçok yere tek tek girmek, yabancı müşteriye kendi dilinde cevap vermek ve gelen müşteriyi takip etmek. AdaCasa bu işleri sizin yerinize yapar.',

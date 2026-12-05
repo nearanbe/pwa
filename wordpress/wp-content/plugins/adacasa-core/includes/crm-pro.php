@@ -1033,8 +1033,10 @@ function ec_crm_tg_command(string $chat, array $agent, string $text): bool
 {
     $low = mb_strtolower(trim($text));
     $cmd = strtok($low, " @\n") ?: '';
-    $isClient = in_array($cmd, ['/musteri', '/müşteri', '/client'], true) || preg_match('/^(yeni\s+)?m[üu]şteri\s*[:,-]/u', $low) || preg_match('/^yeni\s+m[üu]şteri\s/u', $low);
-    $isList = in_array($cmd, ['/musteriler', '/müşteriler', '/gorevler', '/görevler', '/bugun', '/bugün', '/crm'], true);
+    // Müşteri ekleme anahtar sözcükleri (TR, EN, RU, DE, AR): "Müşteri: …", "Yeni müşteri …", "New client …", "Новый клиент …", "Neuer Kunde …", "عميل جديد …"
+    $kw = '(?:yeni\s+)?m[üu]şteri|(?:new\s+)?(?:client|customer|lead)|(?:нов(?:ый|ая)\s+)?клиент(?:ка)?|(?:neue[rn]?\s+)?kund(?:e|in)|عميل(?:\s+جديد)?';
+    $isClient = in_array($cmd, ['/musteri', '/müşteri', '/client', '/klient', '/kunde'], true) || preg_match('/^(?:' . $kw . ')\s*[:,-]/u', $low) || preg_match('/^(?:yeni\s+m[üu]şteri|new\s+(?:client|customer|lead)|нов(?:ый|ая)\s+клиент(?:ка)?|neue[rn]?\s+kund(?:e|in)|عميل\s+جديد)[\s.,]/u', $low);
+    $isList = in_array($cmd, ['/musteriler', '/müşteriler', '/gorevler', '/görevler', '/bugun', '/bugün', '/crm', '/tasks', '/today'], true);
     if (!$isClient && !$isList) {
         return false;
     }
@@ -1046,7 +1048,7 @@ function ec_crm_tg_command(string $chat, array $agent, string $text): bool
         ec_tg_send($chat, ec_crm_digest_text($agent, true) ?: '✅ Bugün için görev ya da bekleyen müşteri yok.', [[['text' => '📋 CRM panosunu aç', 'url' => ec_crm_panel_url()]]]);
         return true;
     }
-    $body = trim(preg_replace('~^(/m[üu]şteri|/musteri|/client)(@\S+)?|^(yeni\s+)?m[üu]şteri\s*[:,-]?~iu', '', trim($text)));
+    $body = trim(preg_replace('~^(/m[üu]şteri|/musteri|/client|/klient|/kunde)(@\S+)?|^(?:' . $kw . ')\s*[:,.-]?~iu', '', trim($text)));
     if (mb_strlen($body) < 3) {
         ec_tg_send($chat, "👤 Müşteriyi yazın ya da sesli anlatın. Örnek:\n<i>Müşteri: Ahmet Yılmaz 0533 123 45 67, Girne’de denize yakın 2+1 satılık daire arıyor, bütçe 150 bin sterlin. Yarın 11’de arayacağım.</i>\n\nAdı, telefonu, ne aradığını ve ne zaman arayacağınızı anlarım; panoya ekler, uygun ilanları bulurum.");
         return true;
