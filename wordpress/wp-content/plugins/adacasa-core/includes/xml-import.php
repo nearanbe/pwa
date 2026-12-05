@@ -71,6 +71,9 @@ function ec_xml_parse(string $body)
     if (stripos(substr($body, 0, 2000), '<!ENTITY') !== false) {
         return new WP_Error('ec_xml_entity', 'XML içinde ENTITY tanımı kabul edilmiyor');
     }
+    // Gerçek akışlarda sık görülen bozukluklar: kaçışsız "&" ve kontrol karakterleri (1.26.2)
+    $body = preg_replace('/&(?!(?:[a-zA-Z][a-zA-Z0-9]{1,31}|#[0-9]{1,7}|#x[0-9a-fA-F]{1,6});)/', '&amp;', $body);
+    $body = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', $body);
     $prev = libxml_use_internal_errors(true);
     $xml = simplexml_load_string($body, 'SimpleXMLElement', LIBXML_NONET | LIBXML_NOCDATA | LIBXML_COMPACT);
     libxml_clear_errors();
@@ -89,40 +92,67 @@ function ec_xml_parse(string $body)
     if (!$best) {
         return new WP_Error('ec_xml_items', 'XML içinde ilan öğesi bulunamadı (property / listing / ilan / item)');
     }
+    $nss = array_values(array_unique(array_merge([''], array_values((array) $xml->getDocNamespaces(true)))));
+    $isImg = function (string $v): string {
+        $v = trim($v);
+        if (preg_match('#^(?:https?:)?//\S+\.(jpe?g|png|webp)(\?\S*)?$#i', $v)) {
+            return str_starts_with($v, '//') ? 'https:' . $v : $v;
+        }
+        if (preg_match('#^www\.[a-z0-9.-]+/\S+\.(jpe?g|png|webp)(\?\S*)?$#i', $v)) {
+            return 'https://' . $v; // şemasız adres (ör. www.site.com/uploads/a.jpg)
+        }
+        return '';
+    };
     $out = [];
     foreach (array_slice($best, 0, EC_XML_MAX) as $node) {
         $lines = [];
         $imgs = [];
-        $walk = function (SimpleXMLElement $e, string $path) use (&$walk, &$lines, &$imgs) {
-            foreach ($e->attributes() as $k => $v) {
-                $v = trim((string) $v);
-                if (preg_match('#^https?://\S+\.(jpe?g|png|webp)(\?\S*)?$#i', $v)) {
-                    $imgs[] = $v;
-                } elseif ($v !== '' && mb_strlen($v) < 200) {
-                    $lines[] = $path . '@' . $k . ': ' . $v;
+        $walk = function (SimpleXMLElement $e, string $path) use (&$walk, &$lines, &$imgs, $nss, $isImg) {
+            foreach ($nss as $ns) {
+                foreach ($e->attributes($ns) as $k => $v) {
+                    $v = trim((string) $v);
+                    if ($u = $isImg($v)) {
+                        $imgs[] = $u;
+                    } elseif ($v !== '' && mb_strlen($v) < 200 && !preg_match('#^https?://#i', $v)) {
+                        $lines[] = $path . '@' . $k . ': ' . $v;
+                    }
                 }
             }
-            $kids = $e->children();
-            if (!count($kids)) {
-                $v = trim(wp_strip_all_tags(html_entity_decode((string) $e, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+            $kids = [];
+            foreach ($nss as $ns) {
+                foreach ($e->children($ns) as $k => $c) {
+                    $kids[] = [$k, $c];
+                }
+            }
+            if (!$kids) {
+                $raw = (string) $e;
+                // HTML içindeki görseller (RSS content:encoded, açıklama): src / data-src / srcset ilk adres
+                if (stripos($raw, '<img') !== false && preg_match_all('#<img[^>]+?(?:data-src|data-lazy-src|src)=["\']([^"\']+)#i', $raw, $m)) {
+                    foreach ($m[1] as $u) {
+                        if (($u = $isImg(html_entity_decode($u))) && !preg_match('#(logo|icon|avatar|emoji|-\d{2,3}x\d{2,3}\.)#i', $u)) {
+                            $imgs[] = $u;
+                        }
+                    }
+                }
+                $v = trim(wp_strip_all_tags(html_entity_decode($raw, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
                 if ($v === '') {
                     return;
                 }
-                if (preg_match('#^https?://\S+\.(jpe?g|png|webp)(\?\S*)?$#i', $v)) {
-                    $imgs[] = $v;
+                if ($u = $isImg($v)) {
+                    $imgs[] = $u;
                 } elseif (!preg_match('#^https?://#i', $v)) {
                     $lines[] = $path . ': ' . mb_substr(preg_replace('/\s+/u', ' ', $v), 0, 2500);
                 }
                 return;
             }
-            foreach ($kids as $k => $c) {
+            foreach ($kids as [$k, $c]) {
                 $walk($c, $path === '' ? $k : $path . '.' . $k);
             }
         };
         $walk($node, '');
         $imgs = array_values(array_unique($imgs));
         $ext = '';
-        foreach (['id', 'ref', 'reference', 'ilan_no', 'ilanno', 'code', 'listing_id', 'property_id', 'ilanid', 'no'] as $k) {
+        foreach (['id', 'ref', 'reference', 'reference_no', 'ilan_no', 'ilanno', 'code', 'listing_id', 'property_id', 'ilanid', 'no', 'guid', 'link'] as $k) {
             foreach ([$node->{$k} ?? null, $node[$k] ?? null] as $v) {
                 if ($v !== null && trim((string) $v) !== '') {
                     $ext = trim((string) $v);
