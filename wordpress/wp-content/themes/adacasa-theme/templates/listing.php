@@ -299,6 +299,51 @@ echo ae_sticky_head(['logo' => $a['agent']['logo']['small'] ?? '', 'title' => $a
       </section>
       <?php endif; ?>
 
+      <?php if ($a['mode'] === 'daily' && function_exists('ec_listing_has_calendar') && ec_listing_has_calendar((int) $a['id'])) :
+          $avBusy = [];
+          foreach (ec_listing_busy((int) $a['id']) as $bk) {
+              for ($dd = strtotime($bk[0] . ' 12:00'); $dd < strtotime($bk[1] . ' 12:00'); $dd += 86400) {
+                  $avBusy[gmdate('Y-m-d', $dd)] = true;
+              }
+          }
+          $avMon = [
+              'tr' => ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'],
+              'en' => ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+              'ru' => ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'],
+              'de' => ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],
+              'ar' => ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+          ][$lang] ?? null;
+          $avDow = ['tr' => ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'], 'en' => ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'], 'ru' => ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'], 'de' => ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], 'ar' => ['ن', 'ث', 'ر', 'خ', 'ج', 'س', 'ح']][$lang] ?? ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+          $avMon = $avMon ?: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+          $avToday = wp_date('Y-m-d');
+          $avFirst = strtotime(wp_date('Y-m-01') . ' 12:00');
+          ?>
+      <section class="panel" id="musaitlik">
+        <h2>📅 <?php ae_e('av_title'); ?></h2>
+        <div class="avcal">
+          <?php for ($mi = 0; $mi < 3; $mi++) :
+              $ms = strtotime('+' . $mi . ' month', $avFirst);
+              $days = (int) gmdate('t', $ms);
+              $lead = (int) gmdate('N', $ms) - 1; ?>
+          <div class="avm">
+            <strong><?php echo esc_html($avMon[(int) gmdate('n', $ms) - 1] . ' ' . gmdate('Y', $ms)); ?></strong>
+            <div class="avg" role="grid">
+              <?php foreach ($avDow as $dw) : ?><span class="avh"><?php echo esc_html($dw); ?></span><?php endforeach; ?>
+              <?php echo str_repeat('<span></span>', $lead); // phpcs:ignore ?>
+              <?php for ($d = 1; $d <= $days; $d++) :
+                  $ds = gmdate('Y-m-', $ms) . sprintf('%02d', $d);
+                  $cls = $ds < $avToday ? 'past' : (isset($avBusy[$ds]) ? 'busy' : 'free'); ?>
+              <span class="<?php echo esc_attr($cls); ?>" title="<?php echo esc_attr($cls === 'busy' ? ae_t('av_busy') : ($cls === 'free' ? ae_t('av_free') : '')); ?>"><?php echo (int) $d; ?></span>
+              <?php endfor; ?>
+            </div>
+          </div>
+          <?php endfor; ?>
+        </div>
+        <p class="avlg"><span class="free"></span> <?php ae_e('av_free'); ?> <span class="busy"></span> <?php ae_e('av_busy'); ?></p>
+        <p class="sub"><?php ae_e('av_note'); ?></p>
+      </section>
+      <?php endif; ?>
+
       <?php if ($rentInfo) : ?>
       <section class="panel movein" id="tasinma">
         <h2><?php ae_e('mv_title'); ?></h2>

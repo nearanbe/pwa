@@ -46,7 +46,9 @@ function ec_request_filters_text(array $f): string
     }
     $cur = in_array($f['currency'] ?? '', EC_CURRENCIES, true) ? $f['currency'] : 'GBP';
     if (!empty($f['min']) || !empty($f['max'])) {
-        $out[] = 'Fiyat: ' . (!empty($f['min']) ? number_format((float) $f['min'], 0, ',', '.') : '…') . ' – ' . (!empty($f['max']) ? number_format((float) $f['max'], 0, ',', '.') : '…') . ' ' . $cur;
+        $mn = !empty($f['min']) ? number_format((float) $f['min'], 0, ',', '.') : '';
+        $mx = !empty($f['max']) ? number_format((float) $f['max'], 0, ',', '.') : '';
+        $out[] = 'Fiyat: ' . ($mn && $mx ? $mn . ' – ' . $mx : ($mx ? 'en çok ' . $mx : 'en az ' . $mn)) . ' ' . $cur;
     }
     if (!empty($f['feat'])) {
         $names = [];
@@ -132,6 +134,8 @@ function ec_request_create(array $in)
     $lines[] = 'Tercih ettiği iletişim: ' . ['phone' => 'Telefon', 'whatsapp' => 'WhatsApp', 'email' => 'E-posta'][$contact];
     $message = implode("\n", $lines);
 
+    // CRM Pro: aranan özellikler müşteri kriteri olarak saklanır (uygun yeni ilanlar otomatik eşleşir)
+    $crit = function_exists('ec_crm_criteria_clean') ? ec_crm_criteria_clean($f) : [];
     $recips = ec_request_recipients();
     $ids = [];
     foreach ($recips as $a) {
@@ -139,6 +143,7 @@ function ec_request_create(array $in)
             'kind' => 'request', 'agent_id' => (int) $a['id'], 'listing_id' => null, 'project_id' => null,
             'name' => $name, 'email' => $email ?: null, 'phone' => $phone, 'message' => $message,
             'lang' => $lang, 'status' => 'new', 'source' => 'request', 'ip_hash' => ec_ip_hash(), 'created_at' => ec_now(),
+            'criteria' => $crit ? wp_json_encode($crit, JSON_UNESCAPED_UNICODE) : null,
         ]);
         $ids[] = (int) $wpdb->insert_id;
     }

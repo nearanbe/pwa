@@ -50,7 +50,7 @@ if ($canProjects) {
 }
 $unread = ec_leads_unread((int) $agent['id']);
 $canSocial = ec_member_can($agent, 'social');
-$tabs += ['talepler' => 'p_leads', 'paket' => 'p_package', 'sosyal' => 'p_social', 'sitem' => 'p_site', 'profil' => 'p_profile', 'telegram' => 'p_telegram'];
+$tabs += ['talepler' => 'p_leads', 'crm' => 'crm_tab', 'paket' => 'p_package', 'sosyal' => 'p_social', 'sitem' => 'p_site', 'profil' => 'p_profile', 'telegram' => 'p_telegram'];
 if (function_exists('ec_team_can_lead') && ec_team_can_lead($agent)) {
     $tabs = array_slice($tabs, 0, array_search('paket', array_keys($tabs), true), true) + ['ekip' => 'team_tab'] + array_slice($tabs, array_search('paket', array_keys($tabs), true), null, true);
 }
@@ -257,6 +257,7 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
       </details>
     </div>
     <p class="sub"><?php ae_e('crm_hint'); ?></p>
+    <?php if (function_exists('ec_crm_pro') && ec_crm_pro($agent)) : ?><p><a class="btn sm" href="<?php echo $url('crm'); ?>">📋 <?php ae_e('crm_open_pro'); ?></a></p><?php endif; ?>
     <div class="mylist leads">
       <?php foreach ($leads as $ld) : ?>
         <article class="myrow lead st-<?php echo esc_attr($ld['status']); ?>" data-lead="<?php echo (int) $ld['id']; ?>">
@@ -286,6 +287,8 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
       <?php if (!$leads) : ?><p class="empty"><?php ae_e('lead_empty'); ?></p><?php endif; ?>
     </div>
   <?php endif; ?>
+
+  <?php if ($tab === 'crm') : include __DIR__ . '/parts/crm.php'; endif; ?>
 
   <?php if ($tab === 'projeler' && $canProjects) :
       $prows = $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . ec_table('projects') . ' WHERE agent_id = %d ORDER BY id DESC', $agent['id']), ARRAY_A); ?>

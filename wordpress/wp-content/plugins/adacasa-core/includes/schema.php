@@ -275,11 +275,122 @@ function ec_install_schema(): void
   rem_sent varchar(10) NOT NULL DEFAULT '',
   source varchar(12) NOT NULL DEFAULT 'site',
   ip_hash char(40) DEFAULT NULL,
+  value decimal(14,2) DEFAULT NULL,
+  currency char(3) DEFAULT NULL,
+  commission_pct decimal(5,2) DEFAULT NULL,
+  criteria text,
+  tags varchar(190) DEFAULT NULL,
+  last_contact datetime DEFAULT NULL,
+  first_contact datetime DEFAULT NULL,
+  stage_at datetime DEFAULT NULL,
+  assigned_at datetime DEFAULT NULL,
+  match_at datetime DEFAULT NULL,
   created_at datetime NOT NULL,
   PRIMARY KEY  (id),
   KEY agent_id (agent_id,status),
   KEY follow_at (follow_at),
   KEY listing_id (listing_id)
+) $c;");
+
+    // 1.28 (db 25): CRM Pro — müşteri geçmişi / görevler, eşleşen ilanlar, kira sözleşmeleri, günlük kiralık takvimi
+    $ce = ec_table('crm_events');
+    dbDelta("CREATE TABLE $ce (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  lead_id bigint(20) unsigned NOT NULL,
+  agent_id bigint(20) unsigned NOT NULL,
+  type varchar(12) NOT NULL DEFAULT 'note',
+  body text,
+  due_at datetime DEFAULT NULL,
+  done_at datetime DEFAULT NULL,
+  rem_sent tinyint(1) NOT NULL DEFAULT 0,
+  created_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  KEY lead_id (lead_id,created_at),
+  KEY due (type,done_at,due_at)
+) $c;");
+    $cm = ec_table('crm_matches');
+    dbDelta("CREATE TABLE $cm (
+  lead_id bigint(20) unsigned NOT NULL,
+  listing_id bigint(20) unsigned NOT NULL,
+  created_at datetime NOT NULL,
+  sent_at datetime DEFAULT NULL,
+  hidden tinyint(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY  (lead_id,listing_id),
+  KEY created_at (created_at)
+) $c;");
+    $rn = ec_table('rentals');
+    dbDelta("CREATE TABLE $rn (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  agent_id bigint(20) unsigned NOT NULL,
+  listing_id bigint(20) unsigned DEFAULT NULL,
+  title varchar(190) NOT NULL,
+  tenant_name varchar(120) DEFAULT NULL,
+  tenant_phone varchar(40) DEFAULT NULL,
+  tenant_lang char(2) NOT NULL DEFAULT 'tr',
+  owner_name varchar(120) DEFAULT NULL,
+  owner_phone varchar(40) DEFAULT NULL,
+  amount decimal(14,2) NOT NULL DEFAULT 0,
+  currency char(3) NOT NULL DEFAULT 'GBP',
+  due_day tinyint(2) unsigned NOT NULL DEFAULT 1,
+  start_date date DEFAULT NULL,
+  end_date date DEFAULT NULL,
+  deposit decimal(14,2) DEFAULT NULL,
+  deposit_status varchar(10) NOT NULL DEFAULT 'held',
+  fee_pct decimal(5,2) DEFAULT NULL,
+  status varchar(10) NOT NULL DEFAULT 'active',
+  notes text,
+  rem_sent varchar(40) NOT NULL DEFAULT '',
+  created_at datetime NOT NULL,
+  updated_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  KEY agent_id (agent_id,status)
+) $c;");
+    $rp = ec_table('rent_payments');
+    dbDelta("CREATE TABLE $rp (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  rental_id bigint(20) unsigned NOT NULL,
+  period char(7) NOT NULL,
+  amount decimal(14,2) NOT NULL DEFAULT 0,
+  paid_on date DEFAULT NULL,
+  method varchar(12) DEFAULT NULL,
+  note varchar(255) DEFAULT NULL,
+  created_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY one_period (rental_id,period)
+) $c;");
+    $un = ec_table('units');
+    dbDelta("CREATE TABLE $un (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  agent_id bigint(20) unsigned NOT NULL,
+  listing_id bigint(20) unsigned DEFAULT NULL,
+  name varchar(120) NOT NULL,
+  ical_in text,
+  token char(24) NOT NULL,
+  ical_at datetime DEFAULT NULL,
+  ical_err varchar(255) DEFAULT NULL,
+  created_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  KEY agent_id (agent_id),
+  KEY token (token)
+) $c;");
+    $bk = ec_table('bookings');
+    dbDelta("CREATE TABLE $bk (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  unit_id bigint(20) unsigned NOT NULL,
+  guest_name varchar(120) DEFAULT NULL,
+  guest_phone varchar(40) DEFAULT NULL,
+  check_in date NOT NULL,
+  check_out date NOT NULL,
+  price decimal(14,2) DEFAULT NULL,
+  currency char(3) DEFAULT NULL,
+  source varchar(12) NOT NULL DEFAULT 'direct',
+  ext_uid varchar(190) DEFAULT NULL,
+  note varchar(500) DEFAULT NULL,
+  rem_sent tinyint(1) NOT NULL DEFAULT 0,
+  created_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  KEY unit_id (unit_id,check_in),
+  KEY ext_uid (unit_id,ext_uid)
 ) $c;");
 
     // 1.19: ilan etkileşim istatistiği (günlük, KKTC günü)

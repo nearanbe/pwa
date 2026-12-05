@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-const AE_AGENTS_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Emlakci-Rehberi-v10.pdf';
+const AE_AGENTS_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Emlakci-Rehberi-v11.pdf';
 
 function ae_agents(): array
 {
@@ -45,8 +45,10 @@ function ae_agents(): array
              ['tr' => 'İlanınız Türkçe, İngilizce, Rusça, Almanca ve Arapça, her dilin kendi adresinde yayınlanır; Google’da her dilde ayrı görünür.', 'en' => 'Your listing is published in Turkish, English, Russian, German and Arabic, each on its own address, and appears separately on Google in every language.']],
             [['tr' => 'Emlak talepleri size gelir', 'en' => 'Property requests come to you'],
              ['tr' => 'Sitede aradığını bulamayan alıcı emlak talebi bırakır; adı, telefonu ve ne aradığı tüm kayıtlı ofislere aynı anda gider. Hızlı dönen kazanır.', 'en' => 'Buyers who can’t find what they need leave a request; their name, phone and wishes go to every registered agency at once. The fastest reply wins.']],
-            [['tr' => 'Hiçbir müşteriyi kaçırmayın', 'en' => 'Never miss a client'],
-             ['tr' => 'Her talep anında telefonunuza, Telegram’ınıza ve e-postanıza gelir. Panelde müşteri notu, durumu ve 1 gün / 1 saat / 5 dakika önce hatırlatma.', 'en' => 'Every enquiry reaches your phone, Telegram and email instantly. In your panel: client notes, status and reminders 1 day, 1 hour and 5 minutes before.']],
+            [['tr' => 'CRM Pro: hiçbir müşteriyi kaçırmayın', 'en' => 'CRM Pro: never lose a client'],
+             ['tr' => 'Her talep anında telefonunuza ve Telegram’ınıza gelir, otomatik olarak satış panonuza düşer. Kimi ne zaman arayacağınızı sistem hatırlatır; yeni bir ilan müşterinin aradığına uyduğunda size haber verir ve müşterinin dilinde WhatsApp mesajını hazırlar. Telegram’a sesli mesajla müşteri ekleyin. (Premium)', 'en' => 'Every enquiry reaches your phone and Telegram instantly and lands on your sales board. The system reminds you who to call and when; when a new listing matches what a client wants, it tells you and prepares the WhatsApp message in the client’s language. Add clients by voice message on Telegram. (Premium)']],
+            [['tr' => 'Kira ve günlük kiralık takibi', 'en' => 'Rent and holiday-let tracking'],
+             ['tr' => 'Yönettiğiniz kiralıkların ödeme gününü sistem takip eder, geciken kirayı bildirir, kiracıya kendi dilinde hatırlatma hazırlar, ev sahibine yıllık özet çıkarır. Günlük kiralıklarda Airbnb ve Booking takvimleri tek ekranda; çifte rezervasyon uyarısı. (Premium)', 'en' => 'The system tracks payment days for the rentals you manage, flags late rent, prepares a reminder in the tenant’s language and a yearly summary for the owner. Holiday lets: Airbnb and Booking calendars on one screen, with double-booking warnings. (Premium)']],
             [['tr' => 'Güven veren, güncel ilan', 'en' => 'Trusted, up-to-date listings'],
              ['tr' => 'Tapu ya da yetki belgesiyle “✔ Doğrulanmış ilan” rozeti. Ayda bir “hâlâ satışta mı?” teyidiyle ilanlarınız hep güncel görünür.', 'en' => 'A “✔ Verified listing” badge with a title deed or mandate. A monthly “still available?” check keeps your listings current.']],
         ],
@@ -75,7 +77,7 @@ function ae_agents(): array
             [['tr' => 'İlan girmek', 'en' => 'Entering a listing'], ['tr' => 'Bilgisayar başında form form', 'en' => 'Form after form at a computer'], ['tr' => 'Telegram’dan yazı ya da sesli mesaj', 'en' => 'Text or voice message on Telegram']],
             [['tr' => 'Diğer ilan siteleri', 'en' => 'Other portals'], ['tr' => 'Alan alan doldurulur', 'en' => 'Filled in field by field'], ['tr' => 'Tek tıkla aktarım, siz onaylarsınız', 'en' => 'One-click transfer, you approve']],
             [['tr' => 'Facebook / Instagram', 'en' => 'Facebook / Instagram'], ['tr' => 'Ayrı ayrı hazırlanıp paylaşılır', 'en' => 'Prepared and posted separately'], ['tr' => 'Yayına girince otomatik', 'en' => 'Automatic on publishing']],
-            [['tr' => 'Gelen müşteri', 'en' => 'Incoming clients'], ['tr' => 'WhatsApp, telefon, not defteri', 'en' => 'WhatsApp, phone, notebook'], ['tr' => 'Tek liste, not, durum, hatırlatma', 'en' => 'One list, notes, status, reminders']],
+            [['tr' => 'Gelen müşteri', 'en' => 'Incoming clients'], ['tr' => 'WhatsApp, telefon, not defteri', 'en' => 'WhatsApp, phone, notebook'], ['tr' => 'Satış panosu, görev hatırlatma, uyan ilan önerisi', 'en' => 'Sales board, task reminders, matching listings suggested']],
             [['tr' => 'Aradığını bulamayan alıcı', 'en' => 'Buyer who finds nothing'], ['tr' => 'Siteden çıkar, kaybolur', 'en' => 'Leaves and is lost'], ['tr' => 'Emlak talebi tüm ofislere gelir', 'en' => 'Their request reaches every agency']],
         ],
         'pk_h' => ['tr' => 'Paketler ve fiyatlar', 'en' => 'Packages and prices'],

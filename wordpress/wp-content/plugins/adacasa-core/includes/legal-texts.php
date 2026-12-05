@@ -115,6 +115,7 @@ H,
 <li><b>İletişim talepleri:</b> ilan sahibine “Mesaj gönder” formuyla ilettiğiniz ad, telefon, e-posta ve mesaj; hatalı ilan bildirimleri.</li>
 <li><b>Emlak talepleri:</b> yapay zekâ aramasından sonra “Emlak talebi bırak” formuyla ilettiğiniz ad, telefon, e-posta, aradığınız emlağın özellikleri ve arama cümleniz.</li>
 <li><b>Hizmet talepleri:</b> Hizmetler sayfasındaki formla ilettiğiniz ad, telefon, e-posta, mülkün yeri, uygun zaman ve notunuz; yalnızca size teklif vermek ve çekimi planlamak için kullanılır, 1 yıl sonra silinir.</li>
+<li><b>Emlakçı müşteri takibi (CRM Pro) ve kira takibi:</b> emlakçılar, kendi müşterileri, kiracıları ve günlük kiralık misafirleri hakkında (ad, telefon, e-posta, aranan emlak, notlar, kira ödemeleri, rezervasyon tarihleri) panele bilgi girebilir. Bu kayıtlarda veri sorumlusu ilgili emlakçıdır; {brand} yalnızca saklama ve işleme hizmeti verir, bu bilgileri başka amaçla kullanmaz ve başkasıyla paylaşmaz. Emlakçı yapay zekâdan yararlandığında (müşteri notundan kriter çıkarma, mesaj taslağı) telefon ve e-posta önce ayıklanır, yapay zekâya gönderilmez. Günlük kiralık takvimi Airbnb/Booking gibi sitelerden yalnızca dolu tarihleri (iCal) alır; ilan sayfasında yalnızca dolu günler gösterilir, misafir bilgisi gösterilmez. Emlakçı bu kayıtları panelinden istediği zaman silebilir.</li>
 <li><b>Site asistanı (sohbet):</b> sağ alttaki yapay zekâ asistanına yazdığınız mesajlar, yanıt üretmek için anlık olarak işlenir; sohbet metni sunucumuzda saklanmaz, yalnızca tarayıcınızın bu sekmesinde tutulur. Asistan üzerinden “Size ulaşalım” formunu doldurursanız ad, telefon, e-posta ve notunuz ilgili ilan sahibine, emlakçılara ya da bize iletilir.</li>
 <li><b>Telegram kullanımı:</b> Telegram sohbet numarası, bota gönderilen fotoğraflar, metinler ve doğrulama kodları.</li>
 <li><b>Google veya Facebook ile giriş:</b> bu yöntemi seçerseniz ilgili hizmetin bize ilettiği ad soyad, e-posta adresi ve hesap numarası. Google veya Facebook şifreniz bize iletilmez.</li>
@@ -145,7 +146,7 @@ H,
   <li>Barındırma sağlayıcısı (sunucu),</li>
   <li>Cloudflare (içerik dağıtımı, güvenlik, Turnstile bot koruması),</li>
   <li>Telegram (bot mesajları),</li>
-  <li>Anthropic (Claude yapay zekâ: Telegram’dan gönderilen ilan metinlerinden alan çıkarma ve çeviri, site asistanının yanıtları; bu veriler model eğitiminde kullanılmaz),</li>
+  <li>Anthropic (Claude yapay zekâ: Telegram’dan gönderilen ilan metinlerinden alan çıkarma ve çeviri, site asistanının yanıtları, emlakçının müşteri notlarından kriter çıkarma ve mesaj taslağı; bu veriler model eğitiminde kullanılmaz),</li>
   <li>Meta Platforms (Facebook ve Instagram paylaşımı; çerez izni verdiyseniz Meta Pixel),</li>
   <li>Google (çerez izni verdiyseniz Google Analytics ve Google AdSense reklamları),</li>
   <li>OpenStreetMap ve harita karo sağlayıcıları (harita gösterimi),</li>
@@ -198,6 +199,7 @@ H,
 <li><b>Enquiries:</b> the name, phone, email and message you send to an advertiser via “Send a message”; listing reports.</li>
 <li><b>Property requests:</b> the name, phone, email, property criteria and search sentence you send via the “Leave a property request” form after a smart search.</li>
 <li><b>Service requests:</b> the name, phone, email, property location, preferred time and note you send via the form on the Services page; used only to quote and schedule the work, deleted after 1 year.</li>
+<li><b>Agent client tracking (CRM Pro) and rent tracking:</b> agents may enter information about their own clients, tenants and holiday-let guests (name, phone, email, property wanted, notes, rent payments, booking dates) in their panel. The agent is the data controller for these records; {brand} only provides storage and processing, does not use this information for any other purpose and does not share it. When the agent uses AI features (extracting criteria from a note, drafting a message), phone numbers and email addresses are removed first and are not sent to the AI. The holiday-let calendar imports only booked dates (iCal) from sites such as Airbnb/Booking; the listing page shows only booked days, never guest details. The agent can delete these records from the panel at any time.</li>
 <li><b>Site assistant (chat):</b> messages you write to the AI assistant (bottom right) are processed in real time to generate answers; the chat text is not stored on our servers, only in this browser tab. If you fill in the “We’ll get back to you” form in the assistant, your name, phone, email and note are passed to the relevant advertiser, agents or us.</li>
 <li><b>Telegram:</b> chat ID, photos, texts and verification codes sent to the bot.</li>
 <li><b>Sign-in with Google or Facebook:</b> if you choose this, the name, email address and account ID that the service sends us. Your Google or Facebook password is never shared with us.</li>
@@ -228,7 +230,7 @@ H,
   <li>hosting provider,</li>
   <li>Cloudflare (content delivery, security, Turnstile bot protection),</li>
   <li>Telegram (bot messages),</li>
-  <li>Anthropic (Claude AI: extracting fields from and translating listing texts sent via Telegram, answers of the site assistant; not used for model training),</li>
+  <li>Anthropic (Claude AI: extracting fields from and translating listing texts sent via Telegram, answers of the site assistant, extracting criteria from agents’ client notes and drafting messages; not used for model training),</li>
   <li>Meta Platforms (Facebook and Instagram sharing; Meta Pixel if you consent),</li>
   <li>Google (Google Analytics and Google AdSense ads if you consent),</li>
   <li>OpenStreetMap and map tile providers,</li>
@@ -281,6 +283,7 @@ H,
 <li><b>Запросы:</b> имя, телефон, e-mail и сообщение, отправленные автору объявления через форму «Написать сообщение»; жалобы на объявления.</li>
 <li><b>Заявки на услуги:</b> имя, телефон, e-mail, расположение объекта, удобное время и комментарий из формы на странице «Услуги»; используются только для расчёта и планирования работ, удаляются через 1 год.</li>
 <li><b>Заявки на недвижимость:</b> имя, телефон, e-mail, критерии объекта и поисковая фраза, отправленные через форму «Оставить заявку» после умного поиска.</li>
+<li><b>Учёт клиентов агента (CRM Pro) и учёт аренды:</b> агенты могут вносить в свою панель данные о своих клиентах, арендаторах и гостях посуточной аренды (имя, телефон, e-mail, искомая недвижимость, заметки, платежи, даты бронирования). Оператором этих данных является агент; {brand} лишь хранит и обрабатывает их, не использует в других целях и никому не передаёт. Когда агент пользуется функциями ИИ (извлечение критериев из заметки, черновик сообщения), телефоны и e-mail сначала удаляются и в ИИ не передаются. Календарь посуточной аренды получает с Airbnb/Booking только занятые даты (iCal); на странице объявления показываются только занятые дни, без данных гостей. Агент может в любой момент удалить эти записи в своей панели.</li>
 <li><b>Ассистент сайта (чат):</b> сообщения ИИ-ассистенту (справа внизу) обрабатываются в момент ответа; текст переписки не хранится на нашем сервере, только в этой вкладке браузера. Если вы заполните форму «Мы свяжемся с вами», имя, телефон, e-mail и заметка передаются автору объявления, агентам или нам.</li>
 <li><b>Telegram:</b> ID чата, отправленные боту фото, тексты и коды подтверждения.</li>
 <li><b>Вход через Google или Facebook:</b> если вы выбираете этот способ — имя, e-mail и идентификатор аккаунта, которые передаёт сервис. Ваш пароль Google или Facebook нам не передаётся.</li>
@@ -311,7 +314,7 @@ H,
   <li>хостинг-провайдер,</li>
   <li>Cloudflare (доставка контента, безопасность, защита от ботов Turnstile),</li>
   <li>Telegram (сообщения бота),</li>
-  <li>Anthropic (ИИ Claude: извлечение данных из текстов объявлений, присланных через Telegram, и перевод, ответы ассистента сайта; данные не используются для обучения моделей),</li>
+  <li>Anthropic (ИИ Claude: извлечение данных из текстов объявлений, присланных через Telegram, и перевод, ответы ассистента сайта, извлечение критериев из заметок агента и черновики сообщений; данные не используются для обучения моделей),</li>
   <li>Meta Platforms (публикации в Facebook и Instagram; Meta Pixel — при вашем согласии),</li>
   <li>Google (Google Analytics и реклама Google AdSense — при вашем согласии),</li>
   <li>OpenStreetMap и поставщики картографических данных,</li>

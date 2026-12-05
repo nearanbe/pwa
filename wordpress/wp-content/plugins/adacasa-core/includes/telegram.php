@@ -270,6 +270,11 @@ function ec_tg_handle_update(array $u): void
         return;
     }
 
+    // CRM Pro: "Müşteri: …" / /musteri (yazı ya da ses), /gorevler
+    if ($text !== '' && function_exists('ec_crm_tg_command') && ec_crm_tg_command($chat, $agent, $text)) {
+        return;
+    }
+
     switch (strtolower(strtok($text, ' @') ?: '')) {
         case '/yardim':
         case '/help':
@@ -397,6 +402,7 @@ function ec_tg_help(array $agent): string
         . "✅ Önizlemeyi kontrol edip <b>Yayınla</b> ya da <b>Düzelt</b> deyin.\n\n"
         . "✏️ Yayındaki bir ilanı değiştirmek, bilgi eklemek, fotoğraf eklemek/silmek ya da ilanı kaldırmak için /ilanlarim yazıp ilanın düğmesine basın (ya da <i>/duzenle 123</i>).\n\n"
         . "Komutlar:\n/yeni – yeni ilana başla\n/iptal – açık taslağı ya da düzenlemeyi kapat\n/ilanlarim – son ilanlarım ve düzenleme\n/duzenle 123 – 123 numaralı ilanı düzenle\n/bilgi – ilan için gerekli ve önerilen bilgiler\n/hitap Aylin Hanım – size nasıl hitap edeyim\n/yardim – bu mesaj"
+        . "\n\n👤 <b>Müşteri takibi (CRM Pro):</b> <i>Müşteri: Ahmet Yılmaz 0533…, Girne’de 2+1 satılık arıyor, bütçe 150 bin £, yarın 11’de ara</i> yazın ya da sesli söyleyin; müşteri kaydedilir, görev kurulur, uygun ilanlar bulunur.\n/gorevler – bugünkü görevler ve aranmayan müşteriler"
         . (!empty($agent['telegram_chat_id']) && ec_tg_is_admin((string) $agent['telegram_chat_id']) ? "\n\n🛠 Yönetici: /yonetim yazın (tüm ilanlar ve üyeler)." : '');
 }
 
@@ -865,6 +871,10 @@ function ec_tg_handle_callback(array $q): void
         ec_tg_daily_hello($chat, $cbAgent);
     }
 
+    if (in_array($act, ['cm', 'ct'], true) && function_exists('ec_crm_tg_callback')) {
+        ec_crm_tg_callback($chat, $act, $arg, $ack);
+        return;
+    }
     if ($act === 'ax' && function_exists('ec_tga_callback')) {
         ec_tga_callback($chat, $arg, $ack, $q);
         return;

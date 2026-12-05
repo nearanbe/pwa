@@ -71,11 +71,12 @@ function ec_agent_by_slug(string $slug): ?array
 /** Oturum açmış kullanıcının danışman kaydı */
 function ec_current_agent(): ?array
 {
-    static $cache = null;
-    if ($cache === null) {
-        $cache = ec_agent_by_user(get_current_user_id()) ?: false;
+    static $cache = [];
+    $uid = get_current_user_id();
+    if (!array_key_exists($uid, $cache)) {
+        $cache[$uid] = ec_agent_by_user($uid) ?: false;
     }
-    return $cache ?: null;
+    return $cache[$uid] ?: null;
 }
 
 /** Alt alan adı / vitrin adresi için uygun ve benzersiz kısa ad */
