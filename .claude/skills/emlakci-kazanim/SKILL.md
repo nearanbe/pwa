@@ -15,7 +15,7 @@ Emlakçı rehberi (Aralık 2026, sürüm 4): `docs/rehber/rehber-a4.html` (A4, 8
 - Vaat yalnız: 12 ay ücretsiz (ilk 100 kurucu üye; vitrin/doping dahil değil), taahhüt/kart yok, ücretli plan olursa 30 gün önce bildirim. "Ömür boyu" vaat yok.
 - İlan aktarımı yalnız emlakçının yazılı izniyle; rakip siteden toplu kazıma yok.
 - Mesaj yalnız işletmenin herkese açık iş numarası/e-postasına; kişi başı 1 mesaj + en çok 1 hatırlatma; "istemezseniz bir daha yazmam" cümlesi. Mesajı göndermek kullanıcının işi; Claude taslak yazar.
-- Yayınlanan içerikte rakip adı yok; "evlek" kelimesi hiç kullanılmaz.
+- Yayınlanan içerikte rakip adı yok; "evlek" firma adı olarak kullanılmaz (arazi ölçü birimi anlamında serbest).
 
 ## Ana mesaj (sırayla)
 1. Sıfır emek: Telegram'dan 2 fotoğraf + 3 satır → 5 dilde (TR/EN/RU/DE/AR) ilan.
