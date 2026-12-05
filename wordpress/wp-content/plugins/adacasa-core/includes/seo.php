@@ -193,3 +193,32 @@ add_filter('wp_sitemaps_add_provider', fn($provider, $name) => $name === 'users'
 // Kök adres (/) /tr/'ye yönlendirdiği için haritada yönlendiren adres olmasın: dil ana sayfası kullanılır (1.2.4)
 add_filter('wp_sitemaps_posts_show_on_front_entry', fn($e) => array_merge((array) $e, ['loc' => ec_url_home('tr')]));
 add_filter('wp_sitemaps_posts_entry', fn($e) => (isset($e['loc']) && untrailingslashit($e['loc']) === untrailingslashit(home_url('/'))) ? array_merge($e, ['loc' => ec_url_home('tr')]) : $e);
+
+/**
+ * /llms.txt (1.19.0): yapay zekâ arama motorları (ChatGPT, Perplexity, Claude vb.) için sitenin kısa tanıtımı
+ * ve önemli bölümleri (llmstxt.org biçimi). Sayı/iddia içermez; içerik dinamik adreslerden üretilir.
+ */
+add_action('init', function () {
+    if (trim((string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/') !== 'llms.txt') {
+        return;
+    }
+    $u = fn(string $s, string $l = 'en') => ec_url_section($s, $l);
+    $cities = [];
+    foreach (ec_cities() as $k => $c) {
+        $cities[] = '- [' . ($c['name']['en'] ?? $k) . ' property for sale](' . ec_url_section('sale', 'en', $k) . ')';
+    }
+    $out = "# AdaCasa\n\n> AdaCasa (adacasa.com) is a multilingual real estate listing platform for North Cyprus (TRNC): homes for sale, long-term rentals, holiday rentals and new development projects in Kyrenia (Girne), Nicosia (Lefkoşa), Famagusta (Gazimağusa), Iskele, Güzelyurt and Lefke. Every listing is published in Turkish, English, Russian, German and Arabic.\n\n"
+        . "Listings are posted by real estate agencies, developers and property owners. Each listing shows price (GBP/EUR/USD/TRY), title deed type (e.g. Turkish title, exchange title, allocation), size, rooms and location. Buyers can save searches, get price-drop alerts, request a video viewing and contact the advertiser directly by phone, WhatsApp or message. Listings are re-confirmed with the advertiser every 30 days; duplicate photos and texts are detected automatically.\n\n"
+        . "## Main sections\n\n"
+        . '- [Property for sale](' . $u('sale') . ")\n- [Long-term rentals](" . $u('rent') . ")\n- [Holiday rentals](" . $u('daily') . ")\n- [New projects](" . $u('project') . ")\n- [Price index by city](" . $u('index') . ")\n- [Area guides](" . $u('area') . ")\n- [Buying guide for North Cyprus](" . $u('guide') . ")\n- [FAQ](" . $u('faq') . ")\n- [Agencies directory](" . $u('offices') . ")\n\n"
+        . "## By city\n\n" . implode("\n", $cities) . "\n\n"
+        . "## For real estate agents\n\n- [How agencies list on AdaCasa](" . $u('agents') . ") — listings can be sent via a Telegram bot (photos + a few lines) and are translated into 5 languages automatically.\n- [Türkçe: Emlakçılar için](" . $u('agents', 'tr') . ")\n\n"
+        . "## Other languages\n\n- [Türkçe](" . home_url('/tr/') . ")\n- [Русский](" . home_url('/ru/') . ")\n- [Deutsch](" . home_url('/de/') . ")\n- [العربية](" . home_url('/ar/') . ")\n\n"
+        . "## Notes\n\n- Prices are asking prices set by advertisers, not sale prices. The price index is calculated from asking prices of live listings.\n- Buyers should always have a lawyer check the title deed before paying any deposit.\n";
+    status_header(200);
+    header('Content-Type: text/plain; charset=utf-8');
+    header('Cache-Control: public, max-age=86400');
+    header('X-Robots-Tag: noindex');
+    echo $out;
+    exit;
+}, 1);
