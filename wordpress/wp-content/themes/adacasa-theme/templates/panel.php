@@ -105,7 +105,7 @@ $data = [
     'kind' => $agent['kind'] ?? '',
     'project' => $editProject,
     't' => [
-        'required' => ae_t('f_required'), 'deedRequired' => ae_t('f_deed_required'), 'rentTermRequired' => ae_t('rt_term_required'), 'minStayRequired' => ae_t('ms_required'), 'saved' => ae_t('f_saved'), 'errSave' => ae_t('f_err_save'),
+        'required' => ae_t('f_required'), 'deedRequired' => ae_t('f_deed_required'), 'rentTermRequired' => ae_t('rt_term_required'), 'minStayRequired' => ae_t('ms_required'), 'saved' => ae_t('f_saved'), 'errSave' => ae_t('f_err_save'), 'getPkg' => ae_t('pk_get'), 'stockAdded' => ae_t('pf_stock_added', '%s'),
         'pendingAfter' => ae_t('f_status_pending_after'), 'liveAfter' => ae_t('f_status_live_after'), 'uploading' => ae_t('f_uploading'), 'teamInvited' => ae_t('team_invited_ok', '%s'), 'prDone' => ae_t('pr_done'), 'payRef' => ae_t('pay_ref'), 'payAmount' => ae_t('pay_amount'), 'payIban' => ae_t('pay_iban'), 'payHolder' => ae_t('pay_holder'), 'payBankHint' => ae_t('pay_bank_hint'), 'payRedirect' => ae_t('pay_redirect'), 'payReceiptOk' => ae_t('pay_receipt_ok'), 'videoDone' => ae_t('f_video_done'), 'videoBig' => ae_t('f_video_big', size_format(wp_max_upload_size())), 'videoMax' => wp_max_upload_size(),
         'below' => ae_t('idx_compare_below', '%c', '%p'), 'above' => ae_t('idx_compare_above', '%c', '%p'), 'equal' => ae_t('idx_compare_equal', '%c'),
         'perMonth' => ae_t('per_month'), 'perNight' => ae_t('per_night'), 'confirm' => ae_t('act_delete_confirm'),
@@ -339,7 +339,7 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
     </div>
   <?php endif; ?>
 
-  <?php if ($tab === 'paket') : $subs = ec_subscriptions_summary((int) $agent['id']); $fn = ['syndication' => ae_t('pk_f_syndication'), 'social' => ae_t('pk_f_social'), 'telegram' => ae_t('pk_f_telegram')]; ?>
+  <?php if ($tab === 'paket') : $subs = ec_subscriptions_summary((int) $agent['id']); $fn = ['listing' => ae_t('pk_f_listing'), 'syndication' => ae_t('pk_f_syndication'), 'social' => ae_t('pk_f_social'), 'telegram' => ae_t('pk_f_telegram')]; ?>
     <div class="panel">
       <h2><?php ae_e('p_package'); ?></h2>
       <?php foreach ($subs as $s) : ?>
@@ -358,38 +358,48 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
       <?php endforeach; ?>
       <?php if (!$subs) : ?><p class="note"><?php ae_e('pk_none'); ?></p><?php endif; ?>
       <?php if (isset($_GET['odeme'])) : ?><p class="note <?php echo $_GET['odeme'] === 'ok' ? 'ok' : 'warn'; ?>"><?php echo $_GET['odeme'] === 'ok' ? esc_html(ae_t('pay_ok', sanitize_text_field($_GET['sip'] ?? ''))) : esc_html(ae_t('pay_fail') . (isset($_GET['mesaj']) ? ' (' . sanitize_text_field(wp_unslash($_GET['mesaj'])) . ')' : '')); ?></p><?php endif; ?>
-      <?php $methods = function_exists('ec_payment_methods') ? ec_payment_methods() : []; $buyable = array_filter(ec_packages(true), fn($pk) => (float) ($pk['amount'] ?? 0) > 0); ?>
-      <?php if ($methods && $buyable) : ?>
-        <h3><?php ae_e('pay_title'); ?></h3>
+      <?php
+      $methods = function_exists('ec_payment_methods') ? ec_payment_methods() : [];
+      $curCodes = array_values(array_filter(array_map(fn($x) => function_exists('ec_package_code') ? (ec_package_code((int) ($x['package_id'] ?? 0)) ?: (in_array('listing', $x['features'], true) && in_array('social', $x['features'], true) ? 'premium' : '')) : '', $subs)));
+      $showcase = array_filter(ec_packages(true), fn($pk) => !empty($pk['promos']) && (float) ($pk['amount'] ?? 0) > 0);
+      ?>
+      <h3><?php ae_e('pk_available'); ?></h3>
+      <?php if (!empty($agent['kind']) && $agent['kind'] !== 'sahibi' && function_exists('ec_is_kurucu') && !ec_is_kurucu((int) $agent['id']) && ec_kurucu_left() > 0 && !$subs) : ?>
+        <p class="note"><?php ae_e('pk_kurucu_wait'); ?></p>
+      <?php endif; ?>
+      <?php echo ae_plans_html(['mode' => 'buy', 'methods' => $methods, 'current' => $curCodes]); ?>
+      <?php if ($canProjects) : ?>
+        <h3 class="sec" id="proje-paketleri"><?php ae_e('pp_h'); ?></h3>
+        <p class="sub"><?php ae_e('pp_p'); ?></p>
+        <?php echo ae_plans_html(['mode' => 'buy', 'methods' => $methods, 'current' => $curCodes, 'set' => 'project']); ?>
+      <?php endif; ?>
+      <?php if ($showcase) : ?>
+        <h3><?php ae_e('pr_showcase'); ?></h3>
         <div class="buygrid" id="buygrid" data-methods="<?php echo esc_attr(implode(',', $methods)); ?>">
-          <?php foreach ($buyable as $pk) : $pr = ec_promos_parse($pk['promos'] ?? ''); ?>
+          <?php foreach ($showcase as $pk) : $pr = ec_promos_parse($pk['promos'] ?? ''); ?>
             <div class="buycard">
               <b><?php echo esc_html($pk['name']); ?></b>
-              <span class="sub"><?php echo (int) $pk['days']; ?> <?php ae_e('pk_days'); ?><?php if ($pk['quota']) : ?> · <?php echo (int) $pk['quota']; ?> <?php ae_e('pk_listings'); ?><?php endif; ?></span>
+              <span class="sub"><?php echo (int) $pk['days']; ?> <?php ae_e('pk_days'); ?></span>
               <?php if ($pr) : ?><span class="sub">✦ <?php echo esc_html(implode(' · ', array_map(fn($k, $n) => $n . '× ' . ec_promo_name($k, $lang), array_keys($pr), $pr))); ?></span><?php endif; ?>
-              <span class="price"><?php echo esc_html(number_format((float) $pk['amount'], 2, ',', '.') . ' ' . $pk['currency']); ?></span>
+              <span class="price"><?php echo esc_html(ec_plan_money((float) $pk['amount'])); ?></span>
               <div class="row">
                 <?php if (in_array('card', $methods, true)) : ?><button type="button" class="btn sm" data-buy="<?php echo (int) $pk['id']; ?>" data-method="card">💳 <?php ae_e('pay_card'); ?></button><?php endif; ?>
                 <?php if (in_array('bank', $methods, true)) : ?><button type="button" class="ghost sm" data-buy="<?php echo (int) $pk['id']; ?>" data-method="bank">🏦 <?php ae_e('pay_bank'); ?></button><?php endif; ?>
+                <?php $cw = preg_replace('/\D/', '', (string) (get_option('ec_contact')['whatsapp'] ?? '')); if (!$methods && $cw) : ?><a class="ghost sm" href="https://wa.me/<?php echo esc_attr($cw); ?>?text=<?php echo esc_attr(rawurlencode(ae_t('pk_want', $pk['name']))); ?>" target="_blank" rel="noopener"><?php ae_e('pk_buy'); ?></a><?php endif; ?>
               </div>
             </div>
           <?php endforeach; ?>
         </div>
-        <div class="bankbox panel" id="bankbox" hidden></div>
-        <?php $orders = ec_orders_for((int) $agent['id']); if ($orders) : ?>
-          <h3><?php ae_e('pay_orders'); ?></h3>
-          <table class="ordtable"><tbody>
-            <?php foreach ($orders as $o) : ?>
-              <tr><td><code><?php echo esc_html($o['ref']); ?></code></td><td><?php echo esc_html((string) $o['package']); ?></td><td><?php echo esc_html(number_format($o['amount'], 2, ',', '.') . ' ' . $o['currency']); ?></td><td><?php ae_e('pay_st_' . $o['status']); ?></td>
-                <td><?php if ($o['method'] === 'bank' && in_array($o['status'], ['pending', 'review'], true)) : ?><label class="ghost sm filebtn">📎 <?php ae_e($o['receipt'] ? 'pay_receipt_again' : 'pay_receipt'); ?><input type="file" accept="image/*,application/pdf" data-receipt="<?php echo (int) $o['id']; ?>" hidden></label><?php endif; ?></td></tr>
-            <?php endforeach; ?>
-          </tbody></table>
-        <?php endif; ?>
       <?php endif; ?>
-      <?php if (!($methods && $buyable)) : ?>
-      <h3><?php ae_e('pk_available'); ?></h3>
-      <ul class="pklist"><?php foreach (ec_packages(true) as $pk) : ?><li><b><?php echo esc_html($pk['name']); ?></b> <span class="sub">· <?php echo (int) $pk['days']; ?> <?php ae_e('pk_days'); ?><?php if ($pk['quota']) : ?> · <?php echo (int) $pk['quota']; ?> <?php ae_e('pk_listings'); ?><?php endif; ?></span><?php if ($pk['price']) : ?> <b class="price"><?php echo esc_html($pk['price']); ?></b><?php endif; ?></li><?php endforeach; ?></ul>
-      <?php $cw = preg_replace('/\D/', '', (string) (get_option('ec_contact')['whatsapp'] ?? '')); if ($cw) : ?><p><a class="wa" href="https://wa.me/<?php echo esc_attr($cw); ?>?text=<?php echo esc_attr(rawurlencode(ae_t('pk_wa', $agent['name']))); ?>" target="_blank" rel="noopener"><?php ae_e('pk_buy'); ?></a></p><?php endif; ?>
+      <div class="bankbox panel" id="bankbox" hidden></div>
+      <?php $orders = function_exists('ec_orders_for') ? ec_orders_for((int) $agent['id']) : []; if ($orders) : ?>
+        <h3><?php ae_e('pay_orders'); ?></h3>
+        <table class="ordtable"><tbody>
+          <?php foreach ($orders as $o) : ?>
+            <tr><td><code><?php echo esc_html($o['ref']); ?></code></td><td><?php echo esc_html((string) $o['package']); ?></td><td><?php echo esc_html(number_format($o['amount'], 2, ',', '.') . ' ' . $o['currency']); ?></td><td><?php ae_e('pay_st_' . $o['status']); ?></td>
+              <td><?php if ($o['method'] === 'bank' && in_array($o['status'], ['pending', 'review'], true)) : ?><label class="ghost sm filebtn">📎 <?php ae_e($o['receipt'] ? 'pay_receipt_again' : 'pay_receipt'); ?><input type="file" accept="image/*,application/pdf" data-receipt="<?php echo (int) $o['id']; ?>" hidden></label><?php endif; ?></td></tr>
+          <?php endforeach; ?>
+        </tbody></table>
       <?php endif; ?>
     </div>
   <?php endif; ?>

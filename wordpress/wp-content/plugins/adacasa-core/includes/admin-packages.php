@@ -36,7 +36,7 @@ function ec_admin_packages(): void
     $agents = $wpdb->get_results('SELECT id, name, kind FROM ' . ec_table('agents') . " WHERE status <> 'suspended' ORDER BY name", ARRAY_A);
     $subs = $wpdb->get_results('SELECT s.*, a.name AS agent_name FROM ' . ec_table('subscriptions') . ' s JOIN ' . ec_table('agents') . " a ON a.id = s.agent_id WHERE s.status = 'active' ORDER BY s.ends_at ASC", ARRAY_A);
     $old = $wpdb->get_results('SELECT s.*, a.name AS agent_name FROM ' . ec_table('subscriptions') . ' s JOIN ' . ec_table('agents') . " a ON a.id = s.agent_id WHERE s.status <> 'active' ORDER BY s.ends_at DESC LIMIT 30", ARRAY_A);
-    $fl = fn($csv) => esc_html(implode(', ', array_map(fn($f) => ['syndication' => '101evler/hangiev', 'social' => 'Sosyal medya', 'telegram' => 'Telegram'][$f] ?? $f, array_filter(explode(',', $csv)))));
+    $fl = fn($csv) => esc_html(implode(', ', array_map(fn($f) => ['listing' => 'İlan yayınlama', 'syndication' => '101evler/hangiev', 'social' => 'Sosyal medya', 'telegram' => 'Telegram', 'project' => 'Proje (1)', 'project_plus' => 'Öne çıkan proje'][$f] ?? $f, array_filter(explode(',', $csv)))));
 
     echo '<div class="wrap"><h1>Paketler</h1>';
     ec_admin_notice();
@@ -85,7 +85,7 @@ function ec_admin_packages(): void
     foreach (array_merge($pkgs, [['id' => 0, 'name' => '', 'days' => 30, 'quota' => 0, 'features' => 'syndication,social,telegram', 'price' => '', 'active' => 1, 'promos' => '', 'promo_days' => 7, 'amount' => '', 'currency' => 'EUR']]) as $p) {
         $fc = '';
         foreach ($feats as $k => $n) {
-            $fc .= '<label style="margin-right:10px"><input type="checkbox" name="features[]" value="' . $k . '"' . checked(in_array($k, explode(',', $p['features']), true), true, false) . '> ' . esc_html(['syndication' => '101evler/hangiev', 'social' => 'Sosyal medya', 'telegram' => 'Telegram'][$k]) . '</label>';
+            $fc .= '<label style="margin-right:10px"><input type="checkbox" name="features[]" value="' . $k . '"' . checked(in_array($k, explode(',', $p['features']), true), true, false) . '> ' . esc_html(['listing' => 'İlan yayınlama', 'syndication' => '101evler/hangiev', 'social' => 'Sosyal medya', 'telegram' => 'Telegram', 'project' => 'Proje (1)', 'project_plus' => 'Öne çıkan proje'][$k] ?? $k) . '</label>';
         }
         $pr = ec_promos_parse($p['promos'] ?? '');
         $promoFields = '<br><span style="display:inline-block;margin-top:6px"><b>Vitrin kredileri:</b> ';

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AdaCasa tanıtım e-postaları
  * Description: Emlak ofislerine ve inşaat firmalarına tek tek, insan temposunda (hafta içi mesai, rastgele aralıklar, öğle arası ve kısa molalar) kibar tanıtım e-postası gönderir. Ret listesi tutulur, aynı adrese ikinci kez yazılmaz. Teslim (DSN) ve okundu bilgisi istenir; bildirimler bilgi@adacasa.com kutusuna gelir.
- * Version: 1.5.1
+ * Version: 1.6.0
  *
  * Seçenekler:
  *   ec_tn_aktif    (bool)  gönderim açık mı
@@ -77,16 +77,16 @@ function ec_tn_metin(array $k): array
     $firma = ec_tn_hitap($k);
     $kisi = !empty($k['kisi']);
     if (($k['dil'] ?? 'tr') === 'en') {
-        $konu = 'AdaCasa: a free, 5-language property listing site for North Cyprus';
+        $konu = 'AdaCasa: a 5-language property listing site for North Cyprus, Premium free for 12 months';
         $govde = "Dear " . ($firma === '' ? 'Sir or Madam' : ($kisi ? $firma : "$firma team")) . ",\n\n"
-            . "My name is Umut Demir Özdemir, founder of AdaCasa (adacasa.com), a new property listing site for North Cyprus published in Turkish, English, Russian, German and Arabic. Listing is free and unlimited.\n\n"
+            . "My name is Umut Demir Özdemir, founder of AdaCasa (adacasa.com), a new property listing site for North Cyprus published in Turkish, English, Russian, German and Arabic.\n\n"
             . "Why AdaCasa? We take over the tasks that cost estate agents the most time:\n"
             . "- No more typing listings into forms at a computer. Send the photos on Telegram and write a few sentences or simply record a voice message; your listing is ready in five languages within minutes.\n"
             . "- No more entering the same listing on every portal. Our browser extension transfers your listing to other well-known Cyprus property portals in one click: it fills in the form and uploads the photos; you still press \"publish\" yourself.\n"
             . "- Price changes, removing photos or marking a property as sold are done on Telegram in one sentence; the listing updates in all five languages.\n"
             . "- New clients come to you: buyers who can't find what they need leave a property request that goes to every registered agency at once.\n"
             . "- Foreign buyers see your listing in their own language and currency, with an estimated total cost, so the enquiries you get are better prepared and more serious.\n\n"
-            . "Our site is now live; however, the listings you currently see are demo listings we published to showcase the system. Before we take on the first real listings, the views of experienced agents and agencies in the field are very valuable to us. After hearing your views, as a launch offer, our first 100 members will use all package features free of charge for 12 months (transfer to other listing portals, automatic Facebook and Instagram posting, listing via Telegram), with no contract and no card required; if we ever introduce a paid plan, we will let you know 30 days in advance.\n\n"
+            . "Our site is now live; however, the listings you currently see are demo listings we published to showcase the system. Before we take on the first real listings, the views of experienced agents and agencies in the field are very valuable to us. Our prices are public and affordable: a single listing is £10, unlimited listings with the Standard package are £100 a month, and Premium (adding transfer to other portals and automatic Facebook/Instagram posting) is £150 a month. As a launch offer, our first 100 member agencies will use Premium free of charge for 12 months, with no contract and no card required; we will remind you 30 days before it ends, and if you don't continue your listings are not deleted.\n\n"
             . "Our page for estate agents: https://adacasa.com/en/for-agents/\n"
             . "Our short introduction guide (4-page PDF, in Turkish): " . EC_TN_PDF . "\n\n"
             . "I would be very glad to pay you a short visit at a time convenient for you.\n\n"
@@ -98,16 +98,16 @@ function ec_tn_metin(array $k): array
             . "--\n"
             . "We are sending this once to the contact address published on your company website. If you'd rather not hear from us again, simply reply \"no\" and we will remove you right away.";
     } else {
-        $konu = 'AdaCasa: KKTC için ücretsiz, 5 dilde yayın yapan emlak ilan sitesi';
+        $konu = 'AdaCasa: KKTC için 5 dilde yayın yapan emlak ilan sitesi, ilk 100 ofise 12 ay ücretsiz';
         $govde = ($firma === '' ? 'Merhaba' : ($kisi ? "Merhaba $firma" : "Merhaba $firma ekibi")) . ",\n\n"
-            . "Ben Umut Demir Özdemir, AdaCasa'nın kurucusuyum. adacasa.com, Kuzey Kıbrıs için kurduğumuz; Türkçe, İngilizce, Rusça, Almanca ve Arapça yayın yapan bir emlak ilan sitesi. İlan vermek ücretsiz ve sınırsız.\n\n"
+            . "Ben Umut Demir Özdemir, AdaCasa'nın kurucusuyum. adacasa.com, Kuzey Kıbrıs için kurduğumuz; Türkçe, İngilizce, Rusça, Almanca ve Arapça yayın yapan bir emlak ilan sitesi.\n\n"
             . "Neden AdaCasa? Emlakçının en çok vaktini alan işleri sizin yerinize yapıyoruz:\n"
             . "- İlanı bilgisayar başında form form girmenize gerek yok. Telegram'dan fotoğrafları gönderip birkaç cümle yazmanız ya da sesli mesajla anlatmanız yeterli; ilanınız birkaç dakikada beş dilde hazır olur.\n"
             . "- Aynı ilanı her siteye tek tek girmekle uğraşmazsınız. Tarayıcı eklentimiz ilanınızı Kıbrıs'ta bilinen diğer ilan sitelerine tek tıkla aktarır: formu doldurur, fotoğrafları yükler; \"Yayınla\"ya yine siz basarsınız.\n"
             . "- Fiyat değişikliği, fotoğraf silme ya da \"satıldı\" bilgisi de Telegram'dan tek cümleyle yapılır; ilan beş dilde birlikte güncellenir.\n"
             . "- Yeni müşteri size gelir: sitede aradığını bulamayan alıcının emlak talebi tüm kayıtlı ofislere aynı anda iletilir.\n"
             . "- Yabancı alıcı ilanı kendi dilinde, kendi para biriminde ve yaklaşık toplam maliyetiyle görür; size daha hazırlıklı ve ciddi müşteri gelir.\n\n"
-            . "Sitemiz yayına girdi; ancak şu an gördüğünüz ilanlar, sistemi tanıtmak için yayına aldığımız demo ilanlardır. İlk gerçek ilanları almadan önce sahada deneyimli emlakçıların ve emlak ofislerinin görüşleri bizim için çok değerlidir. Görüşlerinizi aldıktan sonra, tanıtıma özel olarak ilk 100 üyemiz paketli tüm özellikleri (diğer ilan sitelerine aktarım, Facebook ve Instagram'da otomatik paylaşım, Telegram'dan ilan) 12 ay boyunca ücretsiz kullanacaktır; taahhüt yok, kart istenmez, ileride ücretli plana geçersek 30 gün önceden haber veririz.\n\n"
+            . "Sitemiz yayına girdi; ancak şu an gördüğünüz ilanlar, sistemi tanıtmak için yayına aldığımız demo ilanlardır. İlk gerçek ilanları almadan önce sahada deneyimli emlakçıların ve emlak ofislerinin görüşleri bizim için çok değerlidir. Fiyatlarımız açık ve uygun: tek ilan 10 sterlin, Standart paketle sınırsız ilan aylık 100 sterlin, diğer ilan sitelerine aktarım ve Facebook/Instagram paylaşımını da içeren Premium aylık 150 sterlin. Tanıtıma özel olarak ilk 100 üye ofisimiz Premium paketi 12 ay boyunca ücretsiz kullanacaktır; taahhüt yok, kart istenmez. Süre bitmeden 30 gün önce haber veririz; devam etmezseniz ilanlarınız silinmez.\n\n"
             . "Emlakçılar için tanıtım sayfamız: https://adacasa.com/tr/emlakcilar-icin/\n"
             . "Kısa tanıtım rehberimiz (4 sayfa PDF): " . EC_TN_PDF . "\n\n"
             . "Uygun bir zamanınızda kısa bir ziyaret için gelmek beni çok memnun eder.\n\n"

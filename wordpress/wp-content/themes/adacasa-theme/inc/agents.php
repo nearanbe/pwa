@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-const AE_AGENTS_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Emlakci-Rehberi-v5.pdf';
+const AE_AGENTS_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Emlakci-Rehberi-v6.pdf';
 
 function ae_agents(): array
 {
@@ -16,19 +16,19 @@ function ae_agents(): array
         'title' => ['tr' => 'Emlakçılar İçin AdaCasa', 'en' => 'AdaCasa for Estate Agents'],
         'h1' => ['tr' => 'İlanı bir kez girin. Her yerde, beş dilde yayında olsun.', 'en' => 'Enter a listing once. Have it live everywhere, in five languages.'],
         'sub' => [
-            'tr' => 'Emlak ofisleri, inşaat firmaları ve danışmanlar için: ilanınızı Telegram’dan yazarak ya da sesli mesajla verin; çeviri, diğer ilan sitelerine aktarım ve sosyal medya paylaşımını sistem yapsın. İlan vermek ücretsiz.',
-            'en' => 'For estate agencies, developers and consultants: list by typing or sending a voice message on Telegram; the system handles translation, transfer to other listing portals and social media posting. Listing is free.',
+            'tr' => 'Emlak ofisleri, inşaat firmaları ve danışmanlar için: ilanınızı Telegram’dan yazarak ya da sesli mesajla verin; çeviri, diğer ilan sitelerine aktarım ve sosyal medya paylaşımını sistem yapsın. Uygun fiyatlı paketler; ilk 100 kurucu üyeye Premium 12 ay ücretsiz.',
+            'en' => 'For estate agencies, developers and consultants: list by typing or sending a voice message on Telegram; the system handles translation, transfer to other listing portals and social media posting. Affordable packages; Premium is free for 12 months for the first 100 founding members.',
         ],
-        'promo_h' => ['tr' => '🏅 Kurucu üye teklifi: ilk 100 üyeye 12 ay ücretsiz', 'en' => '🏅 Founding member offer: 12 months free for the first 100 members'],
+        'promo_h' => ['tr' => '🏅 Kurucu üye teklifi: ilk 100 ofise Premium paket 12 ay ücretsiz', 'en' => '🏅 Founding member offer: Premium free for 12 months for the first 100 agencies'],
         'promo' => [
-            'tr' => 'İlk 100 üye, normalde paketli olan özellikleri 12 ay boyunca ücretsiz kullanır: diğer ilan sitelerine aktarım, Facebook ve Instagram’da otomatik paylaşım, Telegram’dan ilan. Taahhüt yok, kart bilgisi istenmez. İleride ücretli plana geçersek 30 gün önceden haber veririz; devam edip etmemek size kalır. Vitrin (öne çıkarma) seçenekleri bu teklife dahil değildir. Kurucu üyeler profillerinde “Kurucu Üye” rozeti taşır.',
-            'en' => 'The first 100 members get the features normally in paid packages free for 12 months: transfer to other listing portals, automatic Facebook and Instagram posting, listing via Telegram. No contract, no card required. If we introduce a paid plan later, we will tell you 30 days in advance; staying is your choice. Featured placement options are not included. Founding members carry a “Founding Member” badge on their profile.',
+            'tr' => 'Emlak ofisi, inşaat firması ya da danışman olarak kaydolan ilk 100 üye, Premium paketi (aylık 150 sterlin değerinde) 12 ay boyunca ücretsiz kullanır: sınırsız ilan, beş dilde çeviri, Telegram’dan ilan, diğer ilan sitelerine aktarım, Facebook ve Instagram’da otomatik paylaşım. Taahhüt yok, kart bilgisi istenmez. Süre bitmeden 30 gün önce haber veririz; devam edip etmemek size kalır, devam etmezseniz ilanlarınız silinmez. Vitrin (öne çıkarma) seçenekleri teklife dahil değildir. Kurucu üyeler profillerinde “Kurucu Üye” rozeti taşır.',
+            'en' => 'The first 100 members registering as an agency, developer or consultant use the Premium package (worth £150 a month) free for 12 months: unlimited listings, translation into five languages, listing via Telegram, transfer to other listing portals, automatic Facebook and Instagram posting. No contract, no card required. We will tell you 30 days before it ends; staying is your choice, and if you leave your listings are not deleted. Featured placement options are not included. Founding members carry a “Founding Member” badge on their profile.',
         ],
         'demo' => [
             'tr' => 'Sitemiz yeni yayına girdi; şu an gördüğünüz ilanlar sistemi tanıtmak için hazırlanmış demo ilanlardır. İlk gerçek ilanları almadan önce sahadaki emlakçıların görüşleri bizim için çok değerli.',
             'en' => 'The site has just launched; the listings you currently see are demo listings prepared to showcase the system. Before taking on the first real listings, the views of agents in the field are very valuable to us.',
         ],
-        'cta_register' => ['tr' => 'Ücretsiz kayıt olun', 'en' => 'Register free'],
+        'cta_register' => ['tr' => 'Kayıt olun', 'en' => 'Register'],
         'cta_wa' => ['tr' => 'WhatsApp’tan yazın', 'en' => 'Message us on WhatsApp'],
         'cta_pdf' => ['tr' => 'Rehberi indirin (PDF)', 'en' => 'Download the guide (PDF, Turkish)'],
         'why_h' => ['tr' => 'Neden AdaCasa?', 'en' => 'Why AdaCasa?'],
@@ -78,18 +78,15 @@ function ae_agents(): array
             [['tr' => 'Gelen müşteri', 'en' => 'Incoming clients'], ['tr' => 'WhatsApp, telefon, not defteri', 'en' => 'WhatsApp, phone, notebook'], ['tr' => 'Tek liste, not, durum, hatırlatma', 'en' => 'One list, notes, status, reminders']],
             [['tr' => 'Aradığını bulamayan alıcı', 'en' => 'Buyer who finds nothing'], ['tr' => 'Siteden çıkar, kaybolur', 'en' => 'Leaves and is lost'], ['tr' => 'Emlak talebi tüm ofislere gelir', 'en' => 'Their request reaches every agency']],
         ],
-        'pk_h' => ['tr' => 'Ne ücretsiz, ne paketli?', 'en' => 'What is free, what is in packages?'],
-        'free_h' => ['tr' => 'Her zaman ücretsiz', 'en' => 'Always free'],
-        'free' => [
-            'tr' => 'Sınırsız ilan · beş dilde otomatik çeviri · Telegram’dan yazılı ve sesli ilan · emlak talepleri · müşteri takibi ve hatırlatmalar · doğrulanmış ilan rozeti · sanal eşya · görüntülü gezi talepleri · 360° tur · ofis ekibi.',
-            'en' => 'Unlimited listings · automatic translation into five languages · text and voice listings via Telegram · property requests · client tracking and reminders · verified listing badge · virtual staging · video viewing requests · 360° tours · agency team.',
+        'pk_h' => ['tr' => 'Paketler ve fiyatlar', 'en' => 'Packages and prices'],
+        'pk_p' => [
+            'tr' => 'Fiyatlarımız açık: gizli ücret, taahhüt ve otomatik yenileme yok. Paket bitince ilanlarınız silinmez, yeni paketle kaldığı yerden yayına döner.',
+            'en' => 'Our prices are public: no hidden fees, no contract and no automatic renewal. When a package ends your listings are not deleted; they go live again with a new package.',
         ],
-        'paid_h' => ['tr' => 'Paketli (ilk 100 kurucu üyeye 12 ay ücretsiz; vitrin hariç)', 'en' => 'In packages (free for 12 months for the first 100 founding members; featured placement excluded)'],
-        'paid' => [
-            'tr' => 'Diğer ilan sitelerine aktarım · Facebook ve Instagram’da otomatik paylaşım · vitrin seçenekleri (ana sayfa, kategori, acil, öne çıkar).',
-            'en' => 'Transfer to other listing portals · automatic Facebook and Instagram posting · featured placement (home page, category, urgent, highlight).',
+        'svc_p' => [
+            'tr' => 'Çekim hizmetlerimiz: profesyonel fotoğraf, drone, tanıtım videosu, 360° sanal tur ve kat planı; çekimler doğrudan ilanınıza eklenir. Premium üyelere %10 indirim.',
+            'en' => 'Our photography services: professional photos, drone, promo video, 360° virtual tour and floor plan, added straight to your listing. 10% off for Premium members.',
         ],
-        'pk_link' => ['tr' => 'Paketleri ve fiyatları görün', 'en' => 'See packages and prices'],
         'start_h' => ['tr' => 'Bugün başlayın', 'en' => 'Start today'],
         'start' => [
             ['tr' => 'Kayıt olun ve hesap türünüzü seçin.', 'en' => 'Register and choose your account type.'],

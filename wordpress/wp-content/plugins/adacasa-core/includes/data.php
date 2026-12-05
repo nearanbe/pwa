@@ -96,6 +96,7 @@ function ec_sections(): array
         'guide'   => ['tr' => 'satin-alma-rehberi', 'en' => 'buying-guide', 'ru' => 'gid-pokupatelya', 'de' => 'kaufratgeber', 'ar' => 'dalil-alshira'],
         'agents'  => ['tr' => 'emlakcilar-icin', 'en' => 'for-agents', 'ru' => 'dlya-agentov', 'de' => 'fuer-makler', 'ar' => 'lil-wukala'],
         'compare' => ['tr' => 'karsilastir', 'en' => 'compare', 'ru' => 'sravnenie', 'de' => 'vergleich', 'ar' => 'muqarana'],
+        'services' => ['tr' => 'hizmetler', 'en' => 'services', 'ru' => 'uslugi', 'de' => 'leistungen', 'ar' => 'khadamat'],
         'area'    => ['tr' => 'bolge', 'en' => 'area', 'ru' => 'rayon', 'de' => 'gebiete', 'ar' => 'manatiq'],
     ];
 }
@@ -420,6 +421,34 @@ function ec_build_statuses(): array
         'ongoing'   => ['tr' => 'İnşaat devam ediyor', 'en' => 'Under construction', 'ru' => 'Строится'],
         'completed' => ['tr' => 'Tamamlandı', 'en' => 'Completed', 'ru' => 'Сдан'],
     ]);
+}
+
+/** Projeye yakın yerler (km ile) */
+function ec_nearby_kinds(): array
+{
+    return [
+        'sea'        => ['icon' => '🌊', 'tr' => 'Deniz', 'en' => 'Sea', 'ru' => 'Море', 'de' => 'Meer', 'ar' => 'البحر'],
+        'beach'      => ['icon' => '🏖️', 'tr' => 'Plaj', 'en' => 'Beach', 'ru' => 'Пляж', 'de' => 'Strand', 'ar' => 'الشاطئ'],
+        'center'     => ['icon' => '🏙️', 'tr' => 'Şehir merkezi', 'en' => 'Town centre', 'ru' => 'Центр города', 'de' => 'Stadtzentrum', 'ar' => 'وسط المدينة'],
+        'market'     => ['icon' => '🛒', 'tr' => 'Market', 'en' => 'Supermarket', 'ru' => 'Супермаркет', 'de' => 'Supermarkt', 'ar' => 'سوبرماركت'],
+        'school'     => ['icon' => '🏫', 'tr' => 'Okul', 'en' => 'School', 'ru' => 'Школа', 'de' => 'Schule', 'ar' => 'مدرسة'],
+        'university' => ['icon' => '🎓', 'tr' => 'Üniversite', 'en' => 'University', 'ru' => 'Университет', 'de' => 'Universität', 'ar' => 'جامعة'],
+        'hospital'   => ['icon' => '🏥', 'tr' => 'Hastane', 'en' => 'Hospital', 'ru' => 'Больница', 'de' => 'Krankenhaus', 'ar' => 'مستشفى'],
+        'airport'    => ['icon' => '✈️', 'tr' => 'Ercan Havalimanı', 'en' => 'Ercan Airport', 'ru' => 'Аэропорт Эрджан', 'de' => 'Flughafen Ercan', 'ar' => 'مطار أرجان'],
+        'port'       => ['icon' => '⛴️', 'tr' => 'Liman', 'en' => 'Port', 'ru' => 'Порт', 'de' => 'Hafen', 'ar' => 'الميناء'],
+        'golf'       => ['icon' => '⛳', 'tr' => 'Golf sahası', 'en' => 'Golf course', 'ru' => 'Гольф-поле', 'de' => 'Golfplatz', 'ar' => 'ملعب غولف'],
+        'casino'     => ['icon' => '🏨', 'tr' => 'Otel / turizm bölgesi', 'en' => 'Hotels / resort area', 'ru' => 'Отели / курортная зона', 'de' => 'Hotels / Ferienregion', 'ar' => 'منطقة فنادق'],
+    ];
+}
+
+/** Daire satış durumu (stok tablosu) */
+function ec_unit_statuses(): array
+{
+    return [
+        'avail'    => ['tr' => 'Satışta', 'en' => 'Available', 'ru' => 'В продаже', 'de' => 'Verfügbar', 'ar' => 'متاح'],
+        'reserved' => ['tr' => 'Opsiyonlu', 'en' => 'Reserved', 'ru' => 'Забронировано', 'de' => 'Reserviert', 'ar' => 'محجوز'],
+        'sold'     => ['tr' => 'Satıldı', 'en' => 'Sold', 'ru' => 'Продано', 'de' => 'Verkauft', 'ar' => 'مباع'],
+    ];
 }
 
 /** Şehir merkezleri (harita ve yakın yerler için yaklaşık konum) */

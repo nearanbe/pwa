@@ -508,14 +508,14 @@ function ae_project_card(array $p): string
     ob_start(); ?>
 <article class="card proj">
   <a class="cardlink" href="<?php echo esc_url($p['url']); ?>" aria-label="<?php echo esc_attr($p['name']); ?>"></a>
-  <div class="img"><?php echo $img; ?><span class="tag"><?php echo esc_html($p['city_name'] . ($p['district'] ? ' · ' . $p['district'] : '')); ?></span><?php if (!empty($p['cover_ai'])) : ?><span class="aitag"><?php ae_e('temsili'); ?></span><?php endif; ?></div>
+  <div class="img"><?php echo $img; ?><span class="tag"><?php echo esc_html($p['city_name'] . ($p['district'] ? ' · ' . $p['district'] : '')); ?></span><?php if (!empty($p['cover_ai'])) : ?><span class="aitag"><?php ae_e('temsili'); ?></span><?php endif; ?><?php if (!empty($p['featured'])) : ?><span class="pjfeat">★ <?php ae_e('pj_featured'); ?></span><?php endif; ?></div>
   <div class="body">
     <h3 class="ttl"><?php echo esc_html($p['name']); ?></h3>
     <div class="sub"><?php echo esc_html((string) $p['developer']); ?></div>
     <div class="pills">
       <?php if ($p['units']) : ?><span><?php ae_e('units', $p['units']); ?></span><?php endif; ?>
       <?php if ($p['delivery_date']) : ?><span><?php ae_e('delivery', ae_month_label($p['delivery_date'])); ?></span><?php endif; ?>
-      <?php if ($p['price_min_gbp']) : ?><span><?php echo ae_money($p['price_min_gbp']); ?> – <?php echo ae_money((float) $p['price_max_gbp']); ?></span><?php endif; ?>
+      <?php if ($p['price_min_gbp']) : ?><span><?php echo ae_money($p['price_min_gbp']); ?><?php if ($p['price_max_gbp'] && $p['price_max_gbp'] > $p['price_min_gbp']) : ?> – <?php echo ae_money((float) $p['price_max_gbp']); ?><?php endif; ?></span><?php endif; ?>
     </div>
   </div>
 </article>

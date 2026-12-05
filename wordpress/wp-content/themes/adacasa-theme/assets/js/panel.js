@@ -22,6 +22,15 @@
     });
   }
   function msg(node, text, ok) { if (!node) return; node.textContent = text; node.className = 'formmsg ' + (ok ? 'ok' : 'err'); }
+  /* Paket gerekli (402): açıklama + Paketim bağlantısı */
+  function pkgMsg(node, e) {
+    if (!node) return false;
+    if (!e || !e.data || !e.data.package) return false;
+    node.className = 'formmsg err pkgneed'; node.textContent = e.message + ' ';
+    var a = document.createElement('a'); a.href = e.data.panel || (D.panel + (D.panel.indexOf('?') > -1 ? '&' : '?') + 'bolum=paket'); a.className = 'btn btn-sm'; a.textContent = T.getPkg || '→';
+    node.appendChild(a);
+    return true;
+  }
   function money(gbp, cur, dec) {
     var v = gbp * (D.rates[cur] || 1);
     return (D.sym[cur] || '') + v.toLocaleString('de-DE', { minimumFractionDigits: dec ? 2 : 0, maximumFractionDigits: dec ? 2 : 0 });
@@ -70,7 +79,10 @@
       b.disabled = true;
       api('PATCH', 'listings/' + row.dataset.id, { status: b.dataset.status })
         .then(function () { location.reload(); })
-        .catch(function (e) { alert(T.errSave + e.message); b.disabled = false; });
+        .catch(function (e) {
+          if (e.data && e.data.package) { if (confirm(e.message)) location.href = e.data.panel; b.disabled = false; return; }
+          alert(T.errSave + e.message); b.disabled = false;
+        });
     });
   });
 
@@ -117,7 +129,10 @@
       b.disabled = true;
       api('POST', 'listings/' + b.closest('.myrow').dataset.id + '/confirm', {})
         .then(function () { location.reload(); })
-        .catch(function (e) { alert(T.errSave + e.message); b.disabled = false; });
+        .catch(function (e) {
+          if (e.data && e.data.package) { if (confirm(e.message)) location.href = e.data.panel; b.disabled = false; return; }
+          alert(T.errSave + e.message); b.disabled = false;
+        });
     });
   });
 
@@ -313,6 +328,11 @@
         if (history.replaceState) history.replaceState(null, '', D.panel + (D.panel.indexOf('?') > -1 ? '&' : '?') + 'bolum=ilan&id=' + id);
         return r;
       }).catch(function (e) {
+        if (e.data && e.data.package) {
+          if (e.data.id && !id) { id = e.data.id; F.dataset.id = id; }
+          pkgMsg(lmsg, e);
+          throw e;
+        }
         var f = (e.data && e.data.fields) ? ' (' + Object.keys(e.data.fields).join(', ') + ')' : '';
         msg(lmsg, T.errSave + e.message + f, false);
         throw e;
@@ -536,7 +556,9 @@
     fillDistricts($('#pdistlist'), P.city.value);
     P.city.addEventListener('change', function () { fillDistricts($('#pdistlist'), P.city.value); if (mapCtl) mapCtl.center(P.city.value); });
     var set = function (n, v) { if (P[n] && v !== undefined && v !== null) P[n].value = v; };
-    ['name', 'developer', 'district', 'units', 'project_type', 'build_status', 'land_m2', 'price_min_gbp', 'price_max_gbp', 'payment_plan', 'down_payment_pct', 'installments', 'progress', 'video_url', 'lat', 'lng'].forEach(function (k) { set(k, P0[k]); });
+    ['name', 'developer', 'district', 'units', 'project_type', 'build_status', 'land_m2', 'price_min_gbp', 'price_max_gbp', 'payment_plan', 'down_payment_pct', 'installments', 'key_pct', 'post_months', 'dev_since', 'dev_delivered', 'permit_no', 'progress', 'video_url', 'lat', 'lng'].forEach(function (k) { set(k, P0[k]); });
+    if (P.interest_free) P.interest_free.checked = !!P0.interest_free;
+    (P0.nearby || []).forEach(function (n) { var i = $('[data-near="' + n.k + '"]', P); if (i) i.value = n.km; });
     if (P0.delivery_date) set('delivery_date', P0.delivery_date.slice(0, 7));
     ['tr', 'en', 'ru'].forEach(function (l) { set('desc_' + l, (P0.desc || {})[l] || ''); });
     $$('input[name=amenities]', P).forEach(function (c) { c.checked = (P0.amenities || []).indexOf(c.value) > -1; });
@@ -561,6 +583,60 @@
       }).filter(function (u) { return u.type; });
     }
 
+    // Daire stok tablosu (blok, kat, no, tip, m², fiyat, durum) + Excel'den yapıştırma
+    var stbl = $('#stock'), sbody = $('#stock tbody'), stNames = JSON.parse(stbl.dataset.st || '{}');
+    function addStock(u) {
+      u = u || {};
+      var tr = document.createElement('tr'), opts = '';
+      Object.keys(stNames).forEach(function (k) { opts += '<option value="' + k + '">' + stNames[k] + '</option>'; });
+      tr.innerHTML = '<td><input data-k="b" placeholder="A"></td><td><input data-k="f" placeholder="2"></td><td><input data-k="no" placeholder="A-5"></td><td><input data-k="type" placeholder="2+1"></td><td><input data-k="m2" inputmode="numeric" placeholder="95"></td><td><input data-k="price" inputmode="numeric" placeholder="135000"></td><td><select data-k="st">' + opts + '</select></td><td><button type="button" class="ghost sm" aria-label="✕">✕</button></td>';
+      $$('[data-k]', tr).forEach(function (i) { var v = u[i.dataset.k]; if (v !== undefined && v !== null && v !== '') i.value = v; });
+      $('button', tr).addEventListener('click', function () { tr.remove(); });
+      sbody.appendChild(tr);
+    }
+    (P0.stock || []).forEach(addStock);
+    $('#addstock').addEventListener('click', function () { addStock(); });
+    function stockRows() {
+      return $$('tr', sbody).map(function (tr) {
+        var o = {}; $$('[data-k]', tr).forEach(function (i) { o[i.dataset.k] = (i.dataset.k === 'm2' || i.dataset.k === 'price') ? num(i.value) : i.value.trim(); }); return o;
+      }).filter(function (u) { return u.no || u.type; });
+    }
+    var stWord = function (w) {
+      w = (w || '').toLowerCase();
+      if (/sat[ıi]ld|sold|прод(ан|а)но|verkauft|مباع/.test(w)) return 'sold';
+      if (/ops|rezerv|reserv|брон|محجوز|kapora/.test(w)) return 'reserved';
+      return 'avail';
+    };
+    $('#stockpastego').addEventListener('click', function () {
+      var n = 0;
+      $('#stockpaste').value.split(/\r?\n/).forEach(function (line) {
+        if (!line.trim()) return;
+        var c = line.split(/\t|;/).map(function (x) { return x.trim(); });
+        if (c.length < 3 || /^blok|^block/i.test(c[0])) return; // başlık satırı
+        var price = (c[5] || '').replace(/[^\d]/g, '');
+        addStock({ b: c[0], f: c[1], no: c[2], type: c[3] || '', m2: (c[4] || '').replace(/[^\d]/g, ''), price: price, st: stWord(c[6]) }); n++;
+      });
+      $('#stockpaste').value = '';
+      $('#stockpastemsg').textContent = (T.stockAdded || '%s').replace('%s', n);
+    });
+
+    // İnşaat günlüğü
+    var ulist = $('#updlist');
+    function addUpd(u) {
+      u = u || {};
+      var row = document.createElement('div'); row.className = 'updrow';
+      row.innerHTML = '<label>' + ulist.dataset.month + '<input type="month" data-k="d"></label><label>%<input data-k="pct" inputmode="numeric" placeholder="40"></label>'
+        + '<label class="wide">TR<input data-k="tr" maxlength="400" placeholder="' + ulist.dataset.ph + '"></label><label class="wide">EN<input data-k="en" maxlength="400"></label><label class="wide">RU<input data-k="ru" maxlength="400"></label><button type="button" class="ghost sm" aria-label="✕">✕</button>';
+      $$('[data-k]', row).forEach(function (i) { var v = u[i.dataset.k]; if (v !== undefined && v !== null) i.value = v; });
+      $('button', row).addEventListener('click', function () { row.remove(); });
+      ulist.appendChild(row);
+    }
+    (P0.updates || []).forEach(addUpd);
+    $('#addupd').addEventListener('click', function () { var d = new Date(); addUpd({ d: d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) }); });
+    function updRows() {
+      return $$('.updrow', ulist).map(function (r) { var o = {}; $$('[data-k]', r).forEach(function (i) { o[i.dataset.k] = i.dataset.k === 'pct' ? num(i.value) : i.value.trim(); }); return o; }).filter(function (u) { return u.d; });
+    }
+
     // Taksit hesabı ve ilerleme
     function calc() {
       var down = num(P.down_payment_pct.value), n = num(P.installments.value);
@@ -580,7 +656,11 @@
         delivery_date: P.delivery_date.value, units: num(P.units.value), project_type: P.project_type.value, build_status: P.build_status.value, land_m2: num(P.land_m2.value), price_min_gbp: num(P.price_min_gbp.value), price_max_gbp: num(P.price_max_gbp.value),
         payment_plan: P.payment_plan.value.trim(), down_payment_pct: num(P.down_payment_pct.value), installments: num(P.installments.value),
         progress: num(P.progress.value), video_url: P.video_url.value.trim(), lat: num(P.lat.value), lng: num(P.lng.value),
-        amenities: $$('input[name=amenities]:checked', P).map(function (c) { return c.value; }), unit_types: units()
+        amenities: $$('input[name=amenities]:checked', P).map(function (c) { return c.value; }), unit_types: units(),
+        key_pct: num(P.key_pct.value), post_months: num(P.post_months.value), interest_free: P.interest_free.checked ? 1 : 0,
+        dev_since: num(P.dev_since.value), dev_delivered: num(P.dev_delivered.value), permit_no: P.permit_no.value.trim(),
+        stock: stockRows(), updates: updRows(),
+        nearby: $$('[data-near]', P).map(function (i) { return { k: i.dataset.near, km: num(i.value.replace(',', '.')) }; }).filter(function (x) { return x.km !== null; })
       };
       ['tr', 'en', 'ru'].forEach(function (l) { d['desc_' + l] = P['desc_' + l].value.trim(); });
       return d;
@@ -596,7 +676,14 @@
           if (history.replaceState) history.replaceState(null, '', D.panel + (D.panel.indexOf('?') > -1 ? '&' : '?') + 'bolum=proje&id=' + id);
           msg(pmsg, (r.status === 'pending' ? T.pendingAfter : r.status === 'published' ? T.liveAfter : T.saved) + ' ✓', true);
           showMedia();
-        }).catch(function (e) { msg(pmsg, T.errSave + e.message, false); }).finally(function () { b.disabled = false; });
+        }).catch(function (e) {
+          if (e.data && e.data.id && !id) {
+            id = e.data.id; P.dataset.id = id;
+            if (history.replaceState) history.replaceState(null, '', D.panel + (D.panel.indexOf('?') > -1 ? '&' : '?') + 'bolum=proje&id=' + id);
+            showMedia();
+          }
+          if (!pkgMsg(pmsg, e)) msg(pmsg, T.errSave + e.message, false);
+        }).finally(function () { b.disabled = false; });
       });
     });
 

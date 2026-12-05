@@ -1,0 +1,470 @@
+<?php
+/**
+ * Ücretli ilan modeli (1.23.0, kullanıcı kararı 05.12.2026).
+ *
+ * Planlar (fiyatlar Emlak → Paketler'den değiştirilebilir; kod ↔ paket eşleşmesi ec_pkg_codes seçeneğinde):
+ *   tek          Tek İlan       £10   30 gün, 1 ilan               listing, telegram
+ *   standart     Standart Paket £100  aylık, sınırsız ilan         listing, telegram
+ *   premium      Premium Paket  £150  aylık, sınırsız ilan         listing, telegram, syndication, social
+ *   standart_yil Standart yıllık £1.000 (2 ay bedava)
+ *   premium_yil  Premium yıllık  £1.500 (2 ay bedava)
+ * Kurucu üye (ilk 100 emlak ofisi / inşaat firması / danışman): 12 ay Premium ücretsiz (founding.php).
+ *
+ * Proje paketleri (1.24.0): her paket 1 proje içindir (quota 1; usage.listing_id = EC_PROJECT_USAGE + proje no).
+ *   proje             Proje Standart  £250/ay   project
+ *   proje_premium     Proje Premium   £450/ay   project, project_plus (ana sayfada ve listenin başında öne çıkar)
+ *   proje_yil         £2.500/yıl      proje_premium_yil £4.500/yıl
+ *   Kurucu üyenin ilk projesi: Proje Standart 3 ay ücretsiz (bir kez, ec_kurucu_proje).
+ *
+ * Yayın kapısı: bir ilan yayına (ya da onaya) çıkarken üyenin "listing" özellikli geçerli bir paketi olmalı.
+ *   Taslak kaydetmek serbest. Zaten yayında olan ilanı düzenlemek serbest. Yönetici ve muaf hesaplar
+ *   (ec_paket_muaf: site sahibinin kendi hesapları) ile demo hesapları kapıdan geçmez.
+ *   Kapı ec_listing_create / ec_listing_update içinde çalışır; panel, Telegram, XML, eklenti hepsi aynı kuralı izler.
+ * Süre bitimi: paketi biten üyenin, paketle yayına çıkmış ilanları günlük görevde "passive" olur (silinmez) ve
+ *   ec_pkg_paused seçeneğine yazılır; üye yeniden paket alınca bu ilanlar kendiliğinden yayına döner.
+ *   Bu kural yalnızca ücretli model açıldıktan sonra paketle yayına çıkan ilanlara uygulanır (usage kaydı olanlar).
+ */
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+function ec_paid_listing_on(): bool
+{
+    return (bool) get_option('ec_ucretli_ilan', 1);
+}
+
+/** Plan tanımları (görünen adlar ve içerik 5 dilde) */
+function ec_plans(): array
+{
+    static $plans = null;
+    if ($plans !== null) {
+        return $plans;
+    }
+    $std = [
+        'tr' => ['Sınırsız ilan', 'Beş dilde otomatik çeviri (TR, EN, RU, DE, AR)', 'Telegram’dan yazılı ve sesli ilan', 'Vitrin sayfanız + kendi sitenize ilan vitrini', 'XML ile toplu ilan aktarma', 'Emlak talepleri ve müşteri takibi', 'İlan istatistiği ve aylık rapor', 'Doğrulanmış ilan rozeti, sanal eşya, 360° tur', 'Ofis ekibi (danışmanlarınız paketinizi kullanır)'],
+        'en' => ['Unlimited listings', 'Automatic translation into five languages (TR, EN, RU, DE, AR)', 'Text and voice listings via Telegram', 'Your showcase page + listing widget for your own website', 'Bulk import via XML feed', 'Property requests and client tracking', 'Listing statistics and monthly report', 'Verified badge, virtual staging, 360° tours', 'Agency team (your consultants use your package)'],
+        'ru' => ['Неограниченное число объявлений', 'Автоперевод на пять языков (TR, EN, RU, DE, AR)', 'Объявления через Telegram текстом и голосом', 'Ваша витрина + виджет объявлений для вашего сайта', 'Массовый импорт через XML', 'Запросы покупателей и учёт клиентов', 'Статистика объявлений и ежемесячный отчёт', 'Значок «Проверено», виртуальная меблировка, 360°', 'Команда агентства (агенты пользуются вашим пакетом)'],
+        'de' => ['Unbegrenzte Inserate', 'Automatische Übersetzung in fünf Sprachen (TR, EN, RU, DE, AR)', 'Inserate per Telegram, als Text oder Sprachnachricht', 'Ihre Vitrinen-Seite + Inserats-Widget für Ihre Website', 'Massenimport per XML-Feed', 'Suchanfragen von Käufern und Kundenverwaltung', 'Inseratsstatistik und Monatsbericht', 'Verifiziert-Abzeichen, virtuelle Möblierung, 360°-Touren', 'Büroteam (Ihre Makler nutzen Ihr Paket)'],
+        'ar' => ['إعلانات غير محدودة', 'ترجمة تلقائية إلى خمس لغات (TR, EN, RU, DE, AR)', 'إعلانات عبر تيليجرام نصاً أو صوتاً', 'صفحة واجهتك + أداة إعلانات لموقعك', 'استيراد جماعي عبر XML', 'طلبات المشترين ومتابعة العملاء', 'إحصاءات الإعلانات وتقرير شهري', 'شارة «موثّق»، تأثيث افتراضي، جولات 360°', 'فريق المكتب (يستخدم وكلاؤك باقتك)'],
+    ];
+    $prem = [
+        'tr' => ['Standart paketteki her şey', 'Diğer ilan sitelerine tek tıkla aktarım (tarayıcı eklentisi)', 'Facebook ve Instagram’da otomatik paylaşım', 'Hizmetlerde (çekim, drone, video) %10 indirim'],
+        'en' => ['Everything in Standard', 'One-click transfer to other listing portals (browser extension)', 'Automatic Facebook and Instagram posting', '10% off our services (photo, drone, video)'],
+        'ru' => ['Всё из пакета «Стандарт»', 'Перенос на другие порталы в один клик (расширение браузера)', 'Автопубликация в Facebook и Instagram', 'Скидка 10% на услуги (фото, дрон, видео)'],
+        'de' => ['Alles aus Standard', 'Übertragung auf andere Portale mit einem Klick (Browser-Erweiterung)', 'Automatische Veröffentlichung auf Facebook und Instagram', '10 % Rabatt auf unsere Leistungen (Foto, Drohne, Video)'],
+        'ar' => ['كل ما في الباقة القياسية', 'نقل بنقرة واحدة إلى مواقع الإعلانات الأخرى (إضافة المتصفح)', 'نشر تلقائي على فيسبوك وإنستغرام', 'خصم 10% على خدماتنا (تصوير، درون، فيديو)'],
+    ];
+    $one = [
+        'tr' => ['1 ilan, 30 gün yayında', 'Beş dilde otomatik çeviri', 'Telegram’dan yazılı ve sesli ilan', 'Alıcı mesajları ve talepleri size gelir'],
+        'en' => ['1 listing, live for 30 days', 'Automatic translation into five languages', 'Text and voice listing via Telegram', 'Buyer messages and enquiries come to you'],
+        'ru' => ['1 объявление на 30 дней', 'Автоперевод на пять языков', 'Объявление через Telegram текстом и голосом', 'Сообщения и запросы покупателей приходят вам'],
+        'de' => ['1 Inserat, 30 Tage online', 'Automatische Übersetzung in fünf Sprachen', 'Inserat per Telegram, als Text oder Sprachnachricht', 'Nachrichten und Anfragen von Käufern gehen an Sie'],
+        'ar' => ['إعلان واحد لمدة 30 يوماً', 'ترجمة تلقائية إلى خمس لغات', 'إعلان عبر تيليجرام نصاً أو صوتاً', 'تصلك رسائل وطلبات المشترين'],
+    ];
+    $pStd = [
+        'tr' => ['1 proje, beş dilde proje sayfası (TR, EN, RU, DE, AR)', 'Daire stok tablosu: blok, kat, m², fiyat, satışta / opsiyonlu / satıldı', 'Ödeme planı adımları ve taksit hesaplayıcı', 'Tarihli inşaat günlüğü ve ilerleme çubuğu', 'Kat planları, broşür, video, harita ve yakın yerler', 'Talepler doğrudan size: WhatsApp, telefon, form — komisyon yok', 'Görüntülenme ve talep istatistiği'],
+        'en' => ['1 project, project page in five languages (TR, EN, RU, DE, AR)', 'Unit stock table: block, floor, m², price, available / reserved / sold', 'Payment plan steps and instalment calculator', 'Dated construction log and progress bar', 'Floor plans, brochure, video, map and nearby places', 'Enquiries come straight to you: WhatsApp, phone, form — no commission', 'View and enquiry statistics'],
+        'ru' => ['1 проект, страница на пяти языках (TR, EN, RU, DE, AR)', 'Таблица квартир: блок, этаж, м², цена, в продаже / бронь / продано', 'Этапы оплаты и калькулятор рассрочки', 'Журнал строительства с датами и шкала готовности', 'Планировки, брошюра, видео, карта и инфраструктура рядом', 'Заявки приходят напрямую вам: WhatsApp, телефон, форма — без комиссии', 'Статистика просмотров и заявок'],
+        'de' => ['1 Projekt, Projektseite in fünf Sprachen (TR, EN, RU, DE, AR)', 'Einheitentabelle: Block, Etage, m², Preis, verfügbar / reserviert / verkauft', 'Zahlungsplan-Schritte und Ratenrechner', 'Datiertes Baufortschritts-Tagebuch mit Fortschrittsbalken', 'Grundrisse, Broschüre, Video, Karte und Umgebung', 'Anfragen direkt an Sie: WhatsApp, Telefon, Formular – ohne Provision', 'Aufruf- und Anfragestatistik'],
+        'ar' => ['مشروع واحد، صفحة بخمس لغات (TR, EN, RU, DE, AR)', 'جدول الوحدات: المبنى، الطابق، م²، السعر، متاح / محجوز / مباع', 'مراحل خطة الدفع وحاسبة الأقساط', 'سجل بناء مؤرخ وشريط تقدم', 'مخططات الطوابق، كتيّب، فيديو، خريطة والأماكن القريبة', 'تصلك الطلبات مباشرة: واتساب، هاتف، نموذج — بلا عمولة', 'إحصاءات المشاهدات والطلبات'],
+    ];
+    $pPrem = [
+        'tr' => ['Proje Standart’taki her şey', 'Ana sayfada ve Projeler listesinin en üstünde “Öne çıkan proje”', 'Facebook ve Instagram’da lansman paylaşımı + her ay ilerleme paylaşımı (ekibimiz hazırlar)', 'Aylık görüntülenme ve talep raporu', 'Drone ve tanıtım çekiminde %10 indirim'],
+        'en' => ['Everything in Project Standard', '“Featured project” on the home page and at the top of the Projects list', 'Launch post on Facebook and Instagram + a monthly progress post (prepared by our team)', 'Monthly views and enquiries report', '10% off drone and promo filming'],
+        'ru' => ['Всё из «Стандарт»', '«Рекомендуемый проект» на главной и вверху списка проектов', 'Пост о запуске в Facebook и Instagram + ежемесячный пост о ходе строительства (готовит наша команда)', 'Ежемесячный отчёт о просмотрах и заявках', 'Скидка 10% на съёмку с дрона и промо-видео'],
+        'de' => ['Alles aus Projekt Standard', '„Empfohlenes Projekt“ auf der Startseite und oben in der Projektliste', 'Launch-Beitrag auf Facebook und Instagram + monatlicher Fortschrittsbeitrag (von unserem Team erstellt)', 'Monatlicher Bericht über Aufrufe und Anfragen', '10 % Rabatt auf Drohnen- und Werbeaufnahmen'],
+        'ar' => ['كل ما في المشروع القياسي', '«مشروع مميز» في الصفحة الرئيسية وأعلى قائمة المشاريع', 'منشور إطلاق على فيسبوك وإنستغرام + منشور شهري عن التقدم (يعدّه فريقنا)', 'تقرير شهري بالمشاهدات والطلبات', 'خصم 10% على تصوير الدرون والفيديو الترويجي'],
+    ];
+    $plans = [
+        'tek' => ['amount' => 10, 'days' => 30, 'quota' => 1, 'features' => 'listing,telegram', 'sort' => 1,
+            'name' => ['tr' => 'Tek İlan', 'en' => 'Single Listing', 'ru' => 'Одно объявление', 'de' => 'Einzelinserat', 'ar' => 'إعلان واحد'],
+            'for' => ['tr' => 'Mülk sahipleri ve ara sıra ilan verenler', 'en' => 'For owners and occasional listers', 'ru' => 'Для собственников и разовых объявлений', 'de' => 'Für Eigentümer und gelegentliche Inserenten', 'ar' => 'للمالكين ومن ينشرون أحياناً'],
+            'items' => $one],
+        'standart' => ['amount' => 100, 'days' => 30, 'quota' => 0, 'features' => 'listing,telegram', 'sort' => 2,
+            'name' => ['tr' => 'Standart Paket', 'en' => 'Standard', 'ru' => 'Стандарт', 'de' => 'Standard', 'ar' => 'الباقة القياسية'],
+            'for' => ['tr' => 'Emlak ofisleri ve danışmanlar', 'en' => 'For agencies and consultants', 'ru' => 'Для агентств и агентов', 'de' => 'Für Maklerbüros und Makler', 'ar' => 'للمكاتب العقارية والوكلاء'],
+            'items' => $std],
+        'premium' => ['amount' => 150, 'days' => 30, 'quota' => 0, 'features' => 'listing,telegram,syndication,social', 'sort' => 3,
+            'name' => ['tr' => 'Premium Paket', 'en' => 'Premium', 'ru' => 'Премиум', 'de' => 'Premium', 'ar' => 'الباقة المميزة'],
+            'for' => ['tr' => 'Her yerde görünmek isteyen ofisler', 'en' => 'For agencies that want to be everywhere', 'ru' => 'Для агентств, которым нужен максимальный охват', 'de' => 'Für Büros, die überall sichtbar sein wollen', 'ar' => 'للمكاتب التي تريد الظهور في كل مكان'],
+            'items' => $prem],
+        'standart_yil' => ['amount' => 1000, 'days' => 365, 'quota' => 0, 'features' => 'listing,telegram', 'sort' => 4, 'year_of' => 'standart',
+            'name' => ['tr' => 'Standart Paket (yıllık)', 'en' => 'Standard (yearly)', 'ru' => 'Стандарт (год)', 'de' => 'Standard (jährlich)', 'ar' => 'الباقة القياسية (سنوية)'], 'items' => $std],
+        'premium_yil' => ['amount' => 1500, 'days' => 365, 'quota' => 0, 'features' => 'listing,telegram,syndication,social', 'sort' => 5, 'year_of' => 'premium',
+            'name' => ['tr' => 'Premium Paket (yıllık)', 'en' => 'Premium (yearly)', 'ru' => 'Премиум (год)', 'de' => 'Premium (jährlich)', 'ar' => 'الباقة المميزة (سنوية)'], 'items' => $prem],
+        'proje' => ['amount' => 250, 'days' => 30, 'quota' => 1, 'features' => 'project', 'sort' => 6, 'set' => 'project',
+            'name' => ['tr' => 'Proje Standart', 'en' => 'Project Standard', 'ru' => 'Проект «Стандарт»', 'de' => 'Projekt Standard', 'ar' => 'المشروع القياسي'],
+            'for' => ['tr' => 'Satıştaki bir proje için eksiksiz proje sayfası', 'en' => 'A complete page for one project on sale', 'ru' => 'Полная страница для одного проекта', 'de' => 'Eine vollständige Seite für ein Projekt im Verkauf', 'ar' => 'صفحة كاملة لمشروع واحد معروض للبيع'],
+            'items' => $pStd],
+        'proje_premium' => ['amount' => 450, 'days' => 30, 'quota' => 1, 'features' => 'project,project_plus', 'sort' => 7, 'set' => 'project',
+            'name' => ['tr' => 'Proje Premium', 'en' => 'Project Premium', 'ru' => 'Проект «Премиум»', 'de' => 'Projekt Premium', 'ar' => 'المشروع المميز'],
+            'for' => ['tr' => 'Lansman ve hızlı satış dönemi için', 'en' => 'For launches and fast sales periods', 'ru' => 'Для старта продаж и активных продаж', 'de' => 'Für Markteinführung und schnelle Verkaufsphasen', 'ar' => 'لفترات الإطلاق والبيع السريع'],
+            'items' => $pPrem],
+        'proje_yil' => ['amount' => 2500, 'days' => 365, 'quota' => 1, 'features' => 'project', 'sort' => 8, 'set' => 'project', 'year_of' => 'proje',
+            'name' => ['tr' => 'Proje Standart (yıllık)', 'en' => 'Project Standard (yearly)', 'ru' => 'Проект «Стандарт» (год)', 'de' => 'Projekt Standard (jährlich)', 'ar' => 'المشروع القياسي (سنوية)'], 'items' => $pStd],
+        'proje_premium_yil' => ['amount' => 4500, 'days' => 365, 'quota' => 1, 'features' => 'project,project_plus', 'sort' => 9, 'set' => 'project', 'year_of' => 'proje_premium',
+            'name' => ['tr' => 'Proje Premium (yıllık)', 'en' => 'Project Premium (yearly)', 'ru' => 'Проект «Премиум» (год)', 'de' => 'Projekt Premium (jährlich)', 'ar' => 'المشروع المميز (سنوية)'], 'items' => $pPrem],
+    ];
+    // Güncel fiyatlar paket tablosundan (yönetici değiştirdiyse)
+    $codes = (array) get_option('ec_pkg_codes', []);
+    if ($codes) {
+        global $wpdb;
+        $rows = $wpdb->get_results('SELECT id, amount, active FROM ' . ec_table('packages') . ' WHERE id IN (' . implode(',', array_map('intval', array_keys($codes))) . ')', ARRAY_A) ?: [];
+        foreach ($rows as $r) {
+            $c = $codes[$r['id']] ?? '';
+            if (isset($plans[$c])) {
+                $plans[$c]['package_id'] = (int) $r['id'];
+                $plans[$c]['active'] = (int) $r['active'];
+                if ((float) $r['amount'] > 0) {
+                    $plans[$c]['amount'] = (float) $r['amount'];
+                }
+            }
+        }
+    }
+    return $plans;
+}
+
+function ec_plan_pick(array $x, string $lang)
+{
+    return $x[$lang] ?? $x['en'] ?? reset($x);
+}
+
+/** "£1.000" biçimi */
+function ec_plan_money(float $v): string
+{
+    return '£' . number_format($v, 0, ',', '.');
+}
+
+/** Paket satırının plan kodu (yoksa '') */
+function ec_package_code(int $package_id): string
+{
+    return (string) (((array) get_option('ec_pkg_codes', []))[$package_id] ?? '');
+}
+
+/** Bir kez: eski otomasyon paketlerini satıştan kaldır (silmez), yeni planları ekle. */
+function ec_pricing_migrate(): void
+{
+    global $wpdb;
+    $ver = (int) get_option('ec_pkg_v2');
+    if ($ver >= 2 || !function_exists('ec_table')) {
+        return;
+    }
+    $t = ec_table('packages');
+    if (!$wpdb->get_var("SHOW TABLES LIKE '$t'")) {
+        return;
+    }
+    update_option('ec_pkg_v2', 2);
+    if ($ver < 1) {
+        // Vitrin (promos) paketleri kalır; ilan/otomasyon paketleri satıştan kalkar (aboneliği olanlar etkilenmez)
+        $wpdb->query("UPDATE $t SET active = 0 WHERE (promos IS NULL OR promos = '') AND features NOT LIKE '%listing%'");
+    }
+    $codes = (array) get_option('ec_pkg_codes', []);
+    foreach (ec_plans() as $code => $p) {
+        if (in_array($code, $codes, true)) {
+            continue;
+        }
+        $wpdb->insert($t, ['name' => $p['name']['tr'], 'days' => $p['days'], 'quota' => $p['quota'], 'features' => $p['features'],
+            'price' => ec_plan_money($p['amount']), 'amount' => $p['amount'], 'currency' => 'GBP', 'promos' => '', 'active' => 1, 'sort' => $p['sort'], 'created_at' => ec_now()]);
+        $codes[(int) $wpdb->insert_id] = $code;
+    }
+    update_option('ec_pkg_codes', $codes, false);
+    // Muaf hesaplar: site sahibinin kendi hesapları (test, kurucu, AdaCasa)
+    if (get_option('ec_paket_muaf') === false) {
+        update_option('ec_paket_muaf', [7, 8, 9], false);
+    }
+    // Daha önce verilmiş kurucu paketlerine ilan yayınlama ekle
+    $wpdb->query('UPDATE ' . ec_table('subscriptions') . " SET features = CONCAT('listing,', features) WHERE name LIKE 'Kurucu%' AND features NOT LIKE '%listing%'");
+}
+add_action('admin_init', 'ec_pricing_migrate', 5);
+add_action('ec_daily', 'ec_pricing_migrate', 1);
+
+function ec_package_exempt(?array $agent): bool
+{
+    if (!$agent) {
+        return true;
+    }
+    $ex = array_map('intval', array_merge((array) get_option('ec_paket_muaf', []), (array) get_option('ec_demo_agents', [])));
+    return in_array((int) $agent['id'], $ex, true);
+}
+
+/** Paketi olmayan üyeye gösterilecek açıklama */
+function ec_no_package_msg(string $lang = 'tr'): string
+{
+    $p = ec_plans();
+    $m = [
+        'tr' => 'İlanı yayınlamak için bir paket gerekiyor: Tek İlan %1$s (30 gün), Standart %2$s/ay ya da Premium %3$s/ay. Panelim → Paketim bölümünden alabilirsiniz. İlanınız taslak olarak kaydedildi.',
+        'en' => 'Publishing needs a package: Single Listing %1$s (30 days), Standard %2$s/month or Premium %3$s/month. Get one under My panel → Package. Your listing has been saved as a draft.',
+        'ru' => 'Для публикации нужен пакет: одно объявление %1$s (30 дней), «Стандарт» %2$s/мес. или «Премиум» %3$s/мес. Оформить: Кабинет → Пакет. Объявление сохранено как черновик.',
+        'de' => 'Zum Veröffentlichen ist ein Paket nötig: Einzelinserat %1$s (30 Tage), Standard %2$s/Monat oder Premium %3$s/Monat. Erhältlich unter Mein Bereich → Paket. Ihr Inserat wurde als Entwurf gespeichert.',
+        'ar' => 'يتطلب النشر باقة: إعلان واحد %1$s (30 يوماً)، القياسية %2$s شهرياً أو المميزة %3$s شهرياً. احصل عليها من لوحتي ← الباقة. تم حفظ إعلانك كمسودة.',
+    ];
+    return sprintf($m[$lang] ?? $m['tr'], ec_plan_money($p['tek']['amount']), ec_plan_money($p['standart']['amount']), ec_plan_money($p['premium']['amount']));
+}
+
+/**
+ * Üye bu ilanı yayına (ya da onaya) çıkarabilir mi?
+ * @return true|WP_Error
+ */
+function ec_listing_gate(?array $agent, int $listing_id = 0)
+{
+    if (!ec_paid_listing_on() || ec_package_exempt($agent) || !empty($GLOBALS['ec_gate_bypass'])) {
+        return true;
+    }
+    if (current_user_can('manage_options') && !wp_doing_cron()) {
+        $me = function_exists('ec_current_agent') ? ec_current_agent() : null;
+        if (!$me || (int) $me['id'] !== (int) $agent['id']) {
+            return true; // yönetici başka üyenin ilanını yönetiyor
+        }
+    }
+    if (ec_subscription_for((int) $agent['id'], 'listing', $listing_id ?: null)) {
+        return true;
+    }
+    // Kurucu üye kontenjanı varsa yeni onaylanan üyeyi saatlik taramayı beklemeden kurucu yap
+    if (function_exists('ec_kurucu_sweep') && ec_kurucu_left() > 0 && !ec_is_kurucu((int) $agent['id']) && ($agent['status'] ?? '') === 'active') {
+        ec_kurucu_sweep();
+        if (ec_subscription_for((int) $agent['id'], 'listing', $listing_id ?: null)) {
+            return true;
+        }
+    }
+    $lang = function_exists('ec_member_lang') && !empty($agent['wp_user_id']) ? ec_member_lang((int) $agent['wp_user_id']) : 'tr';
+    return new WP_Error('ec_no_package', ec_no_package_msg($lang), ['status' => 402, 'package' => true, 'panel' => add_query_arg('bolum', 'paket', ec_url_section('panel', $lang))]);
+}
+
+/** Yayına çıkan ilanı paketten düş (Tek İlan kotası). Muaf/ücretsiz modda bir şey yapmaz. */
+function ec_listing_gate_record(?array $agent, int $listing_id): void
+{
+    if (!$agent || !ec_paid_listing_on() || ec_package_exempt($agent)) {
+        return;
+    }
+    if (ec_subscription_for((int) $agent['id'], 'listing', $listing_id)) {
+        ec_quota_use($agent, $listing_id, 'listing');
+    }
+}
+
+/** Günlük: paketi biten üyenin paketle yayına çıkmış ilanlarını pasife al (silinmez). */
+function ec_pricing_expire(): void
+{
+    global $wpdb;
+    if (!ec_paid_listing_on()) {
+        return;
+    }
+    $L = ec_table('listings');
+    $U = ec_table('usage');
+    $S = ec_table('subscriptions');
+    $rows = $wpdb->get_results("SELECT DISTINCT l.id, l.agent_id FROM $L l JOIN $U u ON u.listing_id = l.id JOIN $S s ON s.id = u.subscription_id AND FIND_IN_SET('listing', s.features) WHERE l.status IN ('published','pending')", ARRAY_A) ?: [];
+    $paused = (array) get_option('ec_pkg_paused', []);
+    $by = [];
+    foreach ($rows as $r) {
+        $a = ec_agent((int) $r['agent_id']);
+        if (!$a || ec_package_exempt($a) || ec_subscription_for((int) $a['id'], 'listing', (int) $r['id'])) {
+            continue;
+        }
+        if (!is_wp_error(ec_listing_update((int) $r['id'], ['status' => 'passive']))) {
+            $paused[(int) $r['id']] = (int) $a['id'];
+            $by[(int) $a['id']][] = (int) $r['id'];
+        }
+    }
+    update_option('ec_pkg_paused', $paused, false);
+    foreach ($by as $aid => $ids) {
+        $a = ec_agent($aid);
+        $msg = 'Paketinizin süresi doldu; ' . count($ids) . ' ilanınız (#' . implode(', #', $ids) . ') yayından kaldırıldı. İlanlar silinmedi: yeni paket aldığınızda kendiliğinden yeniden yayına girer. ' . add_query_arg('bolum', 'paket', ec_url_section('panel', 'tr'));
+        ec_notify_member($a, 'İlanlarınız yayından kaldırıldı', $msg);
+        if (!empty($a['telegram_chat_id']) && function_exists('ec_tg_send') && ec_tg_ready()) {
+            ec_tg_send($a['telegram_chat_id'], '⏸ ' . $msg);
+        }
+        ec_notify_admin('⏸ Paket bitti, ' . count($ids) . ' ilan pasife alındı: ' . $a['name'], '', false);
+    }
+}
+add_action('ec_daily', 'ec_pricing_expire', 30);
+
+/** Paket alınca: süresi bittiği için pasife alınan ilanları geri yayına al. */
+function ec_pricing_resume(int $agent_id): void
+{
+    $paused = (array) get_option('ec_pkg_paused', []);
+    $mine = array_keys(array_filter($paused, fn($a) => (int) $a === $agent_id));
+    if (!$mine) {
+        return;
+    }
+    $agent = ec_agent($agent_id);
+    foreach ($mine as $lid) {
+        $row = ec_listing_row((int) $lid);
+        if (!$row || $row['status'] !== 'passive') {
+            unset($paused[$lid]);
+            continue;
+        }
+        if (is_wp_error(ec_listing_gate($agent, (int) $lid))) {
+            break; // kota doldu (ör. Tek İlan): kalanlar bekler
+        }
+        if (!is_wp_error(ec_listing_update((int) $lid, ['status' => ec_listing_target_status($agent, 'published')]))) {
+            unset($paused[$lid]);
+        }
+    }
+    update_option('ec_pkg_paused', $paused, false);
+}
+add_action('ec_subscription_granted', 'ec_pricing_resume');
+
+/** Kurucu paketi bitmeden 30 gün önce bir kez hatırlat (teklifte söz verildi). */
+add_action('ec_daily', function () {
+    global $wpdb;
+    $done = (array) get_option('ec_kurucu_uyari', []);
+    $t = ec_table('subscriptions');
+    foreach ($wpdb->get_results("SELECT * FROM $t WHERE status = 'active' AND name LIKE 'Kurucu%' AND ends_at < DATE_ADD(UTC_TIMESTAMP(), INTERVAL 30 DAY) AND ends_at > UTC_TIMESTAMP()", ARRAY_A) ?: [] as $s) {
+        if (isset($done[$s['id']])) {
+            continue;
+        }
+        $done[$s['id']] = 1;
+        $a = ec_agent((int) $s['agent_id']);
+        if (!$a) {
+            continue;
+        }
+        $p = ec_plans();
+        $msg = 'Kurucu üye paketiniz ' . wp_date('d.m.Y', strtotime($s['ends_at'] . ' UTC')) . ' tarihinde bitiyor. Devam etmek isterseniz Standart ' . ec_plan_money($p['standart']['amount']) . '/ay ya da Premium ' . ec_plan_money($p['premium']['amount']) . '/ay; yıllık alırsanız 2 ay ücretsiz. Devam etmezseniz ilanlarınız yayından kalkar ama silinmez. ' . add_query_arg('bolum', 'paket', ec_url_section('panel', 'tr'));
+        ec_notify_member($a, 'Kurucu üye paketiniz 30 gün sonra bitiyor', $msg);
+        if (!empty($a['telegram_chat_id']) && function_exists('ec_tg_send') && ec_tg_ready()) {
+            ec_tg_send($a['telegram_chat_id'], '🏅 ' . $msg);
+        }
+    }
+    update_option('ec_kurucu_uyari', $done, false);
+}, 40);
+
+/* =====================================================================
+   PROJE PAKETLERİ (1.24.0)
+   ===================================================================== */
+
+const EC_PROJECT_USAGE = 3000000000; // usage.listing_id = bu sayı + proje no (ilan numaralarıyla çakışmaz)
+
+function ec_no_project_package_msg(string $lang = 'tr'): string
+{
+    $p = ec_plans();
+    $m = [
+        'tr' => 'Projeyi yayınlamak için bir proje paketi gerekiyor: Proje Standart %1$s/ay ya da Proje Premium %2$s/ay (yıllık alımda 2 ay ücretsiz). Panelim → Paketim bölümünden alabilirsiniz. Projeniz taslak olarak kaydedildi.',
+        'en' => 'Publishing a project needs a project package: Project Standard %1$s/month or Project Premium %2$s/month (2 months free when paid yearly). Get one under My panel → Package. Your project has been saved as a draft.',
+        'ru' => 'Для публикации проекта нужен пакет: «Стандарт» %1$s/мес. или «Премиум» %2$s/мес. (при оплате за год 2 месяца бесплатно). Оформить: Кабинет → Пакет. Проект сохранён как черновик.',
+        'de' => 'Zum Veröffentlichen eines Projekts ist ein Projektpaket nötig: Projekt Standard %1$s/Monat oder Projekt Premium %2$s/Monat (bei Jahreszahlung 2 Monate gratis). Erhältlich unter Mein Bereich → Paket. Ihr Projekt wurde als Entwurf gespeichert.',
+        'ar' => 'يتطلب نشر المشروع باقة مشاريع: المشروع القياسي %1$s شهرياً أو المشروع المميز %2$s شهرياً (شهران مجاناً عند الدفع السنوي). احصل عليها من لوحتي ← الباقة. تم حفظ مشروعك كمسودة.',
+    ];
+    return sprintf($m[$lang] ?? $m['tr'], ec_plan_money($p['proje']['amount']), ec_plan_money($p['proje_premium']['amount']));
+}
+
+/** Kurucu üyenin ilk projesi: Proje Standart 3 ay ücretsiz (bir kez). @return bool verildi mi */
+function ec_kurucu_project_gift(array $agent): bool
+{
+    $given = (array) get_option('ec_kurucu_proje', []);
+    if (!function_exists('ec_is_kurucu') || !ec_is_kurucu((int) $agent['id']) || isset($given[(int) $agent['id']])) {
+        return false;
+    }
+    $given[(int) $agent['id']] = 'verildi';
+    update_option('ec_kurucu_proje', $given, false); // önce işaretle (grant kancası yeniden çağırırsa ikinci kez verilmesin)
+    $sid = ec_subscription_grant((int) $agent['id'], ['name' => 'Proje Standart: kurucu üye hediyesi (3 ay)', 'days' => 90, 'quota' => 1, 'features' => ['project'], 'note' => 'Kurucu üye hediyesi: ilk proje 3 ay ücretsiz']);
+    if (is_wp_error($sid)) {
+        unset($given[(int) $agent['id']]);
+        update_option('ec_kurucu_proje', $given, false);
+        return false;
+    }
+    $given[(int) $agent['id']] = ec_now();
+    update_option('ec_kurucu_proje', $given, false);
+    return true;
+}
+
+/**
+ * Proje yayına (ya da onaya) çıkabilir mi?
+ * @return true|WP_Error
+ */
+function ec_project_gate(?array $agent, int $project_id = 0)
+{
+    if (!ec_paid_listing_on() || ec_package_exempt($agent) || !empty($GLOBALS['ec_gate_bypass'])) {
+        return true;
+    }
+    if ($project_id && ($row = ec_project_row($project_id)) && $row['source'] === 'demo') {
+        return true;
+    }
+    if (current_user_can('manage_options') && !wp_doing_cron()) {
+        $me = function_exists('ec_current_agent') ? ec_current_agent() : null;
+        if (!$me || (int) $me['id'] !== (int) $agent['id']) {
+            return true; // yönetici başka üyenin projesini yönetiyor
+        }
+    }
+    $key = $project_id ? EC_PROJECT_USAGE + $project_id : null;
+    if (ec_subscription_for((int) $agent['id'], 'project', $key)) {
+        return true;
+    }
+    if (ec_kurucu_project_gift($agent) && ec_subscription_for((int) $agent['id'], 'project', $key)) {
+        return true;
+    }
+    $lang = function_exists('ec_member_lang') && !empty($agent['wp_user_id']) ? ec_member_lang((int) $agent['wp_user_id']) : 'tr';
+    return new WP_Error('ec_no_package', ec_no_project_package_msg($lang), ['status' => 402, 'package' => true, 'panel' => add_query_arg('bolum', 'paket', ec_url_section('panel', $lang))]);
+}
+
+/** Yayına çıkan projeyi paketten düş, Premium ise öne çıkar. */
+function ec_project_gate_record(?array $agent, int $project_id): void
+{
+    global $wpdb;
+    if (!$agent || !ec_paid_listing_on() || ec_package_exempt($agent)) {
+        return;
+    }
+    $s = ec_subscription_for((int) $agent['id'], 'project', EC_PROJECT_USAGE + $project_id);
+    if (!$s) {
+        return;
+    }
+    ec_quota_use($agent, EC_PROJECT_USAGE + $project_id, 'project');
+    $plus = in_array('project_plus', explode(',', $s['features']), true);
+    $wpdb->update(ec_table('projects'), ['plan_tier' => $plus ? 'premium' : 'standart', 'plan_until' => $s['ends_at']], ['id' => $project_id]);
+}
+
+/** Günlük: paketi biten projeleri pasife al (silinmez), yenilenen paketin bitişini güncelle. */
+function ec_project_pricing_expire(): void
+{
+    global $wpdb;
+    if (!ec_paid_listing_on()) {
+        return;
+    }
+    $P = ec_table('projects');
+    $U = ec_table('usage');
+    $rows = $wpdb->get_results($wpdb->prepare("SELECT DISTINCT p.id, p.agent_id FROM $P p JOIN $U u ON u.listing_id = p.id + %d AND u.feature = 'project' WHERE p.status IN ('published','pending')", EC_PROJECT_USAGE), ARRAY_A) ?: [];
+    $paused = (array) get_option('ec_pkg_paused_p', []);
+    foreach ($rows as $r) {
+        $a = ec_agent((int) $r['agent_id']);
+        if (!$a || ec_package_exempt($a)) {
+            continue;
+        }
+        if (ec_subscription_for((int) $a['id'], 'project', EC_PROJECT_USAGE + (int) $r['id'])) {
+            ec_project_gate_record($a, (int) $r['id']); // yenilendiyse bitiş tarihi güncellenir
+            continue;
+        }
+        if (!is_wp_error(ec_project_update((int) $r['id'], ['status' => 'passive']))) {
+            $paused[(int) $r['id']] = (int) $a['id'];
+            $name = (string) (ec_project_row((int) $r['id'])['name'] ?? '');
+            $msg = 'Proje paketinizin süresi doldu; "' . $name . '" projesi yayından kaldırıldı. Proje silinmedi: yeni proje paketi aldığınızda kendiliğinden yeniden yayına girer. ' . add_query_arg('bolum', 'paket', ec_url_section('panel', 'tr'));
+            ec_notify_member($a, 'Projeniz yayından kaldırıldı', $msg);
+            if (!empty($a['telegram_chat_id']) && function_exists('ec_tg_send') && ec_tg_ready()) {
+                ec_tg_send($a['telegram_chat_id'], '⏸ ' . $msg);
+            }
+            ec_notify_admin('⏸ Proje paketi bitti, proje pasife alındı: ' . $name . ' (' . $a['name'] . ')', '', false);
+        }
+    }
+    update_option('ec_pkg_paused_p', $paused, false);
+}
+add_action('ec_daily', 'ec_project_pricing_expire', 31);
+
+/** Proje paketi alınınca pasife alınmış projeleri geri yayına al. */
+function ec_project_pricing_resume(int $agent_id): void
+{
+    $paused = (array) get_option('ec_pkg_paused_p', []);
+    $agent = ec_agent($agent_id);
+    foreach (array_keys(array_filter($paused, fn($a) => (int) $a === $agent_id)) as $pid) {
+        $row = ec_project_row((int) $pid);
+        if (!$row || $row['status'] !== 'passive') {
+            unset($paused[$pid]);
+            continue;
+        }
+        if (is_wp_error(ec_project_gate($agent, (int) $pid))) {
+            break;
+        }
+        if (!is_wp_error(ec_project_update((int) $pid, ['status' => ($agent['status'] ?? '') === 'active' ? 'published' : 'pending']))) {
+            unset($paused[$pid]);
+        }
+    }
+    update_option('ec_pkg_paused_p', $paused, false);
+}
+add_action('ec_subscription_granted', 'ec_project_pricing_resume');

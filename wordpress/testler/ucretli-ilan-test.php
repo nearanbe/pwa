@@ -1,0 +1,140 @@
+<?php
+/**
+ * Ücretli ilan modeli testi (eklenti 1.23.0). YALNIZCA YEREL test sitesinde çalıştırın:
+ *   bash /home/user/adatest/w eval-file /home/user/pwa/wordpress/testler/ucretli-ilan-test.php
+ * Kendi geçici üyelerini oluşturur, sonunda siler; kurucu listesini eski hâline döndürür.
+ */
+global $wpdb;
+$ok = 0;
+$bad = 0;
+$t = function (string $name, bool $cond, $info = '') use (&$ok, &$bad) {
+    $cond ? $ok++ : $bad++;
+    echo ($cond ? '✔ ' : '✘ ') . $name . ($cond || $info === '' ? '' : '  → ' . (is_string($info) ? $info : wp_json_encode($info))) . "\n";
+};
+add_filter('pre_wp_mail', '__return_true'); // e-posta gönderme
+$kurucuBackup = get_option('ec_kurucu', []);
+$pausedBackup = get_option('ec_pkg_paused', []);
+$mk = function (string $kind, string $name) use ($wpdb) {
+    $wpdb->insert(ec_table('agents'), ['kind' => $kind, 'name' => $name, 'slug' => sanitize_title($name . '-' . wp_rand(1000, 9999)), 'email' => 'test' . wp_rand() . '@example.com', 'status' => 'active', 'created_at' => ec_now(), 'updated_at' => ec_now()]);
+    return (int) $wpdb->insert_id;
+};
+$listing = fn(int $aid, string $st = 'published') => ec_listing_create(['mode' => 'sale', 'ptype' => 'konut', 'subtype' => 'daire', 'city' => 'girne', 'price' => 150000, 'currency' => 'GBP', 'deed_type' => 'turk-kocani', 'rooms' => '2+1', 'status' => $st,
+    'i18n' => ['tr' => ['title' => 'Test daire ' . wp_rand(), 'description' => 'Ücretli model testi']]], $aid, 'panel');
+$codes = array_flip((array) get_option('ec_pkg_codes', []));
+$made = [];
+try {
+    $t('paketler kuruldu (5 ilan + 4 proje planı)', count($codes) === 9, $codes);
+    $t('ilan yayınlama paket gerektiriyor', ec_feature_requires_package('listing'));
+    $p = ec_plans();
+    $t('fiyatlar 10/100/150/1000/1500', [$p['tek']['amount'], $p['standart']['amount'], $p['premium']['amount'], $p['standart_yil']['amount'], $p['premium_yil']['amount']] == [10, 100, 150, 1000, 1500]);
+
+    // Kurucu kontenjanı dolu gibi davran (100 sahte kayıt)
+    update_option('ec_kurucu', array_fill_keys(range(900001, 900100), ec_now()), false);
+    $A = $mk('ofis', 'Test Ofis Paketsiz');
+    $made[] = $A;
+    $id = $listing($A);
+    $t('paketsiz: ilan taslak kaydedildi', is_int($id) && ec_listing_row($id)['status'] === 'draft', ec_listing_row($id)['status'] ?? $id);
+    $t('paketsiz: kapı hatası bildirildi', !empty($GLOBALS['ec_listing_gate_error']) && $GLOBALS['ec_listing_gate_error']->get_error_code() === 'ec_no_package');
+    $r = ec_listing_update($id, ['status' => 'published', 'price' => 140000]);
+    $t('paketsiz: yayına alma engellendi', is_wp_error($r) && $r->get_error_code() === 'ec_no_package', $r);
+    $t('paketsiz: diğer değişiklik kaydedildi', (float) ec_listing_row($id)['price'] === 140000.0);
+    $t('paketsiz: durum taslak kaldı', ec_listing_row($id)['status'] === 'draft');
+    $t('mesajda fiyatlar var', is_wp_error($r) && str_contains($r->get_error_message(), '£10') && str_contains($r->get_error_message(), '£100') && str_contains($r->get_error_message(), '£150'));
+
+    // Tek İlan
+    $s1 = ec_subscription_grant($A, ['package_id' => $codes['tek']]);
+    $t('Tek İlan tanımlandı', is_int($s1));
+    $r = ec_listing_update($id, ['status' => 'published']);
+    $t('Tek İlan ile yayında', $r === true && ec_listing_row($id)['status'] === 'published', $r);
+    $t('kota 1/1', ec_subscription_used($s1) === 1);
+    $id2 = $listing($A);
+    $t('Tek İlan: ikinci ilan taslak kaldı', ec_listing_row($id2)['status'] === 'draft');
+    $r = ec_listing_update($id, ['price' => 135000]);
+    $t('yayındaki ilan düzenlenebilir', $r === true);
+    ec_listing_update($id, ['status' => 'passive']);
+    $r = ec_listing_update($id, ['status' => 'published']);
+    $t('aynı ilan yeniden yayına alınabilir (kota yeniden düşmez)', $r === true && ec_subscription_used($s1) === 1, $r);
+
+    // Süre bitimi
+    $wpdb->update(ec_table('subscriptions'), ['ends_at' => gmdate('Y-m-d H:i:s', time() - 60)], ['id' => $s1]);
+    ec_pricing_expire();
+    $t('süre bitince ilan pasif', ec_listing_row($id)['status'] === 'passive');
+    $t('pasife alınan listede', isset(get_option('ec_pkg_paused', [])[$id]));
+    $t('ilan silinmedi', (bool) ec_listing_row($id));
+
+    // Standart alınca geri gelir
+    $s2 = ec_subscription_grant($A, ['package_id' => $codes['standart']]);
+    $t('Standart alınca ilan geri yayında', ec_listing_row($id)['status'] === 'published');
+    $t('pasif listesinden çıktı', !isset(get_option('ec_pkg_paused', [])[$id]));
+    $r = ec_listing_update($id2, ['status' => 'published']);
+    $t('Standart: ikinci ilan da yayında (sınırsız)', $r === true);
+    $t('Standart: sosyal ve aktarım yok', !ec_member_can(ec_agent($A), 'social') && !ec_member_can(ec_agent($A), 'syndication'));
+
+    // Yenileme zinciri
+    $end2 = $wpdb->get_var($wpdb->prepare('SELECT ends_at FROM ' . ec_table('subscriptions') . ' WHERE id = %d', $s2));
+    $s3 = ec_subscription_grant($A, ['package_id' => $codes['standart']]);
+    $st3 = $wpdb->get_var($wpdb->prepare('SELECT starts_at FROM ' . ec_table('subscriptions') . ' WHERE id = %d', $s3));
+    $t('yenileme eski bitişten başlar', $st3 === $end2, "$st3 / $end2");
+
+    // Premium: sosyal ve aktarım
+    $B = $mk('ofis', 'Test Ofis Premium');
+    $made[] = $B;
+    ec_subscription_grant($B, ['package_id' => $codes['premium']]);
+    $t('Premium: sosyal ve aktarım var', ec_member_can(ec_agent($B), 'social') && ec_member_can(ec_agent($B), 'syndication'));
+    $idB = $listing($B);
+    $t('Premium: doğrudan yayında', ec_listing_row($idB)['status'] === 'published');
+
+    // Muaf hesap
+    $mu = (array) get_option('ec_paket_muaf', []);
+    $C = $mk('ofis', 'Test Muaf');
+    $made[] = $C;
+    update_option('ec_paket_muaf', array_merge($mu, [$C]), false);
+    $idC = $listing($C);
+    $t('muaf hesap paketsiz yayınlar', ec_listing_row($idC)['status'] === 'published');
+    update_option('ec_paket_muaf', $mu, false);
+
+    // Kurucu: kontenjan açıkken yeni ofis yayın deneyince kurucu olur
+    update_option('ec_kurucu', array_fill_keys(range(900001, 900050), ec_now()), false);
+    delete_transient('ec_kurucu_kilit');
+    $D = $mk('ofis', 'Test Kurucu Ofis');
+    $made[] = $D;
+    $E = $mk('sahibi', 'Test Mülk Sahibi');
+    $made[] = $E;
+    $idD = $listing($D);
+    $t('kurucu: yeni ofis hemen yayınladı', ec_listing_row($idD)['status'] === 'published');
+    $t('kurucu: ofis kurucu listesinde', ec_is_kurucu($D));
+    $subD = ec_subscriptions_summary($D)[0] ?? [];
+    $t('kurucu paketi Premium + 365 gün', in_array('social', $subD['features'] ?? [], true) && in_array('listing', $subD['features'] ?? [], true) && ($subD['days_left'] ?? 0) >= 364, $subD['features'] ?? []);
+    $idE = $listing($E);
+    $t('mülk sahibi kurucu olmaz, paket ister', !ec_is_kurucu($E) && ec_listing_row($idE)['status'] === 'draft');
+
+    // Bildirim: 30 gün kala kurucu uyarısı
+    $sid = (int) $subD['id'];
+    $wpdb->update(ec_table('subscriptions'), ['ends_at' => gmdate('Y-m-d H:i:s', time() + 20 * DAY_IN_SECONDS)], ['id' => $sid]);
+    do_action('ec_daily');
+    $t('kurucu 30 gün uyarısı işaretlendi', isset(get_option('ec_kurucu_uyari', [])[$sid]));
+
+    // Ücretli model kapatılırsa her şey eski gibi
+    update_option('ec_ucretli_ilan', 0);
+    $idE2 = $listing($E);
+    $t('model kapalıyken paketsiz yayın serbest', in_array(ec_listing_row($idE2)['status'], ['published', 'pending'], true), ec_listing_row($idE2)['status']);
+    update_option('ec_ucretli_ilan', 1);
+} catch (Throwable $e) {
+    $t('istisna yok', false, $e->getMessage() . ' @' . $e->getFile() . ':' . $e->getLine());
+} finally {
+    // Temizlik
+    foreach ($made as $aid) {
+        foreach ($wpdb->get_col($wpdb->prepare('SELECT id FROM ' . ec_table('listings') . ' WHERE agent_id = %d', $aid)) as $lid) {
+            $wpdb->delete(ec_table('listing_i18n'), ['listing_id' => $lid]);
+            $wpdb->delete(ec_table('usage'), ['listing_id' => $lid]);
+            $wpdb->delete(ec_table('listings'), ['id' => $lid]);
+        }
+        $wpdb->delete(ec_table('subscriptions'), ['agent_id' => $aid]);
+        $wpdb->delete(ec_table('agents'), ['id' => $aid]);
+    }
+    update_option('ec_kurucu', $kurucuBackup, false);
+    update_option('ec_pkg_paused', $pausedBackup, false);
+    $u = (array) get_option('ec_kurucu_uyari', []);
+    update_option('ec_kurucu_uyari', $u, false);
+}
+echo "\nSONUÇ: $ok geçti, $bad kaldı\n";

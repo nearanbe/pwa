@@ -21,13 +21,13 @@ function ec_legal_docs(): array
             'title' => ['tr' => 'Hakkımızda', 'en' => 'About us', 'ru' => 'О нас'],
             'html' => [
                 'tr' => <<<'H'
-<p><b>{brand}</b>, Kuzey Kıbrıs’ta satılık, kiralık ve günlük kiralık konutları, yeni projeleri ve emlak ofislerini tek yerde buluşturan bir emlak ilan platformudur. Site Türkçe, İngilizce ve Rusça yayın yapar.</p>
+<p><b>{brand}</b>, Kuzey Kıbrıs’ta satılık, kiralık ve günlük kiralık konutları, yeni projeleri ve emlak ofislerini tek yerde buluşturan bir emlak ilan platformudur. Site Türkçe, İngilizce, Rusça, Almanca ve Arapça yayın yapar.</p>
 <h2>Ne yapıyoruz?</h2>
 <ul>
-<li><b>İlan vermek ücretsiz.</b> Emlak ofisleri, inşaat firmaları, danışmanlar ve mülk sahipleri ilanlarını ücretsiz yayınlar.</li>
-<li><b>Üç dil.</b> İlanlar Türkçe, İngilizce ve Rusça olarak, her dilin kendi adresinde yayınlanır.</li>
+<li><b>Uygun fiyatlı paketler.</b> Emlak ofisleri, inşaat firmaları, danışmanlar ve mülk sahipleri ilanlarını Tek İlan, Standart ya da Premium paketle yayınlar; ilk 100 kurucu üye 12 ay ücretsizdir. İlanlara bakmak ve ilan sahibiyle iletişim kurmak her zaman ücretsizdir.</li>
+<li><b>Beş dil.</b> İlanlar Türkçe, İngilizce, Rusça, Almanca ve Arapça olarak, her dilin kendi adresinde yayınlanır.</li>
 <li><b>Şeffaf bilgi.</b> Satılık her ilanda tapu türü, bölge fiyat trendi, konum ve yakındaki önemli yerler gösterilir.</li>
-<li><b>Zaman kazandıran araçlar.</b> Telegram ile ilan verme, yapay zekâ ile çeviri, başka ilan sitelerine aktarım ve sosyal medya paylaşımı gibi isteğe bağlı ücretli paketler sunulur.</li>
+<li><b>Zaman kazandıran araçlar.</b> Telegram ile yazılı ve sesli ilan, yapay zekâ ile çeviri, müşteri takibi; Premium pakette başka ilan sitelerine aktarım ve sosyal medya paylaşımı.</li>
 </ul>
 <h2>İlkelerimiz</h2>
 <p>İlanların doğruluğu bizim için önemlidir: kopya ilanlar otomatik denetlenir, hatalı ilanlar tek tıkla bildirilebilir. {brand} bir ilan platformudur; mülklerin satıcısı ya da kiraya vereni değildir. Alım-satım ve kiralama işlemleri ilan sahibi ile alıcı arasında gerçekleşir.</p>
@@ -35,13 +35,13 @@ function ec_legal_docs(): array
 <p>{company}<br>{address}<br>E-posta: {email}<br>{phone}</p>
 H,
                 'en' => <<<'H'
-<p><b>{brand}</b> is a property listing platform for North Cyprus that brings together homes for sale, long-term and holiday rentals, new developments and estate agencies in one place. The site is published in Turkish, English and Russian.</p>
+<p><b>{brand}</b> is a property listing platform for North Cyprus that brings together homes for sale, long-term and holiday rentals, new developments and estate agencies in one place. The site is published in Turkish, English, Russian, German and Arabic.</p>
 <h2>What we do</h2>
 <ul>
-<li><b>Listing is free.</b> Agencies, developers, agents and owners publish their listings free of charge.</li>
-<li><b>Three languages.</b> Every listing is published in Turkish, English and Russian, each with its own address.</li>
+<li><b>Affordable packages.</b> Agencies, developers, agents and owners publish their listings with a Single Listing, Standard or Premium package; the first 100 founding members get 12 months free. Browsing listings and contacting advertisers is always free.</li>
+<li><b>Five languages.</b> Every listing is published in Turkish, English, Russian, German and Arabic, each with its own address.</li>
 <li><b>Transparent information.</b> Every property for sale shows its title deed type, area price trend, location and nearby places.</li>
-<li><b>Time-saving tools.</b> Optional paid packages offer listing via Telegram, AI translation, transfer to other portals and social media sharing.</li>
+<li><b>Time-saving tools.</b> Text and voice listings via Telegram, AI translation and client tracking; with Premium, transfer to other portals and social media sharing.</li>
 </ul>
 <h2>Our principles</h2>
 <p>Accurate listings matter to us: duplicate listings are checked automatically and incorrect listings can be reported with one click. {brand} is a listing platform; it is not the seller or landlord of any property. Sales and rentals are concluded between the advertiser and the buyer or tenant.</p>
@@ -49,13 +49,13 @@ H,
 <p>{company}<br>{address}<br>Email: {email}<br>{phone}</p>
 H,
                 'ru' => <<<'H'
-<p><b>{brand}</b> — платформа объявлений о недвижимости Северного Кипра: продажа, долгосрочная и посуточная аренда, новые проекты и агентства недвижимости в одном месте. Сайт работает на турецком, английском и русском языках.</p>
+<p><b>{brand}</b> — платформа объявлений о недвижимости Северного Кипра: продажа, долгосрочная и посуточная аренда, новые проекты и агентства недвижимости в одном месте. Сайт работает на турецком, английском, русском, немецком и арабском языках.</p>
 <h2>Что мы делаем</h2>
 <ul>
-<li><b>Размещение бесплатно.</b> Агентства, застройщики, агенты и собственники публикуют объявления бесплатно.</li>
-<li><b>Три языка.</b> Каждое объявление публикуется на турецком, английском и русском, у каждого языка свой адрес.</li>
+<li><b>Доступные пакеты.</b> Агентства, застройщики, агенты и собственники публикуют объявления с пакетом «Одно объявление», «Стандарт» или «Премиум»; первые 100 участников-основателей получают 12 месяцев бесплатно. Просмотр объявлений и связь с продавцом всегда бесплатны.</li>
+<li><b>Пять языков.</b> Каждое объявление публикуется на турецком, английском, русском, немецком и арабском, у каждого языка свой адрес.</li>
 <li><b>Прозрачная информация.</b> Для объектов на продажу указываются тип документа о собственности (тапу), динамика цен в районе, расположение и ближайшие объекты.</li>
-<li><b>Инструменты, экономящие время.</b> Платные пакеты по желанию: размещение через Telegram, перевод с помощью ИИ, перенос на другие порталы и публикация в соцсетях.</li>
+<li><b>Инструменты, экономящие время.</b> Объявления через Telegram текстом и голосом, перевод с помощью ИИ, учёт клиентов; в пакете «Премиум» — перенос на другие порталы и публикация в соцсетях.</li>
 </ul>
 <h2>Наши принципы</h2>
 <p>Для нас важна достоверность объявлений: дубликаты проверяются автоматически, о неверном объявлении можно сообщить одним нажатием. {brand} — площадка объявлений, а не продавец или арендодатель объектов. Сделки заключаются между автором объявления и покупателем или арендатором.</p>
@@ -114,6 +114,7 @@ H,
 <li><b>İlan bilgileri:</b> ilan metinleri, fiyat, konum (harita işareti), fotoğraflar, 360° fotoğraflar ve videolar.</li>
 <li><b>İletişim talepleri:</b> ilan sahibine “Mesaj gönder” formuyla ilettiğiniz ad, telefon, e-posta ve mesaj; hatalı ilan bildirimleri.</li>
 <li><b>Emlak talepleri:</b> yapay zekâ aramasından sonra “Emlak talebi bırak” formuyla ilettiğiniz ad, telefon, e-posta, aradığınız emlağın özellikleri ve arama cümleniz.</li>
+<li><b>Hizmet talepleri:</b> Hizmetler sayfasındaki formla ilettiğiniz ad, telefon, e-posta, mülkün yeri, uygun zaman ve notunuz; yalnızca size teklif vermek ve çekimi planlamak için kullanılır, 1 yıl sonra silinir.</li>
 <li><b>Site asistanı (sohbet):</b> sağ alttaki yapay zekâ asistanına yazdığınız mesajlar, yanıt üretmek için anlık olarak işlenir; sohbet metni sunucumuzda saklanmaz, yalnızca tarayıcınızın bu sekmesinde tutulur. Asistan üzerinden “Size ulaşalım” formunu doldurursanız ad, telefon, e-posta ve notunuz ilgili ilan sahibine, emlakçılara ya da bize iletilir.</li>
 <li><b>Telegram kullanımı:</b> Telegram sohbet numarası, bota gönderilen fotoğraflar, metinler ve doğrulama kodları.</li>
 <li><b>Google veya Facebook ile giriş:</b> bu yöntemi seçerseniz ilgili hizmetin bize ilettiği ad soyad, e-posta adresi ve hesap numarası. Google veya Facebook şifreniz bize iletilmez.</li>
@@ -196,6 +197,7 @@ H,
 <li><b>Listing data:</b> texts, price, location (map pin), photos, 360° photos and videos.</li>
 <li><b>Enquiries:</b> the name, phone, email and message you send to an advertiser via “Send a message”; listing reports.</li>
 <li><b>Property requests:</b> the name, phone, email, property criteria and search sentence you send via the “Leave a property request” form after a smart search.</li>
+<li><b>Service requests:</b> the name, phone, email, property location, preferred time and note you send via the form on the Services page; used only to quote and schedule the work, deleted after 1 year.</li>
 <li><b>Site assistant (chat):</b> messages you write to the AI assistant (bottom right) are processed in real time to generate answers; the chat text is not stored on our servers, only in this browser tab. If you fill in the “We’ll get back to you” form in the assistant, your name, phone, email and note are passed to the relevant advertiser, agents or us.</li>
 <li><b>Telegram:</b> chat ID, photos, texts and verification codes sent to the bot.</li>
 <li><b>Sign-in with Google or Facebook:</b> if you choose this, the name, email address and account ID that the service sends us. Your Google or Facebook password is never shared with us.</li>
@@ -277,6 +279,7 @@ H,
 <li><b>Профиль и витрина:</b> логотип, адрес, сайт, номер лицензии, соцсети, описание.</li>
 <li><b>Объявления:</b> тексты, цена, расположение (метка на карте), фото, фото 360° и видео.</li>
 <li><b>Запросы:</b> имя, телефон, e-mail и сообщение, отправленные автору объявления через форму «Написать сообщение»; жалобы на объявления.</li>
+<li><b>Заявки на услуги:</b> имя, телефон, e-mail, расположение объекта, удобное время и комментарий из формы на странице «Услуги»; используются только для расчёта и планирования работ, удаляются через 1 год.</li>
 <li><b>Заявки на недвижимость:</b> имя, телефон, e-mail, критерии объекта и поисковая фраза, отправленные через форму «Оставить заявку» после умного поиска.</li>
 <li><b>Ассистент сайта (чат):</b> сообщения ИИ-ассистенту (справа внизу) обрабатываются в момент ответа; текст переписки не хранится на нашем сервере, только в этой вкладке браузера. Если вы заполните форму «Мы свяжемся с вами», имя, телефон, e-mail и заметка передаются автору объявления, агентам или нам.</li>
 <li><b>Telegram:</b> ID чата, отправленные боту фото, тексты и коды подтверждения.</li>
@@ -472,10 +475,10 @@ H,
 <p>{brand}, bu şartlara aykırı gördüğü ilanı bildirimde bulunarak ya da bulunmadan düzenletme, yayından kaldırma, reddetme hakkına; kuralları tekrar tekrar ihlal eden hesabı askıya alma ya da kapatma hakkına sahiptir. Ziyaretçiler hatalı ilanı ilan sayfasından bildirebilir.</p>
 
 <h2>5. İçerik lisansı</h2>
-<p>Üye, yüklediği içeriklerin (metin, fotoğraf, 360° fotoğraf, video, logo) platformda, sitenin TR/EN/RU sürümlerinde, arama motorlarında, sitenin sosyal medya hesaplarında ve tanıtımlarda gösterilmesi, boyutlandırılması, çevrilmesi ve filigran olmadan yayınlanması için {brand}’a ücretsiz, münhasır olmayan bir kullanım izni verir. İzin, içerik silinince sona erer; önceden yapılmış paylaşımların kaldırılması makul süre alabilir.</p>
+<p>Üye, yüklediği içeriklerin (metin, fotoğraf, 360° fotoğraf, video, logo) platformda, sitenin TR/EN/RU/DE/AR sürümlerinde, arama motorlarında, sitenin sosyal medya hesaplarında ve tanıtımlarda gösterilmesi, boyutlandırılması, çevrilmesi ve filigran olmadan yayınlanması için {brand}’a ücretsiz, münhasır olmayan bir kullanım izni verir. İzin, içerik silinince sona erer; önceden yapılmış paylaşımların kaldırılması makul süre alabilir.</p>
 
 <h2>6. Ücretli hizmetler</h2>
-<p>İlan vermek ücretsizdir. Otomasyon (başka sitelere aktarım, sosyal medya paylaşımı, Telegram) ve vitrin hizmetleri ücretli paketlerle sunulur. Satın alma, ödeme ve iade koşulları <a href="{sales_url}">Paket Satış ve İade Koşulları</a>’nda yer alır. Başka ilan sitelerine aktarım, üyenin kendi hesabıyla ve kendi tarayıcısında yapılır. O sitelerin kurallarına uymak üyenin sorumluluğundadır.</p>
+<p>İlan yayınlamak ücretli paketlerle yapılır: Tek İlan, Standart Paket ve Premium Paket (başka sitelere aktarım ve sosyal medya paylaşımı Premium’dadır). İlk 100 kurucu üye (emlak ofisi, inşaat firması, danışman) Premium paketi 12 ay ücretsiz kullanır. Paketi biten üyenin ilanları yayından kalkar ancak silinmez. Vitrin hizmetleri ayrıca satılır. Satın alma, ödeme ve iade koşulları <a href="{sales_url}">Paket Satış ve İade Koşulları</a>’nda yer alır. Başka ilan sitelerine aktarım, üyenin kendi hesabıyla ve kendi tarayıcısında yapılır. O sitelerin kurallarına uymak üyenin sorumluluğundadır.</p>
 
 <h2>7. Yasak kullanımlar</h2>
 <p>Siteden otomatik araçlarla veri toplamak (scraping), ilanları izinsiz başka yerlerde yayınlamak, sistemin güvenliğini aşmaya çalışmak, sahte hesap açmak, spam ya da toplu mesaj göndermek ve iletişim formlarını reklam amaçlı kullanmak yasaktır.</p>
@@ -526,10 +529,10 @@ H,
 <p>{brand} may, with or without notice, require changes to, remove or reject any listing it considers in breach of these terms, and may suspend or close accounts that repeatedly breach them. Visitors can report incorrect listings from the listing page.</p>
 
 <h2>5. Content licence</h2>
-<p>The member grants {brand} a free, non-exclusive licence to display, resize, translate and publish the content they upload (text, photos, 360° photos, videos, logo) on the platform, its TR/EN/RU versions, search engines, the site’s social media accounts and promotions. The licence ends when the content is deleted; removing earlier shares may take reasonable time.</p>
+<p>The member grants {brand} a free, non-exclusive licence to display, resize, translate and publish the content they upload (text, photos, 360° photos, videos, logo) on the platform, its TR/EN/RU/DE/AR versions, search engines, the site’s social media accounts and promotions. The licence ends when the content is deleted; removing earlier shares may take reasonable time.</p>
 
 <h2>6. Paid services</h2>
-<p>Listing is free. Automation (transfer to other portals, social media sharing, Telegram) and showcase services are offered in paid packages; purchase, payment and refund terms are set out in the <a href="{sales_url}">Package Sales &amp; Refund Terms</a>. Transfers to other portals are made with the member’s own account and browser; complying with those sites’ rules is the member’s responsibility.</p>
+<p>Publishing listings requires a paid package: Single Listing, Standard or Premium (transfer to other portals and social media sharing are in Premium). The first 100 founding members (agencies, developers, consultants) use Premium free for 12 months. When a package ends, the member’s listings go offline but are not deleted. Showcase services are sold separately; purchase, payment and refund terms are set out in the <a href="{sales_url}">Package Sales &amp; Refund Terms</a>. Transfers to other portals are made with the member’s own account and browser; complying with those sites’ rules is the member’s responsibility.</p>
 
 <h2>7. Prohibited use</h2>
 <p>Automated data collection (scraping), republishing listings without permission, attempting to bypass security, fake accounts, spam or bulk messaging, and using contact forms for advertising are prohibited.</p>
@@ -580,10 +583,10 @@ H,
 <p>{brand} вправе с уведомлением или без него требовать исправления, снимать или отклонять объявления, нарушающие условия, а также приостанавливать или закрывать аккаунты при повторных нарушениях. Посетители могут сообщить о неверном объявлении со страницы объявления.</p>
 
 <h2>5. Лицензия на контент</h2>
-<p>Участник предоставляет {brand} бесплатную неисключительную лицензию показывать, масштабировать, переводить и публиковать загруженный контент (тексты, фото, фото 360°, видео, логотип) на платформе, в её версиях TR/EN/RU, в поисковых системах, в соцсетях сайта и в рекламе. Лицензия прекращается при удалении контента; удаление ранее сделанных публикаций может занять разумное время.</p>
+<p>Участник предоставляет {brand} бесплатную неисключительную лицензию показывать, масштабировать, переводить и публиковать загруженный контент (тексты, фото, фото 360°, видео, логотип) на платформе, в её версиях TR/EN/RU/DE/AR, в поисковых системах, в соцсетях сайта и в рекламе. Лицензия прекращается при удалении контента; удаление ранее сделанных публикаций может занять разумное время.</p>
 
 <h2>6. Платные услуги</h2>
-<p>Размещение объявлений бесплатно. Автоматизация (перенос на другие порталы, публикация в соцсетях, Telegram) и витрина предоставляются в платных пакетах; условия покупки, оплаты и возврата — в документе <a href="{sales_url}">Условия продажи пакетов и возврата</a>. Перенос на другие порталы выполняется с аккаунта и в браузере участника; соблюдение правил этих сайтов — обязанность участника.</p>
+<p>Публикация объявлений осуществляется по платным пакетам: «Одно объявление», «Стандарт» и «Премиум» (перенос на другие порталы и публикация в соцсетях входят в «Премиум»). Первые 100 участников-основателей (агентства, застройщики, агенты) 12 месяцев бесплатно пользуются пакетом «Премиум». По окончании пакета объявления снимаются с публикации, но не удаляются. Витрина продаётся отдельно; условия покупки, оплаты и возврата — в документе <a href="{sales_url}">Условия продажи пакетов и возврата</a>. Перенос на другие порталы выполняется с аккаунта и в браузере участника; соблюдение правил этих сайтов — обязанность участника.</p>
 
 <h2>7. Запрещённое использование</h2>
 <p>Запрещены автоматический сбор данных (скрейпинг), публикация объявлений в других местах без разрешения, попытки обойти защиту, фейковые аккаунты, спам и массовые рассылки, использование форм связи в рекламных целях.</p>
@@ -612,122 +615,161 @@ H,
             'html' => [
                 'tr' => <<<'H'
 <p class="sub">Son güncelleme: {date}</p>
-<p>Bu koşullar, {brand} üyelerinin satın aldığı otomasyon ve vitrin paketlerinin satışını düzenler. Satıcı: {company}, {address} · {email}{taxno_line}</p>
+<p>Bu koşullar, {brand} üyelerinin satın aldığı ilan paketlerinin, vitrin paketlerinin ve çekim hizmetlerinin satışını düzenler. Satıcı: {company}, {address} · {email}{taxno_line}</p>
 
-<h2>1. Hizmetin konusu</h2>
+<h2>1. Paketler</h2>
 <ul>
-<li><b>Otomasyon paketleri:</b> belirli bir süre ve ilan kotası içinde 101evler / hangiev formlarının üyenin tarayıcısında doldurulması (Chrome eklentisi), Facebook ve Instagram’da otomatik paylaşım, Telegram ile ilan verme.</li>
-<li><b>Vitrin hizmetleri:</b> öne çıkarma, ana sayfa vitrini, kategori vitrini, acil etiketi (her biri paketinde belirtilen gün sayısınca) ve yukarı taşıma.</li>
+<li><b>Tek İlan:</b> 1 ilanın 30 gün yayınlanması; beş dilde otomatik çeviri, Telegram’dan ilan.</li>
+<li><b>Standart Paket (aylık ya da yıllık):</b> süre boyunca sınırsız ilan; beş dilde çeviri, Telegram’dan yazılı ve sesli ilan, vitrin sayfası ve ilan vitrini, XML aktarma, emlak talepleri, müşteri takibi, istatistik ve aylık rapor, doğrulanmış ilan rozeti, sanal eşya, 360° tur, ofis ekibi.</li>
+<li><b>Premium Paket (aylık ya da yıllık):</b> Standart paketteki her şeye ek olarak başka ilan sitelerine üyenin kendi tarayıcısından aktarım (Chrome eklentisi), Facebook ve Instagram’da otomatik paylaşım ve çekim hizmetlerinde %10 indirim.</li>
+<li><b>Vitrin paketleri:</b> öne çıkarma, ana sayfa vitrini, kategori vitrini, acil etiketi (her biri paketinde belirtilen gün sayısınca) ve yukarı taşıma. Vitrin, yayında bir ilan paketi olan üyelerin ilanlarına uygulanır.</li>
+<li><b>Kurucu üyelik:</b> emlak ofisi, inşaat firması ya da danışman olarak kaydolan ilk 100 üyeye Premium paket 12 ay ücretsiz tanımlanır. Taahhüt ve kart bilgisi istenmez; süre bitmeden 30 gün önce haber verilir, devam edilmezse ilanlar yayından kalkar ama silinmez.</li>
+<li><b>Proje paketleri (inşaat firmaları ve ofisler için, her paket bir proje):</b> Proje Standart (aylık ya da yıllık): beş dilde proje sayfası, daire stok tablosu, ödeme planı ve taksit hesaplayıcı, inşaat günlüğü, kat planı, broşür, video ve harita. Proje Premium (aylık ya da yıllık): buna ek olarak ana sayfada ve proje listesinin başında öne çıkarma, Facebook ve Instagram’da lansman ve aylık ilerleme paylaşımı, aylık rapor. Kurucu üyelerin ilk projesi 3 ay ücretsizdir. Proje paketi bitince proje yayından kalkar, silinmez. Proje bilgilerinin (izin, fiyat, teslim tarihi, satış durumu) doğruluğundan projeyi yayınlayan üye sorumludur.</li>
 </ul>
-<p>Paketlerin içeriği, süresi, kotası ve fiyatı satın alma ekranında gösterilir. Fiyatlara aksi belirtilmedikçe vergiler dâhildir.</p>
+<p>Paketlerin içeriği, süresi ve fiyatı satın alma ekranında gösterilir. Fiyatlar sterlin (GBP) cinsindendir; aksi belirtilmedikçe vergiler dâhildir. Fiyat değişiklikleri satın alınmış paketleri etkilemez.</p>
 
 <h2>2. Sipariş ve ödeme</h2>
 <ul>
 <li><b>Havale / EFT:</b> Siparişten sonra gösterilen hesaba, açıklamaya sipariş kodunu yazarak ödeme yapılır ve dekont Panelim → Paketim bölümüne yüklenir. Ödeme doğrulandığında paket tanımlanır (genellikle 1 iş günü içinde).</li>
 <li><b>Kart:</b> Ödeme, bankanın 3D Secure güvenli ödeme sayfasında yapılır. Onay geldiği anda paket otomatik tanımlanır. Kart bilgileri {brand} tarafından görülmez ve saklanmaz.</li>
-<li>Paket süresi tanımlandığı andan başlar. Bitmeden 3 gün önce e-posta ve Telegram ile hatırlatma yapılır. Paketler kendiliğinden yenilenmez.</li>
+<li>Paket süresi tanımlandığı andan başlar. Aynı paket süresi bitmeden yeniden alınırsa yeni süre eskisinin bitişine eklenir. Bitmeden 3 gün önce e-posta ve Telegram ile hatırlatma yapılır. Paketler kendiliğinden yenilenmez ve kayıtlı karttan çekim yapılmaz.</li>
 </ul>
 
-<h2>3. Kota ve kullanım</h2>
+<h2>3. Kullanım ve süre bitimi</h2>
 <ul>
-<li>Otomasyon kotası, paket süresince işlenen <b>farklı ilan</b> sayısıdır. Bir ilan hem 101evler’e, hem hangiev’e, hem sosyal medyaya gönderilse de kotadan 1 düşer.</li>
-<li>Kullanılmayan kota ve vitrin kredileri paket süresi bitince sona erer, sonraki döneme devretmez.</li>
-<li>Vitrin yalnızca yayındaki ilana uygulanır. Uygulanmış bir vitrin başka bir ilana aktarılamaz.</li>
+<li>Bir ilanın yayına (ya da onaya) gönderilmesi için geçerli bir ilan paketi gerekir; taslak kaydetmek ücretsizdir.</li>
+<li>Tek İlan paketi bir ilan için kullanılır; ilan yayından kaldırılsa da paket başka ilana aktarılmaz.</li>
+<li>Paket süresi bitince, paketle yayına çıkmış ilanlar yayından kaldırılır ancak silinmez. Yeni paket alındığında bu ilanlar kendiliğinden yeniden yayına girer.</li>
+<li>Kullanılmayan vitrin kredileri paket süresi bitince sona erer, sonraki döneme devretmez. Uygulanmış bir vitrin başka bir ilana aktarılamaz.</li>
 <li>Ofis paketleri, ofisin izin verdiği ve belirlediği sınırlar içinde ekip üyelerince kullanılabilir.</li>
 </ul>
 
-<h2>4. Cayma ve iade</h2>
+<h2>4. Çekim hizmetleri</h2>
+<ul>
+<li>Fotoğraf, drone, video, 360° tur ve kat planı hizmetlerinde fiyat “başlangıç” fiyatıdır; mülkün büyüklüğü ve konumuna göre kesin fiyat talepten sonra yazılı olarak bildirilir ve üye onaylamadan iş başlamaz.</li>
+<li>Drone çekimleri yalnızca yasal olarak uçuşa izin verilen yerlerde ve uygun hava koşullarında yapılır; izin ya da hava nedeniyle yapılamayan çekim ücretsiz olarak ertelenir.</li>
+<li>Teslim edilen fotoğraf ve videolar üyenin ilanlarında ve kendi tanıtımlarında süresiz kullanılabilir.</li>
+</ul>
+
+<h2>5. Cayma ve iade</h2>
 <ul>
 <li>Paketler dijital hizmettir ve tanımlandığı anda ifasına başlanır. Hiç kullanılmamış bir paket için, tanımlandığı günden itibaren <b>14 gün içinde</b> {email} adresine yazarak cayma hakkınızı kullanabilirsiniz. Ödeme 14 gün içinde aynı yöntemle iade edilir.</li>
-<li>Kullanılmaya başlanmış paketlerde (en az bir ilan işlenmiş ya da bir vitrin uygulanmışsa) bedel iadesi yapılmaz. Ancak hizmet bizim kaynaklı bir sebeple sunulamadıysa kullanılmayan kısım için orantılı iade ya da süre uzatımı yapılır.</li>
-<li>101evler, hangiev, Meta (Facebook/Instagram) gibi üçüncü taraf sitelerin kural, erişim ya da teknik değişikliklerinden kaynaklanan kesintilerde süre uzatımı yapılır; bu durum tek başına bedel iadesi gerektirmez.</li>
+<li>Kullanılmaya başlanmış paketlerde (en az bir ilan yayınlanmış ya da bir vitrin uygulanmışsa) bedel iadesi yapılmaz. Ancak hizmet bizim kaynaklı bir sebeple sunulamadıysa kullanılmayan kısım için orantılı iade ya da süre uzatımı yapılır.</li>
+<li>Üçüncü taraf sitelerin ve hizmetlerin (diğer ilan siteleri, Meta/Facebook/Instagram, Telegram) kural, erişim ya da teknik değişikliklerinden kaynaklanan kesintilerde süre uzatımı yapılır; bu durum tek başına bedel iadesi gerektirmez.</li>
+<li>Çekim hizmetinde, çekim gününden 24 saat öncesine kadar yapılan iptallerde ücret alınmaz; yapılmış çekim iade edilmez.</li>
 <li>Kurallara aykırılık nedeniyle askıya alınan ya da kapatılan hesaplarda kalan süre için iade yapılmaz.</li>
 </ul>
 
-<h2>5. Fatura</h2>
+<h2>6. Fatura</h2>
 <p>Ödeme alınan her sipariş için talep hâlinde fatura düzenlenir. Fatura bilgilerinizi {email} adresine iletin.</p>
 
-<h2>6. Şikâyet ve uyuşmazlık</h2>
+<h2>7. Şikâyet ve uyuşmazlık</h2>
 <p>Şikâyetlerinizi {email} adresine iletebilirsiniz. Uyuşmazlıklarda KKTC hukuku uygulanır ve KKTC mahkemeleri yetkilidir. Tüketicinin yasal hakları saklıdır.</p>
 H,
                 'en' => <<<'H'
 <p class="sub">Last updated: {date}</p>
-<p>These terms govern the sale of automation and showcase packages purchased by {brand} members. Seller: {company}, {address} · {email}{taxno_line}</p>
+<p>These terms govern the sale of listing packages, showcase packages and photography services purchased by {brand} members. Seller: {company}, {address} · {email}{taxno_line}</p>
 
-<h2>1. Services</h2>
+<h2>1. Packages</h2>
 <ul>
-<li><b>Automation packages:</b> within a set period and listing quota, filling 101evler / hangiev forms in the member’s own browser (Chrome extension), automatic sharing on Facebook and Instagram, and listing via Telegram.</li>
-<li><b>Showcase services:</b> featured, homepage showcase, category showcase, urgent label (each for the number of days stated in the package) and bump to top.</li>
+<li><b>Single Listing:</b> one listing published for 30 days, with automatic translation into five languages and listing via Telegram.</li>
+<li><b>Standard (monthly or yearly):</b> unlimited listings for the period; translation into five languages, text and voice listings via Telegram, showcase page and listing widget, XML import, property requests, client tracking, statistics and monthly report, verified listing badge, virtual staging, 360° tours, agency team.</li>
+<li><b>Premium (monthly or yearly):</b> everything in Standard, plus transfer to other listing portals from the member’s own browser (Chrome extension), automatic Facebook and Instagram posting and 10% off photography services.</li>
+<li><b>Showcase packages:</b> featured, homepage showcase, category showcase, urgent label (each for the number of days stated in the package) and bump to top. Showcases apply to listings of members with a valid listing package.</li>
+<li><b>Founding membership:</b> the first 100 members registering as an agency, developer or consultant receive Premium free for 12 months. No contract or card is required; we notify you 30 days before it ends, and if you do not continue your listings go offline but are not deleted.</li>
+<li><b>Project packages (for developers and agencies, one project per package):</b> Project Standard (monthly or yearly): a project page in five languages, unit stock table, payment plan and instalment calculator, construction log, floor plans, brochure, video and map. Project Premium (monthly or yearly): in addition, featured placement on the home page and at the top of the projects list, launch and monthly progress posts on Facebook and Instagram, and a monthly report. Founding members get their first project free for 3 months. When a project package ends the project goes offline but is not deleted. The member publishing a project is responsible for the accuracy of its details (permits, prices, delivery date, availability).</li>
 </ul>
-<p>Package contents, duration, quota and price are shown on the purchase screen. Prices include taxes unless stated otherwise.</p>
+<p>Package contents, duration and price are shown on the purchase screen. Prices are in pounds sterling (GBP) and include taxes unless stated otherwise. Price changes do not affect packages already purchased.</p>
 
 <h2>2. Order and payment</h2>
 <ul>
 <li><b>Bank transfer:</b> pay to the account shown after ordering, quoting the order code, and upload the receipt in My account → My package. The package is activated once payment is confirmed (usually within 1 business day).</li>
 <li><b>Card:</b> payment is made on the bank’s 3D Secure page; the package is activated automatically on approval. Card details are never seen or stored by {brand}.</li>
-<li>The package period starts on activation. A reminder is sent by email and Telegram 3 days before expiry. Packages do not renew automatically.</li>
+<li>The package period starts on activation. If the same package is bought again before it ends, the new period is added to the end of the current one. A reminder is sent by email and Telegram 3 days before expiry. Packages do not renew automatically and no card is charged automatically.</li>
 </ul>
 
-<h2>3. Quota and usage</h2>
+<h2>3. Use and expiry</h2>
 <ul>
-<li>The automation quota is the number of <b>distinct listings</b> processed during the package period; a listing sent to 101evler, hangiev and social media counts once.</li>
-<li>Unused quota and showcase credits expire at the end of the package period and do not carry over.</li>
-<li>Showcases apply only to published listings and cannot be transferred to another listing once applied.</li>
+<li>A valid listing package is needed to publish a listing (or submit it for review); saving drafts is free.</li>
+<li>A Single Listing package is used for one listing and cannot be moved to another listing, even if that listing is taken offline.</li>
+<li>When a package ends, listings published with it are taken offline but not deleted. When a new package is purchased they are republished automatically.</li>
+<li>Unused showcase credits expire at the end of the package period and do not carry over. A showcase cannot be transferred to another listing once applied.</li>
 <li>Agency packages may be used by team members within the permissions and limits set by the agency.</li>
 </ul>
 
-<h2>4. Cancellation and refunds</h2>
+<h2>4. Photography services</h2>
+<ul>
+<li>Prices for photo, drone, video, 360° tour and floor plan services are “from” prices; the final price depends on the size and location of the property, is confirmed in writing after the request, and no work starts without the member’s approval.</li>
+<li>Drone shoots are carried out only where flying is legally permitted and the weather allows; a shoot that cannot take place for these reasons is rescheduled free of charge.</li>
+<li>Delivered photos and videos may be used indefinitely in the member’s listings and own marketing.</li>
+</ul>
+
+<h2>5. Cancellation and refunds</h2>
 <ul>
 <li>Packages are digital services whose performance starts on activation. For a <b>completely unused</b> package you may cancel within <b>14 days</b> of activation by writing to {email}; the payment is refunded within 14 days using the same method.</li>
-<li>Once a package has been used (at least one listing processed or one showcase applied) no refund is given; however, if the service could not be provided for reasons attributable to us, the unused part is refunded pro rata or the period is extended.</li>
-<li>For interruptions caused by changes in the rules, access or technology of third-party sites (such as 101evler, hangiev, Meta), the period is extended; this alone does not entitle a refund.</li>
+<li>Once a package has been used (at least one listing published or one showcase applied) no refund is given; however, if the service could not be provided for reasons attributable to us, the unused part is refunded pro rata or the period is extended.</li>
+<li>For interruptions caused by changes in the rules, access or technology of third-party sites and services (other listing portals, Meta/Facebook/Instagram, Telegram), the period is extended; this alone does not entitle a refund.</li>
+<li>Photography services cancelled up to 24 hours before the shoot are free of charge; completed shoots are not refunded.</li>
 <li>No refund is given for the remaining period of accounts suspended or closed for breach of the rules.</li>
 </ul>
 
-<h2>5. Invoices</h2>
+<h2>6. Invoices</h2>
 <p>An invoice is issued on request for every paid order; send your invoice details to {email}.</p>
 
-<h2>6. Complaints and disputes</h2>
+<h2>7. Complaints and disputes</h2>
 <p>Send complaints to {email}. TRNC law applies and TRNC courts have jurisdiction. Consumers’ statutory rights are not affected.</p>
 H,
                 'ru' => <<<'H'
 <p class="sub">Последнее обновление: {date}</p>
-<p>Настоящие условия регулируют продажу пакетов автоматизации и витрины участникам {brand}. Продавец: {company}, {address} · {email}{taxno_line}</p>
+<p>Настоящие условия регулируют продажу пакетов объявлений, пакетов витрины и услуг съёмки участникам {brand}. Продавец: {company}, {address} · {email}{taxno_line}</p>
 
-<h2>1. Предмет услуг</h2>
+<h2>1. Пакеты</h2>
 <ul>
-<li><b>Пакеты автоматизации:</b> в течение срока и в пределах квоты объявлений — заполнение форм 101evler / hangiev в браузере участника (расширение Chrome), автоматическая публикация в Facebook и Instagram, размещение через Telegram.</li>
-<li><b>Витрина:</b> выделение, витрина на главной, витрина категории, метка «срочно» (каждая — на указанное в пакете число дней) и поднятие объявления.</li>
+<li><b>Одно объявление:</b> публикация одного объявления на 30 дней, автоперевод на пять языков и размещение через Telegram.</li>
+<li><b>Стандарт (на месяц или год):</b> неограниченное число объявлений на срок пакета; перевод на пять языков, объявления через Telegram текстом и голосом, страница-витрина и виджет объявлений, импорт XML, запросы покупателей, учёт клиентов, статистика и ежемесячный отчёт, значок «Проверено», виртуальная меблировка, туры 360°, команда агентства.</li>
+<li><b>Премиум (на месяц или год):</b> всё из «Стандарта», а также перенос на другие порталы из браузера участника (расширение Chrome), автопубликация в Facebook и Instagram и скидка 10% на услуги съёмки.</li>
+<li><b>Пакеты витрины:</b> выделение, витрина на главной, витрина категории, метка «срочно» (каждая — на указанное в пакете число дней) и поднятие объявления. Витрина применяется к объявлениям участников с действующим пакетом объявлений.</li>
+<li><b>Участники-основатели:</b> первые 100 участников, зарегистрированных как агентство, застройщик или агент, получают «Премиум» бесплатно на 12 месяцев. Без договора и без карты; за 30 дней до окончания мы предупредим, и если вы не продолжите, объявления снимаются с публикации, но не удаляются.</li>
+<li><b>Пакеты для проектов (для застройщиков и агентств, один проект на пакет):</b> «Стандарт» (на месяц или на год): страница проекта на пяти языках, таблица квартир, план оплаты и калькулятор рассрочки, журнал строительства, планировки, брошюра, видео и карта. «Премиум» (на месяц или на год): дополнительно — показ на главной и вверху списка проектов, публикации о запуске и ежемесячном ходе строительства в Facebook и Instagram, ежемесячный отчёт. Первый проект участников-основателей — 3 месяца бесплатно. По окончании пакета проект снимается с публикации, но не удаляется. За достоверность данных проекта (разрешения, цены, срок сдачи, наличие) отвечает опубликовавший его участник.</li>
 </ul>
-<p>Состав, срок, квота и цена пакета указываются на экране покупки. Цены включают налоги, если не указано иное.</p>
+<p>Состав, срок и цена пакетов указываются на экране покупки. Цены в фунтах стерлингов (GBP), налоги включены, если не указано иное. Изменение цен не затрагивает уже купленные пакеты.</p>
 
 <h2>2. Заказ и оплата</h2>
 <ul>
-<li><b>Банковский перевод:</b> оплатите на указанный после заказа счёт, указав код заказа, и загрузите квитанцию в Кабинет → Мой пакет. Пакет активируется после подтверждения оплаты (обычно в течение 1 рабочего дня).</li>
-<li><b>Карта:</b> оплата производится на защищённой странице банка 3D Secure; пакет активируется автоматически после одобрения. Данные карты {brand} не видит и не хранит.</li>
-<li>Срок пакета начинается с момента активации. За 3 дня до окончания приходит напоминание по e-mail и в Telegram. Пакеты не продлеваются автоматически.</li>
+<li><b>Банковский перевод:</b> оплатите на указанный после заказа счёт, указав код заказа, и загрузите квитанцию в разделе Кабинет → Пакет. Пакет активируется после подтверждения оплаты (обычно в течение 1 рабочего дня).</li>
+<li><b>Карта:</b> оплата на защищённой странице банка 3D Secure; пакет активируется автоматически после подтверждения. {brand} не видит и не хранит данные карты.</li>
+<li>Срок пакета начинается с момента активации. Если тот же пакет куплен повторно до окончания, новый срок добавляется к концу текущего. За 3 дня до окончания приходит напоминание по e-mail и в Telegram. Пакеты не продлеваются автоматически, списаний с карты не производится.</li>
 </ul>
 
-<h2>3. Квота и использование</h2>
+<h2>3. Использование и окончание срока</h2>
 <ul>
-<li>Квота автоматизации — число <b>разных объявлений</b>, обработанных за срок пакета; объявление, отправленное на 101evler, hangiev и в соцсети, считается один раз.</li>
-<li>Неиспользованная квота и кредиты витрины сгорают по окончании срока и не переносятся.</li>
-<li>Витрина применяется только к опубликованным объявлениям и не переносится на другое объявление после применения.</li>
-<li>Пакеты агентства могут использовать участники команды в пределах разрешений и лимитов, установленных агентством.</li>
+<li>Для публикации объявления (или отправки на проверку) нужен действующий пакет объявлений; сохранение черновиков бесплатно.</li>
+<li>Пакет «Одно объявление» используется для одного объявления и не переносится на другое, даже если объявление снято с публикации.</li>
+<li>По окончании пакета опубликованные с ним объявления снимаются с публикации, но не удаляются. После покупки нового пакета они автоматически публикуются снова.</li>
+<li>Неиспользованные кредиты витрины сгорают по окончании срока пакета. Применённую витрину нельзя перенести на другое объявление.</li>
+<li>Пакеты агентства могут использовать участники команды в пределах разрешений и лимитов агентства.</li>
 </ul>
 
-<h2>4. Отказ и возврат</h2>
+<h2>4. Услуги съёмки</h2>
 <ul>
-<li>Пакеты — цифровые услуги, исполнение которых начинается с момента активации. От <b>полностью неиспользованного</b> пакета можно отказаться в течение <b>14 дней</b> с даты активации, написав на {email}; деньги возвращаются в течение 14 дней тем же способом.</li>
-<li>После начала использования (обработано хотя бы одно объявление или применена витрина) возврат не производится; если услуга не была оказана по нашей вине, неиспользованная часть возвращается пропорционально или срок продлевается.</li>
-<li>При перебоях из-за изменения правил, доступа или технологий сторонних сайтов (101evler, hangiev, Meta и др.) срок продлевается; само по себе это не даёт права на возврат.</li>
+<li>Цены на фото, съёмку с дрона, видео, туры 360° и планировки указаны «от»; окончательная цена зависит от размера и расположения объекта, сообщается письменно после заявки, и работа не начинается без согласия участника.</li>
+<li>Съёмка с дрона проводится только там, где полёты законно разрешены, и при подходящей погоде; съёмка, не состоявшаяся по этим причинам, переносится бесплатно.</li>
+<li>Переданные фото и видео можно бессрочно использовать в объявлениях и собственной рекламе участника.</li>
+</ul>
+
+<h2>5. Отказ и возврат</h2>
+<ul>
+<li>Пакеты — цифровые услуги, исполнение начинается с момента активации. Для <b>полностью неиспользованного</b> пакета можно отказаться в течение <b>14 дней</b> с даты активации, написав на {email}; оплата возвращается в течение 14 дней тем же способом.</li>
+<li>После начала использования (опубликовано хотя бы одно объявление или применена витрина) возврат не производится; если услуга не была оказана по нашей вине, неиспользованная часть возвращается пропорционально или срок продлевается.</li>
+<li>При перебоях из-за изменения правил, доступа или технологий сторонних сайтов и сервисов (другие порталы объявлений, Meta/Facebook/Instagram, Telegram) срок продлевается; само по себе это не даёт права на возврат.</li>
+<li>Съёмку можно отменить бесплатно не позднее чем за 24 часа; проведённая съёмка не возвращается.</li>
 <li>За оставшийся срок аккаунтов, приостановленных или закрытых за нарушение правил, возврат не производится.</li>
 </ul>
 
-<h2>5. Счета</h2>
-<p>По запросу на каждый оплаченный заказ выставляется счёт; реквизиты отправьте на {email}.</p>
+<h2>6. Счета</h2>
+<p>Счёт выставляется по запросу для каждого оплаченного заказа; реквизиты направляйте на {email}.</p>
 
-<h2>6. Жалобы и споры</h2>
+<h2>7. Жалобы и споры</h2>
 <p>Жалобы направляйте на {email}. Применяется право ТРСК, споры рассматривают суды ТРСК. Законные права потребителей сохраняются.</p>
 H,
             ],

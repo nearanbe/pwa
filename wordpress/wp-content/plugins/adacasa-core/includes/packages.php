@@ -18,6 +18,9 @@ if (!defined('ABSPATH')) {
 function ec_package_features(): array
 {
     return ec_i18n_fill([
+        'listing' => 'İlan yayınlama',
+        'project' => 'Proje yayınlama (1 proje)',
+        'project_plus' => 'Öne çıkan proje (ana sayfa + liste başı)',
         'syndication' => '101evler / hangiev aktarımı (Chrome eklentisi)',
         'social' => 'Facebook ve Instagram’da otomatik paylaşım',
         'telegram' => 'Telegram botuyla ilan verme',
@@ -27,6 +30,9 @@ function ec_package_features(): array
 /** Bu özellik paket gerektiriyor mu? (Ayarlar → Paketler) */
 function ec_feature_requires_package(string $f): bool
 {
+    if ($f === 'listing' || $f === 'project') {
+        return function_exists('ec_paid_listing_on') && ec_paid_listing_on();
+    }
     $req = array_merge(['syndication' => 1, 'social' => 1, 'telegram' => 0], (array) get_option('ec_pkg_required', []));
     return $f === 'social' ? true : !empty($req[$f]); // sosyal medya her zaman ücretli
 }
@@ -176,6 +182,13 @@ function ec_subscription_grant(int $agent_id, array $o)
         return new WP_Error('ec_invalid', 'Üye bulunamadı');
     }
     $start = !empty($o['starts']) ? strtotime($o['starts'] . ' 00:00:00 UTC') : time();
+    // 1.23: aynı sınırsız paket (Standart/Premium) bitmeden yeniden alınırsa yeni süre eskisinin bitişinden başlar
+    if (empty($o['starts']) && $pkg && !(int) $pkg['quota'] && empty($pkg['promos'])) {
+        $last = $wpdb->get_var($wpdb->prepare('SELECT MAX(ends_at) FROM ' . ec_table('subscriptions') . " WHERE agent_id = %d AND package_id = %d AND status = 'active' AND ends_at > UTC_TIMESTAMP()", $agent_id, $pkg['id']));
+        if ($last) {
+            $start = max($start, strtotime($last . ' UTC'));
+        }
+    }
     if (!empty($o['ends'])) {
         $end = strtotime($o['ends'] . ' 23:59:59 UTC');
     } else {
@@ -202,6 +215,7 @@ function ec_subscription_grant(int $agent_id, array $o)
     ]);
     $id = (int) $wpdb->insert_id;
     $a = ec_agent($agent_id);
+    do_action('ec_subscription_granted', $agent_id, $id);
     ec_notify_member($a, 'Paketiniz tanımlandı', "Merhaba {$a['name']},\n\n“" . ($pkg['name'] ?? $o['name'] ?? 'Paket') . '” paketiniz ' . wp_date('d.m.Y', $end) . " tarihine kadar tanımlandı.\n\n" . add_query_arg('bolum', 'paket', ec_url_section('panel', ec_member_lang((int) $a['wp_user_id']))));
     return $id;
 }
@@ -224,7 +238,7 @@ function ec_subscriptions_summary(int $agent_id): array
     return array_map(function ($s) {
         $used = ec_subscription_used((int) $s['id']);
         return [
-            'id' => (int) $s['id'], 'name' => $s['name'], 'features' => array_filter(explode(',', $s['features'])),
+            'id' => (int) $s['id'], 'package_id' => (int) ($s['package_id'] ?? 0), 'name' => $s['name'], 'features' => array_filter(explode(',', $s['features'])),
             'quota' => (int) $s['quota'], 'used' => $used, 'left' => (int) $s['quota'] ? max(0, (int) $s['quota'] - $used) : null,
             'ends_at' => $s['ends_at'], 'days_left' => max(0, (int) ceil((strtotime($s['ends_at'] . ' UTC') - time()) / DAY_IN_SECONDS)),
             'promos' => array_map(fn($k) => ['total' => ec_promos_parse($s['promos'] ?? '')[$k] ?? 0, 'left' => ec_promo_left($s, $k)], array_combine(array_keys(ec_promo_kinds()), array_keys(ec_promo_kinds()))),
@@ -239,8 +253,9 @@ add_action('ec_daily', function () {
     $t = ec_table('subscriptions');
     foreach ($wpdb->get_results("SELECT * FROM $t WHERE status = 'active' AND warned = 0 AND ends_at > UTC_TIMESTAMP() AND ends_at < DATE_ADD(UTC_TIMESTAMP(), INTERVAL 3 DAY)", ARRAY_A) as $s) {
         $a = ec_agent((int) $s['agent_id']);
-        if ($a) {
-            $msg = "“{$s['name']}” paketiniz " . wp_date('d.m.Y', strtotime($s['ends_at'] . ' UTC')) . ' tarihinde bitiyor. Uzatmak için site yönetimiyle iletişime geçin.';
+        $next = (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $t WHERE agent_id = %d AND status = 'active' AND id <> %d AND ends_at > %s AND features = %s", $s['agent_id'], $s['id'], $s['ends_at'], $s['features']));
+        if ($a && !$next) {
+            $msg = "“{$s['name']}” paketiniz " . wp_date('d.m.Y', strtotime($s['ends_at'] . ' UTC')) . ' tarihinde bitiyor. Uzatmak için Panelim → Paketim bölümünden yeniden alabilirsiniz; kalan günleriniz kaybolmaz. Paket biterse ilanlarınız yayından kalkar ama silinmez, yeni paketle kendiliğinden geri gelir. ' . add_query_arg('bolum', 'paket', ec_url_section('panel', 'tr'));
             ec_notify_member($a, 'Paketiniz bitmek üzere', $msg);
             if (!empty($a['telegram_chat_id']) && function_exists('ec_tg_send') && ec_tg_ready()) {
                 ec_tg_send($a['telegram_chat_id'], '⏳ ' . $msg);

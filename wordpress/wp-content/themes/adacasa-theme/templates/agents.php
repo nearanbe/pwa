@@ -66,12 +66,13 @@ get_header();
     <tbody><?php foreach ($a['cmp'] as [$x, $y, $z]) : ?><tr><td><?php echo esc_html($p($x)); ?></td><td><?php echo esc_html($p($y)); ?></td><td class="agp-yes"><?php echo esc_html($p($z)); ?></td></tr><?php endforeach; ?></tbody>
   </table></div>
 
-  <h2 class="sec"><?php echo esc_html($p($a['pk_h'])); ?></h2>
-  <div class="agp-grid">
-    <div class="agp-card"><h3><?php echo esc_html($p($a['free_h'])); ?></h3><p><?php echo esc_html($p($a['free'])); ?></p></div>
-    <div class="agp-card"><h3><?php echo esc_html($p($a['paid_h'])); ?></h3><p><?php echo esc_html($p($a['paid'])); ?></p>
-      <p><a href="<?php echo esc_url(ec_url_section('add') . '#paketler'); ?>"><?php echo esc_html($p($a['pk_link'])); ?> →</a></p></div>
-  </div>
+  <h2 class="sec" id="fiyatlar"><?php echo esc_html($p($a['pk_h'])); ?></h2>
+  <p><?php echo esc_html($p($a['pk_p'])); ?></p>
+  <?php echo ae_plans_html(['mode' => 'info']); ?>
+  <h2 class="sec" id="proje-paketleri"><?php ae_e('pp_h'); ?></h2>
+  <p><?php ae_e('pp_p'); ?></p>
+  <?php echo ae_plans_html(['mode' => 'info', 'set' => 'project']); ?>
+  <p class="agp-promo">📸 <?php echo esc_html($p($a['svc_p'])); ?> <a href="<?php echo esc_url(ec_url_section('services')); ?>"><?php ae_e('nav_services'); ?> →</a></p>
 
   <div class="agp-promo agp-start">
     <b><?php echo esc_html($p($a['start_h'])); ?></b>

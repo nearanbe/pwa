@@ -60,7 +60,7 @@ function ec_team_invite(array $office, string $email)
     $email = sanitize_email($email);
     $m = $email ? $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . ec_table('agents') . ' WHERE email = %s AND id <> %d', $email, $office['id']), ARRAY_A) : null;
     if (!$m) {
-        return new WP_Error('ec_not_found', 'Bu e-postayla kayıtlı üye yok. Danışmanın önce siteye ücretsiz “Bireysel Danışman” olarak kayıt olması gerekir.', ['status' => 404]);
+        return new WP_Error('ec_not_found', 'Bu e-postayla kayıtlı üye yok. Danışmanın önce siteye “Bireysel Danışman” olarak kayıt olması gerekir (kayıt ücretsizdir).', ['status' => 404]);
     }
     if (in_array($m['kind'], ['ofis', 'insaat'], true)) {
         return new WP_Error('ec_invalid', 'Ofis ya da firma hesapları başka bir ekibe eklenemez.', ['status' => 400]);

@@ -828,6 +828,14 @@ function ec_tg_publish(int $id): void
     $agent = ec_agent((int) $d['agent_id']);
     $target = ec_listing_target_status($agent, 'published');
     $r = ec_listing_update((int) $d['listing_id'], ['status' => $target]);
+    if (is_wp_error($r) && $r->get_error_code() === 'ec_no_package') {
+        ec_tg_draft_save($id, ['state' => 'done']);
+        ec_tg_send($d['chat_id'], '💳 ' . ec_tg_esc($r->get_error_message()) . "
+" . ($r->get_error_data()['panel'] ?? '') . "
+
+Paket tanımlanınca <i>/duzenle {$d['listing_id']}</i> → ▶️ Yayınla ile yayına alabilirsiniz.");
+        return;
+    }
     if (is_wp_error($r)) {
         $f = array_keys((array) ($r->get_error_data()['fields'] ?? []));
         ec_tg_draft_save($id, ['state' => 'editing']);
@@ -1169,7 +1177,15 @@ function ec_tg_edit_callback(array $d, string $act, string $sub, callable $ack):
             return;
         case 'repub':
             $target = ec_tg_is_admin($chat) ? 'published' : ec_listing_target_status($agent, 'published');
+            $GLOBALS['ec_gate_bypass'] = ec_tg_is_admin($chat);
             $r = ec_listing_update($lid, ['status' => $target]);
+            $GLOBALS['ec_gate_bypass'] = false;
+            if (is_wp_error($r) && $r->get_error_code() === 'ec_no_package') {
+                $ack();
+                ec_tg_send($chat, '💳 ' . ec_tg_esc($r->get_error_message()) . "
+" . ($r->get_error_data()['panel'] ?? ''));
+                return;
+            }
             if (is_wp_error($r)) {
                 $ack();
                 $f = array_keys((array) ($r->get_error_data()['fields'] ?? []));

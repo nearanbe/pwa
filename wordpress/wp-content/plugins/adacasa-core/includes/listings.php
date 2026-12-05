@@ -229,6 +229,15 @@ function ec_listing_create(array $in, ?int $agent_id = null, string $source = 'p
     $owner = $agent_id ? ec_agent($agent_id) : null;
     $d['office_id'] = $owner && !empty($owner['parent_id']) ? (int) $owner['parent_id'] : null;
     $d['source'] = substr($source, 0, 20);
+    // 1.23: yayına (ya da onaya) çıkmak için paket gerekir; yoksa taslak kaydedilir (ec_listing_gate_error okunur)
+    $GLOBALS['ec_listing_gate_error'] = null;
+    if (in_array($d['status'], ['published', 'pending'], true) && function_exists('ec_listing_gate')) {
+        $g = ec_listing_gate($owner);
+        if (is_wp_error($g)) {
+            $d['status'] = 'draft';
+            $GLOBALS['ec_listing_gate_error'] = $g;
+        }
+    }
     $d['created_at'] = $d['updated_at'] = ec_now();
     if ($d['status'] === 'published') {
         $d['published_at'] = ec_now();
@@ -241,6 +250,9 @@ function ec_listing_create(array $in, ?int $agent_id = null, string $source = 'p
     ec_listing_save_i18n($id, $i18n);
     if (function_exists('ec_price_history_add')) {
         ec_price_history_add($id, (float) $d['price'], $d['currency'], (float) $d['price_gbp']);
+    }
+    if (in_array($d['status'], ['published', 'pending'], true) && function_exists('ec_listing_gate_record')) {
+        ec_listing_gate_record($owner, $id);
     }
     if ($d['status'] === 'published') {
         do_action('ec_listing_published', $id);
@@ -277,6 +289,23 @@ function ec_listing_update(int $id, array $in)
     }
     if ($err) {
         return new WP_Error('ec_invalid', 'Geçersiz ilan verisi', ['status' => 400, 'fields' => $err]);
+    }
+    // 1.23: yayında olmayan ilanı yayına/onaya çıkarmak paket ister. Paket yoksa diğer değişiklikler kaydedilir,
+    // durum değişmez ve ec_no_package hatası döner.
+    $goingLive = isset($d['status']) && in_array($d['status'], ['published', 'pending'], true) && !in_array($row['status'], ['published', 'pending'], true);
+    if ($goingLive && function_exists('ec_listing_gate')) {
+        $owner = $row['agent_id'] ? ec_agent((int) $row['agent_id']) : null;
+        $g = ec_listing_gate($owner, $id);
+        if (is_wp_error($g)) {
+            unset($in['status']);
+            if (array_diff(array_keys($in), ['status'])) {
+                $r = ec_listing_update($id, $in);
+                if (is_wp_error($r)) {
+                    return $r;
+                }
+            }
+            return $g;
+        }
     }
     $i18n = $d['i18n'] ?? null;
     unset($d['i18n']);
@@ -321,6 +350,9 @@ function ec_listing_update(int $id, array $in)
     if (isset($d['price_gbp']) && (abs((float) $d['price_gbp'] - (float) $row['price_gbp']) >= 0.5 || ($d['currency'] ?? $row['currency']) !== $row['currency']) && function_exists('ec_price_history_add')) {
         ec_price_history_add($id, (float) ($d['price'] ?? $row['price']), $d['currency'] ?? $row['currency'], (float) $d['price_gbp']);
         do_action('ec_listing_price_changed', $id, (float) $row['price_gbp'], (float) $d['price_gbp']);
+    }
+    if ($goingLive && function_exists('ec_listing_gate_record')) {
+        ec_listing_gate_record($row['agent_id'] ? ec_agent((int) $row['agent_id']) : null, $id);
     }
     if (($d['status'] ?? null) === 'published' && $row['status'] !== 'published') {
         do_action('ec_listing_published', $id);

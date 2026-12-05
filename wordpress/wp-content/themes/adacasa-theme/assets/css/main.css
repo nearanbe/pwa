@@ -1172,3 +1172,77 @@ html[dir=rtl] .cmpb{right:auto;left:46px}
 .wprev{border:1px dashed var(--line,#d8dee8);border-radius:12px;padding:12px;background:#fafbfd}
 .stopts{margin:6px 0 10px 18px}.stopts code{font-size:12px}
 .xmstat{list-style:none;margin:12px 0;padding:12px 14px;border:1px solid var(--line,#d8dee8);border-radius:10px}.xmstat li{margin:3px 0}.xmstat .err{color:#b42318}
+
+/* 1.19 Fiyat kartları (inc/plans.php) */
+.plans{margin:16px 0 24px}
+.plsw{display:inline-flex;background:var(--soft);border-radius:999px;padding:4px;margin:0 0 16px;gap:2px;flex-wrap:wrap}
+.plsw input{position:absolute;opacity:0;pointer-events:none}
+.plsw label{padding:8px 16px;border-radius:999px;cursor:pointer;font-weight:600;font-size:14px;color:var(--muted)}
+.plsw input:checked+label{background:var(--card);color:var(--text);box-shadow:var(--shadow)}
+.plsw input:focus-visible+label{outline:2px solid var(--gold);outline-offset:2px}
+.plgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;align-items:stretch}
+.plan{position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:22px 20px;display:flex;flex-direction:column}
+.plan.hl{border:2px solid var(--gold)}
+.pltag{position:absolute;top:-12px;inset-inline-start:20px;background:var(--gold);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
+.plan h3{margin:0;font-size:26px}
+.plfor{margin:2px 0 12px;color:var(--muted);font-size:14px}
+.plprice{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px;margin:0 0 12px}
+.plprice b{font-family:"Cormorant Garamond",Georgia,serif;font-size:40px;line-height:1;color:var(--pr)}
+.plprice span{color:var(--muted);font-size:14px}
+.plprice small{flex-basis:100%;color:var(--gold);font-size:13px;font-weight:600}
+.plitems{list-style:none;margin:0 0 16px;padding:0;flex:1}
+.plitems li{position:relative;padding:5px 0 5px 24px;font-size:14px;border-bottom:1px dashed var(--line)}
+.plitems li:last-child{border-bottom:0}
+.plitems li::before{content:"✓";position:absolute;inset-inline-start:0;color:var(--gold);font-weight:700}
+[dir=rtl] .plitems li{padding:5px 24px 5px 0}
+.plbtn{display:flex;gap:8px;flex-wrap:wrap}
+.plbtn .btn,.plbtn .ghost{flex:1 1 auto;text-align:center;justify-content:center}
+.plcur{margin:0 0 10px;color:var(--gold);font-weight:700;font-size:14px}
+.plans .py{display:none}
+.plans:has(.ply:checked) .py{display:flex}
+.plans:has(.ply:checked) .pm{display:none}
+.plans .plk{margin-top:16px}
+.plnote{margin-top:12px;font-size:13px}
+.formmsg.pkgneed a{margin-inline-start:6px;vertical-align:middle}
+@media (max-width:560px){.plprice b{font-size:34px}.plan{padding:20px 16px}}
+
+/* 1.19 Hizmetler sayfası */
+.svcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:16px 0}
+.svc{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:20px;display:flex;flex-direction:column;gap:6px}
+.svc.hl{border:2px solid var(--gold)}
+.svci{font-size:30px;line-height:1}
+.svc h3{margin:4px 0 0;font-size:22px}
+.svc p{margin:0;color:var(--muted);font-size:14px;flex:1}
+.svcp{display:flex;align-items:baseline;gap:6px;margin:8px 0 4px;flex-wrap:wrap}
+.svcp b{font-family:"Cormorant Garamond",Georgia,serif;font-size:32px;line-height:1;color:var(--pr)}
+.svcp b.q{font-size:22px}
+.svcp span{color:var(--muted);font-size:13px}
+.svcfrom{text-transform:uppercase;letter-spacing:.04em;font-size:11px!important;font-weight:700}
+.svc .ghost{align-self:flex-start}
+.svcpick{border:0;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px}
+.svcpick legend{font-weight:700;margin-bottom:8px}
+.svcform .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+/* 1.20 projeler: stok tablosu, ödeme adımları, inşaat günlüğü, yakın yerler, geliştirici, öne çıkan */
+.plgrid.pl2{max-width:780px}
+.pjfeat{position:absolute;right:8px;top:8px;background:#f5b301;color:#1d1d1d;font-weight:700;font-size:.75rem;padding:3px 8px;border-radius:999px}
+.stockf{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0}
+.stockf select{max-width:200px}
+.stockt td,.stockt th{white-space:nowrap}
+.stbadge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.78rem;font-weight:600}
+.st-avail{background:#e3f6ec;color:#11683e}.st-reserved{background:#fff3d6;color:#8a5a00}.st-sold{background:#f1f1f1;color:#777}
+.paysteps{display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0;margin:10px 0 16px;counter-reset:ps}
+.paysteps li{flex:1 1 150px;border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:10px 12px;position:relative}
+.paysteps li b{display:block;font-size:1.3rem;color:var(--brand,#0b6e6e)}
+.paysteps li span{font-size:.88rem;color:var(--muted,#555)}
+.timeline{list-style:none;margin:0;padding:0 0 0 18px;border-left:2px solid var(--line,#e5e7eb)}
+.timeline li{position:relative;padding:0 0 14px 10px}
+.timeline li::before{content:"";position:absolute;left:-25px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--brand,#0b6e6e)}
+.timeline time{font-weight:700}.timeline .tpct{color:var(--brand,#0b6e6e)}.timeline p{margin:4px 0 0}
+.pjnear{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px 16px;list-style:none;padding:0}
+.devbox{margin-top:18px;border-top:1px solid var(--line,#e5e7eb);padding-top:12px}
+.tiles.sm li{padding:8px 10px}
+.updlist .updrow{display:grid;grid-template-columns:150px 90px 1fr auto;gap:8px;align-items:end;border:1px solid var(--line,#e5e7eb);border-radius:10px;padding:8px;margin-bottom:8px}
+.updlist .updrow .wide{grid-column:1/4}
+.stockpaste{margin:8px 0}.stockpaste textarea{width:100%;font-family:monospace}
+.nearbyf{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+@media (max-width:600px){.updlist .updrow{grid-template-columns:1fr 1fr}.updlist .updrow .wide{grid-column:1/-1}}

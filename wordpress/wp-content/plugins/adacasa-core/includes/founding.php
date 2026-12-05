@@ -1,6 +1,9 @@
 <?php
 /**
  * Kurucu üye teklifi (1.20.0): ilk 100 üye 12 ay boyunca paketli özellikleri ücretsiz kullanır.
+ * 1.23.0: ilan vermek ücretli oldu (pricing.php); kurucu paketi = Premium (ilan yayınlama dahil) 12 ay.
+ *   Kurucu üyelik yalnızca emlak ofisi, inşaat firması ve bireysel danışmana verilir; mülk sahibi
+ *   (sahibinden) Tek İlan alır. Yeni onaylanan üye yayın denediğinde tarama hemen çalışır (saat beklemez).
  *
  * - Teklif (kullanıcı kararı 05.12.2026): ilk 100 üye · 12 ay ücretsiz · taahhüt yok, kart istenmez ·
  *   ücretli plana geçilirse 30 gün önceden haber verilir. Vitrin (doping) seçenekleri dahil DEĞİL.
@@ -49,13 +52,13 @@ function ec_kurucu_sweep(): array
     }
     set_transient('ec_kurucu_kilit', 1, 60);
     $ex = array_merge(ec_kurucu_excluded(), array_map('intval', array_keys($list)), [0]);
-    $rows = $wpdb->get_col('SELECT id FROM ' . ec_table('agents') . " WHERE status = 'active' AND (parent_id IS NULL OR parent_id = 0) AND id NOT IN (" . implode(',', $ex) . ') ORDER BY created_at, id LIMIT ' . (EC_KURUCU_LIMIT - count($list)));
+    $rows = $wpdb->get_col('SELECT id FROM ' . ec_table('agents') . " WHERE status = 'active' AND kind IN ('ofis','insaat','danisman') AND (parent_id IS NULL OR parent_id = 0) AND id NOT IN (" . implode(',', $ex) . ') ORDER BY created_at, id LIMIT ' . (EC_KURUCU_LIMIT - count($list)));
     $new = [];
     foreach ($rows as $id) {
         $id = (int) $id;
         $r = ec_subscription_grant($id, [
-            'name' => 'Kurucu Üye (12 ay ücretsiz)',
-            'features' => array_keys(ec_package_features()),
+            'name' => 'Kurucu Üye: Premium (12 ay ücretsiz)',
+            'features' => ['listing', 'syndication', 'social', 'telegram'], // projeler hariç (ilk proje ayrıca 3 ay hediye: pricing.php)
             'quota' => 0,
             'days' => EC_KURUCU_DAYS,
             'note' => 'Kurucu üye #' . (count($list) + 1),
@@ -68,7 +71,7 @@ function ec_kurucu_sweep(): array
         $new[] = $id;
         $a = ec_agent($id);
         if ($a && !empty($a['telegram_chat_id']) && function_exists('ec_tg_send') && ec_tg_ready()) {
-            ec_tg_send($a['telegram_chat_id'], "🏅 <b>AdaCasa Kurucu Üyesi oldunuz</b> (#" . count($list) . ")\n\n12 ay boyunca diğer ilan sitelerine aktarım, Facebook/Instagram otomatik paylaşım ve Telegram'dan ilan ücretsiz. Taahhüt yok; ücretli plana geçersek 30 gün önceden haber veririz.");
+            ec_tg_send($a['telegram_chat_id'], "🏅 <b>AdaCasa Kurucu Üyesi oldunuz</b> (#" . count($list) . ")\n\n12 ay boyunca Premium paket ücretsiz: sınırsız ilan, diğer ilan sitelerine aktarım, Facebook/Instagram otomatik paylaşım ve Telegram'dan ilan. Taahhüt yok, kart istenmez. Süre bitmeden 30 gün önce haber veririz; devam etmek isterseniz o gün geçerli paket fiyatları uygulanır.");
         }
         ec_notify_admin('🏅 Yeni kurucu üye #' . count($list) . ': ' . ($a['name'] ?? $id) . ' (kalan kontenjan ' . ec_kurucu_left() . ')', '', false);
     }

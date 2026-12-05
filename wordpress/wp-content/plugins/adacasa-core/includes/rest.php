@@ -129,6 +129,11 @@ add_action('rest_api_init', function () {
                 if (is_wp_error($id)) {
                     return $id;
                 }
+                if (!empty($GLOBALS['ec_listing_gate_error'])) {
+                    // Paket yok: ilan taslak kaydedildi; numarasıyla birlikte açıklama dön
+                    $g = $GLOBALS['ec_listing_gate_error'];
+                    return new WP_Error('ec_no_package', $g->get_error_message(), array_merge((array) $g->get_error_data(), ['id' => (int) $id]));
+                }
                 if ($body['status'] === 'pending') {
                     ec_notify_pending_listing($id);
                 }

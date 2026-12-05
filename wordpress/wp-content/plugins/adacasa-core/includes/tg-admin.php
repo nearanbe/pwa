@@ -248,7 +248,9 @@ function ec_tga_callback(string $chat, string $arg, callable $ack, array $q): vo
         case 'pas':
         case 'drf':
             $to = ['pub' => 'published', 'pas' => 'passive', 'drf' => 'draft'][$op];
+            $GLOBALS['ec_gate_bypass'] = true; // yönetici kendisi yayına alıyor
             $r = ec_listing_update($id, ['status' => $to]);
+            $GLOBALS['ec_gate_bypass'] = false;
             if (is_wp_error($r)) {
                 $ack('Olmadı');
                 $f = array_keys((array) ($r->get_error_data()['fields'] ?? []));

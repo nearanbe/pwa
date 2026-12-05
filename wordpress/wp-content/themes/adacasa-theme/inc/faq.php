@@ -76,10 +76,10 @@ function ae_faq(): array
             'title' => ['Emlakçılar ve ilan sahipleri', 'Agents and owners', 'Агентам и собственникам'],
             'items' => [
                 [
-                    ['İlan vermek ücretli mi?', 'Is listing a property free?', 'Размещение платное?'],
-                    ['Hayır, ilan vermek ücretsizdir ve öyle kalacak. Ücretli olan, isteğe bağlı otomasyon paketleridir: ilanlarınızın 101evler ve hangiev’e aktarılması ve Facebook / Instagram hesaplarınızda otomatik paylaşılması.',
-                     'No, listing is free and will stay free. Only the optional automation packages are paid: posting your listings to 101evler and hangiev, and sharing them automatically on your Facebook / Instagram accounts.',
-                     'Нет, размещение бесплатно. Платные только дополнительные пакеты автоматизации: публикация на 101evler и hangiev и автопостинг в Facebook / Instagram.'],
+                    ['İlan vermek ücretli mi?', 'Does it cost to list a property?', 'Размещение платное?'],
+                    ['Evet, ama uygun fiyatlı: Tek İlan 10 sterlin (30 gün), ofisler için sınırsız ilanlı Standart Paket aylık 100 sterlin, diğer ilan sitelerine aktarım ve Facebook/Instagram paylaşımı da içeren Premium Paket aylık 150 sterlin. Yıllık alırsanız 2 ay bedava. Emlak ofisi, inşaat firması ya da danışman olarak kaydolan ilk 100 üye Premium’u 12 ay ücretsiz kullanır. İlanlara bakmak ve ilan sahibine yazmak her zaman ücretsizdir.',
+                     'Yes, but it is affordable: a Single Listing is £10 (30 days), the Standard package with unlimited listings for agencies is £100 a month, and Premium, which adds transfer to other listing portals and Facebook/Instagram posting, is £150 a month. Pay yearly and get 2 months free. The first 100 members registering as an agency, developer or consultant use Premium free for 12 months. Browsing listings and contacting advertisers is always free.',
+                     'Да, но недорого: одно объявление — £10 (30 дней), пакет «Стандарт» с безлимитом для агентств — £100 в месяц, «Премиум» с переносом на другие порталы и публикацией в Facebook/Instagram — £150 в месяц. При оплате за год 2 месяца бесплатно. Первые 100 участников (агентства, застройщики, агенты) 12 месяцев пользуются «Премиум» бесплатно. Просмотр объявлений и связь с продавцом всегда бесплатны.'],
                 ],
                 [
                     ['Nasıl üye olurum, ne kadar sürer?', 'How do I sign up and how long does it take?', 'Как зарегистрироваться и сколько это занимает?'],
@@ -89,15 +89,15 @@ function ae_faq(): array
                 ],
                 [
                     ['İlanımı nasıl eklerim?', 'How do I add a listing?', 'Как добавить объявление?'],
-                    ['İki yolu var. Panelim → “İlan ekle”: adım adım form, haritada konum, sürükle-bırak fotoğraf, 360° fotoğraflar. Ya da Telegram: fotoğrafları ve ilan notunuzu botumuza gönderin, “İlanı hazırla”ya basın; yapay zekâ bilgileri çıkarır, Türkçe, İngilizce ve Rusça metni yazar, siz önizlemeyi kontrol edip “Yayınla” dersiniz.',
-                     'Two ways. My panel → “Add listing”: a step-by-step form with map location, drag-and-drop photos and 360° photos. Or Telegram: send the photos and your notes to our bot and press “Prepare listing”; AI extracts the details and writes the Turkish, English and Russian text, you check the preview and press “Publish”.',
-                     'Два способа. Кабинет → «Добавить объявление»: пошаговая форма, карта, фото и 360° фото. Или Telegram: отправьте боту фото и описание и нажмите «Подготовить»; ИИ заполнит поля и напишет текст на трёх языках, вы проверяете и публикуете.'],
+                    ['İki yolu var. Panelim → “İlan ekle”: adım adım form, haritada konum, sürükle-bırak fotoğraf, 360° fotoğraflar. Ya da Telegram: fotoğrafları ve ilan notunuzu (yazılı ya da sesli) botumuza gönderin, “İlanı hazırla”ya basın; yapay zekâ bilgileri çıkarır, beş dildeki metni yazar, siz önizlemeyi kontrol edip “Yayınla” dersiniz. Yayınlamak için geçerli bir paketiniz olmalı; taslak kaydetmek ücretsizdir.',
+                     'Two ways. My panel → “Add listing”: a step-by-step form with map location, drag-and-drop photos and 360° photos. Or Telegram: send the photos and your notes (typed or as a voice message) to our bot and press “Prepare listing”; AI extracts the details and writes the text in five languages, you check the preview and press “Publish”. Publishing needs a valid package; saving drafts is free.',
+                     'Два способа. Кабинет → «Добавить объявление»: пошаговая форма, карта, фото и 360° фото. Или Telegram: отправьте боту фото и описание (текстом или голосом) и нажмите «Подготовить»; ИИ заполнит поля и напишет текст на пяти языках, вы проверяете и публикуете. Для публикации нужен действующий пакет; черновики сохраняются бесплатно.'],
                 ],
                 [
-                    ['İlanım üç dilde mi yayınlanıyor?', 'Is my listing published in three languages?', 'Объявление публикуется на трёх языках?'],
-                    ['Evet. Site Türkçe, İngilizce ve Rusça yayın yapar. Telegram’dan gelen ilanlarda üç dildeki başlık ve açıklama otomatik yazılır. Panelden girdiğiniz ilanlarda her dili kendiniz düzenleyebilirsiniz; bir dil boşsa o dilde Türkçe metin gösterilir.',
-                     'Yes. The site runs in Turkish, English and Russian. For listings sent via Telegram, titles and descriptions are written automatically in all three. In the panel you can edit each language; if one is empty, the Turkish text is shown.',
-                     'Да. Сайт работает на турецком, английском и русском. Для объявлений из Telegram тексты пишутся автоматически на всех трёх языках; в кабинете каждый язык можно редактировать.'],
+                    ['İlanım hangi dillerde yayınlanıyor?', 'Which languages is my listing published in?', 'На каких языках публикуется объявление?'],
+                    ['Beş dilde: Türkçe, İngilizce, Rusça, Almanca ve Arapça; her dil kendi adresinde yayınlanır ve Google’da ayrı görünür. Başlık ve açıklama otomatik çevrilir. Panelden her dili kendiniz düzenleyebilirsiniz.',
+                     'In five: Turkish, English, Russian, German and Arabic; each language has its own address and appears separately on Google. Titles and descriptions are translated automatically, and you can edit each language in your panel.',
+                     'На пяти: турецком, английском, русском, немецком и арабском; у каждого языка свой адрес, и в Google они видны отдельно. Заголовок и описание переводятся автоматически, в кабинете каждый язык можно редактировать.'],
                 ],
                 [
                     ['Kaç fotoğraf ekleyebilirim? 360° ekleyebilir miyim?', 'How many photos can I add? Can I add 360°?', 'Сколько фото можно добавить? Можно ли 360°?'],
@@ -135,22 +135,28 @@ function ae_faq(): array
             'title' => ['Paketler ve otomasyon', 'Packages and automation', 'Пакеты и автоматизация'],
             'items' => [
                 [
-                    ['Otomasyon paketleri ne işe yarar?', 'What do the automation packages do?', 'Что дают пакеты автоматизации?'],
-                    ['İlanınızı bir kez girersiniz; paketle aynı ilan kendi tarayıcınızdaki “İlan Aktarıcı” eklentisiyle 101evler ve hangiev formlarına doldurulur, ayrıca Facebook sayfanızda ve Instagram işletme hesabınızda otomatik paylaşılır. Aynı ilanı üç ayrı sitede tekrar tekrar yazmazsınız.',
-                     'You enter your listing once; with a package, the “Listing Transfer” browser extension fills it into 101evler and hangiev, and it is shared automatically on your Facebook Page and Instagram business account. No more typing the same listing on three sites.',
-                     'Вы вводите объявление один раз; с пакетом расширение заполняет его на 101evler и hangiev, а также публикует в Facebook и Instagram.'],
+                    ['Standart ve Premium paket arasındaki fark ne?', 'What is the difference between Standard and Premium?', 'Чем «Стандарт» отличается от «Премиум»?'],
+                    ['Standart pakette sınırsız ilan, beş dilde çeviri, Telegram’dan yazılı ve sesli ilan, vitrin sayfanız ve kendi sitenize ilan vitrini, XML aktarma, emlak talepleri, müşteri takibi ve aylık rapor vardır. Premium bunların hepsine ek olarak ilanlarınızı tarayıcı eklentisiyle diğer ilan sitelerine tek tıkla aktarır, Facebook sayfanızda ve Instagram hesabınızda otomatik paylaşır ve çekim hizmetlerimizde %10 indirim sağlar.',
+                     'Standard includes unlimited listings, translation into five languages, text and voice listings via Telegram, your showcase page and a listing widget for your own website, XML import, property requests, client tracking and a monthly report. Premium adds one-click transfer of your listings to other listing portals with the browser extension, automatic posting to your Facebook Page and Instagram account, and 10% off our photography services.',
+                     '«Стандарт»: безлимит объявлений, перевод на пять языков, объявления через Telegram текстом и голосом, ваша витрина и виджет для вашего сайта, импорт XML, запросы покупателей, учёт клиентов и ежемесячный отчёт. «Премиум» добавляет перенос объявлений на другие порталы в один клик через расширение браузера, автопубликацию в Facebook и Instagram и скидку 10% на услуги съёмки.'],
                 ],
                 [
-                    ['101evler ve hangiev’e aktarım nasıl çalışıyor? Hesabım riske girer mi?', 'How does posting to 101evler and hangiev work? Is my account at risk?', 'Как работает публикация на 101evler и hangiev? Не заблокируют ли аккаунт?'],
+                    ['İnşaat firmasıyım; projemi nasıl yayınlarım, ücreti ne kadar?', 'I am a developer; how do I publish my project and what does it cost?', 'Я застройщик: как опубликовать проект и сколько это стоит?'],
+                    ['Panelim → Projeler bölümünden projenizi ekleyin: daire stok tablosu (Excel’den yapıştırabilirsiniz), ödeme planı, inşaat günlüğü, kat planları, broşür ve video. Her proje için bir proje paketi gerekir: Proje Standart aylık £250 (yıllık £2.500), Proje Premium aylık £450 (yıllık £4.500; ana sayfada ve listenin başında öne çıkarma, Facebook ve Instagram’da lansman ve aylık ilerleme paylaşımı, aylık rapor). Talepler komisyonsuz doğrudan size gelir. Kurucu üyelerin ilk projesi 3 ay ücretsizdir.',
+                     'Add your project under My panel → Projects: unit stock table (you can paste it from Excel), payment plan, construction log, floor plans, brochure and video. Each project needs a project package: Project Standard £250 a month (£2,500 a year) or Project Premium £450 a month (£4,500 a year; featured on the home page and at the top of the list, launch and monthly progress posts on Facebook and Instagram, monthly report). Enquiries come straight to you with no commission. Founding members get their first project free for 3 months.',
+                     'Добавьте проект в Кабинете → Проекты: таблица квартир (можно вставить из Excel), план оплаты, журнал строительства, планировки, брошюра и видео. Для каждого проекта нужен пакет: «Стандарт» £250 в месяц (£2 500 в год) или «Премиум» £450 в месяц (£4 500 в год; показ на главной и вверху списка, публикации о запуске и ходе стройки в Facebook и Instagram, ежемесячный отчёт). Заявки приходят напрямую, без комиссии. Первый проект участников-основателей — 3 месяца бесплатно.'],
+                ],
+                [
+                    ['Diğer ilan sitelerine aktarım nasıl çalışıyor? Hesabım riske girer mi?', 'How does transfer to other portals work? Is my account at risk?', 'Как работает перенос на другие порталы? Не заблокируют ли аккаунт?'],
                     ['Eklenti sizin bilgisayarınızda, sizin hesabınızla çalışır; formu doldurur, fotoğrafları ekler. “Yayınla” düğmesine her zaman siz basarsınız, doğrulama (captcha) çıkarsa siz çözersiniz, SMS kodu istenirse Telegram’dan sorulur. Bot gibi davranmadığı için normal ilan girişinizden farkı yoktur.',
                      'The extension runs on your own computer with your own account; it fills the form and attaches the photos. You always press “Publish” yourself and solve any captcha; if an SMS code is needed it is requested via Telegram. It does not behave like a bot, so it is no different from posting manually.',
                      'Расширение работает на вашем компьютере в вашем аккаунте: заполняет форму и добавляет фото. Кнопку «Опубликовать» всегда нажимаете вы, капчу решаете вы, SMS-код запрашивается через Telegram.'],
                 ],
                 [
-                    ['Paket fiyatları ve kota nasıl işliyor?', 'How do prices and quotas work?', 'Как работают цены и лимиты?'],
-                    ['Paketler süre ve ilan sayısına göredir (ör. aylık 100 ilan, haftalık 30 ilan, tek ilan). Bir ilan hem 101evler’e, hem hangiev’e, hem sosyal medyaya gitse de kotanızdan 1 düşer. Kalan kotanızı ve bitiş tarihini Panelim → “Paketim”de görürsünüz; bitmeden 3 gün önce hatırlatma gelir.',
-                     'Packages are by duration and number of listings (e.g. 100 a month, 30 a week, single listing). A listing counts once even if it goes to 101evler, hangiev and social media. See your remaining quota and end date under My panel → “My package”; you get a reminder 3 days before it ends.',
-                     'Пакеты — по сроку и числу объявлений. Одно объявление считается один раз, даже если публикуется на всех площадках. Остаток и срок — в кабинете, напоминание приходит за 3 дня.'],
+                    ['Paketim bitince ne olur?', 'What happens when my package ends?', 'Что будет, когда пакет закончится?'],
+                    ['Bitmeden 3 gün önce e-posta ve Telegram’dan hatırlatma gelir. Paketler kendiliğinden yenilenmez, karttan otomatik çekim yapılmaz. Paket biterse ilanlarınız yayından kalkar ama silinmez; yeni paket aldığınız anda kendiliğinden yeniden yayına girer. Aynı paketi bitmeden yeniden alırsanız kalan günleriniz kaybolmaz.',
+                     'You get an email and Telegram reminder 3 days before it ends. Packages do not renew automatically and no card is charged automatically. If a package ends, your listings go offline but are not deleted; they return automatically as soon as you buy a new package. If you renew the same package before it ends, you keep your remaining days.',
+                     'За 3 дня до окончания приходит напоминание по e-mail и в Telegram. Пакеты не продлеваются автоматически, списаний с карты нет. Когда пакет заканчивается, объявления снимаются с публикации, но не удаляются, и автоматически возвращаются после покупки нового пакета. При продлении того же пакета заранее оставшиеся дни сохраняются.'],
                 ],
                 [
                     ['Facebook ve Instagram paylaşımı için ne gerekiyor?', 'What do I need for Facebook and Instagram posting?', 'Что нужно для публикации в Facebook и Instagram?'],
@@ -160,9 +166,9 @@ function ae_faq(): array
                 ],
                 [
                     ['Paketi nasıl alırım, nasıl öderim?', 'How do I buy a package and pay?', 'Как купить пакет и оплатить?'],
-                    ['Panelim → “Paketim”deki “Paket almak için yazın” düğmesiyle bize ulaşın. Ödemeden sonra paketiniz aynı gün tanımlanır ve e-postayla bildirilir.',
-                     'Contact us with the “Message us to buy” button under My panel → “My package”. Your package is activated the same day after payment and confirmed by email.',
-                     'Напишите нам через кнопку в кабинете → «Мой пакет». После оплаты пакет активируется в тот же день.'],
+                    ['Panelim → “Paketim” bölümünden paketi seçin. Kartla ödeme ya da havale açıksa oradan ödersiniz; değilse “WhatsApp’tan paket isteyin” düğmesiyle bize yazın. Ödemeden sonra paketiniz aynı gün tanımlanır ve e-postayla bildirilir.',
+                     'Choose the package under My panel → “My package”. If card payment or bank transfer is available you pay there; otherwise use the “Request a package on WhatsApp” button. Your package is activated the same day after payment and confirmed by email.',
+                     'Выберите пакет в кабинете → «Мой пакет». Если доступна оплата картой или переводом, оплатите там; иначе нажмите «Запросить пакет в WhatsApp». После оплаты пакет активируется в тот же день и подтверждается по e-mail.'],
                 ],
             ],
         ],

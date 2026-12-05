@@ -286,15 +286,40 @@
     var money = function (gbp) { var c = curSel(); return (AE.sym[c] || '') + Math.round(gbp * (rates[c] || 1)).toLocaleString('de-DE'); };
     var calc = function () {
       var price = parseFloat(ic.price.value) || 0, down = Math.min(100, Math.max(0, parseFloat(ic.down.value) || 0)), n = Math.max(0, parseInt(ic.months.value, 10) || 0);
-      var dp = price * down / 100, rest = price - dp;
+      var key = ic.key ? Math.min(100 - down, Math.max(0, parseFloat(ic.key.value) || 0)) : 0;
+      var dp = price * down / 100, kp = price * key / 100, rest = price - dp - kp;
       $('[data-o=down]', ic).textContent = money(dp);
       $('[data-o=monthly]', ic).textContent = n ? money(rest / n) + ' × ' + n : '—';
+      var kb = $('[data-keybox]', ic); if (kb) { kb.hidden = !key; $('[data-o=key]', ic).textContent = money(kp); }
       $('[data-o=total]', ic).textContent = money(price);
     };
     ic.addEventListener('input', calc); ic.addEventListener('change', calc);
     var cs = document.getElementById('cur'); if (cs) cs.addEventListener('change', calc);
     ic.addEventListener('submit', function (e) { e.preventDefault(); });
     calc();
+  }
+
+  /* ---------- Proje satış durumu tablosu: süzme + "Sor" → talep formuna daire bilgisi ---------- */
+  var stt = $('#stocktable');
+  if (stt) {
+    var only = $('#stockonly'), ty = $('#stocktype');
+    var filt = function () {
+      $$('tbody tr', stt).forEach(function (tr) {
+        tr.hidden = (only && only.checked && tr.dataset.st !== 'avail') || (ty && ty.value && tr.dataset.type !== ty.value);
+      });
+    };
+    if (only) only.addEventListener('change', filt);
+    if (ty) ty.addEventListener('change', filt);
+    filt();
+    stt.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-askunit]'); if (!b) return;
+      var f = document.querySelector('#iletisim form textarea[name=message]');
+      if (f) {
+        f.value = stt.dataset.lead.replace('%s', b.dataset.askunit);
+        f.closest('#iletisim').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+        setTimeout(function () { var n = f.form && f.form.elements.name; (n && !n.value ? n : f).focus({ preventScroll: true }); }, 400);
+      }
+    });
   }
 
   /* ---------- 360° tur (Pannellum; düğmeye basınca yüklenir, sayfayı yavaşlatmaz) ---------- */
