@@ -41,10 +41,17 @@ $agents = ec_agents_active(12);
 $projects = ec_projects($lang, 4);
 $idx = array_slice(ec_index_table('sale'), 0, 7);
 $posts = get_posts(['numberposts' => 3]);
+$hp = ae_hero_photo();
+// LCP görseli: tarayıcı CSS/JS'i beklemeden hemen indirsin (05.12 hız)
+add_action('wp_head', function () use ($hp) {
+    if ($hp['mobile']) {
+        echo '<link rel="preload" as="image" href="' . esc_url($hp['mobile']) . '" media="(max-width: 720px)" fetchpriority="high">' . "\n";
+    }
+    echo '<link rel="preload" as="image" href="' . esc_url($hp['src']) . '"' . ($hp['srcset'] ? ' imagesrcset="' . esc_attr($hp['srcset']) . '" imagesizes="100vw"' : '') . ($hp['mobile'] ? ' media="(min-width: 721px)"' : '') . ' fetchpriority="high">' . "\n";
+}, 2);
 get_header();
 ?>
 <?php
-$hp = ae_hero_photo();
 global $wpdb;
 $nList = (int) $wpdb->get_var("SELECT COUNT(*) FROM " . ec_table('listings') . " WHERE status = 'published'");
 $nFirm = (int) $wpdb->get_var("SELECT COUNT(*) FROM " . ec_table('agents') . " WHERE status = 'active'");
@@ -52,7 +59,7 @@ $nFirm = (int) $wpdb->get_var("SELECT COUNT(*) FROM " . ec_table('agents') . " W
 <section class="hero hs">
   <picture class="hbg">
     <?php if ($hp['mobile']) : ?><source media="(max-width: 720px)" srcset="<?php echo esc_url($hp['mobile']); ?>"><?php endif; ?>
-    <img src="<?php echo esc_url($hp['src']); ?>"<?php echo $hp['srcset'] ? ' srcset="' . esc_attr($hp['srcset']) . '" sizes="100vw"' : ''; ?> alt="" fetchpriority="high" decoding="async">
+    <img src="<?php echo esc_url($hp['src']); ?>"<?php echo $hp['srcset'] ? ' srcset="' . esc_attr($hp['srcset']) . '" sizes="100vw"' : ''; ?> alt="" fetchpriority="high">
   </picture>
   <div class="hero-in">
     <h1><?php ae_e('hero_title'); ?></h1>
