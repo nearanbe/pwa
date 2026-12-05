@@ -3,7 +3,7 @@
  * Ücretli ilan modeli (1.23.0, kullanıcı kararı 05.12.2026).
  *
  * Planlar (fiyatlar Emlak → Paketler'den değiştirilebilir; kod ↔ paket eşleşmesi ec_pkg_codes seçeneğinde):
- *   tek          Tek İlan       £10   30 gün, 1 ilan               listing, telegram
+ *   tek          Tek İlan       £10   180 gün, 1 ilan               listing, telegram
  *   standart     Standart Paket £100  aylık, sınırsız ilan         listing, telegram
  *   premium      Premium Paket  £150  aylık, sınırsız ilan         listing, telegram, syndication, social
  *   standart_yil Standart yıllık £1.000 (2 ay bedava)
@@ -56,11 +56,11 @@ function ec_plans(): array
         'ar' => ['كل ما في الباقة القياسية', 'نقل بنقرة واحدة إلى مواقع الإعلانات الأخرى (إضافة المتصفح)', 'نشر تلقائي على فيسبوك وإنستغرام', 'خصم 10% على خدماتنا (تصوير، درون، فيديو)'],
     ];
     $one = [
-        'tr' => ['1 ilan, 30 gün yayında', 'Beş dilde otomatik çeviri', 'Telegram’dan yazılı ve sesli ilan', 'Alıcı mesajları ve talepleri size gelir'],
-        'en' => ['1 listing, live for 30 days', 'Automatic translation into five languages', 'Text and voice listing via Telegram', 'Buyer messages and enquiries come to you'],
-        'ru' => ['1 объявление на 30 дней', 'Автоперевод на пять языков', 'Объявление через Telegram текстом и голосом', 'Сообщения и запросы покупателей приходят вам'],
-        'de' => ['1 Inserat, 30 Tage online', 'Automatische Übersetzung in fünf Sprachen', 'Inserat per Telegram, als Text oder Sprachnachricht', 'Nachrichten und Anfragen von Käufern gehen an Sie'],
-        'ar' => ['إعلان واحد لمدة 30 يوماً', 'ترجمة تلقائية إلى خمس لغات', 'إعلان عبر تيليجرام نصاً أو صوتاً', 'تصلك رسائل وطلبات المشترين'],
+        'tr' => ['1 ilan, 180 gün (6 ay) yayında', 'Beş dilde otomatik çeviri', 'Telegram’dan yazılı ve sesli ilan', 'Alıcı mesajları ve talepleri size gelir'],
+        'en' => ['1 listing, live for 180 days (6 months)', 'Automatic translation into five languages', 'Text and voice listing via Telegram', 'Buyer messages and enquiries come to you'],
+        'ru' => ['1 объявление на 180 дней (6 месяцев)', 'Автоперевод на пять языков', 'Объявление через Telegram текстом и голосом', 'Сообщения и запросы покупателей приходят вам'],
+        'de' => ['1 Inserat, 180 Tage (6 Monate) online', 'Automatische Übersetzung in fünf Sprachen', 'Inserat per Telegram, als Text oder Sprachnachricht', 'Nachrichten und Anfragen von Käufern gehen an Sie'],
+        'ar' => ['إعلان واحد لمدة 180 يوماً (6 أشهر)', 'ترجمة تلقائية إلى خمس لغات', 'إعلان عبر تيليجرام نصاً أو صوتاً', 'تصلك رسائل وطلبات المشترين'],
     ];
     $pStd = [
         'tr' => ['1 proje, beş dilde proje sayfası (TR, EN, RU, DE, AR)', 'Daire stok tablosu: blok, kat, m², fiyat, satışta / opsiyonlu / satıldı', 'Ödeme planı adımları ve taksit hesaplayıcı', 'Tarihli inşaat günlüğü ve ilerleme çubuğu', 'Kat planları, broşür, video, harita ve yakın yerler', 'Talepler doğrudan size: WhatsApp, telefon, form — komisyon yok', 'Görüntülenme ve talep istatistiği'],
@@ -77,7 +77,7 @@ function ec_plans(): array
         'ar' => ['كل ما في المشروع القياسي', '«مشروع مميز» في الصفحة الرئيسية وأعلى قائمة المشاريع', 'منشور إطلاق على فيسبوك وإنستغرام + منشور شهري عن التقدم (يعدّه فريقنا)', 'تقرير شهري بالمشاهدات والطلبات', 'خصم 10% على تصوير الدرون والفيديو الترويجي'],
     ];
     $plans = [
-        'tek' => ['amount' => 10, 'days' => 30, 'quota' => 1, 'features' => 'listing,telegram', 'sort' => 1,
+        'tek' => ['amount' => 10, 'days' => 180, 'quota' => 1, 'features' => 'listing,telegram', 'sort' => 1,
             'name' => ['tr' => 'Tek İlan', 'en' => 'Single Listing', 'ru' => 'Одно объявление', 'de' => 'Einzelinserat', 'ar' => 'إعلان واحد'],
             'for' => ['tr' => 'Mülk sahipleri ve ara sıra ilan verenler', 'en' => 'For owners and occasional listers', 'ru' => 'Для собственников и разовых объявлений', 'de' => 'Für Eigentümer und gelegentliche Inserenten', 'ar' => 'للمالكين ومن ينشرون أحياناً'],
             'items' => $one],
@@ -147,14 +147,14 @@ function ec_pricing_migrate(): void
 {
     global $wpdb;
     $ver = (int) get_option('ec_pkg_v2');
-    if ($ver >= 2 || !function_exists('ec_table')) {
+    if ($ver >= 3 || !function_exists('ec_table')) {
         return;
     }
     $t = ec_table('packages');
     if (!$wpdb->get_var("SHOW TABLES LIKE '$t'")) {
         return;
     }
-    update_option('ec_pkg_v2', 2);
+    update_option('ec_pkg_v2', 3);
     if ($ver < 1) {
         // Vitrin (promos) paketleri kalır; ilan/otomasyon paketleri satıştan kalkar (aboneliği olanlar etkilenmez)
         $wpdb->query("UPDATE $t SET active = 0 WHERE (promos IS NULL OR promos = '') AND features NOT LIKE '%listing%'");
@@ -169,6 +169,13 @@ function ec_pricing_migrate(): void
         $codes[(int) $wpdb->insert_id] = $code;
     }
     update_option('ec_pkg_codes', $codes, false);
+    if ($ver < 3) {
+        // 3: Tek İlan 30 → 180 gün (05.12 kullanıcı kararı); satıştaki paket satırı da güncellenir
+        $tekId = (int) array_search('tek', $codes, true);
+        if ($tekId) {
+            $wpdb->update($t, ['days' => (int) ec_plans()['tek']['days']], ['id' => $tekId]);
+        }
+    }
     // Muaf hesaplar: site sahibinin kendi hesapları (test, kurucu, AdaCasa)
     if (get_option('ec_paket_muaf') === false) {
         update_option('ec_paket_muaf', [7, 8, 9], false);
@@ -193,11 +200,11 @@ function ec_no_package_msg(string $lang = 'tr'): string
 {
     $p = ec_plans();
     $m = [
-        'tr' => 'İlanı yayınlamak için bir paket gerekiyor: Tek İlan %1$s (30 gün), Standart %2$s/ay ya da Premium %3$s/ay. Panelim → Paketim bölümünden alabilirsiniz. İlanınız taslak olarak kaydedildi.',
-        'en' => 'Publishing needs a package: Single Listing %1$s (30 days), Standard %2$s/month or Premium %3$s/month. Get one under My panel → Package. Your listing has been saved as a draft.',
-        'ru' => 'Для публикации нужен пакет: одно объявление %1$s (30 дней), «Стандарт» %2$s/мес. или «Премиум» %3$s/мес. Оформить: Кабинет → Пакет. Объявление сохранено как черновик.',
-        'de' => 'Zum Veröffentlichen ist ein Paket nötig: Einzelinserat %1$s (30 Tage), Standard %2$s/Monat oder Premium %3$s/Monat. Erhältlich unter Mein Bereich → Paket. Ihr Inserat wurde als Entwurf gespeichert.',
-        'ar' => 'يتطلب النشر باقة: إعلان واحد %1$s (30 يوماً)، القياسية %2$s شهرياً أو المميزة %3$s شهرياً. احصل عليها من لوحتي ← الباقة. تم حفظ إعلانك كمسودة.',
+        'tr' => 'İlanı yayınlamak için bir paket gerekiyor: Tek İlan %1$s (180 gün), Standart %2$s/ay ya da Premium %3$s/ay. Panelim → Paketim bölümünden alabilirsiniz. İlanınız taslak olarak kaydedildi.',
+        'en' => 'Publishing needs a package: Single Listing %1$s (180 days), Standard %2$s/month or Premium %3$s/month. Get one under My panel → Package. Your listing has been saved as a draft.',
+        'ru' => 'Для публикации нужен пакет: одно объявление %1$s (180 дней), «Стандарт» %2$s/мес. или «Премиум» %3$s/мес. Оформить: Кабинет → Пакет. Объявление сохранено как черновик.',
+        'de' => 'Zum Veröffentlichen ist ein Paket nötig: Einzelinserat %1$s (180 Tage), Standard %2$s/Monat oder Premium %3$s/Monat. Erhältlich unter Mein Bereich → Paket. Ihr Inserat wurde als Entwurf gespeichert.',
+        'ar' => 'يتطلب النشر باقة: إعلان واحد %1$s (180 يوماً)، القياسية %2$s شهرياً أو المميزة %3$s شهرياً. احصل عليها من لوحتي ← الباقة. تم حفظ إعلانك كمسودة.',
     ];
     return sprintf($m[$lang] ?? $m['tr'], ec_plan_money($p['tek']['amount']), ec_plan_money($p['standart']['amount']), ec_plan_money($p['premium']['amount']));
 }

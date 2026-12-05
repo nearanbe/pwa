@@ -1,10 +1,10 @@
 <?php
 /**
- * İlan teyidi (1.4): yayındaki ilan 30 günde bir "Hâlâ satışta/kirada mı?" diye ilan sahibine sorulur.
+ * İlan teyidi (1.4, 1.26: 2 ayda bir / 3 gün): yayındaki ilan 60 günde bir "Hâlâ satışta/kirada mı?" diye ilan sahibine sorulur.
  *
  * - Soru Telegram'dan düğmelerle ([✅ Evet] [🏷 Satıldı/Kiralandı] [⏸ Yayından kaldır]) gider; Telegram bağlı değilse
- *   e-postayla imzalı bağlantılar gider (/?ec_cf=İLAN&a=yes|sold|off&t=İMZA).
- * - 7 gün cevap gelmezse ilan pasife alınır, ilan sahibine haber verilir (panelden ya da Telegram'dan yeniden yayınlanır).
+ *   e-postayla imzalı bağlantılar da gider (/?ec_cf=İLAN&a=yes|sold|off&t=İMZA); ikisi birlikte.
+ * - 3 gün cevap gelmezse ilan pasife alınır, ilan sahibine Telegram ve e-postayla haber verilir (tek dokunuşla yeniden yayın).
  * - Sahibinin ilanı panelden düzenlemesi / "Hâlâ güncel" demesi de teyit sayılır (confirmed_at).
  * - İlan sayfasında "İlan sahibi X gün önce teyit etti" yazar.
  * - Demo ilanlar ve demo ofisler sorulmaz.
@@ -14,8 +14,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-const EC_CONFIRM_DAYS = 30;
-const EC_CONFIRM_GRACE = 7;
+const EC_CONFIRM_DAYS = 60;
+const EC_CONFIRM_GRACE = 3;
 
 function ec_confirm_sig(int $id, string $a): string
 {
@@ -41,7 +41,7 @@ function ec_confirm_apply(int $id, string $a): string
             ec_listing_update($id, ['status' => 'published']);
         }
         $wpdb->update(ec_table('listings'), ['confirmed_at' => ec_now(), 'confirm_asked_at' => null], ['id' => $id]);
-        return "✅ Teşekkürler! #$id güncel olarak işaretlendi. 30 gün sonra tekrar soracağız.";
+        return "✅ Teşekkürler! #$id güncel olarak işaretlendi ve yayında. 2 ay sonra tekrar soracağız.";
     }
     if ($a === 'sold') {
         ec_listing_update($id, ['status' => 'sold']);
@@ -76,22 +76,23 @@ function ec_confirm_ask(array $row): bool
     $still = $row['mode'] === 'sale' ? 'hâlâ satışta' : 'hâlâ kiralık';
     $sent = false;
     if (!empty($agent['telegram_chat_id']) && function_exists('ec_tg_send') && ec_tg_ready()) {
-        $r = ec_tg_send($agent['telegram_chat_id'], "🔎 <b>#{$row['id']} {$still} mı?</b>\n" . ec_tg_esc($it['title']) . "\n" . $it['url'] . "\n\nAlıcılara yalnızca güncel ilanları gösteriyoruz. " . EC_CONFIRM_GRACE . ' gün içinde cevap gelmezse ilan yayından kaldırılır.', [
+        $r = ec_tg_send($agent['telegram_chat_id'], "🔎 <b>#{$row['id']} nolu ilanınız aktif mi?</b> ({$still} mı?)\n" . ec_tg_esc($it['title']) . "\n" . $it['url'] . "\n\nAlıcılara yalnızca güncel ilanları gösteriyoruz. " . EC_CONFIRM_GRACE . ' gün içinde cevap gelmezse ilan pasife alınır.', [
             [['text' => '✅ Evet, güncel', 'callback_data' => 'cfy:' . $row['id']], ['text' => '🏷 ' . $soldWord, 'callback_data' => 'cfs:' . $row['id']]],
             [['text' => '⏸ Yayından kaldır', 'callback_data' => 'cfo:' . $row['id']]],
         ]);
         $sent = !is_wp_error($r);
     }
-    if (!$sent && !empty($agent['email'])) {
-        $sent = (bool) wp_mail($agent['email'], get_bloginfo('name') . ": #{$row['id']} {$still} mı?",
+    $tgSent = $sent;
+    if (!empty($agent['email'])) {
+        $sent = (bool) wp_mail($agent['email'], get_bloginfo('name') . ": #{$row['id']} nolu ilanınız aktif mi?",
             "Merhaba {$agent['name']},\n\n#{$row['id']} {$it['title']}\n{$it['url']}\n\nAlıcılara yalnızca güncel ilanları gösteriyoruz. Lütfen tek tıkla cevap verin:\n\n"
             . "✅ Evet, güncel: " . ec_confirm_link((int) $row['id'], 'yes') . "\n"
             . "🏷 $soldWord: " . ec_confirm_link((int) $row['id'], 'sold') . "\n"
             . "⏸ Yayından kaldır: " . ec_confirm_link((int) $row['id'], 'off') . "\n\n"
-            . EC_CONFIRM_GRACE . " gün içinde cevap gelmezse ilan yayından kaldırılır; panelden yeniden yayınlayabilirsiniz.\n\nİpucu: Telegram'ı bağlarsanız bu soru tek dokunuşla cevaplanır: " . add_query_arg('bolum', 'telegram', ec_url_section('panel', $lang)));
+            . EC_CONFIRM_GRACE . " gün içinde cevap gelmezse ilan pasife alınır; tek tıkla yeniden yayınlayabilirsiniz.\n\nİpucu: Telegram'ı bağlarsanız bu soru tek dokunuşla cevaplanır: " . add_query_arg('bolum', 'telegram', ec_url_section('panel', $lang)));
     }
     $wpdb->update(ec_table('listings'), ['confirm_asked_at' => ec_now()], ['id' => $row['id']]);
-    return $sent;
+    return $sent || $tgSent;
 }
 
 /** Saatlik: soruları gönder, süresi geçenleri pasife al. @return array [sorulan, pasife alınan] */
@@ -118,12 +119,12 @@ function ec_confirm_run(): array
         $agent = $row['agent_id'] ? ec_agent((int) $row['agent_id']) : null;
         if ($agent) {
             $it = ec_listings_present([$row], 'tr')[0];
-            $msg = "⏸ #{$row['id']} {$it['title']}\n" . EC_CONFIRM_GRACE . " gündür teyit gelmediği için yayından kaldırıldı.\nHâlâ güncelse tek tıkla yeniden yayına alın: " . ec_confirm_link((int) $row['id'], 'yes');
+            $tgMsg = "⏸ <b>#{$row['id']} nolu ilanınız pasif duruma alınmıştır.</b>\n" . ec_tg_esc($it['title']) . "\n\n" . EC_CONFIRM_GRACE . " gün içinde “aktif mi?” sorusuna cevap gelmedi. İlan hâlâ aktifse lütfen aşağıdaki düğmeyle bildirin; hemen yeniden yayına girer.";
+            $msg = "⏸ #{$row['id']} nolu ilanınız pasif duruma alınmıştır.\n{$it['title']}\n\n" . EC_CONFIRM_GRACE . " gün içinde teyit gelmedi. İlan hâlâ aktifse lütfen bildirin; tek tıkla yeniden yayına alın: " . ec_confirm_link((int) $row['id'], 'yes');
             if (!empty($agent['telegram_chat_id']) && function_exists('ec_tg_send') && ec_tg_ready()) {
-                ec_tg_send($agent['telegram_chat_id'], $msg, [[['text' => '✅ Güncel, yeniden yayınla', 'callback_data' => 'cfy:' . $row['id']]]]);
-            } else {
-                ec_notify_member($agent, "#{$row['id']} yayından kaldırıldı (teyit gelmedi)", $msg);
+                ec_tg_send($agent['telegram_chat_id'], $tgMsg, [[['text' => '✅ İlan aktif, yeniden yayınla', 'callback_data' => 'cfy:' . $row['id']]], [['text' => '🏷 Satıldı / Kiralandı', 'callback_data' => 'cfs:' . $row['id']]]]);
             }
+            ec_notify_member($agent, "#{$row['id']} nolu ilanınız pasif duruma alınmıştır", $msg);
         }
     }
     return [$asked, $off];

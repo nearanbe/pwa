@@ -619,7 +619,7 @@ H,
 
 <h2>1. Paketler</h2>
 <ul>
-<li><b>Tek İlan:</b> 1 ilanın 30 gün yayınlanması; beş dilde otomatik çeviri, Telegram’dan ilan.</li>
+<li><b>Tek İlan:</b> 1 ilanın 180 gün (6 ay) yayınlanması; beş dilde otomatik çeviri, Telegram’dan ilan.</li>
 <li><b>Standart Paket (aylık ya da yıllık):</b> süre boyunca sınırsız ilan; beş dilde çeviri, Telegram’dan yazılı ve sesli ilan, vitrin sayfası ve ilan vitrini, XML aktarma, emlak talepleri, müşteri takibi, istatistik ve aylık rapor, doğrulanmış ilan rozeti, sanal eşya, 360° tur, ofis ekibi.</li>
 <li><b>Premium Paket (aylık ya da yıllık):</b> Standart paketteki her şeye ek olarak başka ilan sitelerine üyenin kendi tarayıcısından aktarım (Chrome eklentisi), Facebook ve Instagram’da otomatik paylaşım ve çekim hizmetlerinde %10 indirim.</li>
 <li><b>Vitrin paketleri:</b> öne çıkarma, ana sayfa vitrini, kategori vitrini, acil etiketi (her biri paketinde belirtilen gün sayısınca) ve yukarı taşıma. Vitrin, yayında bir ilan paketi olan üyelerin ilanlarına uygulanır.</li>
@@ -672,7 +672,7 @@ H,
 
 <h2>1. Packages</h2>
 <ul>
-<li><b>Single Listing:</b> one listing published for 30 days, with automatic translation into five languages and listing via Telegram.</li>
+<li><b>Single Listing:</b> one listing published for 180 days (6 months), with automatic translation into five languages and listing via Telegram.</li>
 <li><b>Standard (monthly or yearly):</b> unlimited listings for the period; translation into five languages, text and voice listings via Telegram, showcase page and listing widget, XML import, property requests, client tracking, statistics and monthly report, verified listing badge, virtual staging, 360° tours, agency team.</li>
 <li><b>Premium (monthly or yearly):</b> everything in Standard, plus transfer to other listing portals from the member’s own browser (Chrome extension), automatic Facebook and Instagram posting and 10% off photography services.</li>
 <li><b>Showcase packages:</b> featured, homepage showcase, category showcase, urgent label (each for the number of days stated in the package) and bump to top. Showcases apply to listings of members with a valid listing package.</li>
@@ -725,7 +725,7 @@ H,
 
 <h2>1. Пакеты</h2>
 <ul>
-<li><b>Одно объявление:</b> публикация одного объявления на 30 дней, автоперевод на пять языков и размещение через Telegram.</li>
+<li><b>Одно объявление:</b> публикация одного объявления на 180 дней (6 месяцев), автоперевод на пять языков и размещение через Telegram.</li>
 <li><b>Стандарт (на месяц или год):</b> неограниченное число объявлений на срок пакета; перевод на пять языков, объявления через Telegram текстом и голосом, страница-витрина и виджет объявлений, импорт XML, запросы покупателей, учёт клиентов, статистика и ежемесячный отчёт, значок «Проверено», виртуальная меблировка, туры 360°, команда агентства.</li>
 <li><b>Премиум (на месяц или год):</b> всё из «Стандарта», а также перенос на другие порталы из браузера участника (расширение Chrome), автопубликация в Facebook и Instagram и скидка 10% на услуги съёмки.</li>
 <li><b>Пакеты витрины:</b> выделение, витрина на главной, витрина категории, метка «срочно» (каждая — на указанное в пакете число дней) и поднятие объявления. Витрина применяется к объявлениям участников с действующим пакетом объявлений.</li>

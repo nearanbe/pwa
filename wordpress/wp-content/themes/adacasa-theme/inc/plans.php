@@ -16,7 +16,7 @@ function ae_pl(string $k, ...$a): string
         'yearly' => ['Yıllık · 2 ay bedava', 'Yearly · 2 months free', 'На год · 2 месяца бесплатно', 'Jährlich · 2 Monate gratis', 'سنوي · شهران مجاناً'],
         'per_month' => ['/ay', '/month', '/мес.', '/Monat', '/شهرياً'],
         'per_year' => ['/yıl', '/year', '/год', '/Jahr', '/سنوياً'],
-        'per_listing' => ['/ilan · 30 gün', '/listing · 30 days', '/объявл. · 30 дней', '/Inserat · 30 Tage', '/إعلان · 30 يوماً'],
+        'per_listing' => ['/ilan · 180 gün', '/listing · 180 days', '/объявл. · 180 дней', '/Inserat · 180 Tage', '/إعلان · 180 يوماً'],
         'year_eq' => ['ayda %s’e denk gelir', 'works out at %s a month', 'это %s в месяц', 'entspricht %s im Monat', 'أي ما يعادل %s شهرياً'],
         'popular' => ['Önerilen', 'Recommended', 'Рекомендуем', 'Empfohlen', 'موصى به'],
         'vat_p' => ['Fiyatlar sterlin (GBP). Paketler otomatik yenilenmez; süre bitince projeniz yayından kalkar, silinmez ve yeni paketle kaldığı yerden yayına döner.', 'Prices in pounds sterling (GBP). Packages do not renew automatically; when one ends your project goes offline, is not deleted, and returns when you buy a new package.', 'Цены в фунтах стерлингов (GBP). Пакеты не продлеваются автоматически; по окончании проект снимается с публикации, не удаляется и возвращается с новым пакетом.', 'Preise in Pfund Sterling (GBP). Pakete verlängern sich nicht automatisch; nach Ablauf geht Ihr Projekt offline, wird nicht gelöscht und kehrt mit einem neuen Paket zurück.', 'الأسعار بالجنيه الإسترليني (GBP). لا تتجدد الباقات تلقائياً؛ عند انتهائها يُزال مشروعك من النشر دون حذفه ويعود مع باقة جديدة.'],
