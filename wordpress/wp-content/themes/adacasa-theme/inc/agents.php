@@ -54,7 +54,45 @@ function ae_crm_pdf(string $lang): array
     return $x[$lang] ?? $x['en'];
 }
 
+/** Rusça, Almanca, Arapça metinleri (inc/agents-{dil}.php, aynı yapıda düz metin) {tr,en} yapraklarına ekler. */
+function ae_agents_merge(array &$node, $tr, string $lang): void
+{
+    if (isset($node['tr']) && is_string($node['tr'])) {
+        if (is_string($tr) && $tr !== '') {
+            $node[$lang] = $tr;
+        }
+        return;
+    }
+    if (!is_array($tr)) {
+        return;
+    }
+    foreach ($node as $k => &$v) {
+        if (is_array($v) && array_key_exists($k, $tr)) {
+            ae_agents_merge($v, $tr[$k], $lang);
+        }
+    }
+}
+
 function ae_agents(): array
+{
+    static $a = null;
+    if ($a !== null) {
+        return $a;
+    }
+    $a = ae_agents_base();
+    foreach (['ru', 'de', 'ar'] as $l) {
+        $file = __DIR__ . '/agents-' . $l . '.php';
+        if (is_file($file)) {
+            $x = include $file;
+            if (is_array($x)) {
+                ae_agents_merge($a, $x, $l);
+            }
+        }
+    }
+    return $a;
+}
+
+function ae_agents_base(): array
 {
     return [
         'title' => ['tr' => 'Emlakçılar İçin AdaCasa', 'en' => 'AdaCasa for Estate Agents'],
@@ -100,7 +138,7 @@ function ae_agents(): array
         'how' => [
             [['tr' => 'Üye olun', 'en' => 'Register'], ['tr' => 'Emlak ofisi, inşaat firması, bireysel danışman ya da mülk sahibi olarak kayıt olun; Google ya da Facebook ile de olur.', 'en' => 'Sign up as an agency, developer, consultant or owner; Google or Facebook sign-in also works.']],
             [['tr' => 'Vitrin sayfanızı hazırlayın', 'en' => 'Set up your showcase page'], ['tr' => 'Logonuz, adresiniz, ruhsat numaranız ve sosyal medya hesaplarınız; kartvizitinizde kullanabileceğiniz kendi vitrin adresiniz.', 'en' => 'Your logo, address, licence number and social accounts, plus your own showcase address for your business card.']],
-            [['tr' => 'Telegram’ı bağlayın', 'en' => 'Connect Telegram'], ['tr' => 'Panelim → Telegram’ı bağla. Fotoğrafları gönderin, bilgileri yazın ya da söyleyin, “İlanı hazırla”ya basın. Eksik bilgi varsa bot sorar; /bilgi ile gerekli ve önerilen bilgileri görürsünüz.', 'en' => 'Panel → Connect Telegram. Send photos, type or say the details and tap “Prepare listing”. The bot asks for anything missing; /bilgi lists required and recommended details.']],
+            [['tr' => 'Telegram’ı bağlayın', 'en' => 'Connect Telegram'], ['tr' => 'Panelim → Telegram’ı bağla. Fotoğrafları gönderin, bilgileri yazın ya da söyleyin, “İlanı hazırla”ya basın. Eksik bilgi varsa bot sorar; /bilgi ile gerekli ve önerilen bilgileri görürsünüz.', 'en' => 'Panel → Connect Telegram. Send photos, type or say the details and tap “Prepare listing”. The bot asks for anything missing; /info lists required and recommended details.']],
             [['tr' => 'Tek cümleyle güncelleyin', 'en' => 'Update with one sentence'], ['tr' => '“Fiyat 175.000 sterlin”, “eşyalı, otopark da var”, “satıldı”: beş dildeki metin birlikte güncellenir.', 'en' => '“Price 175,000 pounds”, “furnished, with parking”, “sold”: all five languages update together.']],
             [['tr' => 'Diğer sitelere aktarın', 'en' => 'Transfer to other portals'], ['tr' => 'Eklentiden ilanı seçin → Aktar. Form ve fotoğraflar dolar; kontrol edip yayınlarsınız. SMS kodu gerekirse Telegram botu sorar.', 'en' => 'Pick the listing in the extension → Transfer. The form and photos are filled in; you check and publish. If an SMS code is needed, the Telegram bot asks for it.']],
             [['tr' => 'Ekibinizi kurun', 'en' => 'Build your team'], ['tr' => 'Danışmanlarınızı davet edin; ilanlar ofisin portföyünde kalır, paketinizi ekiple paylaşırsınız.', 'en' => 'Invite your consultants; listings stay in the agency’s portfolio and your package is shared with the team.']],

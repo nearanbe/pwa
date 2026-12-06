@@ -5,9 +5,12 @@ if (!defined('ABSPATH')) {
 }
 $lang = ec_lang();
 $a = ae_agents();
-$tl = $lang === 'tr' ? 'tr' : 'en'; // içerik şimdilik TR ve EN
+$tl = in_array($lang, ['tr', 'en', 'ru', 'de', 'ar'], true) ? $lang : 'en'; // içerik beş dilde (ru/de/ar: inc/agents-{dil}.php)
 $p = fn(array $x) => (string) ($x[$tl] ?? $x['en'] ?? '');
-$alts = ['tr' => ec_url_section('agents', 'tr'), 'en' => ec_url_section('agents', 'en')];
+$alts = [];
+foreach (['tr', 'en', 'ru', 'de', 'ar'] as $l) {
+    $alts[$l] = ec_url_section('agents', $l);
+}
 $title = $p($a['title']);
 ae_seo([
     'title' => $title,
@@ -22,7 +25,13 @@ ae_seo([
 ]);
 $contact = (array) get_option('ec_contact', []);
 $wa = preg_replace('/\D/', '', (string) ($contact['whatsapp'] ?? ''));
-$waText = $tl === 'tr' ? 'Merhaba, AdaCasa Emlakçılar İçin sayfasından yazıyorum.' : 'Hello, I am writing from the AdaCasa For Agents page.';
+$waText = [
+    'tr' => 'Merhaba, AdaCasa Emlakçılar İçin sayfasından yazıyorum.',
+    'en' => 'Hello, I am writing from the AdaCasa For Agents page.',
+    'ru' => 'Здравствуйте, пишу со страницы AdaCasa для агентов.',
+    'de' => 'Hallo, ich schreibe von der AdaCasa-Seite für Makler.',
+    'ar' => 'مرحبًا، أكتب إليكم من صفحة AdaCasa للوكلاء العقاريين.',
+][$tl];
 get_header();
 ?>
 <div class="pagehead slim"><div class="in">
