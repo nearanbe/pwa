@@ -60,7 +60,7 @@ function ec_legal_render(string $doc, string $lang): array
         '{taxno_line}' => $c['taxno'] ? ' · ' . esc_html($taxLbl . ': ' . $c['taxno']) : '',
         '{whatsapp}' => $wa ? '<a class="wa" href="https://wa.me/' . esc_attr($wa) . '" target="_blank" rel="noopener">WhatsApp: +' . esc_html($wa) . '</a>' : '',
         '{site}' => esc_html(wp_parse_url(home_url(), PHP_URL_HOST)),
-        '{date}' => esc_html(wp_date('j', $ts) . ' ' . $months[$lang][(int) wp_date('n', $ts) - 1] . ' ' . wp_date('Y', $ts)),
+        '{date}' => esc_html(wp_date('j', $ts) . ($lang === 'de' ? '.' : '') . ' ' . $months[$lang][(int) wp_date('n', $ts) - 1] . ' ' . wp_date('Y', $ts)),
         '{privacy_url}' => esc_url(ec_url_legal('privacy', $lang)),
         '{cookies_url}' => esc_url(ec_url_legal('cookies', $lang)),
         '{terms_url}' => esc_url(ec_url_legal('terms', $lang)),
