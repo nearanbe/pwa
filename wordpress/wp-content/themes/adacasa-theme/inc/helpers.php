@@ -360,6 +360,13 @@ add_filter('pre_get_document_title', function ($t) {
     return $s && !empty($s['title']) ? $s['title'] . ' | ' . ae_brand() : $t;
 });
 
+/* Tema kendi canonical etiketini basıyorsa WordPress'in ikinci etiketi çıkmasın (1.25.2) */
+add_action('get_header', function () {
+    if (!empty($GLOBALS['ae_seo']['canonical'])) {
+        remove_action('wp_head', 'rel_canonical');
+    }
+});
+
 add_action('wp_head', function () {
     if (!empty($GLOBALS['ec_preview'])) {
         echo '<meta name="robots" content="noindex, nofollow">' . "\n";
