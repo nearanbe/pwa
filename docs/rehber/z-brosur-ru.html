@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>AdaCasa — брошюра</title>
+<link rel="stylesheet" href="ortak.css">
+<style>
+/* Z-kırım (akordeon) broşür: A4 yatay (297 x 210 mm), çift yüz, 3 eşit panel (99 mm).
+   Baskı: çift taraflı, "uzun kenardan çevir". Kırım çizgileri 99 mm ve 198 mm; zikzak katlayın, kapak üstte kalsın.
+   1. yüz: [Kapak] [Neden AdaCasa] [Paketler ve fiyatlar]
+   2. yüz: [Arka kapak: iletişim] [4 adımda başlayın] [Müşteri, ölçüm, güven]
+   (2. yüzün sol paneli, 1. yüzün sağ panelinin arkasıdır; katlanınca arka kapak olur.) */
+@page{size:297mm 210mm;margin:0}
+.sayfa{width:297mm;height:210mm;position:relative;overflow:hidden;break-after:page;font-size:9.5pt;line-height:1.45}
+.sayfa:last-child{break-after:auto}
+.p{position:absolute;top:0;width:99mm;height:210mm;padding:11mm 8.5mm 10mm}
+.p1{left:0}.p2{left:99mm}.p3{left:198mm}
+.p2{border-left:.25mm solid var(--line);border-right:.25mm solid var(--line)}
+.koyu{background:var(--soft)}
+h2{font-size:17pt;margin-bottom:1.5mm}
+.ustb{font:600 6.4pt/1 Int;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:2mm}
+.giris{color:var(--muted);margin-bottom:3mm}
+h3{font-size:11.5pt;margin:3.2mm 0 .6mm}
+ul.t{display:grid;gap:1.1mm}
+/* kapak */
+.kapak .marka img{width:24mm}
+.kapak .marka .w{font-size:22pt}
+.kapak h1{font-size:28pt;line-height:1.02;margin-top:20mm}
+.kapak .alti{font-size:10.2pt;color:var(--muted);margin-top:4mm}
+.kapak .ozet{margin-top:8mm;display:grid;gap:3mm}
+.kapak .ozet div{border-left:.6mm solid var(--navy);padding-left:3mm;color:var(--muted)}
+.kapak .ozet b{display:block;font:600 12.5pt/1.1 Cor;color:var(--navy)}
+.kapak .kutu{position:absolute;left:8.5mm;right:8.5mm;bottom:10mm;font-size:8.6pt;padding:3mm 3.5mm}
+.kapak .kutu b{display:block;font:600 11.5pt/1.15 Cor;color:var(--navy);margin-bottom:1mm}
+table{font-size:8.8pt}
+th,td{padding:1.6mm 1.6mm}
+th{background:#fff;font-size:7.4pt}
+td.ok{color:var(--ok);font-weight:600;white-space:nowrap}
+.adim{display:grid;grid-template-columns:7mm 1fr;gap:2.5mm;padding:2.4mm 0;border-bottom:.25mm solid var(--line)}
+.adim .n{width:6.5mm;height:6.5mm;border-radius:50%;background:var(--navy);color:#fff;font:600 10.5pt/6.5mm Cor;text-align:center}
+.adim h3{margin:0 0 .5mm;font-size:11pt}
+.yol{display:inline-block;font:600 7pt/1.2 Int;color:var(--navy);background:var(--soft);border-radius:1.2mm;padding:.6mm 1.5mm;margin-bottom:.8mm}
+.ornek{margin-top:2.5mm;border-left:.5mm solid var(--gold);padding-left:2.5mm;color:var(--muted);font-size:8.3pt}
+.qr{display:block;width:36mm;height:36mm;margin:4mm auto 1.5mm}
+.qrn{text-align:center;font-size:7.8pt;color:var(--muted)}
+.kim{margin-top:6mm;text-align:center}
+.kim b{display:block;font:600 13pt/1.2 Cor;color:var(--navy)}
+.not{font-size:7.3pt;color:var(--muted);margin-top:3mm}
+</style></head><body>
+
+<style>
+@font-face{font-family:Cor;src:url(../../wordpress/wp-content/themes/adacasa-theme/assets/fonts/cormorant-garamond-cyrillic-600-normal.woff2);font-weight:600;unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Int;src:url(../../wordpress/wp-content/themes/adacasa-theme/assets/fonts/inter-cyrillic-400-normal.woff2);font-weight:400;unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Int;src:url(../../wordpress/wp-content/themes/adacasa-theme/assets/fonts/inter-cyrillic-600-normal.woff2);font-weight:600;unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:SansAr;src:url(fonts/noto-sans-arabic-arabic-400-normal.woff2);font-weight:400}
+@font-face{font-family:SansAr;src:url(fonts/noto-sans-arabic-arabic-600-normal.woff2);font-weight:600}
+@font-face{font-family:NaskhAr;src:url(fonts/noto-naskh-arabic-arabic-700-normal.woff2);font-weight:600}
+body{font-family:Int,SansAr,Arial,sans-serif}
+h1,h2,h3,.ust .w,.marka .w,.saat .s,.buyuk,.soz{font-family:Cor,NaskhAr,Georgia,serif}
+</style>
+<style>
+.ustb,.yol,.yeni,.marka small{font-family:Int,SansAr,Arial,sans-serif}
+.adim .n,.kapak .ozet b,.kapak .kutu b,.kim b{font-family:Cor,NaskhAr,Georgia,serif}
+</style>
+<style>
+section.sayfa:nth-of-type(1) .p3{font-size:8.8pt;line-height:1.38}section.sayfa:nth-of-type(1) .p3 h3{margin:2.4mm 0 .4mm;font-size:10.6pt}section.sayfa:nth-of-type(1) .p3 table{font-size:8.200000000000001pt}section.sayfa:nth-of-type(1) .p3 th,section.sayfa:nth-of-type(1) .p3 td{padding-top:1.1mm;padding-bottom:1.1mm}
+section.sayfa:nth-of-type(2) .p3{font-size:9.0pt;line-height:1.4}section.sayfa:nth-of-type(2) .p3 h3{margin:2.4mm 0 .4mm;font-size:10.6pt}section.sayfa:nth-of-type(2) .p3 table{font-size:8.4pt}section.sayfa:nth-of-type(2) .p3 th,section.sayfa:nth-of-type(2) .p3 td{padding-top:1.1mm;padding-bottom:1.1mm}
+</style>
+
+<!-- SIDE 1 -->
+<section class="sayfa">
+  <div class="p p1 kapak">
+    <div class="marka"><img src="../../wordpress/wp-content/themes/adacasa-theme/assets/img/logo-mark.svg" alt=""><div><div class="w">Ada<em>Casa</em></div><small>ПЛАТФОРМА ОБЪЯВЛЕНИЙ О НЕДВИЖИМОСТИ</small></div></div>
+    <h1>AdaCasa для агентов</h1>
+    <p class="alti">Введите объявление один раз — оно появится на пяти языках, в соцсетях и на других порталах.</p>
+    <div class="ozet">
+      <div><b>Из Telegram</b>Фото + пара строк или голосовое сообщение.</div>
+      <div><b>5 языков</b>Турецкий · английский · русский · немецкий · арабский</div>
+      <div><b>Честные цены</b>Одно объявление £10 · безлимит £39/мес</div>
+    </div>
+    <div class="kutu"><b>🏅 Премиум бесплатно 12 месяцев для первых 100 участников</b>Безлимитные объявления, учёт клиентов CRM Pro, перенос на другие порталы, публикация в Facebook и Instagram: пакет «Премиум» за £59/мес бесплатно 12 месяцев для членов-основателей. Без обязательств, карта не нужна.</div>
+  </div>
+
+  <div class="p p2">
+    <div class="ustb">Коротко</div>
+    <h2>Почему AdaCasa?</h2>
+    <p class="giris">Одно объявление на многих сайтах, ответы иностранцам на их языке, работа с каждой заявкой: всё это делает система.</p>
+    <h3>Из Telegram, даже голосом</h3><p>Отправьте фото, напишите или наговорите детали. Через несколько минут объявление готово на пяти языках и публикуется после вашего одобрения.</p>
+    <h3>Обновление одной фразой</h3><p>«Цена 175 тысяч фунтов», «продано»: текст меняется сразу на всех пяти языках.</p>
+    <h3>Соцсети и другие порталы</h3><p>Автопубликация в Facebook и Instagram. Расширение переносит объявление на другие сайты; «Опубликовать» нажимаете вы.</p>
+    <h3>Клиенты приходят и остаются</h3><p>Сообщения, WhatsApp, видеопоказы и запросы — на телефон, в Telegram и на почту; заметки, статус и напоминания в кабинете.</p>
+    <h3>Результат в цифрах <span class="yeni">НОВОЕ</span></h3><p>Просмотры, звонки и нажатия WhatsApp по каждому объявлению; отчёт в начале месяца.</p>
+  </div>
+
+  <div class="p p3 koyu">
+    <div class="ustb">Цены</div>
+    <h2>Пакеты и цены</h2>
+    <p class="giris">Регистрация бесплатна. Без обязательств и автопродления.</p>
+    <table>
+      <tr><th>Пакет</th><th>Цена</th></tr>
+      <tr><td><b>Одно объявление</b> · 1 объявление, 180 дней</td><td>£10</td></tr>
+      <tr><td><b>Стандарт</b> · безлимит, 5 языков, Telegram, заявки, учёт клиентов, статистика, витрина, XML</td><td>£39/мес<br>£390/год</td></tr>
+      <tr><td><b>Премиум</b> · Стандарт + CRM Pro (доска продаж, напоминания, подбор объектов, календарь аренды и посуточной сдачи) + перенос на порталы + Facebook/Instagram + скидка 10% на фотосъёмку</td><td class="ok">£59/мес<br>£590/год</td></tr>
+      <tr><td><b>Проект</b> (застройщики) · страница проекта, таблица квартир, план оплаты, дневник стройки</td><td>£119 / £199 в месяц</td></tr>
+      <tr><td><b>Фотосъёмка</b> · фото, дрон, видео, 360°, план этажа</td><td>от £30</td></tr>
+    </table>
+    <h3>Условия для основателей</h3>
+    <ul class="t">
+      <li>Первые 100 агентств, застройщиков и агентов; подключается автоматически после одобрения аккаунта.</li>
+      <li>Премиум бесплатно 12 месяцев; первые 10 проектов — 3 месяца. Карта не нужна.</li>
+      <li>Предупредим за 30 дней до окончания; объявления останутся опубликованными.</li>
+      <li>Значок «🏅 Член-основатель» в профиле.</li>
+    </ul>
+    <h3>Как оплатить</h3>
+    <p style="font-size:8.6pt;line-height:1.4">Кабинет → Мой пакет → <b>Банковский перевод</b>. На экране — сумма в TL по курсу дня и ваш код платежа (например, <b>AdaCasa01</b>).<br><b>Enpara</b> · Umut Demir Özdemir<br><b>IBAN:</b> TR65 0015 7000 0000 0126 8053 99<br>В назначении укажите только код платежа.</p>
+  </div>
+</section>
+
+<!-- SIDE 2 -->
+<section class="sayfa">
+  <div class="p p1 koyu">
+    <div class="ustb">Контакты</div>
+    <h2>Начните сегодня</h2>
+    <p class="giris">Вопросы и предложения — в WhatsApp; при желании приедем к вам в офис и вместе сделаем первую настройку.</p>
+    <img class="qr" src="qr-whatsapp.svg" alt="QR-код WhatsApp">
+    <div class="qrn">Сканируйте, чтобы написать в WhatsApp</div>
+    <div class="kim"><b>Umut Demir Özdemir</b>основатель AdaCasa<br>WhatsApp: +90 548 857 01 07<br>bilgi@adacasa.com · adacasa.com</div>
+    <h3 style="margin-top:7mm">Честно о главном</h3>
+    <p>AdaCasa — новый сайт, и наши позиции в Google растут с каждым днём. Поэтому мы также публикуем ваше объявление в соцсетях и на других сайтах и ежемесячно показываем результат в цифрах. Часть объявлений на сайте — демонстрационные, с пометкой «Пример объявления».</p>
+  </div>
+
+  <div class="p p2">
+    <div class="ustb">Как пользоваться</div>
+    <h2>Первое объявление за 4 шага</h2>
+    <p class="giris">Первое объявление — около 10 минут, следующие — несколько минут.</p>
+    <div class="adim"><div class="n">1</div><div><span class="yol">adacasa.com → Регистрация</span><h3>Зарегистрируйтесь</h3>Агентство, застройщик, агент или собственник. Можно через Google или Facebook.</div></div>
+    <div class="adim"><div class="n">2</div><div><span class="yol">Кабинет → Профиль и витрина</span><h3>Настройте витрину</h3>Логотип, адрес, номер лицензии, соцсети; адрес витрины для визитки.</div></div>
+    <div class="adim"><div class="n">3</div><div><span class="yol">Кабинет → Подключить Telegram</span><h3>Подключите Telegram</h3>Нажмите «Start» в чате. <b>/info</b> — нужные данные; <b>/language</b> — язык бота.</div></div>
+    <div class="adim"><div class="n">4</div><div><span class="yol">Telegram</span><h3>Отправьте объявление</h3>Фото + текст или 🎙 голосовое → «Подготовить объявление» → предпросмотр → ✅ Опубликовать.</div></div>
+    <div class="ornek">Пример: «Продаётся 2+1 в Алсанджаке, 95 кв. м, вид на море, общий бассейн. 145 тысяч фунтов, турецкий кочан».</div>
+    <h3>Команды Telegram</h3>
+    <ul class="t"><li><b>/listings</b>: ваши объявления и ✏️ правка</li><li><b>/edit</b>: фото, документы, продано, снять</li><li><b>/info</b>: обязательные и желательные данные</li></ul>
+  </div>
+
+  <div class="p p3">
+    <div class="ustb">Клиенты · результат · доверие</div>
+    <h2>После публикации</h2>
+    <h3>Заявки в одном списке</h3><p>Покупатели из формы сообщений, WhatsApp, видеопоказов, запросов и ассистента сайта. Статус, заметки и напоминания за 1 день / 1 час / 5 минут.</p>
+    <h3>Запросы на недвижимость</h3><p>Если покупатель не нашёл нужное, его запрос сразу уходит всем агентствам. Позвоните первым.</p>
+    <h3>Статистика и отчёт <span class="yeni">НОВОЕ</span></h3><p>Просмотры, звонки, WhatsApp, репосты и заявки за 30 дней в кабинете; ежемесячный отчёт в Telegram и на почту.</p>
+    <h3>Доверие</h3><p>«✔ Проверенное объявление» по кочану или доверенности; проверка «Ваше объявление ещё актуально?» каждые 2 месяца; контроль дублей.</p>
+    <h3>Водяной знак <span class="yeni">НОВОЕ</span></h3><p>Логотип AdaCasa на больших фото; на другие сайты уходит оригинал без знака.</p>
+    <h3>Ваш собственный сайт <span class="yeni">НОВОЕ</span></h3><p>Кабинет → Мой сайт и XML: две строки кода показывают объявления на вашем сайте; по адресу XML-фида объявления сами попадают в AdaCasa.</p>
+    <h3>Что видит покупатель</h3><p>Свой язык и валюту, калькулятор расходов, оповещения о снижении цены и сохранённых поисках, виртуальную мебель, 360°-тур; новое: сравнение, ипотечный калькулятор и доходность аренды, конвертер дёнюм/м².</p>
+    <p class="not">Декабрь 2026 · Сведения о расходах и кочане носят общий характер.</p>
+  </div>
+</section>
+
+</body></html>

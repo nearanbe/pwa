@@ -26,7 +26,7 @@ rtl = """<style>
 </style>
 """
 # panel başına sıkıştırma: {dil: {(yüz, panel): (punto, satır aralığı)}}
-SIK = {'ru': {}, 'de': {}, 'ar': {}}
+SIK = {'ru': {(1, 3): (8.8, 1.38), (2, 3): (9.0, 1.4)}, 'de': {(1, 3): (8.7, 1.37), (2, 3): (8.8, 1.38)}, 'ar': {}}
 def sik(dil):
     out = []
     for (y, p), (pt, lh) in SIK[dil].items():
