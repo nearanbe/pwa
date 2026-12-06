@@ -162,6 +162,9 @@ if (class_exists('WP_Sitemaps_Provider')) {
                 foreach (['project', 'offices', 'index', 'faq', 'guide'] as $s) {
                     $out[] = ['loc' => ec_url_section($s, $l)];
                 }
+                if ($l !== EC_DEFAULT_LANG && function_exists('ec_blog_lang_has_posts') && ec_blog_lang_has_posts($l)) {
+                    $out[] = ['loc' => ec_blog_url($l)]; // dil blog listesi (yalnız yazı varsa)
+                }
                 if (in_array($l, ['tr', 'en'], true)) { // Emlakçılar İçin: şimdilik yalnız TR ve EN
                     $out[] = ['loc' => ec_url_section('agents', $l)];
                 }

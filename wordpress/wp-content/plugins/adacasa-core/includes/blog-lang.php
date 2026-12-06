@@ -134,3 +134,246 @@ add_filter('rest_post_collection_params', function ($p) {
     $p['ec_post_lang'] = ['description' => 'Yazı dili (tr, en, ru, de, ar)', 'type' => 'string', 'enum' => EC_LANGS];
     return $p;
 });
+
+/* ------------------------------------------------------------------ *
+ * Yönetim: dil sütunu, dil süzgeci, yazı düzenleyicide dil kutusu
+ * ------------------------------------------------------------------ */
+
+function ec_blog_lang_names(): array
+{
+    return ['tr' => '🇹🇷 Türkçe', 'en' => '🇬🇧 İngilizce', 'ru' => '🇷🇺 Rusça', 'de' => '🇩🇪 Almanca', 'ar' => '🇸🇦 Arapça'];
+}
+
+add_filter('manage_post_posts_columns', function ($c) {
+    $out = [];
+    foreach ($c as $k => $v) {
+        $out[$k] = $v;
+        if ($k === 'title') {
+            $out['ec_lang'] = 'Dil';
+        }
+    }
+    return $out;
+});
+
+add_action('manage_post_posts_custom_column', function ($col, $id) {
+    if ($col === 'ec_lang') {
+        echo esc_html(ec_blog_lang_names()[ec_post_lang($id)] ?? '');
+    }
+}, 10, 2);
+
+add_action('restrict_manage_posts', function ($type) {
+    if ($type !== 'post') {
+        return;
+    }
+    $cur = sanitize_key($_GET['ec_post_lang'] ?? '');
+    echo '<select name="ec_post_lang"><option value="">Tüm diller</option>';
+    foreach (ec_blog_lang_names() as $l => $n) {
+        echo '<option value="' . esc_attr($l) . '"' . selected($cur, $l, false) . '>' . esc_html($n) . '</option>';
+    }
+    echo '</select>';
+});
+
+add_action('pre_get_posts', function (WP_Query $q) {
+    if (is_admin() && $q->is_main_query() && ($q->get('post_type') ?: 'post') === 'post') {
+        $l = sanitize_key($_GET['ec_post_lang'] ?? '');
+        if (in_array($l, EC_LANGS, true)) {
+            $q->set('meta_query', array_merge((array) $q->get('meta_query'), [ec_blog_lang_mq($l)]));
+        }
+    }
+});
+
+add_action('add_meta_boxes_post', function () {
+    add_meta_box('ec_post_lang_box', 'Yazının dili', function ($post) {
+        wp_nonce_field('ec_post_lang', 'ec_post_lang_nonce');
+        $cur = ec_post_lang($post);
+        echo '<select name="ec_post_lang_sel" style="width:100%">';
+        foreach (ec_blog_lang_names() as $l => $n) {
+            echo '<option value="' . esc_attr($l) . '"' . selected($cur, $l, false) . '>' . esc_html($n) . '</option>';
+        }
+        echo '</select><p class="description">Türkçe yazılar /yazi-adi/, diğerleri /en/blog/yazi-adi/ gibi kendi dil adresinde yayınlanır.</p>';
+    }, 'post', 'side', 'high');
+});
+
+add_action('save_post_post', function ($id) {
+    if (!isset($_POST['ec_post_lang_nonce']) || !wp_verify_nonce($_POST['ec_post_lang_nonce'], 'ec_post_lang') || !current_user_can('edit_post', $id)) {
+        return;
+    }
+    $l = sanitize_key($_POST['ec_post_lang_sel'] ?? '');
+    if (in_array($l, EC_LANGS, true)) {
+        update_post_meta($id, 'ec_post_lang', $l);
+    }
+});
+
+/* ------------------------------------------------------------------ *
+ * Arama motoru kalite kapısı: yayına çıkmadan önce denetim.
+ * Google'ın "ölçekli içerik / ince içerik / yanlış dil" sinyali verebilecek yazılar yayınlanmaz.
+ * ------------------------------------------------------------------ */
+
+/** Metnin dilini kabaca tahmin eder: tr | en | de | ru | ar | '' */
+function ec_blog_detect_lang(string $html): string
+{
+    $t = mb_strtolower(wp_strip_all_tags($html));
+    $cyr = preg_match_all('/\p{Cyrillic}/u', $t);
+    $ara = preg_match_all('/\p{Arabic}/u', $t);
+    $lat = preg_match_all('/\p{Latin}/u', $t);
+    $all = max(1, $cyr + $ara + $lat);
+    if ($cyr / $all > 0.6) {
+        return 'ru';
+    }
+    if ($ara / $all > 0.6) {
+        return 'ar';
+    }
+    if ($lat / $all < 0.6) {
+        return '';
+    }
+    $w = ' ' . preg_replace('/[^\p{L}]+/u', ' ', $t) . ' ';
+    $score = [
+        'tr' => substr_count($w, ' ve ') + substr_count($w, ' bir ') + substr_count($w, ' için ') + preg_match_all('/[ğış]/u', $t) / 5,
+        'en' => substr_count($w, ' the ') + substr_count($w, ' and ') + substr_count($w, ' you '),
+        'de' => substr_count($w, ' und ') + substr_count($w, ' die ') + substr_count($w, ' der ') + substr_count($w, ' sie '),
+    ];
+    arsort($score);
+    return (string) array_key_first($score);
+}
+
+function ec_blog_word_count(string $html): int
+{
+    $t = trim(preg_replace('/\s+/u', ' ', wp_strip_all_tags($html)));
+    return $t === '' ? 0 : count(explode(' ', $t));
+}
+
+/** Yayın öncesi denetim; sorun listesi döner (boşsa yayınlanabilir) */
+function ec_blog_quality_issues(int $id, string $title, string $content, string $lang, int $thumb): array
+{
+    $err = [];
+    $det = ec_blog_detect_lang($title . ' ' . $content);
+    if ($det && $det !== $lang) {
+        $err[] = sprintf('Yazının dili "%s" işaretli ama metin "%s" görünüyor (ec_post_lang meta değerini düzeltin).', $lang, $det);
+    }
+    $min = $lang === 'ar' ? 600 : 700;
+    $wc = ec_blog_word_count($content);
+    if ($wc < $min) {
+        $err[] = sprintf('Metin çok kısa (%d kelime; en az %d). İnce içerik arama motorlarında olumsuz puan alır.', $wc, $min);
+    }
+    if (!$thumb) {
+        $err[] = 'Öne çıkan görsel (featured_media) yok.';
+    }
+    if (preg_match('/\b(casino|kumar|bahis|kasino|казино|ставк[аи]|كازينو|قمار)\b/iu', wp_strip_all_tags($title . ' ' . $content))) {
+        $err[] = 'Yasaklı konu (kumar/casino) geçiyor.';
+    }
+    global $wpdb;
+    $dup = $wpdb->get_var($wpdb->prepare("SELECT ID FROM {$wpdb->posts} WHERE post_type = 'post' AND post_status IN ('publish','future') AND post_title = %s AND ID <> %d LIMIT 1", $title, $id));
+    if ($dup) {
+        $err[] = sprintf('Aynı başlıkla yayında bir yazı var (#%d). Yinelenen içerik yayınlanmaz.', $dup);
+    }
+    // Başka dildeki blog yazısına bağlantı (çeviri değil, karıştırma sinyali)
+    if (preg_match_all('#https?://(?:www\.)?adacasa\.com/(en|ru|de|ar)/blog/[a-z0-9-]+/?#i', $content, $m)) {
+        foreach ($m[1] as $l2) {
+            if (strtolower($l2) !== $lang) {
+                $err[] = 'Başka dildeki blog yazısına bağlantı var; iç bağlantılar yazının kendi dilinde olmalı.';
+                break;
+            }
+        }
+    }
+    return $err;
+}
+
+add_filter('rest_pre_insert_post', function ($prepared, WP_REST_Request $r) {
+    $new = $prepared->post_status ?? '';
+    if (!in_array($new, ['publish', 'future'], true)) {
+        return $prepared;
+    }
+    $id = (int) ($prepared->ID ?? 0);
+    $old = $id ? get_post($id) : null;
+    if ($old && in_array($old->post_status, ['publish', 'future'], true)) {
+        return $prepared; // zaten yayında olan yazının düzenlemesi engellenmez
+    }
+    $meta = (array) $r->get_param('meta');
+    $lang = in_array($meta['ec_post_lang'] ?? '', EC_LANGS, true) ? $meta['ec_post_lang'] : ($id ? ec_post_lang($id) : EC_DEFAULT_LANG);
+    $title = (string) ($prepared->post_title ?? ($old->post_title ?? ''));
+    $content = (string) ($prepared->post_content ?? ($old->post_content ?? ''));
+    $thumb = (int) ($r->get_param('featured_media') ?: ($id ? get_post_thumbnail_id($id) : 0));
+    $issues = ec_blog_quality_issues($id, $title, $content, $lang, $thumb);
+    if ($issues) {
+        return new WP_Error('ec_quality', 'Yayın durduruldu (arama motoru kalite denetimi): ' . implode(' | ', $issues), ['status' => 400, 'issues' => $issues]);
+    }
+    return $prepared;
+}, 10, 2);
+
+/* ------------------------------------------------------------------ *
+ * Yayın sonrası: Telegram bildirimi + IndexNow (Bing, Yandex vb.)
+ * ------------------------------------------------------------------ */
+
+add_action('transition_post_status', function ($new, $old, $post) {
+    if ($post->post_type === 'post' && $new === 'publish' && $old !== 'publish') {
+        wp_schedule_single_event(time() + 60, 'ec_blog_published', [(int) $post->ID]);
+    }
+}, 10, 3);
+
+add_action('ec_blog_published', function ($id) {
+    $p = get_post($id);
+    if (!$p || $p->post_status !== 'publish') {
+        return;
+    }
+    $lang = ec_post_lang($p);
+    $url = get_permalink($p);
+    if (function_exists('ec_tg_settings') && function_exists('ec_tg_send') && ($chat = ec_tg_settings()['admin_chat'])) {
+        $ozet = wp_html_excerpt(wp_strip_all_tags(get_the_excerpt($p)), 220, '…');
+        $txt = "📝 <b>Yeni blog yazısı yayınlandı</b>\n" . (ec_blog_lang_names()[$lang] ?? $lang) . "\n\n<b>" . ec_tg_esc(html_entity_decode(get_the_title($p), ENT_QUOTES, 'UTF-8')) . "</b>\n" . ec_tg_esc(html_entity_decode($ozet, ENT_QUOTES, 'UTF-8')) . "\n\n" . $url;
+        ec_tg_send($chat, $txt, [[['text' => '📖 Yazıyı aç', 'url' => $url]]]);
+    }
+    ec_indexnow_ping([$url, ec_blog_url($lang)]);
+});
+
+function ec_indexnow_key(): string
+{
+    $k = (string) get_option('ec_indexnow_key', '');
+    if (!preg_match('/^[a-f0-9]{32}$/', $k)) {
+        $k = bin2hex(random_bytes(16));
+        update_option('ec_indexnow_key', $k, false);
+    }
+    return $k;
+}
+
+/** Anahtar dosyası: /{anahtar}.txt */
+add_action('init', function () {
+    $path = trim((string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
+    if (preg_match('/^([a-f0-9]{32})\.txt$/', $path, $m) && hash_equals((string) get_option('ec_indexnow_key', ''), $m[1])) {
+        header('Content-Type: text/plain; charset=utf-8');
+        echo $m[1];
+        exit;
+    }
+}, 1);
+
+function ec_indexnow_ping(array $urls): void
+{
+    $urls = array_values(array_unique(array_filter($urls)));
+    if (!$urls || wp_get_environment_type() === 'local' || str_contains(home_url(), '127.0.0.1') || str_contains(home_url(), 'localhost')) {
+        return;
+    }
+    $key = ec_indexnow_key();
+    $host = wp_parse_url(home_url('/'), PHP_URL_HOST);
+    $r = wp_remote_post('https://api.indexnow.org/indexnow', [
+        'timeout' => 10,
+        'headers' => ['Content-Type' => 'application/json; charset=utf-8'],
+        'body' => wp_json_encode(['host' => $host, 'key' => $key, 'keyLocation' => home_url('/' . $key . '.txt'), 'urlList' => $urls]),
+    ]);
+    update_option('ec_indexnow_last', ['t' => gmdate('c'), 'urls' => $urls, 'code' => is_wp_error($r) ? $r->get_error_message() : wp_remote_retrieve_response_code($r)], false);
+}
+
+/* ------------------------------------------------------------------ *
+ * Boş dil blog listesi indekslenmesin (ince sayfa); dolunca kendiliğinden açılır
+ * ------------------------------------------------------------------ */
+add_filter('wp_robots', function ($r) {
+    if (is_home() && get_query_var('ec_lang') && !have_posts()) {
+        $r['noindex'] = true;
+        $r['follow'] = true;
+    }
+    return $r;
+});
+
+/** Dil başına yayındaki yazı var mı (site haritası için) */
+function ec_blog_lang_has_posts(string $lang): bool
+{
+    return (bool) get_posts(['numberposts' => 1, 'fields' => 'ids', 'meta_query' => ec_blog_lang_mq($lang)]);
+}
