@@ -26,6 +26,20 @@ function ae_guide_pdf(string $lang): array
     return $x[$lang] ?? $x['en'];
 }
 
+/** Z broşür (basılı tanıtım) PDF'i: her dilin kendi dosyası ve düğme yazısı. */
+function ae_brochure_pdf(string $lang): array
+{
+    $u = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Z-Brochure';
+    $x = [
+        'tr' => ['https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Z-Brosur-v8.pdf', 'Broşür (PDF)'],
+        'en' => [$u . '-EN.pdf', 'Brochure (PDF)'],
+        'ru' => [$u . '-RU.pdf', 'Брошюра (PDF)'],
+        'de' => [$u . '-DE.pdf', 'Broschüre (PDF)'],
+        'ar' => [$u . '-AR.pdf', 'الكتيّب (PDF)'],
+    ];
+    return $x[$lang] ?? $x['en'];
+}
+
 /** CRM Pro tanıtım PDF'i: her dilin kendi dosyası ve düğme yazısı. */
 function ae_crm_pdf(string $lang): array
 {

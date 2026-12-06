@@ -41,6 +41,7 @@ get_header();
       <a class="btn" href="<?php echo esc_url(ec_url_section('register')); ?>"><?php echo esc_html($p($a['cta_register'])); ?></a>
       <?php if ($wa) : ?><a class="wa" href="https://wa.me/<?php echo esc_attr($wa); ?>?text=<?php echo esc_attr(rawurlencode($waText)); ?>" target="_blank" rel="noopener"><?php echo esc_html($p($a['cta_wa'])); ?></a><?php endif; ?>
       <?php [$guidePdf, $guideTxt] = ae_guide_pdf($lang); ?><a class="ghost" href="<?php echo esc_url($guidePdf); ?>" target="_blank" rel="noopener"><?php echo esc_html($guideTxt); ?></a>
+      <?php [$zPdf, $zTxt] = ae_brochure_pdf($lang); ?><a class="ghost" href="<?php echo esc_url($zPdf); ?>" target="_blank" rel="noopener"><?php echo esc_html($zTxt); ?></a>
       <?php if (function_exists('ae_crm_pdf')) : [$crmPdf, $crmTxt] = ae_crm_pdf($lang); ?><a class="ghost" href="<?php echo esc_url($crmPdf); ?>" target="_blank" rel="noopener"><?php echo esc_html($crmTxt); ?></a><?php endif; ?>
     </div>
   </div>
