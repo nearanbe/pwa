@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Ar;src:url(ar.woff2) format('woff2');font-weight:600}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0c1a31;font-family:Inter,sans-serif;color:#fff}
+.s{position:absolute;inset:0;opacity:0}
+.gold{color:#d9bd83}
+/* 1 kanca */
+#s1 .bg{position:absolute;inset:0;background:url(foto.webp) center/cover;filter:brightness(.42)}
+#s1 .t{position:absolute;left:80px;right:80px;top:640px;font-size:104px;font-weight:800;line-height:1.08;letter-spacing:-2px}
+#s1 .t span{display:inline-block}
+#s1 .alt{position:absolute;left:80px;top:1130px;font-size:46px;font-weight:600;color:#d9bd83}
+/* başlık şeridi */
+.bas{position:absolute;left:70px;right:70px;top:250px;font-size:62px;font-weight:800;line-height:1.1}
+.bas small{display:block;font-size:36px;font-weight:600;color:#7db3df;margin-bottom:14px;letter-spacing:1px}
+/* 2 sohbet */
+#s2{background:linear-gradient(180deg,#0c1a31,#14284b)}
+.sohbet{position:absolute;left:70px;right:70px;top:470px;height:1020px;background:#e6edf5;border-radius:44px;overflow:hidden;color:#142036}
+.sohbet .ust{height:120px;background:#fff;display:flex;align-items:center;gap:24px;padding:0 36px;border-bottom:1px solid #d5dde8}
+.sohbet .av{width:76px;height:76px;border-radius:50%;background:#14284b;display:flex;align-items:center;justify-content:center}
+.sohbet .ad{font-size:38px;font-weight:700}.sohbet .ad small{display:block;font-size:26px;color:#5f6c82;font-weight:500}
+.akis{position:absolute;left:30px;right:30px;bottom:30px;display:flex;flex-direction:column;gap:22px}
+.b{max-width:780px;padding:24px 30px;border-radius:30px;font-size:36px;line-height:1.35;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.b.ben{align-self:flex-end;background:#d4ecff;border-bottom-right-radius:8px}
+.b.bot{align-self:flex-start;background:#fff;border-bottom-left-radius:8px}
+.fotolar{align-self:flex-end;display:grid;grid-template-columns:1fr 1fr;gap:8px;width:560px;border-radius:30px;overflow:hidden}
+.fotolar div{height:200px;background-size:cover;background-position:center}
+.dg{display:flex;gap:14px;margin-top:18px}
+.dg span{flex:1;text-align:center;background:#eef3f9;color:#14284b;border-radius:18px;padding:16px 0;font-weight:700;font-size:32px}
+.imlec{display:inline-block;width:4px;height:38px;background:#14284b;vertical-align:-6px;margin-left:3px}
+/* 3 diller */
+#s3{background:linear-gradient(180deg,#14284b,#0c1a31)}
+.diller{position:absolute;left:70px;right:70px;top:520px;display:flex;flex-direction:column;gap:30px}
+.dil{background:#fff;color:#142036;border-radius:30px;padding:34px 36px;display:flex;align-items:center;gap:30px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.dil b{flex:none;width:112px;height:112px;border-radius:24px;background:#14284b;color:#d9bd83;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800}
+.dil span{font-size:40px;font-weight:700;line-height:1.25}
+.dil.ar span{font-family:Ar,sans-serif;direction:rtl;text-align:right;flex:1;font-size:44px}
+/* 4 ilan */
+#s4{background:#f8f9fb;color:#142036}
+#s4 .bas{color:#14284b}#s4 .bas small{color:#b8893f}
+.kart{position:absolute;left:70px;right:70px;top:500px;background:#fff;border-radius:40px;overflow:hidden;box-shadow:0 20px 60px rgba(12,26,49,.18)}
+.kart .foto{height:620px;background:url(f1.webp) center/cover;position:relative}
+.cip{position:absolute;top:28px;left:28px;background:rgba(12,26,49,.82);color:#fff;font-size:28px;font-weight:700;padding:10px 22px;border-radius:99px}
+.kart .ic{padding:40px 44px 46px}
+.fiyat{font-size:64px;font-weight:800;color:#14284b}
+.kbas{font-size:42px;font-weight:700;margin:14px 0 18px;line-height:1.2;min-height:102px}
+.kbas.ar{font-family:Ar,sans-serif;direction:rtl;text-align:right}
+.oz{font-size:32px;color:#5f6c82}
+.dsec{display:flex;gap:14px;margin-top:30px}
+.dsec span{flex:1;text-align:center;border:2px solid #e3e8f0;border-radius:18px;padding:14px 0;font-weight:800;font-size:30px;color:#5f6c82}
+.dsec span.on{background:#14284b;border-color:#14284b;color:#d9bd83}
+.sure{position:absolute;right:90px;top:1630px;background:#b8893f;color:#fff;font-size:40px;font-weight:800;padding:20px 34px;border-radius:99px}
+/* 5 çağrı */
+#s5{background:radial-gradient(circle at 50% 30%,#1d3a68,#0c1a31 70%)}
+#s5 .logo{position:absolute;left:0;right:0;top:330px;display:flex;flex-direction:column;align-items:center;gap:10px}
+#s5 .kelime{font-size:96px;font-weight:800;color:#fff;letter-spacing:-2px}#s5 .kelime em{font-style:normal;color:#d9bd83}
+#s5 .tag{font-size:28px;letter-spacing:6px;color:#7db3df;font-weight:600}
+#s5 .ana{position:absolute;left:70px;right:70px;top:820px;text-align:center;font-size:84px;font-weight:800;line-height:1.1}
+#s5 .yan{position:absolute;left:70px;right:70px;top:1110px;text-align:center;font-size:42px;color:#d9e4f1;font-weight:600}
+#s5 .url{position:absolute;left:110px;right:110px;top:1250px;text-align:center;background:#d9bd83;color:#0c1a31;font-size:44px;font-weight:800;padding:30px 0;border-radius:99px}
+</style></head><body>
+
+<div class="s" id="s1"><div class="bg"></div>
+  <div class="t"><span>İlanını</span> <span class="gold">5&nbsp;dile</span> <span>çevirmek</span> <span>ne</span> <span>kadar</span> <span>sürer?</span></div>
+  <div class="alt">Emlakçılar için · AdaCasa</div>
+</div>
+
+<div class="s" id="s2">
+  <div class="bas"><small>ADIM 1</small>Telegram'dan ilanını yaz</div>
+  <div class="sohbet">
+    <div class="ust"><div class="av" id="avlogo"></div><div class="ad">AdaCasa Bot<small>ilan asistanı</small></div></div>
+    <div class="akis">
+      <div class="fotolar" id="m1"><div style="background-image:url(f1.webp)"></div><div style="background-image:url(f2.webp)"></div><div style="background-image:url(f3.webp)"></div><div style="background-image:url(f4.webp)"></div></div>
+      <div class="b ben" id="m2"><span id="yazi"></span><i class="imlec" id="imlec"></i></div>
+      <div class="b bot" id="m3">⏳ İlan hazırlanıyor…</div>
+      <div class="b bot" id="m4">✅ İlanınız 5 dilde hazır.<div class="dg"><span>✅ Yayınla</span><span>✏️ Düzelt</span></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="s" id="s3">
+  <div class="bas"><small>ADIM 2</small>Yapay zekâ 5 dile çevirir</div>
+  <div class="diller">
+    <div class="dil"><b>TR</b><span>Girne Merkezde Deniz Manzaralı Satılık 3+1 Daire</span></div>
+    <div class="dil"><b>EN</b><span>Sea-View 3+1 Apartment for Sale in Kyrenia Centre</span></div>
+    <div class="dil"><b>RU</b><span>Квартира 3+1 с видом на море в центре Кирении</span></div>
+    <div class="dil"><b>DE</b><span>3+1-Wohnung mit Meerblick im Zentrum von Kyrenia</span></div>
+    <div class="dil ar"><b>AR</b><span>شقة <bdi dir="ltr">3+1</bdi> للبيع بإطلالة على البحر في وسط كيرينيا</span></div>
+  </div>
+</div>
+
+<div class="s" id="s4">
+  <div class="bas"><small>ADIM 3</small>Tek tıkla 5 dilde yayında</div>
+  <div class="kart">
+    <div class="foto" id="kfoto"><div class="cip">Örnek ilan</div></div>
+    <div class="ic">
+      <div class="fiyat">£139.000</div>
+      <div class="kbas" id="kbas"></div>
+      <div class="oz">3+1 · 115 m² · Girne Merkez</div>
+      <div class="dsec" id="dsec"><span>TR</span><span>EN</span><span>RU</span><span>DE</span><span>AR</span></div>
+    </div>
+  </div>
+  <div class="sure">⏱ yaklaşık 1 dakika</div>
+</div>
+
+<div class="s" id="s5">
+  <div class="logo"><div id="logo5"></div><div class="kelime">Ada<em>Casa</em></div><div class="tag">EMLAK İLAN PLATFORMU</div></div>
+  <div class="ana">İlk 100 emlakçıya <span class="gold">12 ay ücretsiz</span></div>
+  <div class="yan">Taahhüt yok · Kredi kartı yok</div>
+  <div class="url">adacasa.com/tr/emlakcilar-icin</div>
+</div>
+
+<script>
+const MARK='<svg width="W" height="H" viewBox="0 0 330 200"><defs><linearGradient id="swa" x1="0" x2="1"><stop offset="0" stop-color="#7db3df"/><stop offset=".55" stop-color="#4a8fc7"/><stop offset="1" stop-color="#d9e4f1"/></linearGradient><linearGradient id="aua" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9b77a"/><stop offset=".5" stop-color="#b8893f"/><stop offset="1" stop-color="#8f6427"/></linearGradient></defs><path d="M128 122 180 14l44 78" fill="none" stroke="#fff" stroke-width="14"/><path d="M218 86 262 30l60 66" fill="none" stroke="#fff" stroke-width="11"/><path d="M284 30h10v34h-10zM289 62h9v88h-9z" fill="#fff"/><path d="M262 46 232 82" stroke="url(#aua)" stroke-width="4" stroke-linecap="round"/><path d="M212 94c42 6 52 40 30 70 8-32-4-54-30-70z" fill="url(#aua)"/><path d="M50 106c50-36 110-6 162-22l28-32 10 8-22 34c-60 24-120-4-178 12z" fill="url(#swa)"/><path d="M4 152c56-40 146-36 196-16 46 18 96 14 126-32-20 56-82 68-136 52C130 138 64 134 4 152z" fill="#7db3df"/><path d="M4 152c36-20 72-26 106-24-40 4-70 14-106 24z" fill="#4a8fc7"/><path d="M22 168c54-32 134-26 182-10 46 16 96 8 122-42-14 62-80 74-130 60-60-18-116-22-174-8z" fill="#fff"/><path d="M56 178c54-18 114-8 158 4 40 10 76 4 98-18-20 30-62 36-102 26-50-12-102-20-154-12z" fill="url(#aua)"/></svg>';
+document.getElementById('avlogo').innerHTML=MARK.replace('W','60').replace('H','36');
+document.getElementById('logo5').innerHTML=MARK.replace('W','300').replace('H','182');
+
+const MESAJ="Girne merkezde satılık 3+1 daire, 115 m², deniz manzaralı. 139.000 stg. Türk koçan, KDV ödendi.";
+const BAS=[["Girne Merkezde Deniz Manzaralı Satılık 3+1 Daire",""],["Sea-View 3+1 Apartment for Sale in Kyrenia Centre",""],["Квартира 3+1 с видом на море в центре Кирении",""],["3+1-Wohnung mit Meerblick im Zentrum von Kyrenia",""],["شقة \u20663+1\u2069 للبيع بإطلالة على البحر في وسط كيرينيا","ar"]];
+// sahne zamanları (sn)
+const S=[[0,3.2],[3.2,10.2],[10.2,15.6],[15.6,20.4],[20.4,24.5]];
+const SURE=24.5;
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const ease=x=>{x=cl(x);return 1-Math.pow(1-x,3)};
+const $=id=>document.getElementById(id);
+function gir(el,p,dy=60){el.style.opacity=ease(p);el.style.transform=`translateY(${(1-ease(p))*dy}px)`}
+
+function render(t){
+  S.forEach(([a,b],i)=>{
+    const el=$('s'+(i+1));
+    const fi=i===0?1:ease((t-a)/.35), fo=i===S.length-1?1:1-ease((t-(b-.3))/.3);
+    el.style.opacity=(t>=a-0.001&&t<b)?Math.min(fi,fo):0;
+  });
+  // 1
+  let l=t-S[0][0];
+  $('s1').querySelector('.bg').style.transform=`scale(${1.12-0.04*l})`;
+  [...document.querySelectorAll('#s1 .t span')].forEach((sp,i)=>gir(sp,(l-.15-i*.13)/.4,50));
+  gir($('s1').querySelector('.alt'),(l-1.2)/.5,30);
+  // 2
+  l=t-S[1][0];
+  gir($('s2').querySelector('.bas'),(l)/.5,40);
+  gir($('m1'),(l-.5)/.4,40);
+  const yp=cl((l-1.1)/2.6);
+  $('m2').style.display=l>1? 'block':'none'; gir($('m2'),(l-1)/.3,30);
+  $('yazi').textContent=MESAJ.slice(0,Math.round(MESAJ.length*yp));
+  $('imlec').style.opacity=(yp<1&&Math.floor(l*3)%2===0)?1:0;
+  $('m3').style.display=(l>4&&l<5.6)?'block':'none'; gir($('m3'),(l-4)/.3,30);
+  $('m4').style.display=l>5.6?'block':'none'; gir($('m4'),(l-5.6)/.35,30);
+  // 3
+  l=t-S[2][0];
+  gir($('s3').querySelector('.bas'),l/.5,40);
+  [...document.querySelectorAll('.dil')].forEach((d,i)=>{const p=ease((l-.4-i*.45)/.45);d.style.opacity=p;d.style.transform=`translateX(${(1-p)*(i%2?-120:120)}px)`});
+  // 4
+  l=t-S[3][0];
+  gir($('s4').querySelector('.bas'),l/.5,40);
+  gir($('s4').querySelector('.kart'),(l-.2)/.5,80);
+  $('kfoto').style.backgroundSize=`${100+l*2}% auto`;
+  const k=cl(Math.floor((l-.9)/.75),0,4);
+  $('kbas').textContent=BAS[k][0]; $('kbas').className='kbas'+(BAS[k][1]?' ar':'');
+  [...$('dsec').children].forEach((c,i)=>c.className=i===k?'on':'');
+  const su=$('s4').querySelector('.sure'); const sp=ease((l-1.2)/.4); su.style.opacity=sp; su.style.transform=`scale(${.6+.4*sp})`;
+  // 5
+  l=t-S[4][0];
+  gir($('s5').querySelector('.logo'),l/.5,40);
+  gir($('s5').querySelector('.ana'),(l-.4)/.5,50);
+  gir($('s5').querySelector('.yan'),(l-.9)/.5,30);
+  const u=$('s5').querySelector('.url'); const up=ease((l-1.3)/.4); u.style.opacity=up; u.style.transform=`scale(${.85+.15*up+0.02*Math.sin(Math.max(0,l-1.7)*5)})`;
+}
+window.SURE=SURE; window.render=render; render(0);
+</script>
+</body></html>
