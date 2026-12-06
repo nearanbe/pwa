@@ -172,6 +172,9 @@ function ec_tga_command(string $chat, string $text): bool
     $arg = trim((string) substr($text, strlen($cmd)));
     $L = ec_table('listings');
     $A = ec_table('agents');
+    if (apply_filters('ec_tga_command_extra', false, $chat, $cmd, $arg)) {
+        return true;
+    }
     switch ($cmd) {
         case '/ilan':
             if (preg_match('/#?(\d+)/', $arg, $m)) {
@@ -214,7 +217,7 @@ function ec_tga_command(string $chat, string $text): bool
             ec_tg_send($chat, '<b>' . $title . '</b>', $kb);
             return true;
         case '/yonetim':
-            ec_tg_send($chat, "🛠 <b>Yönetici komutları</b>\n/ilan 123 – ilan kartı (düzenle, yayınla, kaldır, taslak, sil)\n/son – sitedeki son 10 ilan\n/uye 12 ya da /uye ad – üye kartı (aktif/pasif, ilanları)\n/uyeler – son 15 üye\n/bekleyen – onay bekleyen ilanlar");
+            ec_tg_send($chat, "🛠 <b>Yönetici komutları</b>\n/ilan 123 – ilan kartı (düzenle, yayınla, kaldır, taslak, sil)\n/son – sitedeki son 10 ilan\n/uye 12 ya da /uye ad – üye kartı (aktif/pasif, ilanları)\n/uyeler – son 15 üye\n/bekleyen – onay bekleyen ilanlar\n/puan 12 – üyenin puanı (/puan 12 +50 gerekçe ile ekle, -20 ile düş)");
             return true;
     }
     return false;

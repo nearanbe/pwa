@@ -106,7 +106,7 @@ $data = [
     'project' => $editProject,
     't' => [
         'required' => ae_t('f_required'), 'deedRequired' => ae_t('f_deed_required'), 'rentTermRequired' => ae_t('rt_term_required'), 'minStayRequired' => ae_t('ms_required'), 'saved' => ae_t('f_saved'), 'errSave' => ae_t('f_err_save'), 'getPkg' => ae_t('pk_get'), 'stockAdded' => ae_t('pf_stock_added', '%s'),
-        'pendingAfter' => ae_t('f_status_pending_after'), 'liveAfter' => ae_t('f_status_live_after'), 'uploading' => ae_t('f_uploading'), 'teamInvited' => ae_t('team_invited_ok', '%s'), 'prDone' => ae_t('pr_done'), 'payRef' => ae_t('pay_ref'), 'payAmount' => ae_t('pay_amount'), 'payIban' => ae_t('pay_iban'), 'payHolder' => ae_t('pay_holder'), 'payBankHint' => ae_t('pay_bank_hint2'), 'paySend' => ae_t('pay_send'), 'payRate' => ae_t('pay_rate', '%1$s', '%2$s'), 'payRefCode' => ae_t('pay_ref_code'), 'payRefHint' => ae_t('pay_ref_hint'), 'payCopied' => ae_t('pay_copied'), 'payRedirect' => ae_t('pay_redirect'), 'payReceiptOk' => ae_t('pay_receipt_ok'), 'videoDone' => ae_t('f_video_done'), 'videoBig' => ae_t('f_video_big', size_format(wp_max_upload_size())), 'videoMax' => wp_max_upload_size(),
+        'pendingAfter' => ae_t('f_status_pending_after'), 'liveAfter' => ae_t('f_status_live_after'), 'uploading' => ae_t('f_uploading'), 'teamInvited' => ae_t('team_invited_ok', '%s'), 'prDone' => ae_t('pr_done'), 'payRef' => ae_t('pay_ref'), 'payAmount' => ae_t('pay_amount'), 'payIban' => ae_t('pay_iban'), 'payHolder' => ae_t('pay_holder'), 'payBankHint' => ae_t('pay_bank_hint2'), 'paySend' => ae_t('pay_send'), 'payRate' => ae_t('pay_rate', '%1$s', '%2$s'), 'payRefCode' => ae_t('pay_ref_code'), 'payRefHint' => ae_t('pay_ref_hint'), 'payCopied' => ae_t('pay_copied'), 'payRedirect' => ae_t('pay_redirect'), 'payReceiptOk' => ae_t('pay_receipt_ok'), 'ptDone' => ae_t('pt_done'), 'videoDone' => ae_t('f_video_done'), 'videoBig' => ae_t('f_video_big', size_format(wp_max_upload_size())), 'videoMax' => wp_max_upload_size(),
         'below' => ae_t('idx_compare_below', '%c', '%p'), 'above' => ae_t('idx_compare_above', '%c', '%p'), 'equal' => ae_t('idx_compare_equal', '%c'),
         'perMonth' => ae_t('per_month'), 'perNight' => ae_t('per_night'), 'confirm' => ae_t('act_delete_confirm'),
         'calc' => ae_t('pf_calc', '%1', '%2', '%3'), 'saveFirst' => ae_t('pf_save_first'), 'tgSoon' => ae_t('tg_bot_soon'), 'tgHint' => ae_t('tg_code_hint'),
@@ -360,6 +360,24 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
         </div>
       <?php endforeach; ?>
       <?php if (!$subs) : ?><p class="note"><?php ae_e('pk_none'); ?></p><?php endif; ?>
+      <?php if (function_exists('ec_points_on') && ec_points_on()) :
+        $ptS = ec_points_settings(); $ptW = ec_points_wallet($agent); $ptBal = ec_points_balance($ptW); $ptCan = ec_points_can_spend($agent); $ptOff = $ptCan ? null : ec_agent($ptW); $ptH = ec_points_history($ptW, 15); $ptC = $ptCan && ($agent['kind'] ?? '') !== 'sahibi' ? ec_points_contrib($ptW) : []; ?>
+        <div class="pkcard ptbox" id="puan">
+          <h3><?php ae_e('pt_h'); ?></h3>
+          <p class="ptbal"><b><?php echo esc_html(ae_t('pt_bal', number_format_i18n($ptBal), ec_plan_money(ec_points_gbp($ptBal)))); ?></b></p>
+          <?php if ($ptOff) : ?><p class="note"><?php ae_e('pt_office', $ptOff['name']); ?></p><?php endif; ?>
+          <p class="sub"><?php ae_e('pt_how', (int) $ptS['days'], (int) $ptS['earn'], (int) $ptS['bonus'], (int) $ptS['cap'], (int) $ptS['pkg_pct']); ?></p>
+          <?php if (count($ptC) > 1) : ?>
+            <details><summary><?php ae_e('pt_team'); ?></summary><table class="ordtable"><tbody><?php foreach ($ptC as $c) : ?><tr><td><?php echo esc_html((string) ($c['name'] ?: '—')); ?></td><td><?php echo (int) $c['n']; ?></td><td><b><?php echo (int) $c['pts']; ?></b></td></tr><?php endforeach; ?></tbody></table></details>
+          <?php endif; ?>
+          <?php if ($ptH) : ?>
+            <details><summary><?php ae_e('pt_hist'); ?></summary><table class="ordtable"><tbody><?php foreach ($ptH as $h) : ?>
+              <tr><td><?php echo esc_html(wp_date('d.m.Y', strtotime($h['created_at'] . ' UTC'))); ?></td><td><?php ae_e('pt_k_' . $h['kind']); ?><?php if ($h['listing_id']) : ?> #<?php echo (int) $h['listing_id']; ?><?php endif; ?><?php if ($h['kind'] === 'admin' && $h['note']) : ?> — <?php echo esc_html($h['note']); ?><?php endif; ?><?php if ($h['member_name'] && (int) $h['member_id'] !== (int) $agent['id']) : ?> · <?php echo esc_html($h['member_name']); ?><?php endif; ?></td><td><b class="<?php echo (int) $h['delta'] > 0 ? 'ok' : 'warn'; ?>"><?php echo ((int) $h['delta'] > 0 ? '+' : '') . (int) $h['delta']; ?></b></td></tr>
+            <?php endforeach; ?></tbody></table></details>
+          <?php else : ?><p class="sub"><?php ae_e('pt_none', (int) $ptS['days']); ?></p><?php endif; ?>
+          <?php if ($ptCan && $ptBal > 0) : ?><label class="chk ptuse"><input type="checkbox" id="usepts"> <?php ae_e('pt_use', (int) $ptS['pkg_pct']); ?></label><?php endif; ?>
+        </div>
+      <?php endif; ?>
       <?php if (isset($_GET['odeme'])) : ?><p class="note <?php echo $_GET['odeme'] === 'ok' ? 'ok' : 'warn'; ?>"><?php echo $_GET['odeme'] === 'ok' ? esc_html(ae_t('pay_ok', sanitize_text_field($_GET['sip'] ?? ''))) : esc_html(ae_t('pay_fail') . (isset($_GET['mesaj']) ? ' (' . sanitize_text_field(wp_unslash($_GET['mesaj'])) . ')' : '')); ?></p><?php endif; ?>
       <?php
       $methods = function_exists('ec_payment_methods') ? ec_payment_methods() : [];
@@ -389,6 +407,7 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
               <div class="row">
                 <?php if (in_array('card', $methods, true)) : ?><button type="button" class="btn sm" data-buy="<?php echo (int) $pk['id']; ?>" data-method="card">💳 <?php ae_e('pay_card'); ?></button><?php endif; ?>
                 <?php if (in_array('bank', $methods, true)) : ?><button type="button" class="ghost sm" data-buy="<?php echo (int) $pk['id']; ?>" data-method="bank">🏦 <?php ae_e('pay_bank'); ?></button><?php endif; ?>
+                <?php if (!empty($ptCan) && function_exists('ec_points_quote') && ($q = ec_points_quote($agent, $pk)) && $q[2]) : ?><button type="button" class="btn sm" data-buy="<?php echo (int) $pk['id']; ?>" data-method="points"><?php ae_e('pt_buy', number_format_i18n($q[0])); ?></button><?php endif; ?>
                 <?php $cw = preg_replace('/\D/', '', (string) (get_option('ec_contact')['whatsapp'] ?? '')); if (!$methods && $cw) : ?><a class="ghost sm" href="https://wa.me/<?php echo esc_attr($cw); ?>?text=<?php echo esc_attr(rawurlencode(ae_t('pk_want', $pk['name']))); ?>" target="_blank" rel="noopener"><?php ae_e('pk_buy'); ?></a><?php endif; ?>
               </div>
             </div>

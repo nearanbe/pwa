@@ -34,6 +34,7 @@ function ec_legal_docs(): array
             }
         }
     }
+    $docs = apply_filters('ec_legal_docs', $docs);
     return $docs;
 }
 

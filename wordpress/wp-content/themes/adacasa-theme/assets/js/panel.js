@@ -842,7 +842,9 @@
     var bb = e.target.closest('[data-buy]');
     if (bb) {
       bb.disabled = true;
-      api('POST', 'me/orders', { package_id: +bb.dataset.buy, method: bb.dataset.method }).then(function (r) {
+      var up = document.getElementById('usepts');
+      api('POST', 'me/orders', { package_id: +bb.dataset.buy, method: bb.dataset.method, use_points: !!(up && up.checked) }).then(function (r) {
+        if (r.method === 'points') { alert(T.ptDone); location.reload(); return; }
         if (r.pay) {
           var f = document.createElement('form'); f.method = 'post'; f.action = r.pay.action;
           Object.keys(r.pay.fields).forEach(function (k) { var i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = r.pay.fields[k]; f.appendChild(i); });

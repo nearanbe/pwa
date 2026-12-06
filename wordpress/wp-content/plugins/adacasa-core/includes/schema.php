@@ -608,12 +608,33 @@ function ec_install_schema(): void
   note varchar(255) DEFAULT NULL,
   amount_try decimal(12,2) DEFAULT NULL,
   fx_rate decimal(10,4) DEFAULT NULL,
+  points int(10) unsigned NOT NULL DEFAULT 0,
+  points_value decimal(10,2) DEFAULT NULL,
   subscription_id bigint(20) unsigned DEFAULT NULL,
   created_at datetime NOT NULL,
   paid_at datetime DEFAULT NULL,
   PRIMARY KEY  (id),
   UNIQUE KEY ref (ref),
   KEY agent (agent_id,status)
+) $c;");
+
+    // Puan defteri (1.33): her satır bir hareket; bakiye = SUM(delta). wallet_id = puanın yazıldığı hesap (ofis ya da üye)
+    $pt = ec_table('points');
+    dbDelta("CREATE TABLE $pt (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  wallet_id bigint(20) unsigned NOT NULL,
+  member_id bigint(20) unsigned DEFAULT NULL,
+  listing_id bigint(20) unsigned DEFAULT NULL,
+  order_id bigint(20) unsigned DEFAULT NULL,
+  delta int(11) NOT NULL,
+  kind varchar(16) NOT NULL,
+  note varchar(255) DEFAULT NULL,
+  by_user bigint(20) unsigned DEFAULT NULL,
+  created_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY lk (listing_id,kind),
+  KEY wallet (wallet_id,created_at),
+  KEY order_id (order_id)
 ) $c;");
 
     // Sosyal medya hesapları (agent_id 0 = sitenin kendi hesabı) ve paylaşım kayıtları
