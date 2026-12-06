@@ -40,7 +40,7 @@ $latest = ec_listing_search(['mode' => 'sale'], $lang, 1, 12)['items'];
 $agents = ec_agents_active(12);
 $projects = ec_projects($lang, 4);
 $idx = array_slice(ec_index_table('sale'), 0, 7);
-$posts = get_posts(['numberposts' => 3]);
+$posts = $lang === 'tr' ? get_posts(['numberposts' => 3]) : []; // blog yazıları yalnız Türkçe: diğer dillerde ana sayfada gösterilmez
 $hp = ae_hero_photo();
 // LCP görseli: tarayıcı CSS/JS'i beklemeden hemen indirsin (05.12 hız)
 add_action('wp_head', function () use ($hp) {
