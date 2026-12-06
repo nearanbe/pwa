@@ -12,6 +12,20 @@ const AE_AGENTS_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Em
 const AE_AGENTS_PDF_EN = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Agents-Guide-EN.pdf';
 const AE_CRM_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-CRM-Pro.pdf';
 
+/** Emlakçı rehberi PDF'i: her dilin kendi dosyası ve düğme yazısı. */
+function ae_guide_pdf(string $lang): array
+{
+    $u = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Agents-Guide';
+    $x = [
+        'tr' => [AE_AGENTS_PDF, 'Rehberi indirin (PDF)'],
+        'en' => [AE_AGENTS_PDF_EN, 'Download the guide (PDF)'],
+        'ru' => [$u . '-RU.pdf', 'Скачать руководство (PDF)'],
+        'de' => [$u . '-DE.pdf', 'Leitfaden herunterladen (PDF)'],
+        'ar' => [$u . '-AR.pdf', 'تنزيل الدليل (PDF)'],
+    ];
+    return $x[$lang] ?? $x['en'];
+}
+
 /** CRM Pro tanıtım PDF'i: her dilin kendi dosyası ve düğme yazısı. */
 function ae_crm_pdf(string $lang): array
 {
