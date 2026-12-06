@@ -29,6 +29,8 @@ return [
          'Das System verfolgt die Zahlungstermine der von Ihnen verwalteten Mietobjekte, meldet verspätete Mieten, bereitet Erinnerungen in der Sprache des Mieters vor und erstellt eine Jahresübersicht für den Eigentümer. Bei Ferienvermietung: Airbnb- und Booking-Kalender auf einem Bildschirm, mit Warnung vor Doppelbuchungen. (Premium)'],
         ['Vertrauenswürdige, aktuelle Inserate',
          'Mit Grundbuchauszug oder Vollmacht erhalten Sie das Abzeichen „✔ Verifiziertes Inserat“. Eine monatliche Abfrage „Noch verfügbar?“ hält Ihre Inserate stets aktuell.'],
+        ['Punkte für jedes Inserat',
+         'Jedes Inserat, das 14 Tage online bleibt, bringt 10 Punkte; +5 bei mindestens 8 Fotos plus Video/360° oder ausführlicher Beschreibung. 1 Punkt = £0,10: Werbeoptionen ganz und Pakete bis zur Hälfte mit Punkten bezahlen. Punkte aus den Inseraten Ihres Teams sammeln sich im Bürokonto.'],
     ],
     'how_h' => 'So funktioniert es',
     'how' => [

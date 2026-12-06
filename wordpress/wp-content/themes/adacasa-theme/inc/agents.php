@@ -8,8 +8,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-const AE_AGENTS_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Emlakci-Rehberi-v11.pdf';
-const AE_AGENTS_PDF_EN = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Agents-Guide-EN.pdf';
+const AE_AGENTS_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Emlakci-Rehberi-v12.pdf';
+const AE_AGENTS_PDF_EN = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Agents-Guide-EN-v2.pdf';
 const AE_CRM_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-CRM-Pro.pdf';
 
 /** Emlakçı rehberi PDF'i: her dilin kendi dosyası ve düğme yazısı. */
@@ -19,9 +19,9 @@ function ae_guide_pdf(string $lang): array
     $x = [
         'tr' => [AE_AGENTS_PDF, 'Rehberi indirin (PDF)'],
         'en' => [AE_AGENTS_PDF_EN, 'Download the guide (PDF)'],
-        'ru' => [$u . '-RU.pdf', 'Скачать руководство (PDF)'],
-        'de' => [$u . '-DE.pdf', 'Leitfaden herunterladen (PDF)'],
-        'ar' => [$u . '-AR.pdf', 'تنزيل الدليل (PDF)'],
+        'ru' => [$u . '-RU-v2.pdf', 'Скачать руководство (PDF)'],
+        'de' => [$u . '-DE-v2.pdf', 'Leitfaden herunterladen (PDF)'],
+        'ar' => [$u . '-AR-v2.pdf', 'تنزيل الدليل (PDF)'],
     ];
     return $x[$lang] ?? $x['en'];
 }
@@ -31,11 +31,11 @@ function ae_brochure_pdf(string $lang): array
 {
     $u = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Z-Brochure';
     $x = [
-        'tr' => ['https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Z-Brosur-v8.pdf', 'Broşür (PDF)'],
-        'en' => [$u . '-EN.pdf', 'Brochure (PDF)'],
-        'ru' => [$u . '-RU.pdf', 'Брошюра (PDF)'],
-        'de' => [$u . '-DE.pdf', 'Broschüre (PDF)'],
-        'ar' => [$u . '-AR.pdf', 'الكتيّب (PDF)'],
+        'tr' => ['https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Z-Brosur-v9.pdf', 'Broşür (PDF)'],
+        'en' => [$u . '-EN-v2.pdf', 'Brochure (PDF)'],
+        'ru' => [$u . '-RU-v2.pdf', 'Брошюра (PDF)'],
+        'de' => [$u . '-DE-v2.pdf', 'Broschüre (PDF)'],
+        'ar' => [$u . '-AR-v2.pdf', 'الكتيّب (PDF)'],
     ];
     return $x[$lang] ?? $x['en'];
 }
@@ -133,6 +133,8 @@ function ae_agents_base(): array
              ['tr' => 'Yönettiğiniz kiralıkların ödeme gününü sistem takip eder, geciken kirayı bildirir, kiracıya kendi dilinde hatırlatma hazırlar, ev sahibine yıllık özet çıkarır. Günlük kiralıklarda Airbnb ve Booking takvimleri tek ekranda; çifte rezervasyon uyarısı. (Premium)', 'en' => 'The system tracks payment days for the rentals you manage, flags late rent, prepares a reminder in the tenant’s language and a yearly summary for the owner. Holiday lets: Airbnb and Booking calendars on one screen, with double-booking warnings. (Premium)']],
             [['tr' => 'Güven veren, güncel ilan', 'en' => 'Trusted, up-to-date listings'],
              ['tr' => 'Tapu ya da yetki belgesiyle “✔ Doğrulanmış ilan” rozeti. Ayda bir “hâlâ satışta mı?” teyidiyle ilanlarınız hep güncel görünür.', 'en' => 'A “✔ Verified listing” badge with a title deed or mandate. A monthly “still available?” check keeps your listings current.']],
+            [['tr' => 'İlan girdikçe puan kazanın', 'en' => 'Earn points as you list'],
+             ['tr' => '14 gün yayında kalan her ilana 10 puan, en az 8 fotoğraf ve video/360° ya da ayrıntılı açıklaması olan ilana +5 puan. 1 puan = £0,10: vitrin hizmetlerinin tamamını, paketlerin yarısına kadarını puanla ödersiniz. Ofis ekibinizin ilanlarından gelen puan ofis hesabında toplanır.', 'en' => 'Every listing that stays live for 14 days earns 10 points; listings with at least 8 photos plus video/360° or a detailed description earn +5. 1 point = £0.10: pay for promotions in full and up to half of a package with points. Points from your team’s listings collect in the office account.']],
         ],
         'how_h' => ['tr' => 'Nasıl çalışır?', 'en' => 'How it works'],
         'how' => [
