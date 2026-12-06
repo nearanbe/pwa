@@ -1,6 +1,6 @@
 <?php
 /**
- * Yasal metinler (1.1.5) — TR / EN / RU.
+ * Yasal metinler (1.1.5) — TR / EN / RU; DE ve AR: legal-texts-de.php, legal-texts-ar.php (1.30.0).
  * Yer tutucular ec_legal_render() ile doldurulur:
  *   {brand} {company} {address} {email} {phone} {taxno} {site} {date}
  *   {privacy_url} {cookies_url} {terms_url} {sales_url} {contact_url} {faq_url}
@@ -14,6 +14,30 @@ if (!defined('ABSPATH')) {
 }
 
 function ec_legal_docs(): array
+{
+    static $docs = null;
+    if ($docs !== null) {
+        return $docs;
+    }
+    $docs = ec_legal_docs_base();
+    // Almanca ve Arapça metinler ayrı dosyalarda (legal-texts-de.php, legal-texts-ar.php); adresler İngilizce kalır
+    foreach (['de', 'ar'] as $l) {
+        $file = __DIR__ . '/legal-texts-' . $l . '.php';
+        $x = is_file($file) ? include $file : null;
+        if (!is_array($x)) {
+            continue;
+        }
+        foreach ($x as $k => $t) {
+            if (isset($docs[$k], $t['title'], $t['html'])) {
+                $docs[$k]['title'][$l] = $t['title'];
+                $docs[$k]['html'][$l] = $t['html'];
+            }
+        }
+    }
+    return $docs;
+}
+
+function ec_legal_docs_base(): array
 {
     return ec_i18n_fill([
         'about' => [

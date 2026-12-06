@@ -49,8 +49,8 @@ function ec_legal_render(string $doc, string $lang): array
     $months = ['tr' => ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'], 'en' => ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], 'ru' => ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'], 'de' => ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'], 'ar' => ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']];
     $ts = strtotime($c['updated']) ?: time();
     $wa = preg_replace('/\D/', '', (string) ((array) get_option('ec_contact', []))['whatsapp'] ?? '');
-    $taxLbl = ec_i18n_pick(['tr' => 'Vergi no', 'en' => 'Tax no', 'ru' => 'Налоговый номер'], $lang);
-    $phoneLbl = ec_i18n_pick(['tr' => 'Telefon', 'en' => 'Phone', 'ru' => 'Телефон'], $lang);
+    $taxLbl = ec_i18n_pick(['tr' => 'Vergi no', 'en' => 'Tax no', 'ru' => 'Налоговый номер', 'de' => 'Steuernummer', 'ar' => 'الرقم الضريبي'], $lang);
+    $phoneLbl = ec_i18n_pick(['tr' => 'Telefon', 'en' => 'Phone', 'ru' => 'Телефон', 'de' => 'Telefon', 'ar' => 'الهاتف'], $lang);
     $rep = [
         '{brand}' => esc_html(get_bloginfo('name')),
         '{company}' => esc_html($c['name']),
@@ -93,7 +93,7 @@ function ec_company_settings_html(): string
     foreach (ec_legal_docs() as $k => $d) {
         $links[] = '<a href="' . esc_url(ec_url_legal($k, 'tr')) . '" target="_blank">' . esc_html($d['title']['tr']) . '</a>';
     }
-    return '<h2>Şirket ve yasal bilgiler</h2><p class="description">Yasal sayfalarda (TR / EN / RU) ve alt bilgide kullanılır: ' . implode(' · ', $links) . '. Metinler bir avukata kontrol ettirilmelidir.</p><table class="form-table">'
+    return '<h2>Şirket ve yasal bilgiler</h2><p class="description">Yasal sayfalarda (TR / EN / RU / DE / AR) ve alt bilgide kullanılır: ' . implode(' · ', $links) . '. Metinler bir avukata kontrol ettirilmelidir.</p><table class="form-table">'
         . '<tr><th>Şirket unvanı</th><td><input name="co_name" class="regular-text" value="' . esc_attr($c['name']) . '" placeholder="ör. AdaCasa Gayrimenkul Ltd."></td></tr>'
         . '<tr><th>Adres</th><td><textarea name="co_address" rows="2" class="large-text" placeholder="Cadde, No, Şehir, KKTC">' . esc_textarea($c['address']) . '</textarea></td></tr>'
         . '<tr><th>Vergi / şirket no</th><td><input name="co_taxno" class="regular-text" value="' . esc_attr($c['taxno']) . '"></td></tr>'

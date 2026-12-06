@@ -545,7 +545,7 @@ add_action('wp_enqueue_scripts', function () {
         'lang' => $lang,
         'site' => get_bloginfo('name'),
         'wa' => preg_replace('/\D/', '', (string) ($c['whatsapp'] ?? '')),
-        'privacy' => function_exists('ec_url_legal') ? ec_url_legal('privacy', in_array($lang, ['tr', 'en', 'ru'], true) ? $lang : 'en') : '',
+        'privacy' => function_exists('ec_url_legal') ? ec_url_legal('privacy', in_array($lang, ['tr', 'en', 'ru', 'de', 'ar'], true) ? $lang : 'en') : '',
         'turnstile' => $ts,
         'listing' => $page === 'listing' ? (int) get_query_var('ec_id') : 0,
     ]);

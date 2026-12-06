@@ -81,7 +81,7 @@ function ec_area_generate(string $slug, bool $force = false)
     $cityName = ec_cities()[$a['city']]['name']['tr'];
     $place = $a['district'] ? $a['district'] . ' (' . $cityName . ')' : $cityName . ' (şehir / ilçe geneli)';
     $text = ['type' => 'object', 'additionalProperties' => false, 'required' => ['title', 'desc', 'body'], 'properties' => ['title' => ['type' => 'string'], 'desc' => ['type' => 'string'], 'body' => ['type' => 'string']]];
-    $schema = ['type' => 'object', 'additionalProperties' => false, 'required' => ['tr', 'en', 'ru'], 'properties' => ['tr' => $text, 'en' => $text, 'ru' => $text]];
+    $schema = ['type' => 'object', 'additionalProperties' => false, 'required' => ['tr', 'en', 'ru', 'de', 'ar'], 'properties' => ['tr' => $text, 'en' => $text, 'ru' => $text, 'de' => $text, 'ar' => $text]];
     $system = "You write neighbourhood guides for AdaCasa, a property portal in Northern Cyprus (TRNC). Audience: people looking to buy or rent a home there (locals, Turkish citizens, British and Russian buyers, students' families).\n"
         . "STRICT accuracy rules:\n"
         . "- Only write widely known, stable, general facts: geography (coast/mountain/plain), general character (quiet/lively, village/urban, holiday/residential), typical housing types, who the area tends to suit. If you are not sure about something, leave it out.\n"
@@ -90,13 +90,13 @@ function ec_area_generate(string $slug, bool $force = false)
         . "- No promises, no investment advice, no superlatives like 'best'. Neutral, helpful, natural tone; not salesy.\n"
         . "- Mention practical considerations honestly (e.g. hillside roads, traffic towards the centre, seasonal quietness) only if they are generally known.\n"
         . "Format for each language: title (50–65 chars, includes the place name + 'living / buying a home' angle), desc (140–155 chars meta description), body (HTML with <p>, <h2>, <ul><li>; 300–420 words; sections: overview, who it suits, homes you typically find, things to consider; no <h1>, no links).\n"
-        . "Turkish (tr) is the main text; en and ru are natural translations adapted for native readers.";
+        . "Turkish (tr) is the main text; en, ru, de (German) and ar (Arabic) are natural translations adapted for native readers.";
     $res = wp_remote_post('https://api.anthropic.com/v1/messages', [
         'timeout' => 180,
         'headers' => ['content-type' => 'application/json', 'x-api-key' => $s['key'], 'anthropic-version' => '2026-10-21'],
         'body' => wp_json_encode([
             'model' => $s['model'],
-            'max_tokens' => 16000,
+            'max_tokens' => 24000,
             'system' => $system,
             'messages' => [['role' => 'user', 'content' => 'Write the guide for: ' . $place . '. Turkish place name: ' . ($a['district'] ?: $cityName) . '.']],
             'output_config' => ['effort' => $s['effort'], 'format' => ['type' => 'json_schema', 'schema' => $schema]],
@@ -119,7 +119,10 @@ function ec_area_generate(string $slug, bool $force = false)
     if (!is_array($d) || empty($d['tr']['body'])) {
         return new WP_Error('ec_ai_json', 'Cevap okunamadı');
     }
-    foreach (['tr', 'en', 'ru'] as $l) {
+    foreach (['tr', 'en', 'ru', 'de', 'ar'] as $l) {
+        if (!isset($d[$l])) {
+            continue;
+        }
         $d[$l] = ['title' => sanitize_text_field($d[$l]['title']), 'desc' => sanitize_text_field($d[$l]['desc']), 'body' => wp_kses($d[$l]['body'], ['p' => [], 'h2' => [], 'h3' => [], 'ul' => [], 'li' => [], 'strong' => [], 'em' => []])];
     }
     $d['generated_at'] = ec_now();
@@ -145,7 +148,10 @@ add_action('admin_post_ec_area_save', function () {
     $slug = sanitize_key($_POST['slug'] ?? '');
     $all = ec_areas_all();
     if (isset(ec_area_list()[$slug])) {
-        foreach (['tr', 'en', 'ru'] as $l) {
+        foreach (['tr', 'en', 'ru', 'de', 'ar'] as $l) {
+            if (!isset($_POST[$l . '_title'])) {
+                continue;
+            }
             $all[$slug][$l] = [
                 'title' => sanitize_text_field(wp_unslash($_POST[$l . '_title'] ?? '')),
                 'desc' => sanitize_text_field(wp_unslash($_POST[$l . '_desc'] ?? '')),
@@ -179,7 +185,7 @@ function ec_admin_areas(): void
     echo '<p><a href="' . esc_url(admin_url('admin.php?page=ec-areas')) . '">← Liste</a></p><form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
     wp_nonce_field('ec_area_save');
     echo '<input type="hidden" name="action" value="ec_area_save"><input type="hidden" name="slug" value="' . esc_attr($slug) . '">';
-    foreach (['tr' => 'Türkçe', 'en' => 'English', 'ru' => 'Русский'] as $l => $ln) {
+    foreach (['tr' => 'Türkçe', 'en' => 'English', 'ru' => 'Русский', 'de' => 'Deutsch', 'ar' => 'العربية'] as $l => $ln) {
         echo '<h2>' . $ln . '</h2><p><input class="large-text" name="' . $l . '_title" value="' . esc_attr($t[$l]['title'] ?? '') . '" placeholder="Başlık"></p>';
         echo '<p><input class="large-text" name="' . $l . '_desc" value="' . esc_attr($t[$l]['desc'] ?? '') . '" placeholder="Açıklama"></p>';
         echo '<p><textarea class="large-text" rows="14" name="' . $l . '_body">' . esc_textarea($t[$l]['body'] ?? '') . '</textarea></p>';
