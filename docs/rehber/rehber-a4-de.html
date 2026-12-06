@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<title>AdaCasa — Leitfaden für Makler</title>
+<link rel="stylesheet" href="ortak.css">
+<style>
+/* A4 dikey rehber. Her .sayfa bir A4. Bilgi odaklı, sade: büyük okunaklı yazı, ince çizgiler, az renk. */
+@page{size:A4;margin:0}
+.sayfa{width:210mm;height:297mm;padding:17mm 18mm 16mm;position:relative;overflow:hidden;break-after:page;font-size:10.2pt;line-height:1.5}
+.sayfa:last-child{break-after:auto}
+.ust{display:flex;justify-content:space-between;align-items:center;font:600 7.4pt/1 Int;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-bottom:.3mm solid var(--line);padding-bottom:3mm;margin-bottom:8mm}
+.ust .w{font:600 12pt/1 Cor;letter-spacing:0;text-transform:none;color:var(--navy)}.ust .w em{font-style:normal;color:#b8893f}
+.alt{position:absolute;left:18mm;right:18mm;bottom:10mm;display:flex;justify-content:space-between;font-size:7.6pt;color:var(--muted)}
+h2{font-size:25pt;margin-bottom:2mm}
+h2 .no{color:var(--gold);margin-right:3mm}
+.giris{color:var(--muted);font-size:10.4pt;margin-bottom:6mm;max-width:155mm}
+h3{font-size:14.5pt;margin:5.5mm 0 1.5mm}
+p+p{margin-top:2mm}
+ul.t{display:grid;gap:1.6mm;margin-top:1.5mm}
+.iki{display:grid;grid-template-columns:1fr 1fr;gap:0 9mm}
+.iki h3{margin-top:4.5mm}
+.blok{break-inside:avoid}
+.yol{display:inline-block;font:600 7.8pt/1.2 Int;color:var(--navy);background:var(--soft);border-radius:1.5mm;padding:1mm 2mm;margin-bottom:1.2mm}
+.adim{display:grid;grid-template-columns:9mm 1fr;gap:3.5mm;padding:3.6mm 0;border-bottom:.25mm solid var(--line);break-inside:avoid}
+.adim:first-of-type{border-top:.25mm solid var(--line)}
+.adim .n{width:8mm;height:8mm;border-radius:50%;background:var(--navy);color:#fff;font:600 13pt/8mm Cor;text-align:center}
+.adim h3{margin:0 0 1mm;font-size:13.5pt}
+.ornek{margin-top:2mm;border-left:.6mm solid var(--gold);padding:1mm 0 1mm 3mm;color:var(--muted);font-size:9.4pt}
+table{font-size:9.6pt}
+th,td{padding:2.2mm 2.5mm}
+th{background:var(--soft);font-size:8.4pt;letter-spacing:.04em}
+td:first-child{font-weight:600;color:var(--navy);width:36mm}
+.ok{color:var(--ok);font-weight:600}
+.not{font-size:8.6pt;color:var(--muted);margin-top:3mm}
+/* kapak */
+.kapak{padding:22mm 20mm 18mm}
+.kapak .marka img{width:30mm}
+.kapak .marka .w{font-size:30pt}
+.kapak .ustb{margin-top:30mm;font:600 8pt/1 Int;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.kapak h1{font-size:44pt;line-height:1;margin-top:4mm}
+.kapak .alti{font-size:13pt;color:var(--muted);margin-top:5mm;max-width:150mm;line-height:1.45}
+.kapak .ozet{margin-top:12mm;display:grid;grid-template-columns:repeat(3,1fr);gap:5mm}
+.kapak .ozet div{border-top:.6mm solid var(--navy);padding-top:3mm;font-size:9.6pt;color:var(--muted)}
+.kapak .ozet b{display:block;font:600 15pt/1.1 Cor;color:var(--navy);margin-bottom:1.5mm}
+.kapak .kutu{margin-top:12mm;font-size:10.2pt}
+.kapak .kutu h3{margin:0 0 1.5mm;font-size:16pt}
+.kapak .icindekiler{margin-top:10mm;columns:2;column-gap:10mm;font-size:9.6pt;color:var(--muted)}
+.kapak .icindekiler div{break-inside:avoid;padding:1.2mm 0;border-bottom:.25mm dotted var(--line)}
+.kapak .icindekiler b{color:var(--gold);margin-right:2mm}
+.iletisim{display:grid;grid-template-columns:1fr 34mm;gap:8mm;align-items:center;border:.35mm solid var(--navy);border-radius:2.5mm;padding:5mm 6mm;margin-top:6mm;break-inside:avoid}
+.iletisim img{width:34mm;height:34mm}
+.iletisim h3{margin:0 0 1.5mm}
+</style></head><body>
+
+<style>
+@font-face{font-family:Cor;src:url(../../wordpress/wp-content/themes/adacasa-theme/assets/fonts/cormorant-garamond-cyrillic-600-normal.woff2);font-weight:600;unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Int;src:url(../../wordpress/wp-content/themes/adacasa-theme/assets/fonts/inter-cyrillic-400-normal.woff2);font-weight:400;unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Int;src:url(../../wordpress/wp-content/themes/adacasa-theme/assets/fonts/inter-cyrillic-600-normal.woff2);font-weight:600;unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:SansAr;src:url(fonts/noto-sans-arabic-arabic-400-normal.woff2);font-weight:400}
+@font-face{font-family:SansAr;src:url(fonts/noto-sans-arabic-arabic-600-normal.woff2);font-weight:600}
+@font-face{font-family:NaskhAr;src:url(fonts/noto-naskh-arabic-arabic-700-normal.woff2);font-weight:600}
+body{font-family:Int,SansAr,Arial,sans-serif}
+h1,h2,h3,.ust .w,.marka .w,.saat .s,.buyuk,.soz{font-family:Cor,NaskhAr,Georgia,serif}
+</style>
+<style>
+.ust,.yol,.yeni,.kapak .ustb,.marka small,.alt{font-family:Int,SansAr,Arial,sans-serif}
+.adim .n,.kapak .ozet b{font-family:Cor,NaskhAr,Georgia,serif}
+</style>
+<style>
+section.sayfa:nth-of-type(2){font-size:8.9pt;line-height:1.36}section.sayfa:nth-of-type(2) table{font-size:8.4pt}section.sayfa:nth-of-type(2) th,section.sayfa:nth-of-type(2) td{padding:1.5mm 2.2mm}section.sayfa:nth-of-type(2) h3{margin-top:4mm}section.sayfa:nth-of-type(2) h2{font-size:23pt}section.sayfa:nth-of-type(2) .giris{margin-bottom:3.5mm}
+section.sayfa:nth-of-type(3){font-size:9.2pt;line-height:1.41}section.sayfa:nth-of-type(3) table{font-size:8.7pt}section.sayfa:nth-of-type(3) th,section.sayfa:nth-of-type(3) td{padding:1.5mm 2.2mm}section.sayfa:nth-of-type(3) h3{margin-top:4mm}section.sayfa:nth-of-type(3) h2{font-size:23pt}section.sayfa:nth-of-type(3) .giris{margin-bottom:3.5mm}
+section.sayfa:nth-of-type(4){font-size:9.8pt;line-height:1.46}section.sayfa:nth-of-type(4) table{font-size:9.3pt}section.sayfa:nth-of-type(4) th,section.sayfa:nth-of-type(4) td{padding:1.5mm 2.2mm}section.sayfa:nth-of-type(4) h3{margin-top:4mm}section.sayfa:nth-of-type(4) h2{font-size:23pt}section.sayfa:nth-of-type(4) .giris{margin-bottom:3.5mm}
+section.sayfa:nth-of-type(5){font-size:9.6pt;line-height:1.44}section.sayfa:nth-of-type(5) table{font-size:9.1pt}section.sayfa:nth-of-type(5) th,section.sayfa:nth-of-type(5) td{padding:1.5mm 2.2mm}section.sayfa:nth-of-type(5) h3{margin-top:4mm}section.sayfa:nth-of-type(5) h2{font-size:23pt}section.sayfa:nth-of-type(5) .giris{margin-bottom:3.5mm}
+section.sayfa:nth-of-type(6){font-size:10.1pt;line-height:1.48}section.sayfa:nth-of-type(6) table{font-size:9.6pt}section.sayfa:nth-of-type(6) th,section.sayfa:nth-of-type(6) td{padding:1.5mm 2.2mm}section.sayfa:nth-of-type(6) h3{margin-top:4mm}section.sayfa:nth-of-type(6) h2{font-size:23pt}section.sayfa:nth-of-type(6) .giris{margin-bottom:3.5mm}
+section.sayfa:nth-of-type(7){font-size:10pt;line-height:1.47}section.sayfa:nth-of-type(7) table{font-size:9.5pt}section.sayfa:nth-of-type(7) th,section.sayfa:nth-of-type(7) td{padding:1.5mm 2.2mm}section.sayfa:nth-of-type(7) h3{margin-top:4mm}section.sayfa:nth-of-type(7) h2{font-size:23pt}section.sayfa:nth-of-type(7) .giris{margin-bottom:3.5mm}
+section.sayfa:nth-of-type(8){font-size:10.1pt;line-height:1.48}section.sayfa:nth-of-type(8) table{font-size:9.6pt}section.sayfa:nth-of-type(8) th,section.sayfa:nth-of-type(8) td{padding:1.5mm 2.2mm}section.sayfa:nth-of-type(8) h3{margin-top:4mm}section.sayfa:nth-of-type(8) h2{font-size:23pt}section.sayfa:nth-of-type(8) .giris{margin-bottom:3.5mm}
+section.sayfa:nth-of-type(9){font-size:9.2pt;line-height:1.38}section.sayfa:nth-of-type(9) table{font-size:8.7pt}section.sayfa:nth-of-type(9) th,section.sayfa:nth-of-type(9) td{padding:1.5mm 2.2mm}section.sayfa:nth-of-type(9) h3{margin-top:4mm}section.sayfa:nth-of-type(9) h2{font-size:23pt}section.sayfa:nth-of-type(9) .giris{margin-bottom:3.5mm}
+.kapak .ustb{margin-top:16mm}.kapak .ozet,.kapak .kutu{margin-top:8mm}.kapak .icindekiler{margin-top:7mm}
+</style>
+<!-- 1 COVER -->
+<section class="sayfa kapak">
+  <div class="marka"><img src="../../wordpress/wp-content/themes/adacasa-theme/assets/img/logo-mark.svg" alt=""><div><div class="w">Ada<em>Casa</em></div><small>IMMOBILIENPORTAL</small></div></div>
+  <div class="ustb">Immobilienbüros · Bauträger · Makler</div>
+  <h1>Leitfaden für Makler</h1>
+  <p class="alti">Ein Inserat einmal eingeben – und es erscheint in fünf Sprachen, in den sozialen Medien und auf anderen Immobilienportalen. Dieser Leitfaden erklärt in einfachen Worten, was AdaCasa leistet, wie Sie es nutzen und was jedes Paket enthält.</p>
+  <div class="ozet">
+    <div><b>1 Minute</b>Inserieren per Telegram: ein paar Fotos und ein paar Zeilen oder eine Sprachnachricht.</div>
+    <div><b>5 Sprachen</b>Türkisch, Englisch, Russisch, Deutsch und Arabisch, jeweils auf eigener Seite.</div>
+    <div><b>£39/Monat</b>Unbegrenzte Inserate mit Standard; ein Einzelinserat kostet £10. Die ersten 100 Gründungsmitglieder erhalten 12 Monate gratis.</div>
+  </div>
+  <div class="kutu">
+    <h3>🏅 Gründungsangebot: Premium 12 Monate gratis für die ersten 100 Mitglieder</h3>
+    Die ersten 100 Mitglieder, die sich als Immobilienbüro, Bauträger oder Makler registrieren, nutzen das Premium-Paket (£59 im Monat) 12 Monate kostenlos: unbegrenzte Inserate + CRM Pro Kundenverwaltung + Übertragung auf andere Immobilienportale + Beiträge auf Facebook und Instagram. Keine Bindung, keine Karte nötig; 30 Tage vor Ablauf informieren wir Sie. Startangebot: Die ersten 10 Projekte auf der Website sind 3 Monate gratis (das erste Projekt eines Gründungsmitglieds immer). Optionen zur Hervorhebung sind nicht enthalten.
+  </div>
+  <div class="icindekiler">
+    <div><b>1</b>AdaCasa auf einen Blick</div>
+    <div><b>2</b>Pakete und Preise</div>
+    <div><b>3</b>Erste Schritte: das erste Inserat in 4 Schritten</div>
+    <div><b>4</b>Inserate verwalten</div>
+    <div><b>5</b>Kunden und Anfragen</div>
+    <div><b>6</b>CRM Pro: Kunden, Vermietung und Kalender</div>
+    <div><b>7</b>Sichtbarkeit und Monatsbericht</div>
+    <div><b>8</b>Was der Käufer sieht</div>
+    <div><b>9</b>Von Hand oder mit AdaCasa? · Kontakt</div>
+  </div>
+  <div class="alt"><span>Version 7.0 · Dezember 2026</span><span>adacasa.com · bilgi@adacasa.com</span></div>
+</section>
+
+<!-- 2 AT A GLANCE + PACKAGES -->
+<section class="sayfa">
+  <div class="ust"><span class="w">Ada<em>Casa</em></span><span>Leitfaden für Makler</span></div>
+  <h2><span class="no">1</span>AdaCasa auf einen Blick</h2>
+  <p class="giris">AdaCasa ist ein Immobilienportal für Nordzypern in fünf Sprachen. Es übernimmt die drei Aufgaben, die Makler die meiste Zeit kosten: dasselbe Inserat auf vielen Seiten einzeln eingeben, ausländischen Kunden in ihrer Sprache antworten und jeden Interessenten nachverfolgen.</p>
+  <div class="iki">
+    <div class="blok"><h3>Inserieren per Telegram</h3><p>Senden Sie die Fotos, schreiben Sie die Angaben wie bei WhatsApp oder sprechen Sie sie als Sprachnachricht ein. Das Inserat wird in fünf Sprachen erstellt und geht online, sobald Sie die Vorschau freigeben.</p></div>
+    <div class="blok"><h3>Fünf Sprachen, fünf Währungen</h3><p>Jedes Inserat erscheint unter eigener Adresse auf TR, EN, RU, DE und AR. Käufer sehen den Preis in Pfund, Euro, Dollar oder Türkischer Lira zum aktuellen Kurs.</p></div>
+    <div class="blok"><h3>Soziale Medien und andere Portale</h3><p>Online gestellte Inserate werden automatisch auf Facebook und Instagram gepostet. Eine Browser-Erweiterung überträgt sie auf andere Immobilienportale in Zypern; auf „Veröffentlichen“ klicken Sie selbst.</p></div>
+    <div class="blok"><h3>Kundenverwaltung</h3><p>Nachrichten, WhatsApp, Video-Besichtigungen und Suchanfragen in einer Liste. Notizen, Status und Erinnerungen für jeden Kunden.</p></div>
+    <div class="blok"><h3>Vertrauen</h3><p>Ein Abzeichen „✔ Verifiziertes Angebot“ mit Grundbuchauszug oder Vollmacht, alle 2 Monate die Frage „Ist Ihr Inserat noch aktuell?“ und eine Prüfung auf Doppelinserate.</p></div>
+    <div class="blok"><h3>Messbare Ergebnisse <span class="yeni">NEU</span></h3><p>Ihr Panel zeigt, wie oft jedes Inserat aufgerufen, Ihre Telefonnummer angezeigt und WhatsApp angeklickt wurde; zu Beginn jedes Monats kommt ein Bericht.</p></div>
+  </div>
+
+  <h2 style="margin-top:5mm"><span class="no">2</span>Pakete und Preise</h2>
+  <p class="giris" style="margin-bottom:3mm">Die Registrierung ist kostenlos. Keine Bindung, keine automatische Verlängerung; endet ein Paket, bleiben Ihre Inserate online.</p>
+  <table>
+    <tr><th>Paket</th><th>Leistungen</th><th>Preis</th></tr>
+    <tr><td>Einzelinserat</td><td>1 Inserat für 180 Tage (6 Monate) · Übersetzung in fünf Sprachen · Inserieren per Telegram</td><td>£10</td></tr>
+    <tr><td>Standard</td><td>Unbegrenzte Inserate · Übersetzung in 5 Sprachen · Sprachinserate per Telegram · Vitrinen-Seite und Website-Widget · XML · Anfragen, Kundenverwaltung, Monatsbericht · Büroteam</td><td>£39/Monat<br><small>£390/Jahr</small></td></tr>
+    <tr><td>Premium</td><td>Standard + <b>CRM Pro</b> (Verkaufsboard, Aufgaben-Erinnerungen, Inseratsabgleich, Kalender für Miet- und Ferienobjekte) + Übertragung auf andere Portale + automatische Facebook/Instagram-Beiträge + 10 % Rabatt auf Fotografie</td><td class="ok">£59/Monat<br><small>£590/Jahr</small></td></tr>
+    <tr><td>Projekt (Bauträger)</td><td>Eigene Seite pro Projekt, Einheitentabelle, Zahlungsplan, Bautagebuch; mit Premium Hervorhebung und soziale Medien</td><td>£119 / £199 Monat</td></tr>
+  </table>
+  <p class="not" style="margin-top:2mm">Gründungs-Premium wird automatisch aktiviert · die ersten 10 Projekte 3 Monate gratis · Fotografie ab £30.</p>
+  <div class="kutu" style="margin-top:2.5mm;font-size:9pt;line-height:1.4;padding:2.5mm 4mm">
+    <b>🏦 Zahlung: Banküberweisung (Türkische Lira).</b> Mein Konto → Mein Paket → <b>Banküberweisung</b>: Der Bildschirm zeigt den Betrag in TL zum Tageskurs und Ihren Referenzcode (z. B. <b>AdaCasa01</b>), den Sie auch per E-Mail erhalten. <b>Enpara</b> · Umut Demir Özdemir · <b>IBAN</b> TR65 0015 7000 0000 0126 8053 99. Geben Sie im Verwendungszweck <b>nur den Referenzcode</b> an.
+  </div>
+  <div class="alt"><span>AdaCasa Leitfaden für Makler</span><span>2</span></div>
+</section>
+
+<!-- 3 GETTING STARTED -->
+<section class="sayfa">
+  <div class="ust"><span class="w">Ada<em>Casa</em></span><span>Leitfaden für Makler</span></div>
+  <h2><span class="no">3</span>Erste Schritte: das erste Inserat in 4 Schritten</h2>
+  <p class="giris">Ihr erstes Inserat ist in etwa 10 Minuten online. Danach dauert ein Inserat per Telegram nur wenige Minuten.</p>
+
+  <div class="adim"><div class="n">1</div><div><span class="yol">adacasa.com → Registrieren</span><h3>Registrieren</h3>
+    <p>Wählen Sie Ihren Kontotyp: Immobilienbüro, Bauträger, selbstständiger Makler oder Eigentümer. Sie können sich auch mit Google oder Facebook anmelden. Bestätigen Sie Ihr Konto über den Link in der E-Mail; nach einer kurzen Prüfung wird es freigeschaltet.</p></div></div>
+
+  <div class="adim"><div class="n">2</div><div><span class="yol">Mein Konto → Profil &amp; Schaufenster</span><h3>Vitrinen-Seite einrichten</h3>
+    <p>Fügen Sie Logo, Adresse, Website und Lizenznummer hinzu; verknüpfen Sie Instagram, Facebook, TikTok und YouTube. Wählen Sie Ihre Vitrinen-Adresse (z. B. adacasa.com/de/makler/ihr-buero/) für Visitenkarte und soziale Medien.</p></div></div>
+
+  <div class="adim"><div class="n">3</div><div><span class="yol">Mein Konto → Telegram verbinden</span><h3>Telegram verbinden</h3>
+    <p>Klicken Sie auf „Telegram verbinden“ und tippen Sie im geöffneten Chat auf „Start“. Ihr Konto wird nur mit Ihrem eigenen Telegram verknüpft. Der Bot antwortet in der Sprache der Website, von der aus Sie verbunden haben; mit <b>/language</b> ändern Sie sie. Mit <b>/info</b> sehen Sie, welche Angaben Pflicht und welche empfohlen sind.</p></div></div>
+
+  <div class="adim"><div class="n">4</div><div><span class="yol">Telegram</span><h3>Erstes Inserat senden</h3>
+    <p>Senden Sie die Fotos. Schreiben Sie die Angaben oder sprechen Sie sie als 🎙 Sprachnachricht ein und tippen Sie auf „Inserat vorbereiten“. Fehlt etwas, fragt der Bot nach (z. B. „Gibt es Nebenkosten?“). Prüfen Sie die Vorschau und tippen Sie auf „Veröffentlichen“.</p>
+    <div class="ornek">Beispiel-Sprachnachricht: „2+1 zu verkaufen in Alsancak, 95 Quadratmeter, Meerblick, Gemeinschaftspool. 145.000 Pfund, türkischer Grundbuchtitel, MwSt. bezahlt.“<br>Der Bot schreibt zuerst, was er verstanden hat, und zeigt dann die Vorschau in fünf Sprachen: ✅ Veröffentlichen · ✏️ Bearbeiten.</div></div></div>
+
+  <h3>Was kann inseriert werden?</h3>
+  <ul class="t">
+    <li><b>Verkauf, Miete, Ferienvermietung;</b> Wohnen, Grundstücke und Gewerbe (Laden, Büro, Lager, Geschäftsübergabe).</li>
+    <li><b>Miete:</b> Zahlungsweise (monatlich, 6 Monate oder ein Jahr im Voraus), Kaution, Provision. Ferienvermietung: Mindestaufenthalt.</li>
+    <li><b>Grundstücke:</b> Bebauungsquote, Geschossgenehmigung, Tausch gegen Wohnungen, Straße, Strom, Wasser.</li>
+    <li><b>Bauträger:</b> eine eigene Projektseite für jedes Projekt im Verkauf (Galerie, Grundrisse, Broschüre als PDF, Video).</li>
+  </ul>
+  <div class="alt"><span>AdaCasa Leitfaden für Makler</span><span>3</span></div>
+</section>
+
+<!-- 4 MANAGING LISTINGS -->
+<section class="sayfa">
+  <div class="ust"><span class="w">Ada<em>Casa</em></span><span>Leitfaden für Makler</span></div>
+  <h2><span class="no">4</span>Inserate verwalten</h2>
+  <p class="giris">Änderungen erledigen Sie per Telegram mit einem einzigen Satz, ohne sich auf der Website anzumelden. Der Text wird in allen fünf Sprachen gleichzeitig aktualisiert.</p>
+  <table>
+    <tr><th>Was möchten Sie tun?</th><th>So geht’s</th></tr>
+    <tr><td>Inserate ansehen</td><td>Schreiben Sie <b>/listings</b> in Telegram; unter jedem Inserat erscheint eine ✏️-Schaltfläche.</td></tr>
+    <tr><td>Angaben ändern</td><td>Als normalen Satz schreiben oder sprechen: „Preis 175.000 Pfund“, „möbliert, auch Parkplatz“.</td></tr>
+    <tr><td>Fotos</td><td>Mit 📷 Fotos löschen, umsortieren oder das Titelbild festlegen; neue Fotos hinzufügen.</td></tr>
+    <tr><td>Verkauft / vermietet</td><td>Schaltfläche 🏷 Verkauft oder Vermietet. Das Inserat wird als „verkauft“ angezeigt.</td></tr>
+    <tr><td>Offline nehmen</td><td>🗑 Inserat entfernen. Es lässt sich später wieder aktivieren.</td></tr>
+    <tr><td>Am Computer</td><td>adacasa.com → Mein Konto → Meine Inserate: dieselben Aktionen per Formular.</td></tr>
+  </table>
+
+  <div class="iki" style="margin-top:2mm">
+    <div class="blok"><h3>Virtuelle Möbel für leere Räume</h3><p>Zeigt ein Foto einen leeren Raum, fragt der Bot: „Der Raum auf Foto 3 wirkt leer; möchten Sie ihn auch möbliert zeigen?“ Bei Ja sehen Sie das möblierte Bild zuerst; es wird nur hinzugefügt, wenn es Ihnen gefällt. Das Originalfoto bleibt; das möblierte Bild trägt den Hinweis „Virtuell möbliert“.</p></div>
+    <div class="blok"><h3>Abzeichen „✔ Verifiziertes Angebot“</h3><p>Senden Sie eine Kopie des Grundbuchtitels oder der Vollmacht des Eigentümers über Mein Konto → Meine Inserate → 📄 Verifizierungsdokument (oder /edit in Telegram). Nach der Freigabe erscheint das Abzeichen. Das Dokument wird nie veröffentlicht und nach der Entscheidung gelöscht.</p></div>
+    <div class="blok"><h3>Prüfung alle 2 Monate</h3><p>Ihre Inserate bleiben online, bis Sie sie entfernen. Alle zwei Monate fragen wir per Telegram und E-Mail: „Ist Inserat #11024 noch aktuell?“ ✅ Ja · 🏷 Verkauft · ⏸ Entfernen. Kommt binnen 3 Tagen keine Antwort, wird das Inserat inaktiv gesetzt und Sie werden informiert; mit „Inserat aktiv“ ist es sofort wieder online.</p></div>
+    <div class="blok"><h3>Foto-Wasserzeichen <span class="yeni">NEU</span></h3><p>Die große Ansicht der Inseratsfotos trägt ein halbtransparentes AdaCasa-Logo als Wasserzeichen; so werden Ihre Fotos schwerer ohne Erlaubnis kopiert. Bei der Übertragung auf andere Portale wird das Originalfoto ohne Wasserzeichen verwendet.</p></div>
+    <div class="blok"><h3>360°-Rundgang</h3><p>Fotografieren Sie im Modus „Photo Sphere“ Ihres Smartphones oder mit einer 360°-Kamera und laden Sie das Bild mit den übrigen Fotos hoch (in Telegram 📎 → Datei). Käufer gehen Raum für Raum durch die Immobilie.</p></div>
+    <div class="blok"><h3>Prüfung auf Doppelinserate</h3><p>Fotos und Beschreibungen werden automatisch verglichen; ein Inserat mit fremden Fotos wird zur Prüfung zurückgehalten. Ehrliche Inserate haben Vorrang.</p></div>
+  </div>
+  <div class="alt"><span>AdaCasa Leitfaden für Makler</span><span>4</span></div>
+</section>
+
+<!-- 5 CLIENTS -->
+<section class="sayfa">
+  <div class="ust"><span class="w">Ada<em>Casa</em></span><span>Leitfaden für Makler</span></div>
+  <h2><span class="no">5</span>Kunden und Anfragen</h2>
+  <p class="giris">Jede Anfrage erreicht sofort Ihr Telefon (Benachrichtigung), Ihr Telegram und Ihre E-Mail und wird in Ihrem Panel in einer Liste gesammelt.</p>
+  <table>
+    <tr><th>Art der Anfrage</th><th>Herkunft und was Sie erhalten</th></tr>
+    <tr><td>Nachrichtenformular</td><td>Das Formular auf der Inseratsseite. Name, Telefon, E-Mail und Nachricht des Käufers.</td></tr>
+    <tr><td>WhatsApp</td><td>Direkt in Ihr WhatsApp, mit fertiger Nachricht inklusive Inseratsnummer.</td></tr>
+    <tr><td>Video-Besichtigung</td><td>Ein Käufer im Ausland wählt Tag, Uhrzeit und App (WhatsApp, Google Meet, Zoom, FaceTime). Sie rufen zur Bestätigung an.</td></tr>
+    <tr><td>Suchanfrage</td><td>Ein Käufer, der nichts Passendes findet, hinterlässt Wunsch, Budget und Kaufzeitpunkt; die Anfrage geht gleichzeitig an alle registrierten Büros. Wer zuerst antwortet, gewinnt.</td></tr>
+    <tr><td>Website-Assistent</td><td>Der KI-Assistent der Website beantwortet die Fragen des Käufers in dessen Sprache und findet passende Inserate. Wünscht der Käufer Kontakt, erhalten Sie seine Daten und eine kurze Zusammenfassung seiner Wünsche.</td></tr>
+  </table>
+
+  <h3>Kundenverwaltung</h3>
+  <span class="yol">Mein Konto → Anfragen</span>
+  <ul class="t">
+    <li>Kunden, die Sie anrufen, fügen Sie mit <b>＋ Kunden hinzufügen</b> hinzu; alle Kunden stehen in einer Liste.</li>
+    <li>Geben Sie jedem Kunden einen Status: Neu, Kontaktiert, Besichtigung, Angebot, Abschluss erfolgt, Kein Interesse. Notizen und Erinnerungen sind möglich.</li>
+    <li><b>🔔 Erinnerungen auf diesem Gerät aktivieren:</b> Erinnerungen kommen 1 Tag, 1 Stunde und 5 Minuten vorher als Benachrichtigung aufs Telefon.</li>
+    <li>Mit Premium ist all das im <b>CRM Pro</b>-Board noch deutlich leistungsfähiger: siehe nächste Seite.</li>
+    <li>Käuferdaten gehen nur an Sie; der Käufer willigt im Formular in die Weitergabe ein (Datenschutz).</li>
+  </ul>
+
+  <h3>Büroteam</h3>
+  <span class="yol">Mein Konto → Mein Team</span>
+  <ul class="t">
+    <li>Laden Sie Ihre Makler per E-Mail ein; ihre Inserate gehen ohne Freigabe online.</li>
+    <li>Sie können Ihr Paket mit monatlichen Limits mit Ihren Maklern teilen. Jeder bearbeitet nur seine eigenen Inserate.</li>
+    <li>Im Team erstellte Inserate gehören zum Bestand des Büros: Verlässt ein Makler das Büro, gehen sie an die Person Ihrer Wahl über.</li>
+  </ul>
+  <h3>Ihre eigene Website <span class="yeni">NEU</span></h3>
+  <span class="yol">Mein Konto → Website &amp; XML</span>
+  <ul class="t">
+    <li><b>Vitrinen-Code:</b> Fügen Sie einmalig zwei Zeilen Code in Ihre Website ein; Ihre aktiven Inserate erscheinen dort als Karten und aktualisieren sich selbst.</li>
+    <li><b>XML-Import:</b> Stehen Ihre Inserate auf Ihrer Website oder in Ihrer Software, geben Sie die Feed-Adresse ein; die Inserate werden mit Fotos übernommen, in fünf Sprachen übersetzt und täglich aktualisiert.</li>
+  </ul>
+  <div class="alt"><span>AdaCasa Leitfaden für Makler</span><span>5</span></div>
+</section>
+
+<!-- 6 CRM PRO -->
+<section class="sayfa">
+  <div class="ust"><span class="w">Ada<em>Casa</em></span><span>Leitfaden für Makler</span></div>
+  <h2><span class="no">6</span>CRM Pro: Kunden, Vermietung und Kalender <span class="yeni">PREMIUM</span></h2>
+  <p class="giris">Verkaufen heißt: den richtigen Kunden zur richtigen Zeit mit dem richtigen Inserat anrufen, ohne jemanden zu vergessen. CRM Pro denkt für Sie daran. <span class="yol" style="display:inline">Mein Konto → CRM Pro</span></p>
+  <div class="iki">
+    <div class="blok"><h3>📋 Verkaufsboard</h3><p>Jeder Kunde ist eine Karte; ziehen Sie sie zwischen den Spalten: Neu → Kontaktiert → Besichtigung geplant → Angebotsphase → Abschluss erfolgt. Jede Karte zeigt den geschätzten Verkaufspreis und Ihre Provision; oben steht die Summe der „erwarteten Provision“. Rote Karte: noch nicht kontaktiert oder Aufgabe überfällig. Gelbe Karte: lange nicht kontaktiert.</p></div>
+    <div class="blok"><h3>⏰ Aufgaben und Erinnerungen</h3><p>Schreiben Sie „Freitag 10:00 erneut anrufen“; zur fälligen Zeit kommt eine Benachrichtigung aufs Telefon (oder per Telegram), ein Tippen markiert sie als „erledigt“. Jeden Morgen um 08:30 eine Tagesübersicht: heutige Aufgaben, Überfälliges, Kunden, die auf Antwort warten, neu passende Inserate und fällige Mieten.</p></div>
+    <div class="blok"><h3>🔎 Inseratsabgleich</h3><p>Speichern Sie, was der Kunde sucht (oder lassen Sie das System es aus dem angefragten Inserat ableiten). Sobald ein passendes neues Inserat eingeht, werden Sie informiert; „Per WhatsApp senden“ öffnet eine fertige Nachricht in der Sprache des Kunden (TR, EN, RU, DE, AR). Aus alten Kunden werden neue Verkäufe.</p></div>
+    <div class="blok"><h3>🎙 Kunden per Telegram</h3><p>Nach einem Termin senden Sie eine Sprachnachricht an Telegram: „Neuer Kunde Hans, +49…, 2+1 in Kyrenia, bis 150.000, Freitag anrufen.“ Die KI erstellt Karte, Suchprofil und Aufgabe; Sie tippen auf ✅. /tasks und /today zeigen die Tagesliste.</p></div>
+    <div class="blok"><h3>🏢 Büroverwaltung</h3><p>Weisen Sie einen Kunden einem Makler zu oder lassen Sie neue Anfragen reihum verteilen. Berichte: Abschlussquote, erste Reaktionszeit, gewonnene Abschlüsse, Quelle (Formular, WhatsApp, Suchanfrage) und Maklervergleich. Export nach Excel (CSV) mit einem Klick.</p></div>
+    <div class="blok"><h3>🤖 Nachrichtenentwürfe</h3><p>Erstellt Nachrichten wie „höfliche Antwort auf einen Preiseinwand“ oder „Dank nach der Besichtigung“ in Sekunden in der Sprache des Kunden; Telefonnummern und E-Mail-Adressen gehen nie an die KI.</p></div>
+    <div class="blok"><h3>🏠 Mietverwaltung</h3><p>Das Fälligkeitsdatum jeder verwalteten Miete wird überwacht; Rückstände werden rot, mit fertiger Erinnerung an den Mieter in seiner Sprache, einer Jahresabrechnung für den Eigentümer, Hinweisen 60/30/7 Tage vor Vertragsende sowie Berechnung von Kaution und Verwaltungsgebühr.</p></div>
+    <div class="blok"><h3>📅 Ferienvermietungs-Kalender</h3><p>Alle Objekte in einem Kalender. Airbnb- und Booking-Kalender (iCal) werden stündlich synchronisiert, Ihren eigenen Kalender können Sie dort ebenfalls teilen; Warnung bei Doppelbuchung, Auslastung und Einnahmen. Besucher Ihrer Inseratsseite sehen belegte und freie Tage.</p></div>
+  </div>
+  <div class="kutu" style="margin-top:4mm;font-size:9.5pt;line-height:1.45">
+    <b>Warum ist das wichtig?</b> Ein Kunde, der schnell eine Antwort bekommt, kauft deutlich eher, und die meisten Verkäufe entstehen erst nach mehreren Kontakten, nicht nach einem Gespräch. CRM Pro hilft Ihnen, schnell zu antworten und niemanden zu vergessen. Für Gründungsmitglieder ist es ohne Aufpreis in Premium enthalten.
+  </div>
+  <div class="alt"><span>AdaCasa Leitfaden für Makler</span><span>6</span></div>
+</section>
+
+<!-- 7 VISIBILITY + REPORT -->
+<section class="sayfa">
+  <div class="ust"><span class="w">Ada<em>Casa</em></span><span>Leitfaden für Makler</span></div>
+  <h2><span class="no">7</span>Sichtbarkeit und Monatsbericht</h2>
+  <p class="giris">AdaCasa ist eine neue Website, und unsere Position bei Google wächst täglich. Deshalb bringen wir Ihr Inserat nicht nur auf unsere Website, sondern dorthin, wo die Käufer sind, und zeigen Ihnen die Ergebnisse in Zahlen.</p>
+  <div class="iki">
+    <div class="blok"><h3>Facebook und Instagram</h3><p>Online gestellte Inserate werden automatisch mit Fotos auf der Facebook-Seite und dem Instagram-Konto von AdaCasa gepostet. (Premium-Paket; für Gründungsmitglieder 12 Monate gratis.)</p></div>
+    <div class="blok"><h3>Andere Immobilienportale</h3><p>Die Chrome-Erweiterung „Inserat-Übertragung“: Inserat wählen → Übertragen. Das Formular wird ausgefüllt, die Seiten weitergeschaltet und die Fotos (ohne Wasserzeichen) hochgeladen. Beim Bezahl- und „Veröffentlichen“-Schritt hält sie an; wird ein SMS-Code benötigt, fragt der Telegram-Bot Sie danach. (Premium-Paket; für Gründungsmitglieder 12 Monate gratis.)</p></div>
+    <div class="blok"><h3>Fünf Sprachen bei Google</h3><p>Jedes Inserat ist eine eigene Seite in fünf Sprachen und wird Google für Suchen nach Stadt, Gegend und Zimmerzahl gemeldet. Ortsratgeber (Alsancak, Lapta, İskele…) und der Quadratmeterpreis-Index der Gegend führen Käufer zu den Inseraten.</p></div>
+    <div class="blok"><h3>Ihre Vitrinen-Seite</h3><p>Ihre eigene Seite mit Logo, Kontaktdaten, Social-Media-Konten und allen Inseraten Ihres Büros. Zudem sind Sie im Maklerverzeichnis gelistet.</p></div>
+  </div>
+
+  <h3>Inseratsstatistik <span class="yeni">NEU</span></h3>
+  <span class="yol">Mein Konto → Übersicht und Meine Inserate</span>
+  <p>Die folgenden Zahlen der letzten 30 Tage stehen neben jedem Inserat und in Ihrer Panel-Übersicht. Bots und erneute Aufrufe derselben Person innerhalb von 12 Stunden werden nicht gezählt; die Zahlen zeigen echtes Interesse.</p>
+  <table style="margin-top:2.5mm">
+    <tr><th>Kennzahl</th><th>Bedeutung</th></tr>
+    <tr><td>Aufrufe</td><td>Wie oft die Inseratsseite geöffnet wurde (alle fünf Sprachen zusammen).</td></tr>
+    <tr><td>Telefon</td><td>Klicks auf „Telefon anzeigen“ oder die Anruf-Schaltfläche.</td></tr>
+    <tr><td>WhatsApp</td><td>Klicks auf die WhatsApp-Schaltfläche im Inserat.</td></tr>
+    <tr><td>Geteilt</td><td>Wie oft Käufer das Inserat an andere weitergeschickt haben.</td></tr>
+    <tr><td>Anfragen</td><td>Anfragen über Nachrichtenformular, Video-Besichtigung und Assistent.</td></tr>
+  </table>
+
+  <h3>Monatsbericht <span class="yeni">NEU</span></h3>
+  <p>In den ersten Tagen jedes Monats erhalten Sie den Bericht des Vormonats per Telegram und E-Mail: Aufrufe, Telefon, WhatsApp, Weiterleitungen und Anfragen insgesamt sowie Ihre Inserate mit dem meisten Interesse. So sehen Sie in Zahlen statt in Vermutungen, was AdaCasa Ihnen bringt.</p>
+  <div class="alt"><span>AdaCasa Leitfaden für Makler</span><span>7</span></div>
+</section>
+
+<!-- 8 WHAT THE BUYER SEES -->
+<section class="sayfa">
+  <div class="ust"><span class="w">Ada<em>Casa</em></span><span>Leitfaden für Makler</span></div>
+  <h2><span class="no">8</span>Was der Käufer sieht</h2>
+  <p class="giris">Ein gutes Inserat beantwortet die Fragen des Käufers, bevor er sie stellt, und bringt ihn wieder zurück. Zu Ihrem Inserat erhält der Käufer:</p>
+  <table>
+    <tr><th>Funktion</th><th>Nutzen für den Käufer</th></tr>
+    <tr><td>Seine Sprache und Währung</td><td>Fünf Sprachen; Pfund, Euro, Dollar oder Türkische Lira zum regelmäßig aktualisierten Kurs.</td></tr>
+    <tr><td>Gesamtkostenrechner</td><td>Bei Kauf: Umschreibungsgebühr, MwSt., Stempelsteuer, Anwalt, Trafo-Gebühr; bei Miete: Vorauszahlung, Kaution, Provision, Nebenkosten.</td></tr>
+    <tr><td>Preissenkungs-Alarm</td><td>Der Käufer bittet um Nachricht bei Preissenkung; sobald Sie den Preis senken, kommt eine Benachrichtigung auf sein Telefon. Das Inserat zeigt „🔻 Preis gesenkt“ und den Preisverlauf.</td></tr>
+    <tr><td>Gespeicherte Suche</td><td>Wer nach „2+1 in Kyrenia unter 150.000“ sucht, wird bei einem neuen passenden Inserat benachrichtigt.</td></tr>
+    <tr><td>Intelligente Suche</td><td>Suche mit einem Satz: „2+1 mit Garten am Meer in Kyrenia zur Miete“. Versteht fünf Sprachen; ohne Treffer kann der Käufer eine Suchanfrage hinterlassen.</td></tr>
+    <tr><td>Information und Vertrauen</td><td>Art des Grundbuchtitels, Karte, Schulen, Supermärkte und Strände in der Nähe, Entwicklung des Quadratmeterpreises der Gegend, Hinweise „✔ Verifiziert“ und „Vor X Tagen bestätigt“.</td></tr>
+    <tr><td>Vergleich <span class="yeni">NEU</span></td><td>Mit ⇄ auf der Inseratskarte wählt der Käufer bis zu 4 Inserate; Preis, Preis pro m², Zimmer, Grundbuchtitel, Entfernung zum Meer und Ausstattung stehen nebeneinander.</td></tr>
+    <tr><td>Finanzierung und Mietrendite <span class="yeni">NEU</span></td><td>Bei Kaufinseraten die Monatsrate nach Anzahlung, Laufzeit und Zins; für Investoren Brutto-/Nettorendite aus der erwarteten Miete und die Amortisationszeit.</td></tr>
+    <tr><td>Flächenrechner <span class="yeni">NEU</span></td><td>Bei Grundstücken die sofortige Umrechnung zwischen m², Dönüm (1.338 m²), Quadratfuß und Acre; ausländische Käufer verstehen die Größe in ihrer Einheit.</td></tr>
+    <tr><td>Galerie</td><td>Vollbild-Galerie, 360°-Rundgang, gekennzeichnete möblierte Ansicht für leere Räume.</td></tr>
+    <tr><td>Einfacher Kontakt</td><td>Telefon, fertige WhatsApp-Nachricht mit Inseratsnummer, Nachrichtenformular, Video-Besichtigung; Ihr Logo und weitere Inserate auf Ihrer Bürokarte.</td></tr>
+    <tr><td>Wie eine App auf dem Telefon</td><td>Die Website lädt schnell und lässt sich zum Startbildschirm des Telefons hinzufügen.</td></tr>
+  </table>
+  <p class="not">Hinweis: Da die Website gerade gestartet ist, sind einige der derzeit gezeigten Inserate Beispiele zur Präsentation des Systems und auf der Website deutlich als „Beispielanzeige“ gekennzeichnet. Sie werden entfernt, sobald echte Inserate eingehen.</p>
+  <div class="alt"><span>AdaCasa Leitfaden für Makler</span><span>8</span></div>
+</section>
+
+<!-- 9 COMPARISON + FAQ + CONTACT -->
+<section class="sayfa">
+  <div class="ust"><span class="w">Ada<em>Casa</em></span><span>Leitfaden für Makler</span></div>
+  <h2><span class="no">9</span>Von Hand oder mit AdaCasa?</h2>
+  <table style="margin-top:4mm">
+    <tr><th>Aufgabe</th><th>Von Hand</th><th>Mit AdaCasa</th></tr>
+    <tr><td>Inseratstext und Übersetzung</td><td>Für jede Sprache und jede Website neu geschrieben</td><td>Einmal; automatisch in fünf Sprachen</td></tr>
+    <tr><td>Inserat eingeben</td><td>Formular um Formular am Computer</td><td>Text- oder Sprachnachricht per Telegram</td></tr>
+    <tr><td>Inserat aktualisieren</td><td>Formular auf jeder Website neu öffnen</td><td>Ein Satz oder eine Sprachnachricht</td></tr>
+    <tr><td>Andere Immobilienportale</td><td>Feld für Feld ausgefüllt</td><td>Die Erweiterung füllt aus, Sie bestätigen</td></tr>
+    <tr><td>Facebook / Instagram</td><td>Separat vorbereitet und gepostet</td><td>Automatisch nach Veröffentlichung</td></tr>
+    <tr><td>Neue Kunden</td><td>WhatsApp, Telefon, Notizbuch</td><td>CRM Pro-Board, Erinnerungen, passende Inseratsvorschläge</td></tr>
+    <tr><td>Ihre eigene Website</td><td>Inserate dort erneut eingeben</td><td>Ein Code; Inserate erscheinen von selbst</td></tr>
+    <tr><td>Ergebnisse messen</td><td>Vermutungen</td><td>Zahlen pro Inserat und ein Monatsbericht</td></tr>
+  </table>
+
+  <h3>Häufige Fragen</h3>
+  <div class="iki">
+    <div class="blok"><p><b>Ihre Website ist bei Google noch nicht oben; warum sollte ich bei Ihnen inserieren?</b><br>Richtig, wir sind neu; deshalb erhalten die ersten 100 Büros 12 Monate gratis, und danach kosten wir weniger als andere Portale. Ihr Inserat erscheint ohne Mehraufwand in fünf Sprachen und in den sozialen Medien, und wir berichten Ihnen jeden Monat das Interesse in Zahlen.</p></div>
+    <div class="blok"><p><b>Muss ich auf anderen Portalen aufhören?</b><br>Nein. Die Erweiterung überträgt dasselbe Inserat auch auf andere Portale; AdaCasa wird ein zusätzliches Schaufenster.</p></div>
+    <div class="blok"><p><b>Was passiert nach 12 Monaten?</b><br>30 Tage vor Ablauf Ihres Pakets informieren wir Sie. Machen Sie weiter, kostet Standard £39/Monat oder Premium £59/Monat (bei Jahreszahlung 2 Monate gratis); wenn nicht, bleiben Ihre Inserate online, nur neue Inserate und Paketfunktionen entfallen.</p></div>
+    <div class="blok"><p><b>Ich habe keine Zeit.</b><br>Ein Inserat per Telegram dauert wenige Minuten. Auf Wunsch kommen wir in Ihr Büro und richten alles gemeinsam ein.</p></div>
+  </div>
+
+  <div class="iletisim">
+    <div><h3>Starten Sie heute</h3>
+      <p>1. adacasa.com → Registrieren · 2. Mein Konto → Telegram verbinden · 3. Erstes Inserat per Telegram senden · 4. Mein Konto → Anfragen → 🔔 Erinnerungen auf diesem Gerät aktivieren</p>
+      <p style="margin-top:3mm"><b>Umut Demir Özdemir</b> · Gründer, AdaCasa<br>WhatsApp: +90 548 857 01 07 · bilgi@adacasa.com · adacasa.com</p></div>
+    <img src="qr-whatsapp.svg" alt="WhatsApp-QR-Code">
+  </div>
+  <p class="not">Dezember 2026. Die Bildschirmnamen folgen der deutschen Oberfläche der Website (wo eine Bezeichnung noch nicht übersetzt ist, erscheint die englische). Kostenrechner und Angaben zum Grundbuchtitel sind allgemeine Informationen; verweisen Sie Ihre Käufer an einen unabhängigen Anwalt.</p>
+  <div class="alt"><span>AdaCasa Leitfaden für Makler</span><span>9</span></div>
+</section>
+
+</body></html>

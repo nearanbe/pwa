@@ -27,21 +27,27 @@ rtl = """<style>
 [dir=rtl] .yeni{margin-left:0;margin-right:1mm}
 [dir=rtl] .marka{direction:ltr;justify-content:flex-end}
 [dir=rtl] h3{font-size:13.5pt}
+[dir=rtl] .no,[dir=rtl] .icindekiler b{unicode-bidi:isolate}
+[dir=rtl] .ltr{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
 [dir=rtl] .adim h3{font-size:12.8pt}
 </style>
 """
 # sayfa başına sıkıştırma: {dil: {sayfa: (punto, satır aralığı)}}
 SIK = {
-    'ru': {},
-    'de': {},
-    'ar': {},
+    'ru': {2: (8.3, 1.34), 3: (9.0, 1.4), 4: (9.8, 1.46), 5: (9.6, 1.44), 6: (10, 1.48), 7: (9.8, 1.46), 8: (10, 1.48), 9: (8.9, 1.35)},
+    'de': {2: (8.9, 1.36), 3: (9.2, 1.41), 4: (9.8, 1.46), 5: (9.6, 1.44), 6: (10.1, 1.48), 7: (10, 1.47), 8: (10.1, 1.48), 9: (9.2, 1.38)},
+    'ar': {2: (9.6, 1.55), 9: (9.4, 1.52)},
 }
+# kapak: Latin dışı/uzun metinde boşlukları daralt
+KAPAK = '.kapak .ustb{margin-top:16mm}.kapak .ozet,.kapak .kutu{margin-top:8mm}.kapak .icindekiler{margin-top:7mm}'
 def sik(dil):
     out = []
     for n, (pt, lh) in SIK[dil].items():
         s = f'section.sayfa:nth-of-type({n})'
         out.append(f'{s}{{font-size:{pt}pt;line-height:{lh}}}{s} table{{font-size:{pt-0.5}pt}}'
                    f'{s} th,{s} td{{padding:1.5mm 2.2mm}}{s} h3{{margin-top:4mm}}{s} h2{{font-size:23pt}}{s} .giris{{margin-bottom:3.5mm}}')
+    if dil != 'ar':
+        out.append(KAPAK)
     return '<style>\n' + '\n'.join(out) + '\n</style>\n' if out else ''
 BASLIK = {'ru': 'AdaCasa — руководство для агентов', 'de': 'AdaCasa — Leitfaden für Makler', 'ar': 'AdaCasa — دليل الوكلاء العقاريين'}
 for dil in ['ru', 'de', 'ar']:
@@ -51,5 +57,18 @@ for dil in ['ru', 'de', 'ar']:
     h = bas.replace('<html lang="tr">', f'<html lang="{dil}"' + (' dir="rtl"' if dil == 'ar' else '') + '>')
     h = h.replace('<title>AdaCasa Emlakçı Rehberi</title>', f'<title>{BASLIK[dil]}</title>')
     h = h + ek + (rtl if dil == 'ar' else '') + sik(dil)
-    (kok / f'rehber-a4-{dil}.html').write_text(h + g.read_text() + '\n</body></html>\n')
+    govde = g.read_text()
+    if dil == 'ar':  # LTR parçalar satır sonunda bölünüp ters dizilmesin
+        govde = re.sub('\u2066(.*?)\u2069', r'<span class="ltr">\1</span>', govde)
+        # yalıtılmamış komut (/listings), ilan no (#11024) ve 360°: yalnız metin düğümlerinde
+        parca = re.split(r'(<[^>]+>)', govde)
+        ic_ltr = False
+        for i, p in enumerate(parca):
+            if p.startswith('<'):
+                ic_ltr = p == '<span class="ltr">' or (ic_ltr and p != '</span>')
+                continue
+            if not ic_ltr:
+                parca[i] = re.sub(r'(?<![\w.])(/[a-z]+|#\d+|\d+°)', r'<span class="ltr">\1</span>', p)
+        govde = ''.join(parca)
+    (kok / f'rehber-a4-{dil}.html').write_text(h + govde + '\n</body></html>\n')
     print('yazıldı', dil)
