@@ -4,7 +4,13 @@ if (!defined('ABSPATH')) {
     exit;
 }
 $title = is_home() ? ae_t('blog_title') : wp_strip_all_tags(get_the_archive_title());
-ae_seo(['title' => $title, 'description' => ae_t('blog_sub'), 'canonical' => is_home() ? ae_blog_url() : '']);
+$alts = [];
+if (is_home() && !is_paged() && function_exists('ec_blog_url')) {
+    foreach (EC_LANGS as $l) {
+        $alts[$l] = ec_blog_url($l);
+    }
+}
+ae_seo(array_filter(['title' => $title, 'description' => ae_t('blog_sub'), 'canonical' => is_home() ? ae_blog_url() : '', 'alternates' => $alts]));
 get_header();
 ?>
 <div class="pagehead"><div class="in"><h1><?php echo esc_html($title); ?></h1><?php if (is_home()) : ?><p><?php ae_e('blog_sub'); ?></p><?php endif; ?></div></div>
@@ -32,7 +38,7 @@ get_header();
   <?php else : ?>
     <p class="empty"><?php ae_e('not_found'); ?></p>
   <?php endif; ?>
-  <?php if (ec_lang() !== 'tr') : ?><p class="note"><?php ae_e('blog_lang_note'); ?></p><?php endif; ?>
+  <?php if (ec_lang() !== 'tr' && !have_posts()) : ?><p class="note"><?php ae_e('blog_lang_note'); ?></p><?php endif; ?>
 </main>
 <?php
 get_footer();

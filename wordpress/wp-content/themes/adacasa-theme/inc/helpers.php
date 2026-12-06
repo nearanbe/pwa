@@ -468,6 +468,9 @@ function ae_logo(): void
 
 function ae_blog_url(): string
 {
+    if (function_exists('ec_blog_url')) {
+        return ec_blog_url();
+    }
     $id = (int) get_option('page_for_posts');
     return $id ? get_permalink($id) : home_url('/blog/');
 }

@@ -4,6 +4,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 the_post();
+$plang = function_exists('ec_post_lang') ? ec_post_lang() : 'tr';
 ae_seo([
     'title' => get_the_title(),
     'description' => wp_strip_all_tags(get_the_excerpt()),
@@ -18,11 +19,11 @@ ae_seo([
                 'description' => wp_strip_all_tags(get_the_excerpt()),
                 'url' => get_permalink(),
                 'mainEntityOfPage' => get_permalink(),
-                'inLanguage' => 'tr',
+                'inLanguage' => $plang,
                 'datePublished' => get_the_date('c'),
                 'dateModified' => get_the_modified_date('c'),
                 'image' => get_the_post_thumbnail_url(null, 'full') ?: null,
-                'articleSection' => wp_list_pluck(get_the_category(), 'name') ?: null,
+                'articleSection' => $plang === 'tr' ? (wp_list_pluck(get_the_category(), 'name') ?: null) : null,
                 'author' => ['@id' => home_url('/#org')],
                 'publisher' => ['@id' => home_url('/#org')],
             ]),
@@ -31,7 +32,7 @@ ae_seo([
         ],
     ],
 ]);
-$recent = get_posts(['numberposts' => 3, 'post__not_in' => [get_the_ID()]]);
+$recent = get_posts(array_filter(['numberposts' => 3, 'post__not_in' => [get_the_ID()], 'meta_query' => function_exists('ec_blog_lang_mq') ? ec_blog_lang_mq($plang) : null]));
 get_header();
 ?>
 <main id="main" class="main article">
