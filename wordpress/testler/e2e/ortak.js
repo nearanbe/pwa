@@ -12,7 +12,8 @@ async function tarayici(mobil = false) {
   await c.addCookies([{ name: 'ec_cc', value: '1', domain: 'localhost', path: '/' }, { name: 'ec_consent', value: '1', domain: 'localhost', path: '/' }]);
   const p = await c.newPage(); p.hatalar = [];
   p.on('pageerror', e => p.hatalar.push('JS: ' + e.message));
-  p.on('console', m => { if (m.type() === 'error' && !/favicon|ERR_CONNECTION|challenges\.cloudflare|turnstile/i.test(m.text())) p.hatalar.push('console: ' + m.text().slice(0, 200)); });
+  p.on('console', m => { if (m.type() === 'error' && !/favicon|ERR_CONNECTION|challenges\.cloudflare|turnstile/i.test(m.text())) p.hatalar.push('console: ' + m.text().slice(0, 200) + (/404/.test(m.text()) && p.son404 ? ' [' + p.son404 + ']' : '')); });
+  p.on('response', r => { if (r.status() === 404) p.son404 = r.url(); });
   p.on('response', r => { if (r.status() >= 500) p.hatalar.push(r.status() + ' ' + r.url()); });
   p.on('dialog', d => d.accept());
   return { b, c, p };
