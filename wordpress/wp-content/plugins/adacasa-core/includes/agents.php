@@ -79,11 +79,27 @@ function ec_current_agent(): ?array
     return $cache[$uid] ?: null;
 }
 
+/** Alt alan adı olarak kullanılamayacak adlar (sistem adları + marka adı: adacasa.adacasa.com ana siteyle karışmasın) */
+function ec_reserved_slugs(): array
+{
+    $r = ['www', 'mail', 'smtp', 'ftp', 'api', 'admin', 'panel', 'blog', 'cdn', 'static', 'webmail', 'cpanel', 'plesk', 'ns1', 'ns2', 'tr', 'en', 'ru', 'de', 'ar', 'test', 'dev', 'app', 'destek', 'help', 'ipv4', 'ipv6', 'imap', 'pop', 'pop3', 'autodiscover', 'autoconfig', 'n8n', 'status', 'docs', 'assets', 'media', 'img', 'adacasa'];
+    $brand = ec_slugify((string) get_bloginfo('name'));
+    if ($brand !== '') {
+        $r[] = $brand;
+    }
+    return array_values(array_unique($r));
+}
+
+function ec_slug_reserved(string $slug): bool
+{
+    return in_array(strtolower($slug), ec_reserved_slugs(), true);
+}
+
 /** Alt alan adı / vitrin adresi için uygun ve benzersiz kısa ad */
 function ec_agent_unique_slug(string $name, int $exclude_id = 0): string
 {
     global $wpdb;
-    $reserved = ['www', 'mail', 'smtp', 'ftp', 'api', 'admin', 'panel', 'blog', 'cdn', 'static', 'webmail', 'cpanel', 'plesk', 'ns1', 'ns2', 'tr', 'en', 'ru', 'de', 'ar', 'test', 'dev', 'app', 'destek', 'help', 'ipv4', 'ipv6', 'imap', 'pop', 'pop3', 'autodiscover', 'autoconfig', 'n8n', 'status', 'docs', 'assets', 'media', 'img'];
+    $reserved = ec_reserved_slugs();
     $base = substr(trim(preg_replace('/-+/', '-', ec_slugify($name)), '-'), 0, 40) ?: 'ofis';
     $slug = in_array($base, $reserved, true) ? $base . '-ofis' : $base;
     $i = 2;

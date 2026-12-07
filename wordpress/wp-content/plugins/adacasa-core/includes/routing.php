@@ -82,7 +82,7 @@ function ec_url_listing(int $id, string $slug, ?string $lang = null): string
 function ec_url_office(string $slug, ?string $lang = null): string
 {
     $lang = $lang ?? ec_lang();
-    if (get_option('ec_subdomains')) {
+    if (get_option('ec_subdomains') && !ec_slug_reserved($slug)) {
         $p = wp_parse_url(home_url('/'));
         $host = preg_replace('/^www\./', '', $p['host']);
         return $p['scheme'] . '://' . $slug . '.' . $host . (!empty($p['port']) ? ':' . $p['port'] : '') . '/' . ($lang !== EC_DEFAULT_LANG ? $lang . '/' : '');
@@ -103,7 +103,7 @@ function ec_request_office_slug(): ?string
         return null;
     }
     $sub = substr($host, 0, -strlen('.' . $base));
-    return preg_match('/^[a-z0-9-]{2,60}$/', $sub) ? $sub : null;
+    return preg_match('/^[a-z0-9-]{2,60}$/', $sub) && !ec_slug_reserved($sub) ? $sub : null;
 }
 
 /** Alt alan adından gelen ana sayfa isteğini ofis vitrinine çevir */
@@ -161,12 +161,19 @@ add_action('template_redirect', function () {
     $page = ec_page();
     // Ofis alt alan adları açıkken: eski /tr/ofis/ad/ adresleri alt alan adına, alt alan adındaki diğer sayfalar ana alan adına (yinelenen içerik olmasın)
     if (get_option('ec_subdomains') && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+        // Ayrılmış ad alt alan adı (ör. adacasa.adacasa.com): ana siteye kalıcı yönlendir, kopya içerik oluşmasın
+        $h = preg_replace('/:\d+$/', '', strtolower((string) ($_SERVER['HTTP_HOST'] ?? '')));
+        $b = preg_replace('/^www\./', '', strtolower((string) wp_parse_url(home_url('/'), PHP_URL_HOST)));
+        if ($h !== $b && $h !== 'www.' . $b && str_ends_with($h, '.' . $b) && ec_slug_reserved(substr($h, 0, -strlen('.' . $b)))) {
+            wp_redirect(home_url($_SERVER['REQUEST_URI'] ?? '/'), 301);
+            exit;
+        }
         $sub = ec_request_office_slug();
         if ($sub && $page !== 'office') {
             wp_safe_redirect(home_url($_SERVER['REQUEST_URI'] ?? '/'), 301);
             exit;
         }
-        if (!$sub && $page === 'office' && ec_agent_by_slug((string) get_query_var('ec_slug'))) {
+        if (!$sub && $page === 'office' && !ec_slug_reserved((string) get_query_var('ec_slug')) && ec_agent_by_slug((string) get_query_var('ec_slug'))) {
             wp_safe_redirect(ec_url_office((string) get_query_var('ec_slug'), ec_lang()), 301);
             exit;
         }
