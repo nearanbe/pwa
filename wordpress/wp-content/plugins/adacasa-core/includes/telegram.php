@@ -180,6 +180,7 @@ add_action('shutdown', function () {
 
 function ec_tg_handle_update(array $u): void
 {
+    global $wpdb;
     if (!empty($u['callback_query'])) {
         ec_tg_handle_callback($u['callback_query']);
         return;
@@ -320,6 +321,28 @@ function ec_tg_handle_update(array $u): void
             return;
     }
 
+    // Mesajda ilan numarası varsa ("11017 nolu ilanın fiyatı 270.000 oldu", "#11017 …", sesli de): o ilanı düzenlemeye aç ve değişikliği uygula
+    if ($text !== '' && $text[0] !== '/' && function_exists('ec_la_ref_id') && ($ref = ec_la_ref_id($text))) {
+        $openSql = 'SELECT * FROM ' . ec_table('tg_drafts') . " WHERE chat_id = %s AND state IN ('collecting','processing','preview','editing') ORDER BY id DESC LIMIT 1";
+        $open = $wpdb->get_row($wpdb->prepare($openSql, $chat), ARRAY_A);
+        $same = $open && !empty(ec_tg_j($open['data'])['existing']) && (int) $open['listing_id'] === $ref;
+        if (!$same) {
+            ec_tg_edit_start($chat, $agent, $ref, true);
+            $open = $wpdb->get_row($wpdb->prepare($openSql, $chat), ARRAY_A);
+            if (!$open || empty(ec_tg_j($open['data'])['existing']) || (int) $open['listing_id'] !== $ref) {
+                return; // sebebi ec_tg_edit_start bildirdi (size ait değil, yarım taslak, ofis…)
+            }
+        }
+        if ($open['state'] === 'processing') {
+            ec_tg_send($chat, '⏳ Önceki değişiklik uygulanıyor, birkaç saniye sonra tekrar gönderin.');
+            return;
+        }
+        ec_tg_send($chat, "✏️ #$ref: değişiklik uygulanıyor…");
+        $oid = (int) $open['id'];
+        ec_tg_defer(fn() => ec_tg_correct($oid, $text));
+        return;
+    }
+
     if (!ec_member_can($agent, 'telegram')) {
         ec_tg_send($chat, '🔒 Telegram’dan ilan verme paketinizde yok ya da süresi doldu. Site yönetimiyle iletişime geçin.');
         return;
@@ -421,6 +444,7 @@ function ec_tg_help(array $agent): string
         . "🪄 Sonra <b>İlanı hazırla</b>'ya basın: yapay zekâ bilgileri çıkarır, Türkçe, İngilizce, Rusça, Almanca ve Arapçaya çevirir.\n"
         . "✅ Önizlemeyi kontrol edip <b>Yayınla</b> ya da <b>Düzelt</b> deyin.\n\n"
         . "🧩 İlanlarınızı diğer ilan sitelerine aktarmak için Chrome eklentisi: " . EC_EXT_STORE_URL . "\n\n"
+        . "✏️ İlan numarasıyla yazmanız ya da söylemeniz yeterli, ör. <i>11017 nolu ilanın fiyatı 270.000 sterlin oldu</i>; değişiklik hemen uygulanır.\n"
         . "✏️ Yayındaki bir ilanı değiştirmek, bilgi eklemek, fotoğraf eklemek/silmek ya da ilanı kaldırmak için /ilanlarim yazıp ilanın düğmesine basın (ya da <i>/duzenle 123</i>).\n\n"
         . "Komutlar:\n/yeni – yeni ilana başla\n/iptal – açık taslağı ya da düzenlemeyi kapat\n/ilanlarim – son ilanlarım ve düzenleme\n/duzenle 123 – 123 numaralı ilanı düzenle\n/bilgi – ilan için gerekli ve önerilen bilgiler\n/hitap Aylin Hanım – size nasıl hitap edeyim\n/dil – bot dili (Türkçe, English, Русский, Deutsch, العربية)\n/yardim – bu mesaj"
         . "\n\n👤 <b>Müşteri takibi (CRM Pro):</b> <i>Müşteri: Ahmet Yılmaz 0533…, Girne’de 2+1 satılık arıyor, bütçe 150 bin £, yarın 11’de ara</i> yazın ya da sesli söyleyin; müşteri kaydedilir, görev kurulur, uygun ilanlar bulunur.\n/gorevler – bugünkü görevler ve aranmayan müşteriler"
@@ -1103,7 +1127,8 @@ function ec_tg_listing_ai(array $row): array
 }
 
 /** /duzenle 123 ya da ✏️ düğmesi: ilan için düzenleme oturumu açar ve kartı gönderir */
-function ec_tg_edit_start(string $chat, array $agent, int $lid): void
+/** @param bool $quiet true: önizleme ve uzun açıklama gönderilmez (mesajdaki değişiklik hemen uygulanacak) */
+function ec_tg_edit_start(string $chat, array $agent, int $lid, bool $quiet = false): void
 {
     global $wpdb;
     $row = ec_listing_row($lid);
@@ -1133,6 +1158,9 @@ function ec_tg_edit_start(string $chat, array $agent, int $lid): void
     $wpdb->insert($t, ['chat_id' => $chat, 'agent_id' => (int) $agent['id'], 'listing_id' => $lid, 'state' => 'editing', 'texts' => '[]', 'photos' => '[]',
         'data' => wp_json_encode(['existing' => 1, 'ai' => ec_tg_listing_ai($row)], JSON_UNESCAPED_UNICODE), 'created_at' => ec_now(), 'updated_at' => ec_now()]);
     $id = (int) $wpdb->insert_id;
+    if ($quiet) {
+        return;
+    }
     ec_tg_preview($id);
     ec_tg_send($chat, "✏️ <b>#$lid düzenleniyor.</b> Değiştirmek ya da eklemek istediğinizi yazmanız yeterli, ör.:\n• <i>fiyat 175.000 sterlin</i>\n• <i>eşyalı, ortak havuz ve otopark var</i>\n• <i>asansör yok, açıklamadan çıkar</i>\n\n📷 Fotoğraf eklemek için fotoğrafı gönderin. Bitince <b>✅ Bitti</b>'ye basın.");
 }

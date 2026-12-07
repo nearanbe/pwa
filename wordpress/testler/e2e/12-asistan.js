@@ -11,7 +11,7 @@ const git = async (p, dil = 'tr', q = '') => { await p.goto(BASE + `/${dil}/${PA
 const gonder = async (p, metin) => { await p.fill('.la-input', metin); await p.keyboard.press('Enter'); };
 const bekleKart = (p, kosul, sn = 15000) => p.waitForFunction(kosul, null, { timeout: sn });
 const row = (id) => JSON.parse(wp(`echo json_encode(ec_listing_row(${id}));`) || 'null');
-const temizle = () => wp(`global $wpdb; $p=$wpdb->prefix; foreach($wpdb->get_col("SELECT id FROM {$p}ec_listings WHERE agent_id=${O.id} AND source='asistan'") as $l){ foreach($wpdb->get_col("SELECT id FROM {$p}ec_photos WHERE listing_id=$l") as $x) ec_photo_delete($l,$x); foreach($wpdb->get_col("SELECT id FROM {$p}ec_panos WHERE listing_id=$l") as $x) ec_pano_delete($l,$x); $wpdb->delete("{$p}ec_listing_i18n",['listing_id'=>$l]); $wpdb->delete("{$p}ec_listings",['id'=>$l]); } $wpdb->query("DELETE FROM {$p}ec_tg_drafts WHERE chat_id='web:${O.id}'"); delete_transient('ec_la_ai_${O.id}_'.wp_date('Ymd')); delete_option('la_mock_delay'); echo 1;`);
+const temizle = () => wp(`global $wpdb; $p=$wpdb->prefix; foreach($wpdb->get_col("SELECT id FROM {$p}ec_listings WHERE agent_id=${O.id} AND source='asistan'") as $l){ foreach($wpdb->get_col("SELECT id FROM {$p}ec_photos WHERE listing_id=$l") as $x) ec_photo_delete($l,$x); foreach($wpdb->get_col("SELECT id FROM {$p}ec_panos WHERE listing_id=$l") as $x) ec_pano_delete($l,$x); $wpdb->delete("{$p}ec_listing_i18n",['listing_id'=>$l]); $wpdb->delete("{$p}ec_listings",['id'=>$l]); } $wpdb->query("DELETE FROM {$p}ec_tg_drafts WHERE chat_id='web:${O.id}'"); delete_transient('ec_la_ai_${O.id}_'.wp_date('Ymd')); delete_option('la_mock_delay'); delete_option('la_mock_voice'); echo 1;`);
 
 (async () => {
   temizle();
@@ -37,7 +37,7 @@ const temizle = () => wp(`global $wpdb; $p=$wpdb->prefix; foreach($wpdb->get_col
     await p.waitForTimeout(400);
     t('gönderilen mesaj hemen görünüyor', (await p.locator('.la-msg.me').last().innerText()).includes('Alsancak'));
     await bekleKart(p, () => document.querySelector('.la-side .la-card'), 20000);
-    wp(`delete_option('la_mock_delay'); echo 1;`);
+    wp(`delete_option('la_mock_delay'); delete_option('la_mock_voice'); echo 1;`);
     lid = +(await p.locator('.la-card').getAttribute('data-id'));
     t('kart sağ sütunda (masaüstü)', lid > 0 && await p.locator('.la-side .la-card').count() === 1);
     t('kartta fiyat', (await p.locator('.la-card .la-price').innerText()).includes('£285.000'));
@@ -166,6 +166,29 @@ const temizle = () => wp(`global $wpdb; $p=$wpdb->prefix; foreach($wpdb->get_col
     await p2.locator('.la-rec .ghost').click();
     await p2.waitForTimeout(800);
     t('iptal edilen kayıt gönderilmedi', (await p2.inputValue('.la-input')) === '' && require('fs').readFileSync('/home/user/adatest/site/wp-content/whisper.log', 'utf8').trim().split('\n').length === 1);
+    // Sesle ilan numarası: "#ID nolu ilanın fiyatı 272 bin sterlin oldu" → kutuya → gönder → o ilan + öneri
+    const vlid = +wp(`global $wpdb; echo $wpdb->get_var("SELECT id FROM ".ec_table("listings")." WHERE agent_id=${O.id} AND source='asistan' AND status IN ('published','pending') ORDER BY id DESC LIMIT 1");`);
+    const vfiyat = +row(vlid).price;
+    const vsay0 = +wp(`global $wpdb; echo $wpdb->get_var("SELECT COUNT(*) FROM ".ec_table("listings")." WHERE agent_id=${O.id}");`);
+    wp(`update_option('la_mock_voice', '${vlid} nolu ilanın fiyatı 272 bin sterlin oldu, düzenle'); echo 1;`);
+    await p2.locator('.la-comp button[title="Sesle anlat"]').click();
+    await p2.waitForSelector('.la-rec:not([hidden])', { timeout: 5000 });
+    await p2.waitForTimeout(2000);
+    await p2.locator('.la-rec .btn').click();
+    await p2.waitForFunction(() => document.querySelector('.la-input').value.includes('nolu'), null, { timeout: 15000 });
+    t('sesli numara: konuşma kutuya yazıldı', (await p2.inputValue('.la-input')).includes(vlid + ' nolu'));
+    t('sesli numara: göndermeden önce ilan değişmedi', +row(vlid).price === vfiyat);
+    await p2.locator('.la-send').click();
+    await p2.waitForSelector('.la-prop', { timeout: 15000 });
+    t('sesli numara: doğru ilan açıldı', (await p2.locator('.la-card').first().innerText()).includes('#' + vlid));
+    t('sesli numara: öneride £272.000', (await p2.locator('.la-prop').innerText()).includes('£272.000'));
+    t('sesli numara: yeni taslak açılmadı', +wp(`global $wpdb; echo $wpdb->get_var("SELECT COUNT(*) FROM ".ec_table("listings")." WHERE agent_id=${O.id}");`) === vsay0);
+    await p2.screenshot({ path: `${SHOT}/12-ses-numara.png` });
+    await p2.locator('.la-prop .btn', { hasText: 'Seçilenleri kaydet' }).click();
+    await p2.waitForFunction(() => !document.querySelector('.la-prop'), null, { timeout: 10000 });
+    t('sesli numara: kaydedince fiyat 272.000', +row(vlid).price === 272000);
+    await p2.locator('.la-card .btn', { hasText: 'Bitti' }).click();
+    wp(`delete_option('la_mock_voice'); echo 1;`);
     t('ses: JS hatası yok', hata2.length === 0, hata2.join(' | '));
   } catch (e) { t('ses istisna: ' + e.message, false); await p2.screenshot({ path: `${SHOT}/12-ses-hata.png` }).catch(() => {}); }
   await b2.close();
