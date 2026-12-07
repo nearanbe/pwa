@@ -412,6 +412,7 @@
     };
     box.appendChild(f);
     if (!p.id) return;
+    var lb = listingBox(p, false); if (lb) box.appendChild(lb);
     var extra = h('div', { class: 'pm-acts sep' }, [
       p.kind === 'daily' && p.ical_in ? btn('🔄 ' + T.ical_sync, function (e) { busy(e.target, true); api('POST', '/props/' + p.id + '/ical', {}).then(function () { toast(T.saved); return refresh(); }).catch(function (er) { busy(e.target, false); fail(er); }); }) : null,
       btn(p.archived ? '♻️ ' + T.unarchive : '🗄 ' + T.archive, function (e) {
@@ -426,6 +427,23 @@
     ]);
     box.appendChild(extra);
     box.appendChild(h('p', { class: 'sub', text: T.archive_hint }));
+  }
+
+  /* Boş mülk → ilan taslağı (1.37). Yayın ilan formunda emlakçının onayıyla. */
+  function listingBox(p, hint) {
+    if (!p || !p.id || p.kind === 'own') return null;
+    var linked = !!p.listing_id;
+    return h('div', { class: 'pm-box pm-tolist' }, [
+      h('b', { text: '🏷 ' + (linked ? tr('tl_linked', p.listing_id) : T.tl_title) }),
+      h('p', { class: 'sub', text: linked ? T.tl_linked_hint : (hint ? T.tl_hint_empty : T.tl_hint) }),
+      h('p', { class: 'pm-acts' }, [btn(linked ? T.tl_open : T.tl_btn, function (e) {
+        busy(e.target, true);
+        api('POST', '/props/' + p.id + '/to-listing', {}).then(function (r) {
+          toast(r.existing ? T.tl_open : tr('tl_done', r.photos || 0));
+          setTimeout(function () { location.href = r.edit; }, 700);
+        }).catch(function (er) { busy(e.target, false); fail(er); });
+      }, linked ? 'ghost sm' : 'btn sm')])
+    ]);
   }
 
   function leaseForm(p, l, refresh) {
@@ -467,6 +485,7 @@
     var l = p.lease;
     if (!l) {
       box.appendChild(h('p', { class: 'pm-note', text: T.l_none }));
+      var lb = listingBox(p, true); if (lb) box.appendChild(lb);
       box.appendChild(h('h3', { class: 'pm-h', text: T.l_add }));
       box.appendChild(leaseForm(p, null, refresh));
     } else {
@@ -925,6 +944,23 @@
       });
       box.appendChild(l);
     });
+    box.appendChild(brandBox());
+  }
+
+  /* 1.37: logolu bağlantı sayfaları (100+ paket) */
+  function brandBox() {
+    var b = S.d.brand; if (!b) return null;
+    if (!b.eligible) return h('p', { class: 'pm-empty', text: '🏷 ' + T.wl_plan });
+    var on = h('input', { type: 'checkbox' }); on.checked = !!b.on;
+    var col = h('input', { type: 'color', value: b.color || '#0f2a4a', style: 'width:56px;height:36px;padding:2px' });
+    return h('div', { class: 'pm-card pm-wl' }, [
+      h('b', { text: '🏷 ' + T.wl_title }),
+      h('p', { class: 'sub', text: T.wl_hint }),
+      b.logo ? null : h('p', { class: 'sub warn', text: '⚠️ ' + T.wl_nologo }),
+      h('label', { class: 'chk wide' }, [on, ' ' + T.wl_on]),
+      h('label', { class: 'pm-f' }, [h('span', { text: T.wl_color }), col]),
+      btn(T.save, function (e) { busy(e.target, true); api('PUT', '/brand', { on: on.checked ? 1 : 0, color: col.value }).then(function () { toast(T.saved); return reload(); }).catch(fail); }, 'btn sm')
+    ]);
   }
 
   /* ---------- Raporlar ---------- */

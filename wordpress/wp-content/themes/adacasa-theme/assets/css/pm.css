@@ -163,3 +163,6 @@ button.pm-tile:hover{border-color:var(--acc)}
 .pm-toast.bad{background:var(--pm-red,#d64545);color:#fff}
 .pm-toast.out{opacity:0}
 .pm-dot.c-ready{background:var(--pm-green)}.pm-dot.c-dirty{background:var(--pm-amber)}.pm-dot.c-cleaning{background:var(--pm-blue)}.pm-dot.c-issue{background:var(--pm-red)}
+
+/* 1.37 logolu sayfalar */
+.pm-wl{margin-top:18px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.pm-wl .sub{margin:0}.pm-wl .warn{color:#b7791f}

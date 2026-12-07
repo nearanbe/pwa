@@ -64,6 +64,7 @@ function ec_pm_page_t(string $lang): array
         'issues_open' => ['Açık bildirimleriniz', 'Your open reports', 'Ваши открытые заявки', 'Ihre offenen Meldungen', 'بلاغاتك المفتوحة'],
         'contact' => ['İletişim', 'Contact', 'Контакты', 'Kontakt', 'تواصل'],
         'invalid' => ['Bu bağlantı geçersiz ya da süresi dolmuş.', 'This link is invalid or has expired.', 'Ссылка недействительна или устарела.', 'Dieser Link ist ungültig oder abgelaufen.', 'هذا الرابط غير صالح أو منتهي الصلاحية.'],
+        'powered' => ['AdaCasa altyapısıyla', 'Powered by AdaCasa', 'На платформе AdaCasa', 'Betrieben mit AdaCasa', 'بدعم من AdaCasa'],
         'private' => ['Bu sayfa size özeldir; bağlantıyı başkasıyla paylaşmayın.', 'This page is private to you; please do not share the link.', 'Эта страница только для вас; не передавайте ссылку.', 'Diese Seite ist nur für Sie; bitte den Link nicht weitergeben.', 'هذه الصفحة خاصة بك؛ لا تشارك الرابط.'],
         'rep_msg' => ['%1$s raporunuz hazır: gelir %2$s, gider ve ücretler %3$s, net %4$s.', 'Your %1$s report is ready: income %2$s, expenses and fees %3$s, net %4$s.', 'Отчёт за %1$s готов: доход %2$s, расходы и вознаграждение %3$s, чистыми %4$s.', 'Ihr Bericht für %1$s ist fertig: Einnahmen %2$s, Ausgaben und Gebühren %3$s, netto %4$s.', 'تقريرك عن %1$s جاهز: الدخل %2$s، المصروفات والرسوم %3$s، الصافي %4$s.'],
         'c_repair' => ['Tamir', 'Repair', 'Ремонт', 'Reparatur', 'إصلاح'], 'c_clean' => ['Temizlik', 'Cleaning', 'Уборка', 'Reinigung', 'تنظيف'],
@@ -113,14 +114,50 @@ add_action('init', function () {
 }, 1);
 
 /* ---------- Ortak sayfa iskeleti ---------- */
-function ec_pm_page_open(string $title, string $lang): void
+/**
+ * 1.37: Hafif beyaz etiket — 100+ mülk paketi olan hesapta bağlantı sayfaları firmanın logosu, adı ve rengiyle açılır.
+ * Ayar: ec_pm_brand_{hesap} = ['on' => 1|0, 'color' => '#rrggbb']; varsayılan açık. Altta küçük "AdaCasa altyapısıyla" kalır.
+ */
+function ec_pm_brand_eligible(array $acc): bool
+{
+    return ec_pm_limit($acc) >= 100;
+}
+
+function ec_pm_brand_settings(int $account_id): array
+{
+    $o = (array) get_option('ec_pm_brand_' . $account_id, []);
+    $c = (string) ($o['color'] ?? '');
+    return ['on' => !isset($o['on']) || !empty($o['on']), 'color' => preg_match('/^#[0-9a-fA-F]{6}$/', $c) ? strtolower($c) : ''];
+}
+
+function ec_pm_brand(?array $acc): ?array
+{
+    if (!$acc || !ec_pm_brand_eligible($acc)) {
+        return null;
+    }
+    $s = ec_pm_brand_settings((int) $acc['id']);
+    if (!$s['on']) {
+        return null;
+    }
+    return [
+        'name' => (string) ($acc['name'] ?? ''),
+        'logo' => !empty($acc['logo_path']) ? ec_image_urls($acc['logo_path'])['small'] : '',
+        'color' => $s['color'],
+    ];
+}
+
+function ec_pm_page_open(string $title, string $lang, ?array $acc = null): void
 {
     nocache_headers();
     header('X-Robots-Tag: noindex, nofollow');
     header('Referrer-Policy: no-referrer');
     header('Content-Type: text/html; charset=utf-8');
     $rtl = $lang === 'ar';
-    $logo = function_exists('get_site_icon_url') ? get_site_icon_url(64) : '';
+    $brand = ec_pm_brand($acc);
+    $GLOBALS['ec_pm_page_brand'] = $brand;
+    $logo = $brand ? $brand['logo'] : (function_exists('get_site_icon_url') ? get_site_icon_url(64) : '');
+    $siteName = $brand ? $brand['name'] : get_bloginfo('name');
+    $brandCss = $brand && $brand['color'] ? ':root,:root:not(.x){--brand:' . $brand['color'] . '}' : '';
     echo '<!doctype html><html lang="' . esc_attr($lang) . '"' . ($rtl ? ' dir="rtl"' : '') . '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">'
         . '<title>' . esc_html($title) . '</title><style>
 :root{--bg:#f4f6f9;--card:#fff;--ink:#14213d;--sub:#5b6476;--line:#e3e7ee;--brand:#0f2a4a;--ok:#14804a;--warn:#b7791f;--bad:#c53030}
@@ -128,7 +165,7 @@ function ec_pm_page_open(string $title, string $lang): void
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 .w{max-width:760px;margin:0 auto;padding:16px}.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}.top img{width:32px;height:32px;border-radius:8px}
 h1{font-size:20px;margin:0}h2{font-size:17px;margin:18px 0 8px}.sub{color:var(--sub);font-size:13px}
-.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;overflow-x:auto}
 .row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
 .b{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;background:var(--brand);color:#fff;text-decoration:none}
 .g{background:transparent;color:var(--ink);border:1px solid var(--line)}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
@@ -140,12 +177,19 @@ textarea{min-height:90px}table{width:100%;border-collapse:collapse;font-size:14p
 .msg{padding:10px 12px;border-radius:10px;background:#d9f3e4;color:#0b5d34;margin:10px 0}.msg.err{background:#fde0e0;color:#9b1c1c}
 pre{white-space:pre-wrap;font:inherit;margin:6px 0;padding:8px;border-radius:8px;background:var(--bg)}
 @media print{.noprint{display:none!important}body{background:#fff;color:#000}.c{border:0;padding:0}}
-</style></head><body><div class="w"><div class="top">' . ($logo ? '<img src="' . esc_url($logo) . '" alt="">' : '') . '<div><h1>' . esc_html($title) . '</h1><div class="sub">' . esc_html(get_bloginfo('name')) . '</div></div></div>';
+.top img.wl{width:auto;max-width:150px;height:44px;object-fit:contain;border-radius:6px}.top.wl{border-bottom:3px solid var(--brand);padding-bottom:10px}
+.pw{text-align:center;font-size:11px;color:var(--sub);margin:18px 0 6px}.pw a{color:inherit}
+' . $brandCss . '</style></head><body><div class="w"><div class="top' . ($brand ? ' wl' : '') . '">' . ($logo ? '<img src="' . esc_url($logo) . '" alt="' . esc_attr($brand ? $siteName : '') . '"' . ($brand ? ' class="wl"' : '') . '>' : '') . '<div><h1>' . esc_html($title) . '</h1><div class="sub">' . esc_html($siteName) . '</div></div></div>';
 }
 
 function ec_pm_page_close(string $lang): void
 {
-    echo '<p class="sub noprint">🔒 ' . esc_html(ec_pm_page_t($lang)['private']) . '</p></div></body></html>';
+    $T = ec_pm_page_t($lang);
+    echo '<p class="sub noprint">🔒 ' . esc_html($T['private']) . '</p>';
+    if (!empty($GLOBALS['ec_pm_page_brand'])) {
+        echo '<p class="pw">' . esc_html($T['powered']) . ' · <a href="' . esc_url(home_url('/')) . '" target="_blank" rel="noopener">adacasa.com</a></p>';
+    }
+    echo '</div></body></html>';
     exit;
 }
 
@@ -236,7 +280,7 @@ add_action('template_redirect', function () {
     if (!empty($_GET['ok'])) {
         $msg = $T['saved'];
     }
-    ec_pm_page_open($T['title'], $lang);
+    ec_pm_page_open($T['title'], $lang, $acc ?: null);
     echo '<p>' . esc_html(sprintf($T['hello'], $pp['name'])) . ' · <span class="sub">' . esc_html($acc['name'] ?? '') . '</span></p>';
     if ($msg) {
         echo '<div class="msg">' . esc_html($msg) . '</div>';
@@ -389,7 +433,7 @@ add_action('template_redirect', function () {
     if (!empty($_GET['ok'])) {
         $msg = $T['issue_ok'];
     }
-    ec_pm_page_open($T['title'], $lang);
+    ec_pm_page_open($T['title'], $lang, $acc ?: null);
     echo '<p>' . esc_html(sprintf($T['hello'], $l['tenant_name'] ?: $T['tenant'])) . '</p><div class="c"><b>🏠 ' . esc_html($p['name']) . '</b>' . ($p['address'] ? '<div class="sub">' . esc_html($p['address']) . '</div>' : '') . '</div>';
     if ($msg) {
         echo '<div class="msg' . ($err ? ' err' : '') . '">' . esc_html($msg) . '</div>';

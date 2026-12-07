@@ -293,12 +293,16 @@ function ec_pm_tg_callback(string $chat, string $arg, callable $ack, array $q): 
 {
     global $wpdb;
     [$act, $id] = array_pad(explode(':', $arg, 2), 2, '');
-    $id = (int) $id;
     $strip = function () use ($chat, $q) {
         if (!empty($q['message']['message_id'])) {
             ec_tg_api('editMessageReplyMarkup', ['chat_id' => $chat, 'message_id' => $q['message']['message_id'], 'reply_markup' => ['inline_keyboard' => []]], false);
         }
     };
+    if (in_array($act, ['ak', 'ax'], true) && function_exists('ec_pm_ai_callback')) {
+        ec_pm_ai_callback($chat, $act, preg_replace('/[^a-f0-9]/', '', $id), $ack, $strip);
+        return;
+    }
+    $id = (int) $id;
     if ($act === 'pd') {
         $a = ec_tg_agent_by_chat($chat);
         $c = $a ? ec_pm_row('pm_charges', $id, (int) $a['id']) : null;
@@ -349,7 +353,7 @@ function ec_pm_tg_command(string $chat, array $agent, string $text): bool
 {
     $cmd = strtolower(strtok($text, ' @') ?: '');
     if (!in_array($cmd, ['/mulk', '/mulkler', '/mülk', '/properties', '/pm'], true)) {
-        return false;
+        return function_exists('ec_pm_ai_tg') && ec_pm_ai_tg($chat, $agent, $text); // 1.37: "A-5 kirası geldi 650" → yapay zekâ önerisi
     }
     $txt = ec_pm_digest($agent);
     ec_tg_send($chat, $txt ?: '🏢 Mülk Yönetimi’nde henüz kayıtlı mülkünüz yok ya da bugün için bir uyarı yok.', [[['text' => '🏢 Mülk Yönetimi', 'url' => ec_pm_panel_url('', ec_pm_lang($agent))]]]);

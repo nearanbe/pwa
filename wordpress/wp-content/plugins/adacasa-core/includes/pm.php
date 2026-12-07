@@ -100,6 +100,9 @@ function ec_pm_t(string $k, string $lang = 'tr', ...$a): string
             'limit_add' => ['Ücretsiz planda %s mülke kadar ekleyebilirsiniz. Daha fazlası için Mülk Yönetimi paketi alın.', 'The free plan covers up to %s properties. Get a Property Management package for more.', 'Бесплатный план — до %s объектов. Для большего оформите пакет «Управление недвижимостью».', 'Der kostenlose Plan umfasst bis zu %s Immobilien. Für mehr buchen Sie ein Immobilienverwaltungs-Paket.', 'تشمل الخطة المجانية حتى %s عقارات. للمزيد احصل على باقة إدارة العقارات.'],
             'limit_over' => ['Mülk sayınız paket sınırını (%s) aşıyor; kayıtlar yalnızca görüntülenebilir. Paketi yenileyin ya da kullanmadığınız mülkleri arşivleyin.', 'Your number of properties is over the package limit (%s); records are read-only. Renew the package or archive properties you no longer use.', 'Число объектов превышает лимит пакета (%s); записи доступны только для просмотра. Продлите пакет или отправьте лишние объекты в архив.', 'Ihre Anzahl an Immobilien übersteigt das Paketlimit (%s); die Daten sind nur lesbar. Verlängern Sie das Paket oder archivieren Sie nicht genutzte Immobilien.', 'عدد عقاراتك يتجاوز حد الباقة (%s)؛ السجلات للعرض فقط. جدّد الباقة أو أرشف العقارات غير المستخدمة.'],
             'not_found' => ['Kayıt bulunamadı', 'Record not found', 'Запись не найдена', 'Eintrag nicht gefunden', 'السجل غير موجود'],
+            'tl_city' => ['Önce mülkün şehrini seçin (Genel sekmesi).', 'Choose the property\'s city first (General tab).', 'Сначала выберите город объекта (вкладка «Общее»).', 'Wählen Sie zuerst die Stadt (Reiter „Allgemein“).', 'اختر مدينة العقار أولاً (تبويب عام).'],
+            'tl_own' => ['Kendi kullandığınız mülk ilana dönüştürülemez.', 'A property you use yourself cannot be listed.', 'Объект для личного пользования нельзя выставить.', 'Selbst genutzte Objekte können nicht inseriert werden.', 'لا يمكن عرض عقار تستخدمه بنفسك.'],
+            'brand_plan' => ['Logolu sayfalar 100 mülk paketinde açılır.', 'Branded pages come with the 100-property plan.', 'Страницы с логотипом доступны в пакете на 100 объектов.', 'Seiten mit Ihrem Logo gibt es ab dem Paket für 100 Objekte.', 'الصفحات بشعارك متاحة في باقة 100 عقار.'],
             'name_req' => ['Mülk adı gerekli', 'Property name is required', 'Укажите название объекта', 'Name der Immobilie erforderlich', 'اسم العقار مطلوب'],
             'rent_wa' => ['Merhaba %1$s, %2$s için %3$s kirası (%4$s) %5$s tarihinde ödenecekti. Ödediyseniz lütfen dekontu bu numaraya iletin. Teşekkürler.', 'Hello %1$s, the %3$s rent for %2$s (%4$s) was due on %5$s. If you have already paid, please send the receipt to this number. Thank you.', 'Здравствуйте, %1$s! Аренда за %3$s по объекту %2$s (%4$s) должна была быть оплачена %5$s. Если вы уже оплатили, пришлите, пожалуйста, квитанцию на этот номер. Спасибо.', 'Hallo %1$s, die Miete für %3$s für %2$s (%4$s) war am %5$s fällig. Falls Sie bereits bezahlt haben, senden Sie bitte den Beleg an diese Nummer. Danke.', 'مرحباً %1$s، كان موعد إيجار %3$s للعقار %2$s (%4$s) في %5$s. إذا كنت قد دفعت بالفعل، يرجى إرسال الإيصال إلى هذا الرقم. شكراً.'],
             'rent_wa_soon' => ['Merhaba %1$s, %2$s için %3$s kirası (%4$s) %5$s tarihinde ödenecek. Şimdiden teşekkürler.', 'Hello %1$s, a friendly reminder that the %3$s rent for %2$s (%4$s) is due on %5$s. Thank you.', 'Здравствуйте, %1$s! Напоминаем: аренда за %3$s по объекту %2$s (%4$s) оплачивается %5$s. Спасибо.', 'Hallo %1$s, eine kurze Erinnerung: Die Miete für %3$s für %2$s (%4$s) ist am %5$s fällig. Danke.', 'مرحباً %1$s، تذكير ودي بأن إيجار %3$s للعقار %2$s (%4$s) مستحق في %5$s. شكراً.'],
@@ -576,6 +579,7 @@ function ec_pm_dataset(array $agent, string $lang): array
         'people' => array_map('ec_pm_person_present', $people),
         'tasks' => $outT,
         'bookings' => $outB,
+        'brand' => function_exists('ec_pm_brand_settings') ? ec_pm_brand_settings($aid) + ['eligible' => ec_pm_brand_eligible($agent), 'logo' => !empty($agent['logo_path'])] : null,
     ];
 }
 
@@ -1264,6 +1268,18 @@ add_action('rest_api_init', function () {
 
     $route('', ['GET' => fn(WP_REST_Request $r) => ec_pm_dataset(ec_pm_rest_agent($r), $lang($r))]);
 
+    // 1.37: logolu bağlantı sayfaları (100+ paket)
+    $route('/brand', ['PUT' => function (WP_REST_Request $r) use ($in) {
+        $a = ec_pm_rest_agent($r);
+        if (!ec_pm_brand_eligible($a)) {
+            return new WP_Error('ec_pm_brand', ec_pm_t('brand_plan'), ['status' => 402]);
+        }
+        $d = $in($r);
+        $c = (string) ($d['color'] ?? '');
+        update_option('ec_pm_brand_' . (int) $a['id'], ['on' => !empty($d['on']) ? 1 : 0, 'color' => preg_match('/^#[0-9a-fA-F]{6}$/', $c) ? strtolower($c) : ''], false);
+        return ['ok' => true];
+    }]);
+
     // Mülkler
     $route('/props', ['POST' => function (WP_REST_Request $r) use ($write, $in, $lang) {
         $a = $write($r, true);
@@ -1306,6 +1322,18 @@ add_action('rest_api_init', function () {
             return ['ok' => true];
         },
     ]);
+    $route('/props/(?P<id>\d+)/to-listing', ['POST' => function (WP_REST_Request $r) use ($rid) {
+        $a = ec_pm_rest_agent($r);
+        $row = ec_pm_row('pm_props', $rid($r), (int) $a['id']);
+        if (!$row) {
+            return new WP_Error('ec_not_found', ec_pm_t('not_found'), ['status' => 404]);
+        }
+        $res = ec_pm_to_listing($a, $row);
+        if (is_wp_error($res)) {
+            return $res;
+        }
+        return $res + ['edit' => add_query_arg(['bolum' => 'ilan', 'id' => $res['id']], ec_url_section('panel', ec_pm_lang($a)))];
+    }]);
     $route('/import', ['POST' => function (WP_REST_Request $r) use ($in) {
         $a = ec_pm_rest_agent($r);
         return ec_pm_import($a, (array) ($in($r)['rows'] ?? []));
@@ -1670,6 +1698,55 @@ function ec_pm_booking_row(int $id, int $account_id): ?array
     global $wpdb;
     $r = $wpdb->get_row($wpdb->prepare('SELECT b.* FROM ' . ec_table('bookings') . ' b JOIN ' . ec_table('pm_props') . ' p ON p.unit_id = b.unit_id AND p.account_id = %d WHERE b.id = %d', $account_id, $id), ARRAY_A);
     return $r ?: null;
+}
+
+/**
+ * 1.37: Boşalan mülkü ilan TASLAĞINA dönüştürür (yayın her zaman emlakçının onayıyla, ilan formundan).
+ * Mülk adı → başlık, şehir/adres → konum, son kira → fiyat, mülkün fotoğrafları → ilan fotoğrafları (en çok 15).
+ * Mülke zaten bağlı ve silinmemiş bir ilan varsa yeni ilan açılmaz, o ilan döner.
+ */
+function ec_pm_to_listing(array $agent, array $p)
+{
+    global $wpdb;
+    $lang = ec_pm_lang($agent);
+    if (!empty($p['listing_id']) && ($lr = ec_listing_row((int) $p['listing_id'])) && $lr['status'] !== 'deleted') {
+        return ['id' => (int) $lr['id'], 'existing' => true, 'status' => $lr['status']];
+    }
+    if ($p['kind'] === 'own') {
+        return new WP_Error('ec_invalid', ec_pm_t('tl_own', $lang), ['status' => 400]);
+    }
+    if (empty($p['city']) || !isset(ec_cities()[$p['city']])) {
+        return new WP_Error('ec_invalid', ec_pm_t('tl_city', $lang), ['status' => 400, 'fields' => ['city' => 'zorunlu']]);
+    }
+    $daily = $p['kind'] === 'daily';
+    $last = $daily ? null : $wpdb->get_row($wpdb->prepare('SELECT rent, currency FROM ' . ec_table('pm_leases') . ' WHERE prop_id = %d ORDER BY start_date DESC, id DESC LIMIT 1', $p['id']), ARRAY_A);
+    $in = [
+        'mode' => $daily ? 'daily' : 'rent',
+        'ptype' => 'konut',
+        'city' => $p['city'],
+        'district' => $p['address'] ? mb_substr((string) $p['address'], 0, 120) : '',
+        'price' => $last ? (float) $last['rent'] : 0,
+        'currency' => $last && in_array($last['currency'], EC_CURRENCIES, true) ? $last['currency'] : 'GBP',
+        'status' => 'draft',
+        'i18n' => [$lang === 'tr' || !in_array($lang, ['en', 'ru'], true) ? 'tr' : $lang => ['title' => mb_substr((string) $p['name'], 0, 150), 'description' => '']],
+    ];
+    if (!$daily && (float) $p['aidat'] > 0) {
+        $in['fee_type'] = 'amount';
+        $in['fee_amount'] = (float) $p['aidat'];
+    }
+    $lid = ec_listing_create($in, (int) $agent['id'], 'pm');
+    if (is_wp_error($lid)) {
+        return $lid;
+    }
+    $n = 0;
+    foreach ($wpdb->get_results($wpdb->prepare('SELECT * FROM ' . ec_table('pm_files') . " WHERE prop_id = %d AND account_id = %d AND mime LIKE 'image/%%' ORDER BY id LIMIT 15", $p['id'], $agent['id']), ARRAY_A) as $f) {
+        $src = ec_pm_dir() . '/' . $f['path'];
+        if (is_file($src) && !is_wp_error(ec_photo_add($lid, $src))) {
+            $n++;
+        }
+    }
+    $wpdb->update(ec_table('pm_props'), ['listing_id' => $lid, 'updated_at' => ec_now()], ['id' => $p['id']]);
+    return ['id' => (int) $lid, 'existing' => false, 'photos' => $n, 'status' => 'draft'];
 }
 
 /** Mülkü ve ona bağlı tüm kayıtları kalıcı siler (kullanıcı onayıyla, ekranda iki kez sorulur) */
