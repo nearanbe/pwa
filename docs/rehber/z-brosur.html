@@ -293,7 +293,8 @@ document.fonts.ready.then(()=>{
   const ic=p=>p.firstElementChild, ic_h=p=>{const cs=getComputedStyle(p);return p.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)}, ic_w=p=>{const cs=getComputedStyle(p);return p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)};
   const uy=z=>ps.forEach(p=>{const e=ic(p);e.style.zoom=z;e.style.width=(ic_w(p)/z)+'px'});
   const sigar=()=>ps.every(p=>ic(p).getBoundingClientRect().height<=ic_h(p));
-  let z=1;uy(z); /* yazı büyütülmez; boşluk içerikle doldurulur */
+  let z=1;uy(z); /* yazı büyütülmez; boşluk içerikle doldurulur. Uzun dillerde taşarsa az küçültülür (en çok %12). */
+  while(!sigar()&&z>0.88){z-=0.01;uy(z)}
   ps.forEach(p=>{const bos=ic_h(p)-ic(p).getBoundingClientRect().height;const hs=[...ic(p).querySelectorAll('h3,.kutu,.iletisim,.odeme,.ornek,table,.izgara,.akis,.teklif,.adimlar')].filter(e=>e!==ic(p).firstElementChild);
    if(bos>2&&hs.length){const ek=Math.min(bos/hs.length/z,6);hs.forEach(h=>{h.style.marginTop=(parseFloat(getComputedStyle(h).marginTop)+ek)+'px'})}});
   sf.dataset.zoom=z.toFixed(2);
