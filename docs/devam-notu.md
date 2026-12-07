@@ -13,6 +13,7 @@ Yeni oturumda **önce bu dosyayı oku**, sonra gerekirse `README.md`, `docs/kuru
 - Yasal: gizlilik metnine 5 dilde Mülk Yönetimi maddesi; "son güncelleme" tarihi DEĞİŞTİRİLMEDİ (kullanıcıya soruldu).
 - Sonraya: temizlik firmalarından yönlendirme başına komisyon/ücret (kullanıcı: "sistem oturunca"), henüz yok.
 - Test: `wordpress/testler/pm-test.php` (55).
+- Z broşür (5 dil) CRM Pro panelinde "Yeni: Mülk Yönetimi" + fiyat satırı + "Ev sahibi, yatırımcı" kutusu (betik scratchpad z-pm.py tek seferlik). Sitede AdaCasa-Z-Brosur-v12.pdf, AdaCasa-Z-Brochure-{EN,RU,DE,AR}-v5.pdf (tema 1.27.1 `ae_brochure_pdf`); zip teslim/AdaCasa-Z-Brosur-5-dil.zip. Yasal son güncelleme 2026-12-07 (yedek `ec_company_yedek_20261207`).
 
 ## 0a. Müşteri asistanı (03.12.2026, adacasa-core 1.18.1, canlıda AÇIK)
 - Sağ altta sohbet balonu (5 dil). Kod: `includes/assistant.php`, `assets/asistan.js`, `assets/asistan.css`. Ayar: **Emlak → Müşteri asistanı** (`ec_asistan`: on, model `claude-haiku-5-5` | `claude-sonnet-5-5`, günlük 800 / kişi başı saatlik 40 mesaj). Anahtar mevcut `ec_ai` anahtarı.

@@ -31,11 +31,11 @@ function ae_brochure_pdf(string $lang): array
 {
     $u = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Z-Brochure';
     $x = [
-        'tr' => ['https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Z-Brosur-v11.pdf', 'Broşür (PDF)'],
-        'en' => [$u . '-EN-v4.pdf', 'Brochure (PDF)'],
-        'ru' => [$u . '-RU-v4.pdf', 'Брошюра (PDF)'],
-        'de' => [$u . '-DE-v4.pdf', 'Broschüre (PDF)'],
-        'ar' => [$u . '-AR-v4.pdf', 'الكتيّب (PDF)'],
+        'tr' => ['https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Z-Brosur-v12.pdf', 'Broşür (PDF)'],
+        'en' => [$u . '-EN-v5.pdf', 'Brochure (PDF)'],
+        'ru' => [$u . '-RU-v5.pdf', 'Брошюра (PDF)'],
+        'de' => [$u . '-DE-v5.pdf', 'Broschüre (PDF)'],
+        'ar' => [$u . '-AR-v5.pdf', 'الكتيّب (PDF)'],
     ];
     return $x[$lang] ?? $x['en'];
 }
