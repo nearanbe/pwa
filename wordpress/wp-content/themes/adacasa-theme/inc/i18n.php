@@ -56,7 +56,7 @@ function emlak_tema_strings(): array
         'pwa_install' => ['Uygulamayı yükle', 'Install the app', 'Установить приложение'],
         'pwa_ios' => ['iPhone’da: alttaki Paylaş düğmesine dokunun, sonra “Ana Ekrana Ekle”yi seçin.', 'On iPhone: tap the Share button, then “Add to Home Screen”.', 'На iPhone: нажмите «Поделиться», затем «На экран „Домой“».'],
         'more_filters' => ['Detaylı arama', 'More filters', 'Больше фильтров'],
-        'hero_stats' => ['%1$s ilan · %2$s firma · 3 dil', '%1$s listings · %2$s agencies · 3 languages', '%1$s объявлений · %2$s агентств · 3 языка'],
+        'hero_stats' => ['%1$s ilan · %2$s firma · 5 dil', '%1$s listings · %2$s agencies · 5 languages', '%1$s объявлений · %2$s агентств · 5 языков'],
         'open_menu' => ['Menüyü aç', 'Open menu', 'Открыть меню'],
         'recent_search' => ['Son aramanız:', 'Recent searches:', 'Недавние поиски:'],
         'featured' => ['Öne çıkan ilanlar', 'Featured properties', 'Рекомендуемые объекты'],

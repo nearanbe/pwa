@@ -123,7 +123,7 @@ add_filter('emlak_tema_strings_extra', function (array $s): array {
         'lead_spam' => ['Spam', 'Spam', 'Спам'],
         'lead_empty' => ['Henüz mesaj yok. İlan sayfalarındaki “Mesaj gönder” formundan gelen talepler burada görünür.', 'No enquiries yet. Messages from the “Send a message” form appear here.', 'Заявок пока нет. Сообщения с формы «Написать» появятся здесь.'],
         'tg_step1' => ['Bota ilanın fotoğraflarını ve metnini gönderin (tür, şehir, fiyat, m², oda, tapu).', 'Send the bot the photos and the description (type, town, price, m², bedrooms, title deed).', 'Отправьте боту фото и описание (тип, город, цена, м², комнаты, титул).'],
-        'tg_step2' => ['“İlanı hazırla”ya basın; yapay zekâ bilgileri çıkarır ve 3 dile çevirir.', 'Press “Prepare listing”; AI extracts the details and translates into 3 languages.', 'Нажмите «Подготовить»; ИИ извлечёт данные и переведёт на 3 языка.'],
+        'tg_step2' => ['“İlanı hazırla”ya basın; yapay zekâ bilgileri çıkarır ve 5 dile çevirir.', 'Press “Prepare listing”; AI extracts the details and translates into 5 languages.', 'Нажмите «Подготовить»; ИИ извлечёт данные и переведёт на 5 языков.'],
         'tg_step3' => ['Önizlemeyi kontrol edin, “Yayınla” ya da “Düzelt” deyin.', 'Check the preview and press “Publish” or “Edit”.', 'Проверьте и нажмите «Опубликовать» или «Исправить».'],
         'tg_relink' => ['Yeniden bağla', 'Reconnect', 'Переподключить'],
         'rv_reports' => ['Hatalı ilan bildirimleri', 'Listing reports', 'Жалобы на объявления'],
