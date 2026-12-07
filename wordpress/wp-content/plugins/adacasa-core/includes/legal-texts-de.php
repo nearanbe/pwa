@@ -45,6 +45,7 @@ H],
 <li><b>Serviceanfragen:</b> Name, Telefonnummer, E-Mail, Lage der Immobilie, Wunschtermin und Notiz, die Sie über das Formular auf der Seite „Leistungen“ senden; sie werden nur für Angebot und Terminplanung verwendet und nach 1 Jahr gelöscht.</li>
 <li><b>Kundenverwaltung der Makler (CRM Pro) und Mietverwaltung:</b> Makler können in ihrem Konto Angaben zu ihren eigenen Kunden, Mietern und Feriengästen erfassen (Name, Telefonnummer, E-Mail, gesuchte Immobilie, Notizen, Mietzahlungen, Buchungsdaten). Für diese Datensätze ist der Makler der Verantwortliche; {brand} stellt nur Speicherung und Verarbeitung bereit, nutzt diese Informationen zu keinem anderen Zweck und gibt sie nicht weiter. Wenn der Makler KI-Funktionen nutzt (Kriterien aus einer Notiz auslesen, eine Nachricht entwerfen), werden Telefonnummern und E-Mail-Adressen vorher entfernt und nicht an die KI gesendet. Der Kalender für Ferienvermietungen importiert von Seiten wie Airbnb/Booking nur gebuchte Daten (iCal); die Inseratsseite zeigt nur gebuchte Tage, niemals Angaben zu Gästen. Der Makler kann diese Datensätze jederzeit im Konto löschen.</li>
 <li><b>Website-Assistent (Chat):</b> Nachrichten, die Sie an den KI-Assistenten (unten rechts) schreiben, werden in Echtzeit verarbeitet, um Antworten zu erzeugen; der Chatverlauf wird nicht auf unseren Servern gespeichert, sondern nur in diesem Browser-Tab. Wenn Sie im Assistenten das Formular „Wir melden uns bei Ihnen“ ausfüllen, werden Ihr Name, Ihre Telefonnummer, E-Mail und Notiz an den jeweiligen Inserenten, an Makler oder an uns weitergeleitet.</li>
+<li><b>Sprachsuche:</b> Wenn Sie im Suchfeld auf die 🎤-Schaltfläche tippen, wird Ihr Mikrofon nur aufgenommen, während Sie sprechen. Die Aufnahme wird zur Umwandlung in Text an Cloudflare gesendet; die Audiodatei wird auf unseren Servern nicht gespeichert. Der erkannte Satz wird an Anthropic übermittelt, um Ihre Suche in Filter umzuwandeln. Die kurze gesprochene Antwort wird auf Ihrem Gerät von der Sprachfunktion Ihres Browsers vorgelesen.</li>
 <li><b>Telegram:</b> Chat-ID sowie an den Bot gesendete Fotos, Texte und Bestätigungscodes.</li>
 <li><b>Anmeldung mit Google oder Facebook:</b> wenn Sie dies wählen, der Name, die E-Mail-Adresse und die Konto-ID, die der Dienst an uns übermittelt. Ihr Google- oder Facebook-Passwort wird niemals an uns weitergegeben.</li>
 <li><b>Social-Media-Verbindung:</b> Name, ID und Zugriffstoken (verschlüsselt) der für das Teilen verwendeten Facebook-Seite und des Instagram-Business-Kontos. Wir fragen niemals nach Ihrem Passwort.</li>
@@ -72,7 +73,7 @@ H],
 <li><b>Unsere Dienstleister</b> (nur soweit zur Erbringung des Dienstes erforderlich):
   <ul>
   <li>Hosting-Anbieter,</li>
-  <li>Cloudflare (Content-Auslieferung, Sicherheit, Turnstile-Bot-Schutz),</li>
+  <li>Cloudflare (Content-Auslieferung, Sicherheit, Turnstile-Bot-Schutz; Spracherkennung mit Workers AI für die Sprachsuche und Sprachnachrichten),</li>
   <li>Telegram (Bot-Nachrichten),</li>
   <li>Anthropic (Claude-KI: Auslesen von Feldern aus über Telegram gesendeten Inseratstexten und deren Übersetzung, Antworten des Website-Assistenten, Auslesen von Kriterien aus Kundennotizen der Makler und Entwerfen von Nachrichten; keine Verwendung zum Training von Modellen),</li>
   <li>Meta Platforms (Teilen auf Facebook und Instagram; Meta Pixel, wenn Sie einwilligen),</li>

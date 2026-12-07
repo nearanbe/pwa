@@ -253,6 +253,7 @@ function ae_ai_search_box(string $extra = ''): string
     }
     return '<form class="aisearch ' . esc_attr($extra) . '" role="search" data-ai-search><label class="vh" for="ais-' . esc_attr($extra) . '">' . esc_html(ae_t('ai_label')) . '</label>'
         . '<span class="aiic" aria-hidden="true">🪄</span><input id="ais-' . esc_attr($extra) . '" name="q" maxlength="300" autocomplete="off" placeholder="' . esc_attr(ae_t('ai_ph')) . '">'
+        . '<button class="aimic" type="button" hidden aria-label="' . esc_attr(ae_t('ai_mic')) . '" title="' . esc_attr(ae_t('ai_mic')) . '"><span aria-hidden="true">🎤</span></button>'
         . '<button class="btn sm" type="submit">' . esc_html(ae_t('ai_go')) . '</button><p class="aimsg sub" role="status"></p></form>';
 }
 

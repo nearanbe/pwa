@@ -1042,6 +1042,11 @@ html.ec-ads-on .ad-g .adsbygoogle{display:block!important}html.ec-ads-on .ad-g .
 .aisearch input{flex:1;min-width:0;border:0;background:transparent;padding:6px 0;font-size:15px}.aisearch input:focus{outline:none}.aisearch .aiic{font-size:18px}
 .aisearch .aimsg{flex-basis:100%;margin:0;min-height:0}.aisearch .aimsg:empty{display:none}
 .hero .aisearch{max-width:760px;margin:12px auto 0;color:var(--text)}
+.aisearch .aimic{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.aisearch .aimic[hidden]{display:none}.aisearch .aimic:disabled{opacity:.5;cursor:wait}.aisearch .aimic:hover{border-color:var(--brand,#1190b8)}
+.aisearch .aimic.rec{background:#e5484d;border-color:#e5484d;animation:aimic 1.2s ease-in-out infinite}
+@keyframes aimic{0%,100%{box-shadow:0 0 0 0 rgba(229,72,77,.45)}50%{box-shadow:0 0 0 8px rgba(229,72,77,0)}}
+@media (prefers-reduced-motion:reduce){.aisearch .aimic.rec{animation:none}}
 .ainote{margin:8px 0}
 .arstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}.arstat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;color:var(--text);display:flex;flex-direction:column;gap:4px}.arstat b{font-size:22px}.arstat span{font-size:13px;color:var(--muted)}
 .arbody h2{font-size:22px;margin:22px 0 8px}.arbody p{line-height:1.7}.ardisc{margin-top:18px;font-size:12px}

@@ -129,12 +129,88 @@
     var f = e.target.closest('[data-ai-search]');
     if (!f) return;
     e.preventDefault();
-    var q = f.q.value.trim(), m = f.querySelector('.aimsg'), b = f.querySelector('button');
+    var q = f.q.value.trim(), m = f.querySelector('.aimsg'), b = f.querySelector('button[type=submit]');
     if (q.length < 4) { f.q.focus(); return; }
     b.disabled = true; m.textContent = T.aiWait || '…';
     req('POST', 'ai-search', { q: q, lang: (window.AE && AE.lang) || 'tr' })
       .then(function (r) { try { sessionStorage.setItem('ec_aiq', q); } catch (x) {} location.href = r.url; })
       .catch(function (x) { m.textContent = (x && x.message) || T.err; b.disabled = false; });
+  });
+
+  /* Sesli arama: 🎤 → kayıt → sunucuda yazıya çevirme + akıllı arama → kısa sesli cevap (yalnızca sesle aranınca) */
+  var micOk = window.isSecureContext && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder;
+  var SPK = { tr: 'tr-TR', en: 'en-GB', ru: 'ru-RU', de: 'de-DE', ar: 'ar-SA' };
+  function speak(text, done) {
+    var fin = false, end = function () { if (!fin) { fin = true; done(); } };
+    if (!text || !window.speechSynthesis) return end();
+    try {
+      var u = new SpeechSynthesisUtterance(text), lang = SPK[(window.AE && AE.lang) || 'tr'] || 'tr-TR';
+      u.lang = lang;
+      var vs = speechSynthesis.getVoices().filter(function (v) { return v.lang && v.lang.replace('_', '-').toLowerCase().indexOf(lang.slice(0, 2).toLowerCase()) === 0; });
+      if (vs.length) u.voice = vs.filter(function (v) { return v.lang.replace('_', '-') === lang; })[0] || vs[0];
+      u.onend = end; u.onerror = end;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+      setTimeout(end, 1500 + text.length * 110); // ses bitmezse yine de devam et
+    } catch (x) { end(); }
+  }
+  $$('[data-ai-search] .aimic').forEach(function (btn) {
+    if (!micOk) return;
+    btn.hidden = false;
+    var f = btn.closest('form'), m = f.querySelector('.aimsg'), rec = null, stream = null, timer = null, ctx = null;
+    function cleanup() {
+      clearTimeout(timer); btn.classList.toggle('rec', false); btn.setAttribute('aria-pressed', 'false');
+      if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+      if (ctx) try { ctx.close(); } catch (x) {}
+      stream = null; ctx = null;
+    }
+    function stop() { if (rec && rec.state === 'recording') rec.stop(); }
+    function send(blob) {
+      m.textContent = T.hear || '…'; btn.disabled = true;
+      var lang = (window.AE && AE.lang) || 'tr';
+      fetch(api + 'voice-search?lang=' + lang, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': blob.type || 'application/octet-stream' }, body: blob })
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw j; return j; }); })
+        .then(function (r) {
+          f.q.value = r.text; m.textContent = r.say;
+          try { sessionStorage.setItem('ec_aiq', r.text); } catch (x) {}
+          speak(r.say, function () { location.href = r.url; });
+        })
+        .catch(function (x) {
+          if (x && x.data && x.data.text) f.q.value = x.data.text;
+          m.textContent = (x && x.message) || T.err; btn.disabled = false;
+        });
+    }
+    btn.addEventListener('click', function () {
+      if (rec && rec.state === 'recording') return stop();
+      // iOS: konuşmayı kullanıcı dokunuşunda açmak için sessiz boş cümle
+      try { if (window.speechSynthesis) { speechSynthesis.getVoices(); var w = new SpeechSynthesisUtterance(' '); w.volume = 0; speechSynthesis.speak(w); } } catch (x) {}
+      navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(function (s) {
+        stream = s;
+        var type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].filter(function (t) { return MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t); })[0];
+        rec = type ? new MediaRecorder(s, { mimeType: type, audioBitsPerSecond: 32000 }) : new MediaRecorder(s);
+        var parts = [];
+        rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) parts.push(ev.data); };
+        rec.onstop = function () { cleanup(); send(new Blob(parts, { type: (rec.mimeType || type || 'audio/webm').split(';')[0] })); };
+        rec.start();
+        btn.classList.add('rec'); btn.setAttribute('aria-pressed', 'true'); m.textContent = T.listen || '…';
+        timer = setTimeout(stop, 15000);
+        // Konuşma bitince (1,6 sn sessizlik) kendiliğinden durdur
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext; ctx = new AC();
+          var an = ctx.createAnalyser(); an.fftSize = 512; ctx.createMediaStreamSource(s).connect(an);
+          var buf = new Uint8Array(an.fftSize), spoke = false, quiet = 0, t0 = Date.now(), last = t0;
+          (function tick() {
+            if (!rec || rec.state !== 'recording') return;
+            an.getByteTimeDomainData(buf);
+            var sum = 0; for (var i = 0; i < buf.length; i++) { var v = (buf[i] - 128) / 128; sum += v * v; }
+            var rms = Math.sqrt(sum / buf.length), now = Date.now();
+            if (rms > 0.04) { spoke = true; quiet = 0; } else if (spoke) { quiet += now - last; }
+            last = now;
+            if (spoke && quiet > 1600 && now - t0 > 1500) return stop();
+            requestAnimationFrame(tick);
+          })();
+        } catch (x) {}
+      }, function () { m.textContent = T.micNo || T.err; });
+    });
   });
 
   /* Emlak talep formu (yalnızca yapay zekâ aramasından sonra gösterilir) */

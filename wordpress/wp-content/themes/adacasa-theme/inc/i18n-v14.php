@@ -121,6 +121,10 @@ add_filter('emlak_tema_strings_extra', function (array $s): array {
         'ai_ph' => ['Ne aradığınızı yazın: “Girne’de denize yakın, bahçeli 2+1 kiralık, 1.000 £ altı”', 'Describe it: “2-bed rental near the sea in Kyrenia with a garden, under £1,000”', 'Опишите: «аренда 2+1 у моря в Кирении с садом, до £1 000»'],
         'ai_go' => ['Ara', 'Search', 'Найти'],
         'ai_wait' => ['Aramanız anlaşılıyor…', 'Understanding your search…', 'Анализируем запрос…'],
+        'ai_mic' => ['Sesle ara', 'Search by voice', 'Голосовой поиск'],
+        'ai_listen' => ['Dinliyorum… Bitince 🎤 düğmesine tekrar dokunun.', 'Listening… Tap 🎤 again when you finish.', 'Слушаю… Когда закончите, нажмите 🎤 ещё раз.'],
+        'ai_hear' => ['Sesiniz yazıya çevriliyor…', 'Turning your voice into text…', 'Распознаём речь…'],
+        'ai_mic_no' => ['Mikrofona izin verilmedi. Tarayıcı ayarlarından izin verebilir ya da yazarak arayabilirsiniz.', 'Microphone access was not allowed. You can allow it in your browser settings or type your search.', 'Доступ к микрофону не разрешён. Разрешите его в настройках браузера или введите запрос.'],
         'ai_note' => ['Yazdığınız cümle filtrelere çevrildi. Soldaki filtrelerden dilediğiniz gibi değiştirebilirsiniz.', 'Your sentence was turned into filters. Adjust them freely in the filter panel.', 'Ваш запрос преобразован в фильтры. Их можно изменить на панели фильтров.'],
         // Bölge rehberleri
         'ar_list_title' => ['Bölge rehberleri', 'Area guides', 'Гид по районам'],
