@@ -1125,10 +1125,22 @@ function ec_pm_import(array $agent, array $rows): array
     foreach ($wpdb->get_results($wpdb->prepare('SELECT id, name FROM ' . ec_table('pm_people') . " WHERE account_id = %d AND role = 'owner'", $agent['id']), ARRAY_A) as $o) {
         $owners[mb_strtolower($o['name'])] = (int) $o['id'];
     }
+    // Aynı liste ikinci kez yapıştırılırsa çift kayıt olmasın: aynı ad (ve kod) zaten varsa satır atlanır
+    $have = [];
+    foreach ($wpdb->get_results($wpdb->prepare('SELECT name, code FROM ' . ec_table('pm_props') . ' WHERE account_id = %d AND archived = 0', $agent['id']), ARRAY_A) as $x) {
+        $have[mb_strtolower(trim($x['name'])) . '|' . mb_strtolower(trim((string) $x['code']))] = 1;
+    }
+    $skipped = 0;
     foreach (array_slice($rows, 0, 500) as $i => $r) {
         if (!is_array($r) || empty(trim((string) ($r['name'] ?? '')))) {
             continue;
         }
+        $key = mb_strtolower(trim((string) $r['name'])) . '|' . mb_strtolower(trim((string) ($r['code'] ?? '')));
+        if (isset($have[$key])) {
+            $skipped++;
+            continue;
+        }
+        $have[$key] = 1;
         $ok = ec_pm_can_write($agent, true);
         if (is_wp_error($ok)) {
             $errs[] = ['row' => $i + 1, 'msg' => $ok->get_error_message()];
@@ -1168,7 +1180,7 @@ function ec_pm_import(array $agent, array $rows): array
         }
         $added++;
     }
-    return ['added' => $added, 'errors' => $errs];
+    return ['added' => $added, 'skipped' => $skipped, 'errors' => $errs];
 }
 
 /** Aylık rapor: mülk başına gelir (tahsil edilen kira), gider, aidat, yönetim ücreti, net. $owner_id verilirse yalnız onun mülkleri. */

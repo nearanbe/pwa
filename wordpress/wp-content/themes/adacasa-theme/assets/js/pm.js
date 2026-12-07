@@ -1038,17 +1038,18 @@
       prev.appendChild(h('div', { class: 'pm-scroll' }, [t]));
       var go1 = btn(tr('im_go', data.length), function () {
         busy(go1, true);
-        var added = 0, errs = [], chunks = [];
+        var added = 0, skipped = 0, errs = [], chunks = [];
         for (var i = 0; i < data.length; i += 100) chunks.push(data.slice(i, i + 100));
         var chain = Promise.resolve();
         chunks.forEach(function (ch, ci) {
-          chain = chain.then(function () { return api('POST', '/import', { rows: ch }).then(function (r) { added += r.added; (r.errors || []).forEach(function (e) { errs.push(tr('im_err', e.row + ci * 100, e.msg)); }); }); });
+          chain = chain.then(function () { return api('POST', '/import', { rows: ch }).then(function (r) { added += r.added; skipped += r.skipped || 0; (r.errors || []).forEach(function (e) { errs.push(tr('im_err', e.row + ci * 100, e.msg)); }); }); });
         });
         chain.then(function () {
-          toast(tr('im_done', added)); ta.value = ''; clear(prev);
-          prev.appendChild(h('p', { class: 'pm-ok', text: tr('im_done', added) }));
+          var doneTxt = tr('im_done', added) + (skipped ? ' ' + tr('im_skipped', skipped) : '');
+          toast(doneTxt); ta.value = ''; clear(prev);
+          prev.appendChild(h('p', { class: 'pm-ok', text: doneTxt }));
           errs.forEach(function (e) { prev.appendChild(h('p', { class: 'pm-warn red', text: e })); });
-          return api('GET', '').then(function (d) { S.d = d; if (!errs.length) go('mulkler'); });
+          return api('GET', '').then(function (d) { S.d = d; if (!errs.length && added) go('mulkler'); });
         }).catch(function (er) { busy(go1, false); fail(er); });
       }, 'btn', { disabled: readonly() });
       prev.appendChild(h('p', { class: 'pm-acts' }, [go1]));

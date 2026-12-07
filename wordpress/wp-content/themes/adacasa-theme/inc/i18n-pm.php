@@ -377,6 +377,7 @@ function ae_pm_strings(): array
         'im_no_name' => ['“Ad” sütunu bulunamadı.', 'No “Name” column found.', 'Столбец «Название» не найден.', 'Spalte „Name“ nicht gefunden.', 'لم يُعثر على عمود «الاسم».'],
         'im_go' => ['%1 mülkü ekle', 'Add %1 properties', 'Добавить %1 объектов', '%1 Objekte hinzufügen', 'إضافة %1 عقار'],
         'im_done' => ['%1 mülk eklendi.', '%1 properties added.', 'Добавлено объектов: %1.', '%1 Objekte hinzugefügt.', 'تمت إضافة %1 عقار.'],
+        'im_skipped' => ['%1 satır zaten kayıtlı olduğu için atlandı (aynı ad ve kod).', '%1 rows skipped as already saved (same name and code).', 'Пропущено строк: %1 — уже есть (то же название и код).', '%1 Zeilen übersprungen, bereits vorhanden (gleicher Name und Code).', 'تم تخطي %1 صفوف لأنها محفوظة مسبقاً (نفس الاسم والرمز).'],
         'im_err' => ['Satır %1: %2', 'Row %1: %2', 'Строка %1: %2', 'Zeile %1: %2', 'الصف %1: %2'],
         'im_limit' => ['Ücretsiz sınır: %1 mülk. Daha fazlası için paket seçin.', 'Free limit: %1 properties. Choose a plan for more.', 'Бесплатно: %1 объектов. Для большего выберите пакет.', 'Kostenlos: %1 Objekte. Für mehr ein Paket wählen.', 'الحد المجاني: %1 عقارات. اختر باقة للمزيد.'],
     ];

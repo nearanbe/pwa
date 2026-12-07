@@ -9,6 +9,8 @@ if (!defined('ABSPATH')) {
 
 add_filter('emlak_tema_strings_extra', function (array $s): array {
     return array_merge($s, [
+        'pf_status_pending_after' => ['Projeniz onaya gönderildi.', 'Your project was sent for review.', 'Проект отправлен на проверку.', 'Ihr Projekt wurde zur Prüfung gesendet.', 'تم إرسال مشروعك للمراجعة.'],
+        'pf_status_live_after' => ['Projeniz yayında.', 'Your project is live.', 'Проект опубликован.', 'Ihr Projekt ist online.', 'مشروعك منشور الآن.'],
         'pt_h' => ['⭐ İlan puanlarım', '⭐ My listing points', '⭐ Мои баллы', '⭐ Meine Inseratspunkte', '⭐ نقاط إعلاناتي'],
         'pt_bal' => ['%1$s puan (≈ %2$s)', '%1$s points (≈ %2$s)', '%1$s баллов (≈ %2$s)', '%1$s Punkte (≈ %2$s)', '%1$s نقطة (≈ %2$s)'],
         'pt_how' => [

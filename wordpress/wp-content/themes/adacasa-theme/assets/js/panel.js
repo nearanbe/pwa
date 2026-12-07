@@ -674,7 +674,7 @@
         (id ? api('PATCH', 'projects/' + id, d) : api('POST', 'projects', d)).then(function (r) {
           id = r.id; P.dataset.id = id;
           if (history.replaceState) history.replaceState(null, '', D.panel + (D.panel.indexOf('?') > -1 ? '&' : '?') + 'bolum=proje&id=' + id);
-          msg(pmsg, (r.status === 'pending' ? T.pendingAfter : r.status === 'published' ? T.liveAfter : T.saved) + ' ✓', true);
+          msg(pmsg, (r.status === 'pending' ? T.pPendingAfter : r.status === 'published' ? T.pLiveAfter : T.saved) + ' ✓', true);
           showMedia();
         }).catch(function (e) {
           if (e.data && e.data.id && !id) {
