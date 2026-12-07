@@ -256,7 +256,7 @@ Yerinde fotoğraf, drone, tanıtım videosu, 360° tur, kat planı, tam paket, p
 - **Yükseltme teklifi** (`includes/upgrade.php`): Basic üyesi 10 ilan sınırına gelince Telegram + e-posta (7 günde en çok bir kez); Standart/Premium aylık ilk ay %50 (£19,50 / £29,50), yalnız bir kez ve daha önce sınırsız paketi (Standart/Premium/kurucu) olmamış üyeye. Sipariş notu "Basic geçiş". Kapatma: `ec_upgrade_off` seçeneği.
 - **Yalnız havuzda → sahip izni:** ilan formunda "Mülk sahibinin yazılı iznini aldım" kutusu zorunlu; zaman `mls_shares.owner_ok_at` (db 30). Kullanım şartları 6b'ye madde (5 dil).
 - **Aylık rapora havuz satırı:** kaç ofis ilanlarınızı inceledi (`mls_views`, günlük tekil), gelen/kabul edilen/gönderilen ortak çalışma teklifleri; havuza katılmamış ofislere davet satırı.
-- **Duyuru:** 07.12 canlıda duyuru gönderilecek gerçek ofis yoktu (aktif ofislerin hepsi demo, iç hesap ya da Feriha) — gönderilmedi.
+- **Duyuru:** 07.12 canlıda duyuru gönderilecek gerçek ofis yoktu (aktif ofislerin hepsi demo, iç hesap ya da Feriha) — gönderilmedi. Kullanıcı kararı: Feriha’ya gönderilmeyecek, ilk gerçek ofisler üye olunca duyuru gönderilecek (o gün alıcı listesini kullanıcıya bildir).
 - Testler: ücretli ilan 60, MLS 53, e2e 11-mls 27.
 
 ## 10. Yönetim (WordPress → Emlak menüsü)
