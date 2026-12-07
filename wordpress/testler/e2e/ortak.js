@@ -9,7 +9,7 @@ const wp = (php) => { fs.writeFileSync('/tmp/e2e/wp.php', '<?php ' + php); retur
 const mailSon = (kime) => { const m = fs.existsSync(MAIL) ? fs.readFileSync(MAIL, 'utf8').split('=== ').filter(x => x.includes('TO: ' + kime + '\n')) : []; return m[m.length - 1] || ''; };
 async function tarayici(mobil = false) {
   const b = await chromium.launch(); const c = await b.newContext(mobil ? devices['iPhone 13'] : { viewport: { width: 1440, height: 900 } });
-  await c.addCookies([{ name: 'ec_cc', value: '1', domain: 'localhost', path: '/' }, { name: 'ec_consent', value: '1', domain: 'localhost', path: '/' }]);
+  await c.addCookies([{ name: 'ec_cc', value: '1', domain: 'localhost', path: '/' }, { name: 'ec_consent', value: '1', domain: 'localhost', path: '/' }, { name: 'ac_consent', value: 'a1m1', domain: 'localhost', path: '/' }]);
   const p = await c.newPage(); p.hatalar = [];
   p.on('pageerror', e => p.hatalar.push('JS: ' + e.message));
   p.on('console', m => { if (m.type() === 'error' && !/favicon|ERR_CONNECTION|challenges\.cloudflare|turnstile/i.test(m.text())) p.hatalar.push('console: ' + m.text().slice(0, 200) + (/404/.test(m.text()) && p.son404 ? ' [' + p.son404 + ']' : '')); });

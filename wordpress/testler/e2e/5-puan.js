@@ -6,7 +6,10 @@ const S = kisiler.sahibi;
 (async () => {
   // yerel: başlangıcı geriye al, ilanı 15 gün önce yayınlanmış yap
   wp(`$s = get_option('ec_puan', []); update_option('e2e_puan_yedek', $s); $s['start'] = '2026-11-01 00:00:00'; $s['on'] = 1; update_option('ec_puan', $s);
-      global $wpdb; $wpdb->update(ec_table('listings'), ['created_at' => '2026-11-20 10:00:00', 'published_at' => '2026-11-20 10:00:00'], ['id' => ${lid}]);`);
+      global $wpdb; $wpdb->update(ec_table('listings'), ['created_at' => '2026-11-20 10:00:00', 'published_at' => '2026-11-20 10:00:00', 'dup_of' => 999999999], ['id' => ${lid}]);`);
+  // kopya işaretli ilan puan almaz (yerelde önceki turların aynı ilanları kopya sayılır)
+  t('kopya ilana puan verilmez', !(JSON.parse(wp(`echo json_encode(ec_points_award());`))[S.id] || {})[lid]);
+  wp(`global $wpdb; $wpdb->query("UPDATE {$wpdb->prefix}ec_listings SET dup_of = NULL WHERE id = ${lid}");`);
   const w = JSON.parse(wp(`echo json_encode(ec_points_award());`));
   t('14 gün dolan ilana puan', w[S.id] && w[S.id][lid] === 10, JSON.stringify(w));
   t('ikinci tarama tekrar puan vermez', wp(`echo json_encode(ec_points_award());`) === '[]');
