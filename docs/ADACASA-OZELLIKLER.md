@@ -259,6 +259,15 @@ Yerinde fotoğraf, drone, tanıtım videosu, 360° tur, kat planı, tam paket, p
 - **Duyuru:** 07.12 canlıda duyuru gönderilecek gerçek ofis yoktu (aktif ofislerin hepsi demo, iç hesap ya da Feriha) — gönderilmedi. Kullanıcı kararı: Feriha’ya gönderilmeyecek, ilk gerçek ofisler üye olunca duyuru gönderilecek (o gün alıcı listesini kullanıcıya bildir).
 - Testler: ücretli ilan 60, MLS 53, e2e 11-mls 27.
 
+## 9e. İlan Asistanı (site içi sohbet) — 07.12, eklenti 1.41.0 / tema 1.32.0
+- Panelim → "🤖 İlan Asistanı" sekmesi (`?bolum=asistan`); Özet'te hızlı düğme, İlanlarım'da her satırda "Asistanla düzenle" (`&ilan=ID`), Yeni İlan formunda tanıtım kutusu. Telegram'dan ilan verme aynen sürüyor; ikisi aynı yapay zekâyı (`ec_ai_extract`) kullanır.
+- Yazarak ya da 🎤 konuşarak (Cloudflare Whisper, en çok 180 sn; çıkan yazı önce kutuya gelir, üye bakıp gönderir; ses saklanmaz), fotoğraf (📷, sürükle-bırak, yapıştır; 360° panorama otomatik ayrılır). Taslak kart: masaüstünde sağda, telefonda sohbetin içinde; kapak ⭐, sil 🗑, eksik alan uyarısı, aidat sorusu (satılık/kiralık, arsa değil), benzer ilan uyarısı, ✅ Yayınla (paket kapısı aynen; paket yoksa 💳 mesajı), Formda aç, Taslağı sil.
+- Var olan ilan: değişiklikler yalnız ÖNERİ olarak gelir, alan alan işaretlenip "Seçilenleri kaydet" ile yazılır; Satıldı/kiralandı, Yayından kaldır, Yeniden yayınla, Bitti. Ofis tutumundaki (hold_office_id) ilan 423.
+- Arka uç `includes/listing-assistant.php`: oturum `tg_drafts` chat_id `web:{üye}`; iş arka planda (`ec_tg_defer`), tarayıcı 1,8 sn'de bir sorar, 240 sn'de takılan iş sıfırlanır; günlük sınır YZ 60 / ses 40 (`ec_la_*` geçicileri); geçici fotoğraflar `uploads/ec-asistan/{üye}/` (3 günde silinir); YZ hatası `ec_la_last_error` + yöneticiye 30 dk'da bir bildirim. REST `/api/v1/me/assistant` (+ message, photo, photo-action, voice, publish, cancel, fee, edit, apply, status, done, listings). Kaynak etiketi `asistan`. `ec_voice_transcribe(ses, dil, max, dil_zorla)`.
+- Tema: `inc/i18n-asistan.php` (5 dil), `templates/parts/asistan.php`, `assets/js/asistan.js`, `assets/css/asistan.css`.
+- Gizlilik (5 dil): Anthropic maddesine "paneldeki İlan Asistanı (yazılı veya sesli)" eklendi; son güncelleme tarihi DEĞİŞTİRİLMEDİ.
+- Testler: `wordpress/testler/ilan-asistani-test.php` (83), tarayıcı `testler/e2e/12-asistan.js` (46; masaüstü, ses, iPhone, 5 dil). Canlıda test ilanı oluşturulmadı; ilk gerçek kullanımda sonucu kontrol et.
+
 ## 10. Yönetim (WordPress → Emlak menüsü)
 
 İlanlar (onay, fotoğraf/360) · Yeni ilan · Danışmanlar/Üyeler · Paketler (+ Siparişler, Ödeme ayarları) · Puanlar · Hizmetler · Sosyal medya · Reels · Müşteri asistanı · Portföy aktarımı · Reklam alanları · Ayarlar (şirket ve yasal bilgiler, Telegram, YZ anahtarları, hız/önbellek, çerez) · **Canlıya çıkış kontrolü** (yeşil/sarı/kırmızı liste).

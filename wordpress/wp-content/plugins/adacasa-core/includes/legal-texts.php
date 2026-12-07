@@ -173,7 +173,7 @@ H,
   <li>Barındırma sağlayıcısı (sunucu),</li>
   <li>Cloudflare (içerik dağıtımı, güvenlik, Turnstile bot koruması; Workers AI ile sesli arama ve sesli mesajların yazıya çevrilmesi),</li>
   <li>Telegram (bot mesajları),</li>
-  <li>Anthropic (Claude yapay zekâ: Telegram’dan gönderilen ilan metinlerinden alan çıkarma ve çeviri, site asistanının yanıtları, emlakçının müşteri notlarından kriter çıkarma ve mesaj taslağı, Mülk Yönetimi’nde Telegram’dan gönderilen ödeme/gider mesajlarını kayda dönüştürme; bu veriler model eğitiminde kullanılmaz),</li>
+  <li>Anthropic (Claude yapay zekâ: Telegram’dan ya da paneldeki İlan Asistanı’ndan (yazılı veya sesli) gönderilen ilan metinlerinden alan çıkarma ve çeviri, site asistanının yanıtları, emlakçının müşteri notlarından kriter çıkarma ve mesaj taslağı, Mülk Yönetimi’nde Telegram’dan gönderilen ödeme/gider mesajlarını kayda dönüştürme; bu veriler model eğitiminde kullanılmaz),</li>
   <li>Meta Platforms (Facebook ve Instagram paylaşımı; çerez izni verdiyseniz Meta Pixel),</li>
   <li>Google (çerez izni verdiyseniz Google Analytics ve Google AdSense reklamları),</li>
   <li>OpenStreetMap ve harita karo sağlayıcıları (harita gösterimi),</li>
@@ -259,7 +259,7 @@ H,
   <li>hosting provider,</li>
   <li>Cloudflare (content delivery, security, Turnstile bot protection; Workers AI speech-to-text for voice search and voice messages),</li>
   <li>Telegram (bot messages),</li>
-  <li>Anthropic (Claude AI: extracting fields from and translating listing texts sent via Telegram, answers of the site assistant, extracting criteria from agents’ client notes and drafting messages, turning payment/expense messages sent via Telegram in Property Management into entries; not used for model training),</li>
+  <li>Anthropic (Claude AI: extracting fields from and translating listing texts sent via Telegram or the Listing Assistant in the member panel (written or spoken), answers of the site assistant, extracting criteria from agents’ client notes and drafting messages, turning payment/expense messages sent via Telegram in Property Management into entries; not used for model training),</li>
   <li>Meta Platforms (Facebook and Instagram sharing; Meta Pixel if you consent),</li>
   <li>Google (Google Analytics and Google AdSense ads if you consent),</li>
   <li>OpenStreetMap and map tile providers,</li>
@@ -345,7 +345,7 @@ H,
   <li>хостинг-провайдер,</li>
   <li>Cloudflare (доставка контента, безопасность, защита от ботов Turnstile; распознавание речи Workers AI для голосового поиска и голосовых сообщений),</li>
   <li>Telegram (сообщения бота),</li>
-  <li>Anthropic (ИИ Claude: извлечение данных из текстов объявлений, присланных через Telegram, и перевод, ответы ассистента сайта, извлечение критериев из заметок агента и черновики сообщений, превращение сообщений о платежах/расходах из Telegram в записи модуля управления недвижимостью; данные не используются для обучения моделей),</li>
+  <li>Anthropic (ИИ Claude: извлечение данных из текстов объявлений, присланных через Telegram или «Помощник объявлений» в личном кабинете (текстом или голосом), и перевод, ответы ассистента сайта, извлечение критериев из заметок агента и черновики сообщений, превращение сообщений о платежах/расходах из Telegram в записи модуля управления недвижимостью; данные не используются для обучения моделей),</li>
   <li>Meta Platforms (публикации в Facebook и Instagram; Meta Pixel — при вашем согласии),</li>
   <li>Google (Google Analytics и реклама Google AdSense — при вашем согласии),</li>
   <li>OpenStreetMap и поставщики картографических данных,</li>

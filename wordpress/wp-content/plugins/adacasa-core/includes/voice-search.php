@@ -10,19 +10,22 @@ defined('ABSPATH') || exit;
 
 const EC_VOICE_MAX_BYTES = 2 * 1024 * 1024;
 
-/** Ses kaydını yazıya çevirir. @return string|WP_Error */
-function ec_voice_transcribe(string $audio, string $lang)
+/**
+ * Ses kaydını yazıya çevirir. $force_lang false ise konuşma dili kendiliğinden algılanır (İlan Asistanı:
+ * panel dili ile konuşulan dil farklı olabilir); hata metinleri yine $lang dilindedir. @return string|WP_Error
+ */
+function ec_voice_transcribe(string $audio, string $lang, int $max = 300, bool $force_lang = true)
 {
     $cf = (array) get_option('ec_cloudflare', []);
     if (empty($cf['account']) || empty($cf['token'])) {
         return new WP_Error('ec_voice_off', ec_voice_msg('off', $lang), ['status' => 503]);
     }
     $body = ['audio' => base64_encode($audio), 'task' => 'transcribe', 'vad_filter' => true];
-    if (in_array($lang, ['tr', 'en', 'ru', 'de', 'ar'], true)) {
+    if ($force_lang && in_array($lang, ['tr', 'en', 'ru', 'de', 'ar'], true)) {
         $body['language'] = $lang;
     }
     $res = wp_remote_post('https://api.cloudflare.com/client/v4/accounts/' . rawurlencode($cf['account']) . '/ai/run/@cf/openai/whisper-large-v3-turbo', [
-        'timeout' => 40,
+        'timeout' => $max > 300 ? 90 : 40,
         'headers' => ['Authorization' => 'Bearer ' . $cf['token'], 'Content-Type' => 'application/json'],
         'body' => wp_json_encode($body),
     ]);
@@ -36,7 +39,7 @@ function ec_voice_transcribe(string $audio, string $lang)
     if ($text === '' || preg_match($ghost, $text) || (float) ($j['result']['transcription_info']['duration_after_vad'] ?? 1) <= 0.2) {
         return new WP_Error('ec_voice_empty', ec_voice_msg('empty', $lang), ['status' => 422]);
     }
-    return mb_substr($text, 0, 300);
+    return mb_substr($text, 0, $max);
 }
 
 /** Kısa hata/cevap metinleri (5 dil) */

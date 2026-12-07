@@ -76,7 +76,7 @@ H],
   <li>Hosting-Anbieter,</li>
   <li>Cloudflare (Content-Auslieferung, Sicherheit, Turnstile-Bot-Schutz; Spracherkennung mit Workers AI für die Sprachsuche und Sprachnachrichten),</li>
   <li>Telegram (Bot-Nachrichten),</li>
-  <li>Anthropic (Claude-KI: Auslesen von Feldern aus über Telegram gesendeten Inseratstexten und deren Übersetzung, Antworten des Website-Assistenten, Auslesen von Kriterien aus Kundennotizen der Makler und Entwerfen von Nachrichten, Umwandeln von per Telegram gesendeten Zahlungs-/Ausgabenmeldungen in Einträge der Immobilienverwaltung; keine Verwendung zum Training von Modellen),</li>
+  <li>Anthropic (Claude-KI: Auslesen von Feldern aus über Telegram oder den Inserat-Assistenten im Mitgliederbereich (schriftlich oder gesprochen) gesendeten Inseratstexten und deren Übersetzung, Antworten des Website-Assistenten, Auslesen von Kriterien aus Kundennotizen der Makler und Entwerfen von Nachrichten, Umwandeln von per Telegram gesendeten Zahlungs-/Ausgabenmeldungen in Einträge der Immobilienverwaltung; keine Verwendung zum Training von Modellen),</li>
   <li>Meta Platforms (Teilen auf Facebook und Instagram; Meta Pixel, wenn Sie einwilligen),</li>
   <li>Google (Google Analytics und Google-AdSense-Anzeigen, wenn Sie einwilligen),</li>
   <li>OpenStreetMap und Anbieter von Kartenkacheln,</li>

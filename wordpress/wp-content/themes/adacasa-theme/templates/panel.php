@@ -44,7 +44,7 @@ $id = (int) ($_GET['id'] ?? 0);
 $base = ec_url_section('panel');
 $url = fn(string $t, array $q = []) => esc_url(add_query_arg(['bolum' => $t] + $q, $base));
 
-$tabs = ['ozet' => 'p_overview', 'ilanlar' => 'p_listings', 'ilan' => 'p_new_listing'];
+$tabs = ['ozet' => 'p_overview', 'ilanlar' => 'p_listings'] + (function_exists('ec_la_state') ? ['asistan' => 'la_tab'] : []) + ['ilan' => 'p_new_listing'];
 if ($canProjects) {
     $tabs += ['projeler' => 'p_projects', 'proje' => 'p_new_project'];
 }
@@ -169,6 +169,7 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
     <?php endif; ?>
     <div class="quick">
       <a class="btn" href="<?php echo $url('ilan'); ?>">＋ <?php ae_e('p_new_listing'); ?></a>
+      <?php if (function_exists('ec_la_state')) : ?><a class="btn" href="<?php echo $url('asistan'); ?>"><?php ae_e('la_tab'); ?></a><?php endif; ?>
       <?php if ($canProjects) : ?><a class="ghost" href="<?php echo $url('proje'); ?>">＋ <?php ae_e('p_new_project'); ?></a><?php endif; ?>
       <?php if (!empty($agent['slug'])) : ?><a class="ghost" href="<?php echo esc_url(ec_url_office($agent['slug'])); ?>" target="_blank"><?php ae_e('pr_view_showcase'); ?> ↗</a><?php endif; ?>
       <a class="ghost" href="<?php echo $url('telegram'); ?>">✈ <?php ae_e('p_telegram'); ?></a>
@@ -207,6 +208,7 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
             <?php if ($held) : ?>
             <?php else : ?>
             <a class="ghost sm" href="<?php echo $url('ilan', ['id' => $a['id']]); ?>"><?php ae_e('act_edit'); ?></a>
+            <?php if (function_exists('ec_la_state')) : ?><a class="ghost sm" href="<?php echo $url('asistan', ['ilan' => $a['id']]); ?>"><?php ae_e('la_edit'); ?></a><?php endif; ?>
             <a class="ghost sm" href="<?php echo esc_url($a['url']); ?>" target="_blank"><?php ae_e('act_view'); ?></a>
             <?php if ($a['status'] === 'published') : ?>
               <?php if ($canSocial) : ?><button class="ghost sm" data-share="<?php echo (int) $a['id']; ?>">📣 <?php ae_e('act_share'); ?></button><?php endif; ?>
@@ -244,7 +246,11 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
     </div>
   <?php endif; ?>
 
+  <?php if ($tab === 'ilan' && !$editListing && function_exists('ec_la_state')) : ?>
+    <div class="la-promo"><p><?php ae_e('la_try'); ?></p><a class="btn sm" href="<?php echo $url('asistan'); ?>"><?php ae_e('la_tab'); ?> →</a></div>
+  <?php endif; ?>
   <?php if ($tab === 'ilan') : include __DIR__ . '/parts/listing-form.php'; endif; ?>
+  <?php if ($tab === 'asistan') : include __DIR__ . '/parts/asistan.php'; endif; ?>
 
   <?php if ($tab === 'talepler') : $leads = ec_leads_for_agent((int) $agent['id']); $stages = function_exists('ec_crm_stages') ? ec_crm_stages() : []; ?>
     <div class="crmbar">

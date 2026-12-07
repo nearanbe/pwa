@@ -1269,3 +1269,5 @@ html[dir=rtl] .cmpb{right:auto;left:46px}
 .avlg{display:flex;align-items:center;gap:6px;font-size:13px;margin:10px 0 0}
 .avlg span{display:inline-block;width:14px;height:14px;border-radius:4px}.avlg .free{background:color-mix(in srgb,#2f9e5b 25%,transparent)}.avlg .busy{background:#d64545;margin-inline-start:10px}
 .mlsonly .mlsowner[hidden]{display:none}.mlsonly .mlsowner{margin-top:6px;font-size:14px}
+/* İlan Asistanı tanıtım kutusu (Yeni İlan sekmesi) */
+.la-promo{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--soft);border-radius:14px;padding:12px 14px;margin:0 0 16px}.la-promo p{margin:0}
