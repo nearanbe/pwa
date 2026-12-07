@@ -232,6 +232,17 @@ Yerinde fotoğraf, drone, tanıtım videosu, 360° tur, kat planı, tam paket, p
 
 ---
 
+## 9b. Ofisler Arası Paylaşım (MLS) — 07.12, eklenti 1.38.0 / tema 1.29.0
+
+- Panelim → **Ofisler Arası** sekmesi (yalnız ofis, inşaat firması, danışman; ev sahibi göremez). Şimdilik ücretsiz (`ec_mls` seçeneği, `need_pkg`=0).
+- Katılım: 5 kuralı kabul + varsayılan komisyon payı (karşı emlakçıya %10–100). İstediği an çıkabilir (ilanları havuzdan, açık talepleri listeden kalkar).
+- **Portföyüm:** yayındaki ilanı havuza açma, ilana özel pay ve not (nottaki telefon/e-posta otomatik silinir).
+- **Taleplerim:** müşterinin aradığı (tür, şehir, oda, fiyat aralığı) — ad/telefon yazılmaz; 90 gün geçerli, en çok 50 açık talep.
+- **Eşleşme:** saatlik ve paylaşım anında; uyan ilan + talep iki tarafa Telegram + bildirim.
+- **Teklif:** "Alıcım var" (havuz ilanına) ya da "Portföyümden öner" (başka ofisin talebine); karşı taraf Telegram'dan ya da panelden kabul/ret; kabul edilince ad, ofis, telefon, WhatsApp, e-posta birbirine açılır. Günde en çok 30 teklif.
+- AdaCasa aracı değildir, komisyondan pay almaz (kullanım şartları 6b, gizlilik maddesi; 5 dil).
+- Kod: `includes/mls.php`, tablolar `ec_mls_shares/reqs/matches/offers`, REST `/api/v1/me/mls`; tema `assets/js/mls.js`, `inc/i18n-mls.php`. Testler `testler/mls-test.php` (36), `testler/e2e/11-mls.js` (20).
+
 ## 10. Yönetim (WordPress → Emlak menüsü)
 
 İlanlar (onay, fotoğraf/360) · Yeni ilan · Danışmanlar/Üyeler · Paketler (+ Siparişler, Ödeme ayarları) · Puanlar · Hizmetler · Sosyal medya · Reels · Müşteri asistanı · Portföy aktarımı · Reklam alanları · Ayarlar (şirket ve yasal bilgiler, Telegram, YZ anahtarları, hız/önbellek, çerez) · **Canlıya çıkış kontrolü** (yeşil/sarı/kırmızı liste).
