@@ -33,6 +33,9 @@ $fake = function (?array $cur, string $src): array {
         $v = (float) str_replace('.', '', $m[1]);
         $d['price'] = !empty($m[2]) ? $v * 1000 : $v;
     }
+    if (str_contains($l, 'eşyalı')) {
+        $d['furnished'] = true;
+    }
     if (!$d['i18n']) {
         foreach (EC_LANGS as $x) {
             $d['i18n'][$x] = ['title' => strtoupper($x) . ' ilan', 'description' => strtoupper($x) . ' açıklama'];
@@ -118,6 +121,25 @@ $voice = function (string $spoken) use (&$mid, $chatA, $runJobs) {
     $runJobs();
     return $GLOBALS['tg_out'];
 };
+$tap = function (string $data, int $msgId = 555) use ($chatA, $runJobs) {
+    $GLOBALS['tg_out'] = [];
+    ec_tg_handle_update(['callback_query' => ['id' => 'cb' . wp_rand(), 'from' => ['id' => (int) $chatA], 'message' => ['message_id' => $msgId, 'chat' => ['id' => (int) $chatA]], 'data' => $data]]);
+    $runJobs();
+    return $GLOBALS['tg_out'];
+};
+// Gönderilen mesajlardan düğme bul (metne göre)
+$btn = function (array $out, string $label) {
+    foreach (array_reverse($out) as $o) {
+        foreach ((array) ($o['kb']['inline_keyboard'] ?? []) as $row) {
+            foreach ($row as $b) {
+                if (str_contains((string) $b['text'], $label)) {
+                    return (string) $b['callback_data'];
+                }
+            }
+        }
+    }
+    return '';
+};
 $all = fn(array $out) => implode("\n---\n", array_column($out, 'text'));
 $count = fn() => (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . ec_table('listings') . ' WHERE agent_id = %d', $A['id']));
 $session = fn() => $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . ec_table('tg_drafts') . " WHERE chat_id = %s AND state IN ('collecting','processing','preview','editing') ORDER BY id DESC LIMIT 1", $chatA), ARRAY_A);
@@ -136,9 +158,17 @@ try {
     $s = $session();
     echo "  Botun cevabı:\n    " . str_replace("\n", "\n    ", mb_substr(wp_strip_all_tags($all($out)), 0, 700)) . "\n";
     $t('yazılı: o ilan düzenlemeye açıldı', $s && (int) $s['listing_id'] === $lid && !empty(ec_tg_j($s['data'])['existing']), $s ? [$s['state'], $s['listing_id']] : 'oturum yok');
-    $t('yazılı: fiyat 270.000 oldu', $price($lid) === 270000.0, $price($lid));
+    $t('yazılı: öneri gösterildi (eski → yeni)', str_contains($all($out), 'önerilen değişiklik') && str_contains($all($out), '£266.000') && str_contains($all($out), '£270.000'));
+    $t('yazılı: onaysız fiyat DEĞİŞMEDİ', $price($lid) === 266000.0, $price($lid));
     $t('yazılı: yeni ilan/taslak açılmadı', $count() === $n0, [$n0, $count()]);
-    $t('yazılı: emlakçıya ilan numarasıyla haber verildi', str_contains($all($out), '#' . $lid));
+    $ok1 = $btn($out, 'Onayla');
+    $t('yazılı: ✅ Onayla ve ❌ Vazgeç düğmeleri var', $ok1 !== '' && $btn($out, 'Vazgeç') !== '');
+    $out = $tap($ok1);
+    echo "  ✅ Onayla'ya basınca:\n    " . str_replace("\n", "\n    ", mb_substr(wp_strip_all_tags($all($out)), 0, 300)) . "\n";
+    $t('yazılı: Onayla → fiyat 270.000', $price($lid) === 270000.0, $price($lid));
+    $t('yazılı: "kaydedildi" mesajı + güncel kart', str_contains($all($out), 'kaydedildi') && str_contains($all($out), '£270.000'));
+    $out = $tap($ok1);
+    $t('aynı Onayla ikinci kez: geçersiz, değişiklik yok', $price($lid) === 270000.0);
     $clear();
 
     /* 2) SESLİ */
@@ -150,8 +180,21 @@ try {
     echo "  Botun cevabı:\n    " . str_replace("\n", "\n    ", mb_substr(wp_strip_all_tags($all($out)), 0, 700)) . "\n";
     $t('sesli: "Anladığım" ile yazıya çevrildi', str_contains($all($out), 'Anladığım'));
     $t('sesli: o ilan düzenlemeye açıldı', $s && (int) $s['listing_id'] === $lid && !empty(ec_tg_j($s['data'])['existing']), $s ? [$s['state'], $s['listing_id']] : 'oturum yok');
-    $t('sesli: fiyat 275.000 oldu', $price($lid) === 275000.0, $price($lid));
+    $t('sesli: öneri £275.000, fiyat henüz aynı', str_contains($all($out), '£275.000') && $price($lid) === 266000.0, $price($lid));
     $t('sesli: yeni ilan/taslak açılmadı', $count() === $n0);
+    $out = $tap($btn($out, 'Vazgeç'));
+    $t('sesli: ❌ Vazgeç → fiyat aynı kaldı', $price($lid) === 266000.0 && str_contains($all($out), 'uygulanmadı'));
+    $clear();
+
+    /* 2b) İki değişiklik: birinin işaretini kaldır, yalnız diğeri kaydedilsin */
+    $out = $say("$lid nolu ilan fiyatı 268.000 sterlin, eşyalı");
+    $t('iki değişiklik: iki işaret düğmesi', $btn($out, 'Fiyat') !== '' && $btn($out, 'Eşya') !== '', array_map(fn($o) => $o['kb'], $out));
+    $tap($btn($out, 'Eşya'));
+    $s2 = ec_tg_j($session()['data']);
+    $t('iki değişiklik: işaret kaldırıldı', ($s2['pending_sel'] ?? null) === ['price'], $s2['pending_sel'] ?? null);
+    $out = $tap($btn($out, 'Onayla'));
+    $r = ec_listing_row($lid);
+    $t('iki değişiklik: yalnız fiyat kaydedildi', (float) $r['price'] === 268000.0 && empty($r['furnished']), [$r['price'], $r['furnished']]);
     $clear();
 
     /* 3) Başkasının ilanı */
@@ -172,7 +215,12 @@ try {
     ec_tg_edit_start($chatA, ec_agent($A['id']), $lid);
     $runJobs();
     $out = $say("#$lid fiyatı 280.000 sterlin");
-    $t('açık düzenlemede aynı numara: doğrudan uygulandı', $price($lid) === 280000.0 && (int) $session()['listing_id'] === $lid, $price($lid));
+    $t('açık düzenlemede aynı numara: öneri geldi, fiyat aynı', str_contains($all($out), '£280.000') && $price($lid) === 268000.0 && (int) $session()['listing_id'] === $lid, $price($lid));
+    $out2 = $say('fiyat 281.000 sterlin');
+    $out = $tap($btn($out, 'Onayla'));
+    $t('eski öneri düğmesi (yeni öneri gelince) geçersiz', $price($lid) === 268000.0, $price($lid));
+    $tap($btn($out2, 'Onayla'));
+    $t('yeni öneri onaylanınca 281.000', $price($lid) === 281000.0, $price($lid));
     $clear();
 
     /* 6) Numarasız yeni ilan metni: eskisi gibi yeni taslak */
@@ -184,7 +232,7 @@ try {
     /* 7) Yarım yeni taslak varken numaralı mesaj */
     $say('Lefkoşa satılık daire');
     $out = $say("#$lid fiyatı 1 sterlin");
-    $t('yarım taslak varken: uyarı, ilan değişmedi', str_contains($all($out), 'Yarım kalmış') && $price($lid) === 280000.0, wp_strip_all_tags($all($out)));
+    $t('yarım taslak varken: uyarı, ilan değişmedi', str_contains($all($out), 'Yarım kalmış') && $price($lid) === 281000.0, wp_strip_all_tags($all($out)));
     $clear();
 } finally {
     foreach ([$lid, $foreign] as $l) {

@@ -337,7 +337,7 @@ function ec_tg_handle_update(array $u): void
             ec_tg_send($chat, '⏳ Önceki değişiklik uygulanıyor, birkaç saniye sonra tekrar gönderin.');
             return;
         }
-        ec_tg_send($chat, "✏️ #$ref: değişiklik uygulanıyor…");
+        ec_tg_send($chat, "✏️ #$ref: değişiklik hazırlanıyor, onayınıza sunacağım…");
         $oid = (int) $open['id'];
         ec_tg_defer(fn() => ec_tg_correct($oid, $text));
         return;
@@ -378,7 +378,7 @@ function ec_tg_handle_update(array $u): void
             return;
         }
         if ($text !== '') {
-            ec_tg_send($chat, '✏️ Düzeltme uygulanıyor…');
+            ec_tg_send($chat, !empty($ddata['existing']) ? '✏️ Değişiklik hazırlanıyor, onayınıza sunacağım…' : '✏️ Düzeltme uygulanıyor…');
             ec_tg_defer(fn() => ec_tg_correct((int) $d['id'], $text));
         }
         return;
@@ -444,7 +444,7 @@ function ec_tg_help(array $agent): string
         . "🪄 Sonra <b>İlanı hazırla</b>'ya basın: yapay zekâ bilgileri çıkarır, Türkçe, İngilizce, Rusça, Almanca ve Arapçaya çevirir.\n"
         . "✅ Önizlemeyi kontrol edip <b>Yayınla</b> ya da <b>Düzelt</b> deyin.\n\n"
         . "🧩 İlanlarınızı diğer ilan sitelerine aktarmak için Chrome eklentisi: " . EC_EXT_STORE_URL . "\n\n"
-        . "✏️ İlan numarasıyla yazmanız ya da söylemeniz yeterli, ör. <i>11017 nolu ilanın fiyatı 270.000 sterlin oldu</i>; değişiklik hemen uygulanır.\n"
+        . "✏️ İlan numarasıyla yazmanız ya da söylemeniz yeterli, ör. <i>11017 nolu ilanın fiyatı 270.000 sterlin oldu</i>; değişiklik <b>✅ Onayla</b> dediğinizde kaydedilir.\n"
         . "✏️ Yayındaki bir ilanı değiştirmek, bilgi eklemek, fotoğraf eklemek/silmek ya da ilanı kaldırmak için /ilanlarim yazıp ilanın düğmesine basın (ya da <i>/duzenle 123</i>).\n\n"
         . "Komutlar:\n/yeni – yeni ilana başla\n/iptal – açık taslağı ya da düzenlemeyi kapat\n/ilanlarim – son ilanlarım ve düzenleme\n/duzenle 123 – 123 numaralı ilanı düzenle\n/bilgi – ilan için gerekli ve önerilen bilgiler\n/hitap Aylin Hanım – size nasıl hitap edeyim\n/dil – bot dili (Türkçe, English, Русский, Deutsch, العربية)\n/yardim – bu mesaj"
         . "\n\n👤 <b>Müşteri takibi (CRM Pro):</b> <i>Müşteri: Ahmet Yılmaz 0533…, Girne’de 2+1 satılık arıyor, bütçe 150 bin £, yarın 11’de ara</i> yazın ya da sesli söyleyin; müşteri kaydedilir, görev kurulur, uygun ilanlar bulunur.\n/gorevler – bugünkü görevler ve aranmayan müşteriler"
@@ -829,6 +829,24 @@ function ec_tg_correct(int $id, string $text): void
     }
     $texts = ec_tg_j($d['texts']);
     $texts[] = 'Düzeltme: ' . $text;
+    if (!empty($data['existing']) && !empty($row)) {
+        // Var olan ilan: değişiklik hemen kaydedilmez, ✅ Onayla ile kaydedilir
+        $in = ec_tg_ai_to_listing($ai);
+        $list = ec_la_changes($data['ai'], $in, 'tr');
+        unset($data['pending'], $data['pending_list'], $data['pending_sel'], $data['pending_tok']);
+        if (!$list) {
+            ec_tg_draft_save($id, ['state' => 'editing', 'data' => $data, 'texts' => array_slice($texts, -20)]);
+            ec_tg_send($d['chat_id'], '🤔 Mesajınızda ilanda değişecek bir şey bulamadım. Ne değişsin? Ör. <i>fiyat 270.000 sterlin</i>, <i>eşyalı</i>, <i>otopark var</i>.');
+            return;
+        }
+        $data['pending'] = array_intersect_key($in, array_flip(array_column($list, 'k')));
+        $data['pending_list'] = $list;
+        $data['pending_sel'] = array_column($list, 'k');
+        $data['pending_tok'] = substr(md5(uniqid('', true)), 0, 6);
+        ec_tg_draft_save($id, ['state' => 'editing', 'data' => $data, 'texts' => array_slice($texts, -20)]);
+        ec_tg_send($d['chat_id'], ec_tg_proposal_text((int) $d['listing_id'], $list), ec_tg_proposal_kb($id, $data));
+        return;
+    }
     $data['ai'] = $ai;
     $in = ec_tg_ai_to_listing($ai);
     if ($d['listing_id']) {
@@ -848,6 +866,113 @@ function ec_tg_correct(int $id, string $text): void
     ec_tg_sync_photos(ec_tg_draft_get($id));
     ec_tg_preview($id);
     ec_tg_fee_ask($id);
+}
+
+/** Türkçe baş harf büyütme (i → İ) */
+function ec_tg_ucfirst(string $s): string
+{
+    $f = mb_substr($s, 0, 1);
+    return ($f === 'i' ? 'İ' : mb_strtoupper($f)) . mb_substr($s, 1);
+}
+
+/** Var olan ilan için önerilen değişikliklerin metni (eski → yeni) */
+function ec_tg_proposal_text(int $lid, array $list): string
+{
+    $lines = [];
+    foreach ($list as $c) {
+        if ($c['k'] === 'i18n') {
+            $lines[] = '• <b>' . ec_tg_esc(ec_tg_ucfirst($c['label'])) . ':</b> yeni metin' . (!empty($c['new_desc']) ? "\n<i>" . ec_tg_esc(mb_substr($c['new_desc'], 0, 300)) . (mb_strlen($c['new_desc']) > 300 ? '…' : '') . '</i>' : '');
+            continue;
+        }
+        $lines[] = '• <b>' . ec_tg_esc(ec_tg_ucfirst($c['label'])) . ':</b> <s>' . ec_tg_esc((string) $c['old']) . '</s> → <b>' . ec_tg_esc((string) $c['new']) . '</b>';
+    }
+    return "📝 <b>#$lid için önerilen değişiklik</b>\nHenüz kaydedilmedi, kontrol edin:\n\n" . implode("\n", $lines)
+        . "\n\nDoğruysa <b>✅ Onayla</b>'ya basın." . (count($list) > 1 ? ' İstemediğiniz değişikliğin üzerine basıp işaretini kaldırabilirsiniz.' : '');
+}
+
+function ec_tg_proposal_kb(int $id, array $data): array
+{
+    $kb = [];
+    $tok = (string) ($data['pending_tok'] ?? '');
+    $list = (array) ($data['pending_list'] ?? []);
+    if (count($list) > 1) {
+        foreach ($list as $i => $c) {
+            $on = in_array($c['k'], (array) ($data['pending_sel'] ?? []), true);
+            $kb[] = [['text' => ($on ? '☑️ ' : '⬜ ') . ec_tg_ucfirst($c['label']), 'callback_data' => "tq:$id:$tok:$i"]];
+        }
+    }
+    $kb[] = [['text' => '✅ Onayla', 'callback_data' => "tq:$id:$tok:ok"], ['text' => '❌ Vazgeç', 'callback_data' => "tq:$id:$tok:no"]];
+    return $kb;
+}
+
+/** Öneri düğmeleri: işaret aç/kapa, ✅ Onayla (seçilenleri kaydet), ❌ Vazgeç */
+function ec_tg_proposal_callback(array $d, string $sub, callable $ack, array $q): void
+{
+    $chat = $d['chat_id'];
+    $id = (int) $d['id'];
+    $lid = (int) $d['listing_id'];
+    $data = ec_tg_j($d['data']);
+    $agent = ec_tg_agent_by_chat($chat);
+    $row = ec_listing_row($lid);
+    $msgId = (int) ($q['message']['message_id'] ?? 0);
+    $closeKb = function () use ($chat, $msgId) {
+        if ($msgId) {
+            ec_tg_api('editMessageReplyMarkup', ['chat_id' => $chat, 'message_id' => $msgId, 'reply_markup' => ['inline_keyboard' => []]], false);
+        }
+    };
+    [$tok, $x] = array_pad(explode(':', $sub, 2), 2, '');
+    if (empty($data['existing']) || empty($data['pending']) || !in_array($d['state'], ['preview', 'editing'], true) || $tok === '' || $tok !== (string) ($data['pending_tok'] ?? '')) {
+        $ack('Bu öneri artık geçerli değil');
+        $closeKb();
+        return;
+    }
+    if (!$agent || !ec_tg_can_edit($chat, $agent, $row)) {
+        $ack('Bu ilan size ait değil');
+        return;
+    }
+    $list = (array) $data['pending_list'];
+    if (ctype_digit($x)) {
+        $k = $list[(int) $x]['k'] ?? null;
+        if ($k === null) {
+            $ack();
+            return;
+        }
+        $sel = (array) ($data['pending_sel'] ?? []);
+        $sel = in_array($k, $sel, true) ? array_values(array_diff($sel, [$k])) : array_merge($sel, [$k]);
+        $data['pending_sel'] = $sel;
+        ec_tg_draft_save($id, ['data' => $data]);
+        $ack();
+        if ($msgId) {
+            ec_tg_api('editMessageReplyMarkup', ['chat_id' => $chat, 'message_id' => $msgId, 'reply_markup' => ['inline_keyboard' => ec_tg_proposal_kb($id, $data)]], false);
+        }
+        return;
+    }
+    $keys = $x === 'ok' ? array_values(array_intersect((array) ($data['pending_sel'] ?? []), array_keys($data['pending']))) : [];
+    $upd = array_intersect_key($data['pending'], array_flip($keys));
+    $labels = array_map('ec_tg_ucfirst', array_column(array_filter($list, fn($c) => in_array($c['k'], $keys, true)), 'label'));
+    unset($data['pending'], $data['pending_list'], $data['pending_sel'], $data['pending_tok']);
+    if (!$keys) {
+        ec_tg_draft_save($id, ['data' => $data]);
+        $ack('Uygulanmadı');
+        $closeKb();
+        ec_tg_send($chat, "↩️ Değişiklik uygulanmadı, #$lid olduğu gibi kaldı. Başka bir değişiklik yazabilir ya da <b>✅ Bitti</b> diyebilirsiniz.");
+        return;
+    }
+    $r = ec_listing_update($lid, $upd);
+    if (is_wp_error($r)) {
+        $f = array_keys((array) ($r->get_error_data()['fields'] ?? []));
+        ec_tg_draft_save($id, ['data' => $data]);
+        $ack('Kaydedilemedi');
+        $closeKb();
+        ec_tg_send($chat, '⚠️ Kaydedilemedi' . ($f ? ': eksik <b>' . ec_tg_esc(implode(', ', array_map('ec_tg_field_name', $f))) . '</b>' : ': ' . ec_tg_esc($r->get_error_message())));
+        return;
+    }
+    $data['ai'] = ec_tg_listing_ai(ec_listing_row($lid));
+    ec_tg_draft_save($id, ['state' => 'preview', 'data' => $data]);
+    $ack('Kaydedildi');
+    $closeKb();
+    ec_tg_send($chat, "✅ #$lid kaydedildi: <b>" . ec_tg_esc(implode(', ', $labels)) . '</b>');
+    ec_tg_preview($id);
 }
 
 /**
@@ -1009,6 +1134,10 @@ function ec_tg_handle_callback(array $q): void
         $ack('Bu taslak bulunamadı');
         return;
     }
+    if ($act === 'tq') {
+        ec_tg_proposal_callback($d, $sub, $ack, $q);
+        return;
+    }
     if (in_array($act, ['stg', 'stn', 'sta', 'stx'], true) && function_exists('ec_stage_make')) {
         if ($act === 'stg') {
             $ack('Hazırlanıyor…');
@@ -1162,7 +1291,7 @@ function ec_tg_edit_start(string $chat, array $agent, int $lid, bool $quiet = fa
         return;
     }
     ec_tg_preview($id);
-    ec_tg_send($chat, "✏️ <b>#$lid düzenleniyor.</b> Değiştirmek ya da eklemek istediğinizi yazmanız yeterli, ör.:\n• <i>fiyat 175.000 sterlin</i>\n• <i>eşyalı, ortak havuz ve otopark var</i>\n• <i>asansör yok, açıklamadan çıkar</i>\n\n📷 Fotoğraf eklemek için fotoğrafı gönderin. Bitince <b>✅ Bitti</b>'ye basın.");
+    ec_tg_send($chat, "✏️ <b>#$lid düzenleniyor.</b> Değiştirmek ya da eklemek istediğinizi yazmanız yeterli, ör.:\n• <i>fiyat 175.000 sterlin</i>\n• <i>eşyalı, ortak havuz ve otopark var</i>\n• <i>asansör yok, açıklamadan çıkar</i>\n\nDeğişikliği önce size gösteririm; <b>✅ Onayla</b> dediğinizde kaydedilir.\n📷 Fotoğraf eklemek için fotoğrafı gönderin. Bitince <b>✅ Bitti</b>'ye basın.");
 }
 
 function ec_tg_edit_keyboard(int $id, array $it, string $panel): array
