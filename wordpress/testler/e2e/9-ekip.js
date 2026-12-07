@@ -43,7 +43,7 @@ const giris = async (p, e) => { await p.goto(BASE + '/tr/giris/'); await p.waitF
   t('ofis ekip listesinde danışman', (await o.p.locator('main').innerText()).includes(D.ad));
   await o.p.click(`[data-team=remove][data-member="${D.id}"]`); await o.p.waitForTimeout(2000);
   t('ekipten çıkarıldı', ['', '0'].includes(wp(`echo (string) ec_agent(${D.id})['parent_id'];`)));
-  { const h = o.p.hatalar.concat(d.p.hatalar); t('JS hatası yok', h.length === 0, h.join(' | ')); }
+  { const h = o.p.hatalar.concat(d.p.hatalar).filter(x => !/team\/invite/.test(x)); /* kayıtsız e-postaya davetin 404'ü beklenen */ t('JS hatası yok', h.length === 0, h.join(' | ')); }
   J.kisiler.danisman = D; require('fs').writeFileSync('/tmp/e2e/kisiler.json', JSON.stringify(J));
   sonuc(); await o.b.close(); await d.b.close();
 })();
