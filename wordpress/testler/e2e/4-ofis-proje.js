@@ -1,5 +1,5 @@
 // 4) Ofis: onay bekliyor → yönetici onayı → kurucu Premium → ilan (paket kapısı yok) → proje (stok yapıştırma, ödeme planı) → yayın → proje sayfası
-const { BASE, SHOT, t, wp, mailSon, tarayici, tasma, sonuc } = require('./ortak');
+const { BASE, SHOT, t, wp, mailSon, tarayici, tasma, sonuc, MAIL } = require('./ortak');
 const { R, kisiler } = JSON.parse(require('fs').readFileSync('/tmp/e2e/kisiler.json'));
 const O = kisiler.ofis;
 (async () => {
@@ -12,7 +12,8 @@ const O = kisiler.ofis;
   console.log(wp(`ec_review_agent(${O.id}, 'approve'); if (function_exists('ec_kurucu_sweep')) ec_kurucu_sweep(); echo ec_agent(${O.id})['status'];`));
   t('kurucu listesine girdi', wp(`echo isset(ec_kurucu_list()[${O.id}]) ? 'evet' : 'hayir';`) === 'evet');
   t('Premium paket (kurucu) tanımlı', /premium|kurucu/i.test(wp(`echo json_encode(ec_subscriptions_active(${O.id}), JSON_UNESCAPED_UNICODE);`)));
-  t('ofise onay e-postası', /onay|aktif|hoş geldiniz/i.test(mailSon(O.email)), mailSon(O.email).slice(0, 140));
+  { const tum = require('fs').readFileSync(MAIL, 'utf8').split('=== ').filter(x => x.includes('TO: ' + O.email + '\n'));
+    t('ofise onay e-postası', tum.some(x => /SUBJ: .*(onaylandı|hoş geldiniz)/i.test(x)), tum.map(x => (x.match(/SUBJ: .*/) || [''])[0]).join(' | ')); }
   await p.goto(BASE + '/tr/panelim/'); await p.waitForTimeout(800);
   await p.screenshot({ path: `${SHOT}/4-ofis-ozet.png`, fullPage: true });
   const sekmeler = await p.locator('nav.ptabs a, .ptabs a, .tabs a').allInnerTexts();
