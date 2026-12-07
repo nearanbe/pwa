@@ -8,8 +8,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-const AE_AGENTS_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Emlakci-Rehberi-v13.pdf';
-const AE_AGENTS_PDF_EN = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Agents-Guide-EN-v3.pdf';
+const AE_AGENTS_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Emlakci-Rehberi-v14.pdf';
+const AE_AGENTS_PDF_EN = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Agents-Guide-EN-v4.pdf';
 const AE_CRM_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-CRM-Pro.pdf';
 
 /** Emlakçı rehberi PDF'i: her dilin kendi dosyası ve düğme yazısı. */
@@ -19,9 +19,9 @@ function ae_guide_pdf(string $lang): array
     $x = [
         'tr' => [AE_AGENTS_PDF, 'Rehberi indirin (PDF)'],
         'en' => [AE_AGENTS_PDF_EN, 'Download the guide (PDF)'],
-        'ru' => [$u . '-RU-v3.pdf', 'Скачать руководство (PDF)'],
-        'de' => [$u . '-DE-v3.pdf', 'Leitfaden herunterladen (PDF)'],
-        'ar' => [$u . '-AR-v3.pdf', 'تنزيل الدليل (PDF)'],
+        'ru' => [$u . '-RU-v4.pdf', 'Скачать руководство (PDF)'],
+        'de' => [$u . '-DE-v4.pdf', 'Leitfaden herunterladen (PDF)'],
+        'ar' => [$u . '-AR-v4.pdf', 'تنزيل الدليل (PDF)'],
     ];
     return $x[$lang] ?? $x['en'];
 }
@@ -31,11 +31,11 @@ function ae_brochure_pdf(string $lang): array
 {
     $u = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Z-Brochure';
     $x = [
-        'tr' => ['https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Z-Brosur-v12.pdf', 'Broşür (PDF)'],
-        'en' => [$u . '-EN-v5.pdf', 'Brochure (PDF)'],
-        'ru' => [$u . '-RU-v5.pdf', 'Брошюра (PDF)'],
-        'de' => [$u . '-DE-v5.pdf', 'Broschüre (PDF)'],
-        'ar' => [$u . '-AR-v5.pdf', 'الكتيّب (PDF)'],
+        'tr' => ['https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Z-Brosur-v13.pdf', 'Broşür (PDF)'],
+        'en' => [$u . '-EN-v6.pdf', 'Brochure (PDF)'],
+        'ru' => [$u . '-RU-v6.pdf', 'Брошюра (PDF)'],
+        'de' => [$u . '-DE-v6.pdf', 'Broschüre (PDF)'],
+        'ar' => [$u . '-AR-v6.pdf', 'الكتيّب (PDF)'],
     ];
     return $x[$lang] ?? $x['en'];
 }
@@ -127,6 +127,8 @@ function ae_agents_base(): array
              ['tr' => 'İlanınız Türkçe, İngilizce, Rusça, Almanca ve Arapça, her dilin kendi adresinde yayınlanır; Google’da her dilde ayrı görünür.', 'en' => 'Your listing is published in Turkish, English, Russian, German and Arabic, each on its own address, and appears separately on Google in every language.']],
             [['tr' => 'Emlak talepleri size gelir', 'en' => 'Property requests come to you'],
              ['tr' => 'Sitede aradığını bulamayan alıcı emlak talebi bırakır; adı, telefonu ve ne aradığı tüm kayıtlı ofislere aynı anda gider. Hızlı dönen kazanır.', 'en' => 'Buyers who can’t find what they need leave a request; their name, phone and wishes go to every registered agency at once. The fastest reply wins.']],
+            [['tr' => 'Ofisler arası paylaşım (MLS)', 'en' => 'Agent network (MLS)'],
+             ['tr' => 'Portföyünüzü diğer AdaCasa ofisleriyle paylaşın, komisyonu baştan belirleyin (ör. %50). Müşterinizin aradığı ev başka bir ofisteyse sistem eşleştirir ve size haber verir; iki ofis kabul edince iletişim bilgileri açılır. İsterseniz ilanı herkese değil yalnız havuzdaki ofislere gösterin: sessiz satış, fiyatı açıklanmayan özel portföy. Ek ücret yok.', 'en' => 'Share your portfolio with other AdaCasa agencies and set the commission split up front (e.g. 50%). When the home your client wants sits with another agency, the system matches it and tells you; once both agencies accept, contact details are shared. You can also show a listing only to agencies in the pool, not the public: quiet sales and off-market portfolio. No extra charge.']],
             [['tr' => 'CRM Pro: hiçbir müşteriyi kaçırmayın', 'en' => 'CRM Pro: never lose a client'],
              ['tr' => 'Her talep anında telefonunuza ve Telegram’ınıza gelir, otomatik olarak satış panonuza düşer. Kimi ne zaman arayacağınızı sistem hatırlatır; yeni bir ilan müşterinin aradığına uyduğunda size haber verir ve müşterinin dilinde WhatsApp mesajını hazırlar. Telegram’a sesli mesajla müşteri ekleyin. (Premium)', 'en' => 'Every enquiry reaches your phone and Telegram instantly and lands on your sales board. The system reminds you who to call and when; when a new listing matches what a client wants, it tells you and prepares the WhatsApp message in the client’s language. Add clients by voice message on Telegram. (Premium)']],
             [['tr' => 'Kira ve günlük kiralık takibi', 'en' => 'Rent and holiday-let tracking'],
@@ -166,8 +168,8 @@ function ae_agents_base(): array
         ],
         'pk_h' => ['tr' => 'Paketler ve fiyatlar', 'en' => 'Packages and prices'],
         'pk_p' => [
-            'tr' => 'Fiyatlarımız açık: gizli ücret, taahhüt ve otomatik yenileme yok. Standart ya da Premium bitince ilanlarınız yayında kalır; yalnızca yeni ilan ekleme ve paket özellikleri durur.',
-            'en' => 'Our prices are public: no hidden fees, no contract and no automatic renewal. When Standard or Premium ends your listings stay live; only adding new listings and package features stop.',
+            'tr' => 'Fiyatlarımız açık: gizli ücret, taahhüt ve otomatik yenileme yok. Basic, Standart ya da Premium bitince ilanlarınız yayında kalır; yalnızca yeni ilan ekleme ve paket özellikleri durur.',
+            'en' => 'Our prices are public: no hidden fees, no contract and no automatic renewal. When Basic, Standard or Premium ends your listings stay live; only adding new listings and package features stop.',
         ],
         'svc_p' => [
             'tr' => 'Çekim hizmetlerimiz: profesyonel fotoğraf, drone, tanıtım videosu, 360° sanal tur ve kat planı; çekimler doğrudan ilanınıza eklenir. Premium üyelere %10 indirim.',

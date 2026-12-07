@@ -243,6 +243,13 @@ Yerinde fotoğraf, drone, tanıtım videosu, 360° tur, kat planı, tam paket, p
 - AdaCasa aracı değildir, komisyondan pay almaz (kullanım şartları 6b, gizlilik maddesi; 5 dil).
 - Kod: `includes/mls.php`, tablolar `ec_mls_shares/reqs/matches/offers`, REST `/api/v1/me/mls`; tema `assets/js/mls.js`, `inc/i18n-mls.php`. Testler `testler/mls-test.php` (36), `testler/e2e/11-mls.js` (20).
 
+## 9c. Basic paket ve "Yalnız havuzda" ilan — 07.12, eklenti 1.39.0 / tema 1.30.0
+- **Basic** £19/ay (£190/yıl), paket kodları `basic` (24) ve `basic_yil` (25), özellik `listing,telegram,live_cap`: aynı anda en çok **10 ilan** yayında (yayında + onay bekleyen + yalnız havuzda sayılır; satılan/kaldırılan yer açar). CRM, aktarım, sosyal paylaşım yok; MLS var. Bitince ilanlar yayında kalır (Standart/Premium ile aynı "B" kuralı), yalnız yeni ilan durur.
+- **Tek İlan** artık yalnız ev sahibine (`kind=sahibi`); ofis/danışman sipariş edemez (`ec_invalid`), panelde görmez.
+- **Yalnız havuzda göster**: ilan formunda kutu (`mls_only`). İşaretlenince ilan durumu `mls` olur: sitede, aramada, site haritasında, sosyal paylaşımda görünmez; yalnız MLS üyesi ofisler havuzda (🔒 etiketi) ve ilan sayfasında (önizleme) görür. `mls_shares.private` (db 29). Kutu kaldırılınca normal yayın kuralı (danışman → onay). Havuzdan ayrılan ofisin bu ilanları pasife düşer. Teyit (60 gün) bu ilanlara da sorulur.
+- Emlakçılar İçin sayfasına MLS kartı (5 dil); rehber v14 / Agents-Guide v4, Z broşür v13 / Brochure v6 (Basic satırı, MLS kutusu).
+- Testler: `testler/mls-test.php` (47), `ucretli-ilan-test.php` (52), e2e `11-mls.js` (24).
+
 ## 10. Yönetim (WordPress → Emlak menüsü)
 
 İlanlar (onay, fotoğraf/360) · Yeni ilan · Danışmanlar/Üyeler · Paketler (+ Siparişler, Ödeme ayarları) · Puanlar · Hizmetler · Sosyal medya · Reels · Müşteri asistanı · Portföy aktarımı · Reklam alanları · Ayarlar (şirket ve yasal bilgiler, Telegram, YZ anahtarları, hız/önbellek, çerez) · **Canlıya çıkış kontrolü** (yeşil/sarı/kırmızı liste).

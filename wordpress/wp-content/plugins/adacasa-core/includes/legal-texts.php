@@ -49,7 +49,7 @@ function ec_legal_docs_base(): array
 <p><b>{brand}</b>, Kuzey Kıbrıs’ta satılık, kiralık ve günlük kiralık konutları, yeni projeleri ve emlak ofislerini tek yerde buluşturan bir emlak ilan platformudur. Site Türkçe, İngilizce, Rusça, Almanca ve Arapça yayın yapar.</p>
 <h2>Ne yapıyoruz?</h2>
 <ul>
-<li><b>Uygun fiyatlı paketler.</b> Emlak ofisleri, inşaat firmaları, danışmanlar ve mülk sahipleri ilanlarını Tek İlan, Standart ya da Premium paketle yayınlar; ilk 100 kurucu üye 12 ay ücretsizdir. İlanlara bakmak ve ilan sahibiyle iletişim kurmak her zaman ücretsizdir.</li>
+<li><b>Uygun fiyatlı paketler.</b> Emlak ofisleri, inşaat firmaları, danışmanlar ve mülk sahipleri ilanlarını Tek İlan, Basic, Standart ya da Premium paketle yayınlar; ilk 100 kurucu üye 12 ay ücretsizdir. İlanlara bakmak ve ilan sahibiyle iletişim kurmak her zaman ücretsizdir.</li>
 <li><b>Beş dil.</b> İlanlar Türkçe, İngilizce, Rusça, Almanca ve Arapça olarak, her dilin kendi adresinde yayınlanır.</li>
 <li><b>Şeffaf bilgi.</b> Satılık her ilanda tapu türü, bölge fiyat trendi, konum ve yakındaki önemli yerler gösterilir.</li>
 <li><b>Zaman kazandıran araçlar.</b> Telegram ile yazılı ve sesli ilan, yapay zekâ ile çeviri, müşteri takibi; Premium pakette başka ilan sitelerine aktarım ve sosyal medya paylaşımı.</li>
@@ -63,7 +63,7 @@ H,
 <p><b>{brand}</b> is a property listing platform for North Cyprus that brings together homes for sale, long-term and holiday rentals, new developments and estate agencies in one place. The site is published in Turkish, English, Russian, German and Arabic.</p>
 <h2>What we do</h2>
 <ul>
-<li><b>Affordable packages.</b> Agencies, developers, agents and owners publish their listings with a Single Listing, Standard or Premium package; the first 100 founding members get 12 months free. Browsing listings and contacting advertisers is always free.</li>
+<li><b>Affordable packages.</b> Agencies, developers, agents and owners publish their listings with a Single Listing, Basic, Standard or Premium package; the first 100 founding members get 12 months free. Browsing listings and contacting advertisers is always free.</li>
 <li><b>Five languages.</b> Every listing is published in Turkish, English, Russian, German and Arabic, each with its own address.</li>
 <li><b>Transparent information.</b> Every property for sale shows its title deed type, area price trend, location and nearby places.</li>
 <li><b>Time-saving tools.</b> Text and voice listings via Telegram, AI translation and client tracking; with Premium, transfer to other portals and social media sharing.</li>
@@ -77,7 +77,7 @@ H,
 <p><b>{brand}</b> — платформа объявлений о недвижимости Северного Кипра: продажа, долгосрочная и посуточная аренда, новые проекты и агентства недвижимости в одном месте. Сайт работает на турецком, английском, русском, немецком и арабском языках.</p>
 <h2>Что мы делаем</h2>
 <ul>
-<li><b>Доступные пакеты.</b> Агентства, застройщики, агенты и собственники публикуют объявления с пакетом «Одно объявление», «Стандарт» или «Премиум»; первые 100 участников-основателей получают 12 месяцев бесплатно. Просмотр объявлений и связь с продавцом всегда бесплатны.</li>
+<li><b>Доступные пакеты.</b> Агентства, застройщики, агенты и собственники публикуют объявления с пакетом «Одно объявление», «Базовый», «Стандарт» или «Премиум»; первые 100 участников-основателей получают 12 месяцев бесплатно. Просмотр объявлений и связь с продавцом всегда бесплатны.</li>
 <li><b>Пять языков.</b> Каждое объявление публикуется на турецком, английском, русском, немецком и арабском, у каждого языка свой адрес.</li>
 <li><b>Прозрачная информация.</b> Для объектов на продажу указываются тип документа о собственности (тапу), динамика цен в районе, расположение и ближайшие объекты.</li>
 <li><b>Инструменты, экономящие время.</b> Объявления через Telegram текстом и голосом, перевод с помощью ИИ, учёт клиентов; в пакете «Премиум» — перенос на другие порталы и публикация в соцсетях.</li>
@@ -512,7 +512,7 @@ H,
 <p>Üye, yüklediği içeriklerin (metin, fotoğraf, 360° fotoğraf, video, logo) platformda, sitenin TR/EN/RU/DE/AR sürümlerinde, arama motorlarında, sitenin sosyal medya hesaplarında ve tanıtımlarda gösterilmesi, boyutlandırılması, çevrilmesi ve filigran olmadan yayınlanması için {brand}’a ücretsiz, münhasır olmayan bir kullanım izni verir. İzin, içerik silinince sona erer; önceden yapılmış paylaşımların kaldırılması makul süre alabilir.</p>
 
 <h2>6. Ücretli hizmetler</h2>
-<p>İlan yayınlamak ücretli paketlerle yapılır: Tek İlan, Standart Paket ve Premium Paket (başka sitelere aktarım ve sosyal medya paylaşımı Premium’dadır). İlk 100 kurucu üye (emlak ofisi, inşaat firması, danışman) Premium paketi 12 ay ücretsiz kullanır. Standart, Premium ya da kurucu üye paketi bitince bu paketle yayına çıkmış ilanlar yayında kalır; yalnızca yeni ilan ekleme ve paket özellikleri durur. Tek İlan süresi bitince ilan yayından kalkar ancak silinmez. Vitrin hizmetleri ayrıca satılır. Satın alma, ödeme ve iade koşulları <a href="{sales_url}">Paket Satış ve İade Koşulları</a>’nda yer alır. Başka ilan sitelerine aktarım, üyenin kendi hesabıyla ve kendi tarayıcısında yapılır. O sitelerin kurallarına uymak üyenin sorumluluğundadır.</p>
+<p>İlan yayınlamak ücretli paketlerle yapılır: Tek İlan (mülk sahipleri için), Basic Paket, Standart Paket ve Premium Paket (başka sitelere aktarım ve sosyal medya paylaşımı Premium’dadır). İlk 100 kurucu üye (emlak ofisi, inşaat firması, danışman) Premium paketi 12 ay ücretsiz kullanır. Standart, Premium ya da kurucu üye paketi bitince bu paketle yayına çıkmış ilanlar yayında kalır; yalnızca yeni ilan ekleme ve paket özellikleri durur. Tek İlan süresi bitince ilan yayından kalkar ancak silinmez. Vitrin hizmetleri ayrıca satılır. Satın alma, ödeme ve iade koşulları <a href="{sales_url}">Paket Satış ve İade Koşulları</a>’nda yer alır. Başka ilan sitelerine aktarım, üyenin kendi hesabıyla ve kendi tarayıcısında yapılır. O sitelerin kurallarına uymak üyenin sorumluluğundadır.</p>
 
 <h2>7. Yasak kullanımlar</h2>
 <p>Siteden otomatik araçlarla veri toplamak (scraping), ilanları izinsiz başka yerlerde yayınlamak, sistemin güvenliğini aşmaya çalışmak, sahte hesap açmak, spam ya da toplu mesaj göndermek ve iletişim formlarını reklam amaçlı kullanmak yasaktır.</p>
@@ -566,7 +566,7 @@ H,
 <p>The member grants {brand} a free, non-exclusive licence to display, resize, translate and publish the content they upload (text, photos, 360° photos, videos, logo) on the platform, its TR/EN/RU/DE/AR versions, search engines, the site’s social media accounts and promotions. The licence ends when the content is deleted; removing earlier shares may take reasonable time.</p>
 
 <h2>6. Paid services</h2>
-<p>Publishing listings requires a paid package: Single Listing, Standard or Premium (transfer to other portals and social media sharing are in Premium). The first 100 founding members (agencies, developers, consultants) use Premium free for 12 months. When a Standard, Premium or founding member package ends, listings published with it stay live; only adding new listings and package features stop. When a Single Listing period ends, the listing goes offline but is not deleted. Showcase services are sold separately; purchase, payment and refund terms are set out in the <a href="{sales_url}">Package Sales &amp; Refund Terms</a>. Transfers to other portals are made with the member’s own account and browser; complying with those sites’ rules is the member’s responsibility.</p>
+<p>Publishing listings requires a paid package: Single Listing (for property owners), Basic, Standard or Premium (transfer to other portals and social media sharing are in Premium). The first 100 founding members (agencies, developers, consultants) use Premium free for 12 months. When a Standard, Premium or founding member package ends, listings published with it stay live; only adding new listings and package features stop. When a Single Listing period ends, the listing goes offline but is not deleted. Showcase services are sold separately; purchase, payment and refund terms are set out in the <a href="{sales_url}">Package Sales &amp; Refund Terms</a>. Transfers to other portals are made with the member’s own account and browser; complying with those sites’ rules is the member’s responsibility.</p>
 
 <h2>7. Prohibited use</h2>
 <p>Automated data collection (scraping), republishing listings without permission, attempting to bypass security, fake accounts, spam or bulk messaging, and using contact forms for advertising are prohibited.</p>
@@ -620,7 +620,7 @@ H,
 <p>Участник предоставляет {brand} бесплатную неисключительную лицензию показывать, масштабировать, переводить и публиковать загруженный контент (тексты, фото, фото 360°, видео, логотип) на платформе, в её версиях TR/EN/RU/DE/AR, в поисковых системах, в соцсетях сайта и в рекламе. Лицензия прекращается при удалении контента; удаление ранее сделанных публикаций может занять разумное время.</p>
 
 <h2>6. Платные услуги</h2>
-<p>Публикация объявлений осуществляется по платным пакетам: «Одно объявление», «Стандарт» и «Премиум» (перенос на другие порталы и публикация в соцсетях входят в «Премиум»). Первые 100 участников-основателей (агентства, застройщики, агенты) 12 месяцев бесплатно пользуются пакетом «Премиум». По окончании пакета «Стандарт», «Премиум» или пакета участника-основателя опубликованные с ним объявления остаются на сайте; прекращаются только добавление новых объявлений и функции пакета. По окончании срока «Одного объявления» объявление снимается с публикации, но не удаляется. Витрина продаётся отдельно; условия покупки, оплаты и возврата — в документе <a href="{sales_url}">Условия продажи пакетов и возврата</a>. Перенос на другие порталы выполняется с аккаунта и в браузере участника; соблюдение правил этих сайтов — обязанность участника.</p>
+<p>Публикация объявлений осуществляется по платным пакетам: «Одно объявление» (для собственников), «Базовый», «Стандарт» и «Премиум» (перенос на другие порталы и публикация в соцсетях входят в «Премиум»). Первые 100 участников-основателей (агентства, застройщики, агенты) 12 месяцев бесплатно пользуются пакетом «Премиум». По окончании пакета «Стандарт», «Премиум» или пакета участника-основателя опубликованные с ним объявления остаются на сайте; прекращаются только добавление новых объявлений и функции пакета. По окончании срока «Одного объявления» объявление снимается с публикации, но не удаляется. Витрина продаётся отдельно; условия покупки, оплаты и возврата — в документе <a href="{sales_url}">Условия продажи пакетов и возврата</a>. Перенос на другие порталы выполняется с аккаунта и в браузере участника; соблюдение правил этих сайтов — обязанность участника.</p>
 
 <h2>7. Запрещённое использование</h2>
 <p>Запрещены автоматический сбор данных (скрейпинг), публикация объявлений в других местах без разрешения, попытки обойти защиту, фейковые аккаунты, спам и массовые рассылки, использование форм связи в рекламных целях.</p>
@@ -654,6 +654,7 @@ H,
 <h2>1. Paketler</h2>
 <ul>
 <li><b>Tek İlan:</b> 1 ilanın 180 gün (6 ay) yayınlanması; beş dilde otomatik çeviri, Telegram’dan ilan.</li>
+<li><b>Basic Paket (aylık ya da yıllık):</b> süre boyunca aynı anda en çok 10 ilan yayında (satılan, kiralanan ya da yayından kaldırılan ilan yer açar); beş dilde çeviri, Telegram’dan yazılı ve sesli ilan, vitrin sayfası, ofisler arası paylaşım, ilan istatistiği. Tek İlan paketi yalnızca mülk sahiplerine satılır; emlakçılar Basic, Standart ya da Premium paket alır.</li>
 <li><b>Standart Paket (aylık ya da yıllık):</b> süre boyunca sınırsız ilan; beş dilde çeviri, Telegram’dan yazılı ve sesli ilan, vitrin sayfası ve ilan vitrini, XML aktarma, emlak talepleri, müşteri takibi, istatistik ve aylık rapor, doğrulanmış ilan rozeti, sanal eşya, 360° tur, ofis ekibi.</li>
 <li><b>Premium Paket (aylık ya da yıllık):</b> Standart paketteki her şeye ek olarak başka ilan sitelerine üyenin kendi tarayıcısından aktarım (Chrome eklentisi), Facebook ve Instagram’da otomatik paylaşım ve çekim hizmetlerinde %10 indirim.</li>
 <li><b>Vitrin paketleri:</b> öne çıkarma, ana sayfa vitrini, kategori vitrini, acil etiketi (her biri paketinde belirtilen gün sayısınca) ve yukarı taşıma. Vitrin, yayında bir ilan paketi olan üyelerin ilanlarına uygulanır.</li>
@@ -673,7 +674,7 @@ H,
 <ul>
 <li>Bir ilanın yayına (ya da onaya) gönderilmesi için geçerli bir ilan paketi gerekir; taslak kaydetmek ücretsizdir.</li>
 <li>Tek İlan paketi bir ilan için kullanılır; ilan yayından kaldırılsa da paket başka ilana aktarılmaz.</li>
-<li>Standart, Premium ya da kurucu üye paketi bitince bu paketle yayına çıkmış ilanlar yayında kalır; yalnızca yeni ilan ekleme ve paket özellikleri (başka sitelere aktarım, sosyal medya paylaşımı vb.) durur. İlanlar üye kaldırmadıkça ya da ilan teyidine yanıt vermedikçe yayından kalkmaz. Tek İlan süresi bitince ilan yayından kaldırılır ancak silinmez; yeni paket alındığında kendiliğinden yeniden yayına girer.</li>
+<li>Basic, Standart, Premium ya da kurucu üye paketi bitince bu paketle yayına çıkmış ilanlar yayında kalır; yalnızca yeni ilan ekleme ve paket özellikleri (başka sitelere aktarım, sosyal medya paylaşımı vb.) durur. İlanlar üye kaldırmadıkça ya da ilan teyidine yanıt vermedikçe yayından kalkmaz. Tek İlan süresi bitince ilan yayından kaldırılır ancak silinmez; yeni paket alındığında kendiliğinden yeniden yayına girer.</li>
 <li>Kullanılmayan vitrin kredileri paket süresi bitince sona erer, sonraki döneme devretmez. Uygulanmış bir vitrin başka bir ilana aktarılamaz.</li>
 <li>Ofis paketleri, ofisin izin verdiği ve belirlediği sınırlar içinde ekip üyelerince kullanılabilir.</li>
 </ul>
@@ -707,6 +708,7 @@ H,
 <h2>1. Packages</h2>
 <ul>
 <li><b>Single Listing:</b> one listing published for 180 days (6 months), with automatic translation into five languages and listing via Telegram.</li>
+<li><b>Basic (monthly or yearly):</b> up to 10 listings live at the same time during the term (a sold, let or removed listing frees a slot); translation into five languages, text and voice listings via Telegram, showcase page, agent network, listing statistics. The Single Listing package is sold only to property owners; agents buy Basic, Standard or Premium.</li>
 <li><b>Standard (monthly or yearly):</b> unlimited listings for the period; translation into five languages, text and voice listings via Telegram, showcase page and listing widget, XML import, property requests, client tracking, statistics and monthly report, verified listing badge, virtual staging, 360° tours, agency team.</li>
 <li><b>Premium (monthly or yearly):</b> everything in Standard, plus transfer to other listing portals from the member’s own browser (Chrome extension), automatic Facebook and Instagram posting and 10% off photography services.</li>
 <li><b>Showcase packages:</b> featured, homepage showcase, category showcase, urgent label (each for the number of days stated in the package) and bump to top. Showcases apply to listings of members with a valid listing package.</li>
@@ -726,7 +728,7 @@ H,
 <ul>
 <li>A valid listing package is needed to publish a listing (or submit it for review); saving drafts is free.</li>
 <li>A Single Listing package is used for one listing and cannot be moved to another listing, even if that listing is taken offline.</li>
-<li>When a Standard, Premium or founding membership package ends, listings published with it stay live; only adding new listings and package features (transfer to other portals, social media sharing, etc.) stop. Listings are not taken offline unless the member removes them or does not answer a listing confirmation. When a Single Listing package ends, the listing is taken offline but not deleted; it is republished automatically when a new package is purchased.</li>
+<li>When a Basic, Standard, Premium or founding membership package ends, listings published with it stay live; only adding new listings and package features (transfer to other portals, social media sharing, etc.) stop. Listings are not taken offline unless the member removes them or does not answer a listing confirmation. When a Single Listing package ends, the listing is taken offline but not deleted; it is republished automatically when a new package is purchased.</li>
 <li>Unused showcase credits expire at the end of the package period and do not carry over. A showcase cannot be transferred to another listing once applied.</li>
 <li>Agency packages may be used by team members within the permissions and limits set by the agency.</li>
 </ul>
@@ -760,6 +762,7 @@ H,
 <h2>1. Пакеты</h2>
 <ul>
 <li><b>Одно объявление:</b> публикация одного объявления на 180 дней (6 месяцев), автоперевод на пять языков и размещение через Telegram.</li>
+<li><b>«Базовый» (на месяц или год):</b> в течение срока одновременно до 10 опубликованных объявлений (проданное, сданное или снятое объявление освобождает место); перевод на пять языков, объявления через Telegram текстом и голосом, витрина, сеть агентств, статистика объявлений. Пакет «Одно объявление» продаётся только собственникам; агенты оформляют «Базовый», «Стандарт» или «Премиум».</li>
 <li><b>Стандарт (на месяц или год):</b> неограниченное число объявлений на срок пакета; перевод на пять языков, объявления через Telegram текстом и голосом, страница-витрина и виджет объявлений, импорт XML, запросы покупателей, учёт клиентов, статистика и ежемесячный отчёт, значок «Проверено», виртуальная меблировка, туры 360°, команда агентства.</li>
 <li><b>Премиум (на месяц или год):</b> всё из «Стандарта», а также перенос на другие порталы из браузера участника (расширение Chrome), автопубликация в Facebook и Instagram и скидка 10% на услуги съёмки.</li>
 <li><b>Пакеты витрины:</b> выделение, витрина на главной, витрина категории, метка «срочно» (каждая — на указанное в пакете число дней) и поднятие объявления. Витрина применяется к объявлениям участников с действующим пакетом объявлений.</li>
@@ -779,7 +782,7 @@ H,
 <ul>
 <li>Для публикации объявления (или отправки на проверку) нужен действующий пакет объявлений; сохранение черновиков бесплатно.</li>
 <li>Пакет «Одно объявление» используется для одного объявления и не переносится на другое, даже если объявление снято с публикации.</li>
-<li>По окончании пакета «Стандарт», «Премиум» или пакета участника-основателя опубликованные с ним объявления остаются на сайте; прекращаются только добавление новых объявлений и функции пакета (передача на другие порталы, публикации в соцсетях и т. п.). Объявления не снимаются, если участник сам их не снимет или не ответит на подтверждение актуальности. По окончании пакета «Одно объявление» объявление снимается с публикации, но не удаляется и автоматически публикуется снова после покупки нового пакета.</li>
+<li>По окончании пакета «Базовый», «Стандарт», «Премиум» или пакета участника-основателя опубликованные с ним объявления остаются на сайте; прекращаются только добавление новых объявлений и функции пакета (передача на другие порталы, публикации в соцсетях и т. п.). Объявления не снимаются, если участник сам их не снимет или не ответит на подтверждение актуальности. По окончании пакета «Одно объявление» объявление снимается с публикации, но не удаляется и автоматически публикуется снова после покупки нового пакета.</li>
 <li>Неиспользованные кредиты витрины сгорают по окончании срока пакета. Применённую витрину нельзя перенести на другое объявление.</li>
 <li>Пакеты агентства могут использовать участники команды в пределах разрешений и лимитов агентства.</li>
 </ul>

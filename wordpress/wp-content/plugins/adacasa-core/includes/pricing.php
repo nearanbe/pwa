@@ -3,7 +3,8 @@
  * Ücretli ilan modeli (1.23.0, kullanıcı kararı 05.12.2026).
  *
  * Planlar (fiyatlar Emlak → Paketler'den değiştirilebilir; kod ↔ paket eşleşmesi ec_pkg_codes seçeneğinde):
- *   tek          Tek İlan       £10   180 gün, 1 ilan               listing, telegram
+ *   tek          Tek İlan       £10   180 gün, 1 ilan               listing, telegram   (1.39: yalnız ev sahiplerine satılır)
+ *   basic        Basic Paket    £19  aylık, aynı anda 10 ilan    listing, telegram, live_cap (07.12 kullanıcı kararı; yıllık £190)
  *   standart     Standart Paket £39  aylık, sınırsız ilan         listing, telegram
  *   premium      Premium Paket  £59  aylık, sınırsız ilan         listing, telegram, syndication, social
  *   standart_yil Standart yıllık £390 (2 ay bedava)
@@ -44,11 +45,11 @@ function ec_plans(): array
         return $plans;
     }
     $std = [
-        'tr' => ['Sınırsız ilan', 'Beş dilde otomatik çeviri (TR, EN, RU, DE, AR)', 'Telegram’dan yazılı ve sesli ilan', 'Vitrin sayfanız + kendi sitenize ilan vitrini', 'XML ile toplu ilan aktarma', 'Emlak talepleri ve müşteri takibi', 'İlan istatistiği ve aylık rapor', 'Doğrulanmış ilan rozeti, sanal eşya, 360° tur', 'Ofis ekibi (danışmanlarınız paketinizi kullanır)'],
-        'en' => ['Unlimited listings', 'Automatic translation into five languages (TR, EN, RU, DE, AR)', 'Text and voice listings via Telegram', 'Your showcase page + listing widget for your own website', 'Bulk import via XML feed', 'Property requests and client tracking', 'Listing statistics and monthly report', 'Verified badge, virtual staging, 360° tours', 'Agency team (your consultants use your package)'],
-        'ru' => ['Неограниченное число объявлений', 'Автоперевод на пять языков (TR, EN, RU, DE, AR)', 'Объявления через Telegram текстом и голосом', 'Ваша витрина + виджет объявлений для вашего сайта', 'Массовый импорт через XML', 'Запросы покупателей и учёт клиентов', 'Статистика объявлений и ежемесячный отчёт', 'Значок «Проверено», виртуальная меблировка, 360°', 'Команда агентства (агенты пользуются вашим пакетом)'],
-        'de' => ['Unbegrenzte Inserate', 'Automatische Übersetzung in fünf Sprachen (TR, EN, RU, DE, AR)', 'Inserate per Telegram, als Text oder Sprachnachricht', 'Ihre Vitrinen-Seite + Inserats-Widget für Ihre Website', 'Massenimport per XML-Feed', 'Suchanfragen von Käufern und Kundenverwaltung', 'Inseratsstatistik und Monatsbericht', 'Verifiziert-Abzeichen, virtuelle Möblierung, 360°-Touren', 'Büroteam (Ihre Makler nutzen Ihr Paket)'],
-        'ar' => ['إعلانات غير محدودة', 'ترجمة تلقائية إلى خمس لغات (TR, EN, RU, DE, AR)', 'إعلانات عبر تيليجرام نصاً أو صوتاً', 'صفحة واجهتك + أداة إعلانات لموقعك', 'استيراد جماعي عبر XML', 'طلبات المشترين ومتابعة العملاء', 'إحصاءات الإعلانات وتقرير شهري', 'شارة «موثّق»، تأثيث افتراضي، جولات 360°', 'فريق المكتب (يستخدم وكلاؤك باقتك)'],
+        'tr' => ['Sınırsız ilan', 'Beş dilde otomatik çeviri (TR, EN, RU, DE, AR)', 'Telegram’dan yazılı ve sesli ilan', 'Vitrin sayfanız + kendi sitenize ilan vitrini', 'XML ile toplu ilan aktarma', 'Emlak talepleri ve müşteri takibi', 'Ofisler arası paylaşım (MLS)', 'İlan istatistiği ve aylık rapor', 'Doğrulanmış ilan rozeti, sanal eşya, 360° tur', 'Ofis ekibi (danışmanlarınız paketinizi kullanır)'],
+        'en' => ['Unlimited listings', 'Automatic translation into five languages (TR, EN, RU, DE, AR)', 'Text and voice listings via Telegram', 'Your showcase page + listing widget for your own website', 'Bulk import via XML feed', 'Property requests and client tracking', 'Agent network (MLS)', 'Listing statistics and monthly report', 'Verified badge, virtual staging, 360° tours', 'Agency team (your consultants use your package)'],
+        'ru' => ['Неограниченное число объявлений', 'Автоперевод на пять языков (TR, EN, RU, DE, AR)', 'Объявления через Telegram текстом и голосом', 'Ваша витрина + виджет объявлений для вашего сайта', 'Массовый импорт через XML', 'Запросы покупателей и учёт клиентов', 'Сеть агентств (MLS)', 'Статистика объявлений и ежемесячный отчёт', 'Значок «Проверено», виртуальная меблировка, 360°', 'Команда агентства (агенты пользуются вашим пакетом)'],
+        'de' => ['Unbegrenzte Inserate', 'Automatische Übersetzung in fünf Sprachen (TR, EN, RU, DE, AR)', 'Inserate per Telegram, als Text oder Sprachnachricht', 'Ihre Vitrinen-Seite + Inserats-Widget für Ihre Website', 'Massenimport per XML-Feed', 'Suchanfragen von Käufern und Kundenverwaltung', 'Maklerverbund (MLS)', 'Inseratsstatistik und Monatsbericht', 'Verifiziert-Abzeichen, virtuelle Möblierung, 360°-Touren', 'Büroteam (Ihre Makler nutzen Ihr Paket)'],
+        'ar' => ['إعلانات غير محدودة', 'ترجمة تلقائية إلى خمس لغات (TR, EN, RU, DE, AR)', 'إعلانات عبر تيليجرام نصاً أو صوتاً', 'صفحة واجهتك + أداة إعلانات لموقعك', 'استيراد جماعي عبر XML', 'طلبات المشترين ومتابعة العملاء', 'شبكة المكاتب (MLS)', 'إحصاءات الإعلانات وتقرير شهري', 'شارة «موثّق»، تأثيث افتراضي، جولات 360°', 'فريق المكتب (يستخدم وكلاؤك باقتك)'],
     ];
     $prem = [
         'tr' => ['Standart paketteki her şey', 'CRM Pro müşteri takibi: satış panosu, görev hatırlatmaları, uygun ilan eşleştirme, raporlar', 'Kira takibi ve günlük kiralık rezervasyon takvimi (Airbnb/Booking iCal eşitleme)', 'Diğer ilan sitelerine tek tıkla aktarım (tarayıcı eklentisi)', 'Facebook ve Instagram’da otomatik paylaşım', 'Hizmetlerde (çekim, drone, video) %10 indirim'],
@@ -56,6 +57,13 @@ function ec_plans(): array
         'ru' => ['Всё из пакета «Стандарт»', 'CRM Pro: воронка продаж, напоминания о задачах, подбор объявлений для клиентов, отчёты', 'Учёт арендной платы и календарь посуточной аренды (синхронизация iCal с Airbnb/Booking)', 'Перенос на другие порталы в один клик (расширение браузера)', 'Автопубликация в Facebook и Instagram', 'Скидка 10% на услуги (фото, дрон, видео)'],
         'de' => ['Alles aus Standard', 'CRM Pro Kundenverwaltung: Verkaufsboard, Aufgaben-Erinnerungen, automatischer Objektabgleich, Berichte', 'Mietverwaltung und Buchungskalender für Ferienvermietung (iCal-Sync mit Airbnb/Booking)', 'Übertragung auf andere Portale mit einem Klick (Browser-Erweiterung)', 'Automatische Veröffentlichung auf Facebook und Instagram', '10 % Rabatt auf unsere Leistungen (Foto, Drohne, Video)'],
         'ar' => ['كل ما في الباقة القياسية', 'متابعة العملاء CRM Pro: لوحة المبيعات، تذكير بالمهام، مطابقة تلقائية للإعلانات، تقارير', 'متابعة الإيجارات وتقويم حجوزات الإيجار اليومي (مزامنة iCal مع Airbnb/Booking)', 'نقل بنقرة واحدة إلى مواقع الإعلانات الأخرى (إضافة المتصفح)', 'نشر تلقائي على فيسبوك وإنستغرام', 'خصم 10% على خدماتنا (تصوير، درون، فيديو)'],
+    ];
+    $basic = [
+        'tr' => ['Aynı anda 10 ilan yayında (satılan/kaldırılan ilan yer açar)', 'Beş dilde otomatik çeviri (TR, EN, RU, DE, AR)', 'Telegram’dan yazılı ve sesli ilan', 'Vitrin sayfanız', 'Ofisler arası paylaşım (MLS): havuz, talepler, eşleşme', 'Alıcı mesajları ve talepleri size gelir', 'İlan istatistiği ve aylık rapor'],
+        'en' => ['Up to 10 listings live at a time (sold/removed listings free a slot)', 'Automatic translation into five languages (TR, EN, RU, DE, AR)', 'Text and voice listings via Telegram', 'Your showcase page', 'Agent network (MLS): pool, requests, matching', 'Buyer messages and enquiries come to you', 'Listing statistics and monthly report'],
+        'ru' => ['До 10 объявлений одновременно (проданные/снятые освобождают место)', 'Автоперевод на пять языков (TR, EN, RU, DE, AR)', 'Объявления через Telegram текстом и голосом', 'Ваша витрина', 'Сеть агентств (MLS): пул, запросы, подбор', 'Сообщения и запросы покупателей приходят вам', 'Статистика объявлений и ежемесячный отчёт'],
+        'de' => ['Bis zu 10 Inserate gleichzeitig online (verkaufte/entfernte Inserate machen Platz frei)', 'Automatische Übersetzung in fünf Sprachen (TR, EN, RU, DE, AR)', 'Inserate per Telegram, als Text oder Sprachnachricht', 'Ihre Vitrinen-Seite', 'Maklerverbund (MLS): Pool, Suchaufträge, Abgleich', 'Nachrichten und Anfragen von Käufern gehen an Sie', 'Inseratsstatistik und Monatsbericht'],
+        'ar' => ['حتى 10 إعلانات منشورة في الوقت نفسه (الإعلان المباع أو المحذوف يفسح مكاناً)', 'ترجمة تلقائية إلى خمس لغات (TR, EN, RU, DE, AR)', 'إعلانات عبر تيليجرام نصاً أو صوتاً', 'صفحة واجهتك', 'شبكة المكاتب (MLS): المجمع، الطلبات، المطابقة', 'تصلك رسائل المشترين وطلباتهم', 'إحصاءات الإعلانات وتقرير شهري'],
     ];
     $one = [
         'tr' => ['1 ilan, 180 gün (6 ay) yayında', 'Beş dilde otomatik çeviri', 'Telegram’dan yazılı ve sesli ilan', 'Alıcı mesajları ve talepleri size gelir'],
@@ -97,6 +105,10 @@ function ec_plans(): array
             'name' => ['tr' => 'Tek İlan', 'en' => 'Single Listing', 'ru' => 'Одно объявление', 'de' => 'Einzelinserat', 'ar' => 'إعلان واحد'],
             'for' => ['tr' => 'Mülk sahipleri ve ara sıra ilan verenler', 'en' => 'For owners and occasional listers', 'ru' => 'Для собственников и разовых объявлений', 'de' => 'Für Eigentümer und gelegentliche Inserenten', 'ar' => 'للمالكين ومن ينشرون أحياناً'],
             'items' => $one],
+        'basic' => ['amount' => 19, 'days' => 30, 'quota' => 10, 'features' => 'listing,telegram,live_cap', 'sort' => 2,
+            'name' => ['tr' => 'Basic Paket', 'en' => 'Basic', 'ru' => 'Базовый', 'de' => 'Basic', 'ar' => 'الباقة الأساسية'],
+            'for' => ['tr' => 'Az ilanla çalışan danışman ve küçük ofisler', 'en' => 'For independent agents and small offices with few listings', 'ru' => 'Для частных агентов и небольших агентств с немногими объектами', 'de' => 'Für selbstständige Makler und kleine Büros mit wenigen Inseraten', 'ar' => 'للوكلاء المستقلين والمكاتب الصغيرة ذات الإعلانات القليلة'],
+            'items' => $basic],
         'standart' => ['amount' => 39, 'days' => 30, 'quota' => 0, 'features' => 'listing,telegram', 'sort' => 2,
             'name' => ['tr' => 'Standart Paket', 'en' => 'Standard', 'ru' => 'Стандарт', 'de' => 'Standard', 'ar' => 'الباقة القياسية'],
             'for' => ['tr' => 'Emlak ofisleri ve danışmanlar', 'en' => 'For agencies and consultants', 'ru' => 'Для агентств и агентов', 'de' => 'Für Maklerbüros und Makler', 'ar' => 'للمكاتب العقارية والوكلاء'],
@@ -105,6 +117,8 @@ function ec_plans(): array
             'name' => ['tr' => 'Premium Paket', 'en' => 'Premium', 'ru' => 'Премиум', 'de' => 'Premium', 'ar' => 'الباقة المميزة'],
             'for' => ['tr' => 'Her yerde görünmek isteyen ofisler', 'en' => 'For agencies that want to be everywhere', 'ru' => 'Для агентств, которым нужен максимальный охват', 'de' => 'Für Büros, die überall sichtbar sein wollen', 'ar' => 'للمكاتب التي تريد الظهور في كل مكان'],
             'items' => $prem],
+        'basic_yil' => ['amount' => 190, 'days' => 365, 'quota' => 10, 'features' => 'listing,telegram,live_cap', 'sort' => 2, 'year_of' => 'basic',
+            'name' => ['tr' => 'Basic Paket (yıllık)', 'en' => 'Basic (yearly)', 'ru' => 'Базовый (год)', 'de' => 'Basic (jährlich)', 'ar' => 'الباقة الأساسية (سنوية)'], 'items' => $basic],
         'standart_yil' => ['amount' => 390, 'days' => 365, 'quota' => 0, 'features' => 'listing,telegram', 'sort' => 4, 'year_of' => 'standart',
             'name' => ['tr' => 'Standart Paket (yıllık)', 'en' => 'Standard (yearly)', 'ru' => 'Стандарт (год)', 'de' => 'Standard (jährlich)', 'ar' => 'الباقة القياسية (سنوية)'], 'items' => $std],
         'premium_yil' => ['amount' => 590, 'days' => 365, 'quota' => 0, 'features' => 'listing,telegram,syndication,social', 'sort' => 5, 'year_of' => 'premium',
@@ -176,14 +190,14 @@ function ec_pricing_migrate(): void
 {
     global $wpdb;
     $ver = (int) get_option('ec_pkg_v2');
-    if ($ver >= 5 || !function_exists('ec_table')) {
+    if ($ver >= 6 || !function_exists('ec_table')) {
         return;
     }
     $t = ec_table('packages');
     if (!$wpdb->get_var("SHOW TABLES LIKE '$t'")) {
         return;
     }
-    update_option('ec_pkg_v2', 5); // 5: Mülk Yönetimi paketleri eklendi (eksik plan kodları aşağıda eklenir)
+    update_option('ec_pkg_v2', 6); // 5: Mülk Yönetimi paketleri, 6: Basic (07.12) eklendi (eksik plan kodları aşağıda eklenir)
     if ($ver < 1) {
         // Vitrin (promos) paketleri kalır; ilan/otomasyon paketleri satıştan kalkar (aboneliği olanlar etkilenmez)
         $wpdb->query("UPDATE $t SET active = 0 WHERE (promos IS NULL OR promos = '') AND features NOT LIKE '%listing%'");
@@ -239,18 +253,28 @@ function ec_package_exempt(?array $agent): bool
     return in_array((int) $agent['id'], $ex, true);
 }
 
-/** Paketi olmayan üyeye gösterilecek açıklama */
-function ec_no_package_msg(string $lang = 'tr'): string
+/** Paketi olmayan üyeye gösterilecek açıklama (ev sahibine Tek İlan, emlakçıya Basic / Standart / Premium) */
+function ec_no_package_msg(string $lang = 'tr', bool $owner = false): string
 {
     $p = ec_plans();
+    if ($owner) {
+        $m = [
+            'tr' => 'İlanı yayınlamak için bir paket gerekiyor: Tek İlan %1$s (180 gün) ya da birden çok ilan için Basic %2$s/ay. Panelim → Paketim bölümünden alabilirsiniz. İlanınız taslak olarak kaydedildi.',
+            'en' => 'Publishing needs a package: Single Listing %1$s (180 days) or, for several listings, Basic %2$s/month. Get one under My panel → Package. Your listing has been saved as a draft.',
+            'ru' => 'Для публикации нужен пакет: одно объявление %1$s (180 дней) или «Базовый» %2$s/мес. для нескольких объявлений. Оформить: Кабинет → Пакет. Объявление сохранено как черновик.',
+            'de' => 'Zum Veröffentlichen ist ein Paket nötig: Einzelinserat %1$s (180 Tage) oder für mehrere Inserate Basic %2$s/Monat. Erhältlich unter Mein Bereich → Paket. Ihr Inserat wurde als Entwurf gespeichert.',
+            'ar' => 'يتطلب النشر باقة: إعلان واحد %1$s (180 يوماً) أو الباقة الأساسية %2$s شهرياً لعدة إعلانات. احصل عليها من لوحتي ← الباقة. تم حفظ إعلانك كمسودة.',
+        ];
+        return sprintf($m[$lang] ?? $m['tr'], ec_plan_money($p['tek']['amount']), ec_plan_money($p['basic']['amount']));
+    }
     $m = [
-        'tr' => 'İlanı yayınlamak için bir paket gerekiyor: Tek İlan %1$s (180 gün), Standart %2$s/ay ya da Premium %3$s/ay. Panelim → Paketim bölümünden alabilirsiniz. İlanınız taslak olarak kaydedildi.',
-        'en' => 'Publishing needs a package: Single Listing %1$s (180 days), Standard %2$s/month or Premium %3$s/month. Get one under My panel → Package. Your listing has been saved as a draft.',
-        'ru' => 'Для публикации нужен пакет: одно объявление %1$s (180 дней), «Стандарт» %2$s/мес. или «Премиум» %3$s/мес. Оформить: Кабинет → Пакет. Объявление сохранено как черновик.',
-        'de' => 'Zum Veröffentlichen ist ein Paket nötig: Einzelinserat %1$s (180 Tage), Standard %2$s/Monat oder Premium %3$s/Monat. Erhältlich unter Mein Bereich → Paket. Ihr Inserat wurde als Entwurf gespeichert.',
-        'ar' => 'يتطلب النشر باقة: إعلان واحد %1$s (180 يوماً)، القياسية %2$s شهرياً أو المميزة %3$s شهرياً. احصل عليها من لوحتي ← الباقة. تم حفظ إعلانك كمسودة.',
+        'tr' => 'İlanı yayınlamak için bir paket gerekiyor: Basic %1$s/ay (aynı anda 10 ilan), Standart %2$s/ay ya da Premium %3$s/ay (sınırsız). Basic pakette 10 ilan yayındaysa yenisi için birini yayından kaldırın ya da paketi yükseltin. Panelim → Paketim bölümünden alabilirsiniz. İlanınız taslak olarak kaydedildi.',
+        'en' => 'Publishing needs a package: Basic %1$s/month (10 listings at a time), Standard %2$s/month or Premium %3$s/month (unlimited). If 10 listings are already live on Basic, take one offline or upgrade. Get one under My panel → Package. Your listing has been saved as a draft.',
+        'ru' => 'Для публикации нужен пакет: «Базовый» %1$s/мес. (до 10 объявлений одновременно), «Стандарт» %2$s/мес. или «Премиум» %3$s/мес. (без ограничений). Если на «Базовом» уже 10 объявлений, снимите одно или повысьте пакет. Оформить: Кабинет → Пакет. Объявление сохранено как черновик.',
+        'de' => 'Zum Veröffentlichen ist ein Paket nötig: Basic %1$s/Monat (10 Inserate gleichzeitig), Standard %2$s/Monat oder Premium %3$s/Monat (unbegrenzt). Sind bei Basic schon 10 Inserate online, nehmen Sie eines offline oder wechseln Sie das Paket. Erhältlich unter Mein Bereich → Paket. Ihr Inserat wurde als Entwurf gespeichert.',
+        'ar' => 'يتطلب النشر باقة: الأساسية %1$s شهرياً (10 إعلانات في الوقت نفسه)، القياسية %2$s شهرياً أو المميزة %3$s شهرياً (غير محدودة). إذا كانت 10 إعلانات منشورة في الباقة الأساسية فأوقف أحدها أو رقِّ باقتك. احصل عليها من لوحتي ← الباقة. تم حفظ إعلانك كمسودة.',
     ];
-    return sprintf($m[$lang] ?? $m['tr'], ec_plan_money($p['tek']['amount']), ec_plan_money($p['standart']['amount']), ec_plan_money($p['premium']['amount']));
+    return sprintf($m[$lang] ?? $m['tr'], ec_plan_money($p['basic']['amount']), ec_plan_money($p['standart']['amount']), ec_plan_money($p['premium']['amount']));
 }
 
 /**
@@ -282,7 +306,7 @@ function ec_listing_gate(?array $agent, int $listing_id = 0)
         }
     }
     $lang = function_exists('ec_member_lang') && !empty($agent['wp_user_id']) ? ec_member_lang((int) $agent['wp_user_id']) : 'tr';
-    return new WP_Error('ec_no_package', ec_no_package_msg($lang), ['status' => 402, 'package' => true, 'panel' => add_query_arg('bolum', 'paket', ec_url_section('panel', $lang))]);
+    return new WP_Error('ec_no_package', ec_no_package_msg($lang, ($agent['kind'] ?? '') === 'sahibi'), ['status' => 402, 'package' => true, 'panel' => add_query_arg('bolum', 'paket', ec_url_section('panel', $lang))]);
 }
 
 /** Yayına çıkan ilanı paketten düş (Tek İlan kotası). Muaf/ücretsiz modda bir şey yapmaz. */
@@ -302,7 +326,21 @@ function ec_listing_kept(int $listing_id): bool
     global $wpdb;
     $U = ec_table('usage');
     $S = ec_table('subscriptions');
-    return (bool) $wpdb->get_var($wpdb->prepare("SELECT u.id FROM $U u JOIN $S s ON s.id = u.subscription_id AND FIND_IN_SET('listing', s.features) AND s.quota = 0 WHERE u.listing_id = %d LIMIT 1", $listing_id));
+    if ($wpdb->get_var($wpdb->prepare("SELECT u.id FROM $U u JOIN $S s ON s.id = u.subscription_id AND FIND_IN_SET('listing', s.features) AND s.quota = 0 WHERE u.listing_id = %d LIMIT 1", $listing_id))) {
+        return true;
+    }
+    // 1.39 Basic (aynı anda 10 ilan): paket bitince ilan yayında kalır; ama üyenin geçerli bir Basic paketi varken
+    // sınır aşılmasın diye bu ayrıcalık kullanılmaz (yeniden yayın sınır içinde olmalı).
+    $aid = (int) $wpdb->get_var($wpdb->prepare("SELECT u.agent_id FROM $U u JOIN $S s ON s.id = u.subscription_id AND FIND_IN_SET('listing', s.features) AND FIND_IN_SET('live_cap', s.features) WHERE u.listing_id = %d LIMIT 1", $listing_id));
+    if (!$aid) {
+        return false;
+    }
+    foreach (ec_subscriptions_active($aid) as $a) {
+        if (ec_subscription_live_cap($a)) {
+            return false;
+        }
+    }
+    return true;
 }
 
 /** Günlük: süresi biten Tek İlan'ın ilanını pasife al (silinmez). Sınırsız paketle çıkan ilanlar yayında kalır. */
@@ -315,7 +353,7 @@ function ec_pricing_expire(): void
     $L = ec_table('listings');
     $U = ec_table('usage');
     $S = ec_table('subscriptions');
-    $rows = $wpdb->get_results("SELECT DISTINCT l.id, l.agent_id FROM $L l JOIN $U u ON u.listing_id = l.id JOIN $S s ON s.id = u.subscription_id AND FIND_IN_SET('listing', s.features) WHERE l.status IN ('published','pending')", ARRAY_A) ?: [];
+    $rows = $wpdb->get_results("SELECT DISTINCT l.id, l.agent_id FROM $L l JOIN $U u ON u.listing_id = l.id JOIN $S s ON s.id = u.subscription_id AND FIND_IN_SET('listing', s.features) WHERE l.status IN ('published','pending','mls')", ARRAY_A) ?: [];
     $paused = (array) get_option('ec_pkg_paused', []);
     $by = [];
     foreach ($rows as $r) {
@@ -382,7 +420,7 @@ add_action('ec_daily', function () {
             continue;
         }
         $p = ec_plans();
-        $msg = 'Kurucu üye paketiniz ' . wp_date('d.m.Y', strtotime($s['ends_at'] . ' UTC')) . ' tarihinde bitiyor. Devam etmek isterseniz Standart ' . ec_plan_money($p['standart']['amount']) . '/ay ya da Premium ' . ec_plan_money($p['premium']['amount']) . '/ay; yıllık alırsanız 2 ay ücretsiz. Devam etmezseniz mevcut ilanlarınız yayında kalır; yalnızca yeni ilan ekleme, başka sitelere aktarım ve sosyal medya paylaşımı durur. ' . add_query_arg('bolum', 'paket', ec_url_section('panel', 'tr'));
+        $msg = 'Kurucu üye paketiniz ' . wp_date('d.m.Y', strtotime($s['ends_at'] . ' UTC')) . ' tarihinde bitiyor. Devam etmek isterseniz Basic ' . ec_plan_money($p['basic']['amount']) . '/ay (aynı anda 10 ilan), Standart ' . ec_plan_money($p['standart']['amount']) . '/ay ya da Premium ' . ec_plan_money($p['premium']['amount']) . '/ay; yıllık alırsanız 2 ay ücretsiz. Devam etmezseniz mevcut ilanlarınız yayında kalır; yalnızca yeni ilan ekleme, başka sitelere aktarım ve sosyal medya paylaşımı durur. ' . add_query_arg('bolum', 'paket', ec_url_section('panel', 'tr'));
         ec_notify_member($a, 'Kurucu üye paketiniz 30 gün sonra bitiyor', $msg);
         if (!empty($a['telegram_chat_id']) && function_exists('ec_tg_send') && ec_tg_ready()) {
             ec_tg_send($a['telegram_chat_id'], '🏅 ' . $msg);

@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-const EC_LISTING_STATUSES = ['draft', 'pending', 'published', 'rejected', 'sold', 'passive'];
+const EC_LISTING_STATUSES = ['draft', 'pending', 'published', 'rejected', 'sold', 'passive', 'mls']; // mls (1.39): yalnız ofisler arası havuzda, sitede herkese kapalı
 
 function ec_now(): string
 {
@@ -231,7 +231,7 @@ function ec_listing_create(array $in, ?int $agent_id = null, string $source = 'p
     $d['source'] = substr($source, 0, 20);
     // 1.23: yayına (ya da onaya) çıkmak için paket gerekir; yoksa taslak kaydedilir (ec_listing_gate_error okunur)
     $GLOBALS['ec_listing_gate_error'] = null;
-    if (in_array($d['status'], ['published', 'pending'], true) && function_exists('ec_listing_gate')) {
+    if (in_array($d['status'], ['published', 'pending', 'mls'], true) && function_exists('ec_listing_gate')) {
         $g = ec_listing_gate($owner);
         if (is_wp_error($g)) {
             $d['status'] = 'draft';
@@ -251,7 +251,7 @@ function ec_listing_create(array $in, ?int $agent_id = null, string $source = 'p
     if (function_exists('ec_price_history_add')) {
         ec_price_history_add($id, (float) $d['price'], $d['currency'], (float) $d['price_gbp']);
     }
-    if (in_array($d['status'], ['published', 'pending'], true) && function_exists('ec_listing_gate_record')) {
+    if (in_array($d['status'], ['published', 'pending', 'mls'], true) && function_exists('ec_listing_gate_record')) {
         ec_listing_gate_record($owner, $id);
     }
     if ($d['status'] === 'published') {
@@ -274,17 +274,17 @@ function ec_listing_update(int $id, array $in)
     [$d, $err] = ec_listing_clean($in, true);
     // KKTC: yayına giden satılık ilanda tapu türü zorunlu (taslak serbest)
     $final = array_merge($row, $d);
-    if (!$err && $final['mode'] === 'sale' && in_array($final['status'], ['published', 'pending'], true) && empty($final['deed_type'])) {
+    if (!$err && $final['mode'] === 'sale' && in_array($final['status'], ['published', 'pending', 'mls'], true) && empty($final['deed_type'])) {
         $err['deed_type'] = 'satılık ilanda tapu türü zorunlu';
     }
     // Kiralıkta ödeme dönemi: formdan kaydederken ve taslaktan ilk yayına çıkarken zorunlu
     // (eski ilanların teyit / yeniden yayın akışını bozmamak için yalnızca bu durumlarda)
     $rentCheck = array_key_exists('rent_term', $in) || array_key_exists('mode', $in) || (isset($d['status']) && in_array($row['status'], ['draft', 'rejected'], true));
-    if (!$err && $final['mode'] === 'rent' && in_array($final['status'], ['published', 'pending'], true) && empty($final['rent_term']) && $rentCheck) {
+    if (!$err && $final['mode'] === 'rent' && in_array($final['status'], ['published', 'pending', 'mls'], true) && empty($final['rent_term']) && $rentCheck) {
         $err['rent_term'] = 'kiralık ilanda ödeme dönemi zorunlu';
     }
     $dailyCheck = array_key_exists('min_nights', $in) || array_key_exists('mode', $in) || (isset($d['status']) && in_array($row['status'], ['draft', 'rejected'], true));
-    if (!$err && $final['mode'] === 'daily' && in_array($final['status'], ['published', 'pending'], true) && empty($final['min_nights']) && $dailyCheck) {
+    if (!$err && $final['mode'] === 'daily' && in_array($final['status'], ['published', 'pending', 'mls'], true) && empty($final['min_nights']) && $dailyCheck) {
         $err['min_nights'] = 'günlük kiralıkta minimum konaklama zorunlu';
     }
     if ($err) {
@@ -292,7 +292,11 @@ function ec_listing_update(int $id, array $in)
     }
     // 1.23: yayında olmayan ilanı yayına/onaya çıkarmak paket ister. Paket yoksa diğer değişiklikler kaydedilir,
     // durum değişmez ve ec_no_package hatası döner.
-    $goingLive = isset($d['status']) && in_array($d['status'], ['published', 'pending'], true) && !in_array($row['status'], ['published', 'pending'], true);
+    // 1.39: yalnız havuza açık (MLS) ilan yeniden yayına alınırken herkese açılmaz, havuzda kalır
+    if (in_array($d['status'] ?? null, ['published', 'pending'], true) && function_exists('ec_mls_private') && ec_mls_private($id)) {
+        $d['status'] = 'mls';
+    }
+    $goingLive = isset($d['status']) && in_array($d['status'], ['published', 'pending', 'mls'], true) && !in_array($row['status'], ['published', 'pending', 'mls'], true);
     if ($goingLive && function_exists('ec_listing_gate')) {
         $owner = $row['agent_id'] ? ec_agent((int) $row['agent_id']) : null;
         $g = ec_listing_gate($owner, $id);
@@ -340,7 +344,7 @@ function ec_listing_update(int $id, array $in)
         $d['published_at'] = ec_now();
     }
     $d['updated_at'] = ec_now();
-    if (($d['status'] ?? null) === 'published' && $row['status'] !== 'published') {
+    if (in_array($d['status'] ?? null, ['published', 'mls'], true) && !in_array($row['status'], ['published', 'mls'], true)) {
         $d['confirmed_at'] = ec_now(); // yeniden yayına alınan ilan: teyit sayacı baştan
     }
     $wpdb->update(ec_table('listings'), $d, ['id' => $id]);
@@ -511,6 +515,9 @@ function ec_listing_get(int $id, string $lang, bool $only_public = true): ?array
     if (!$r || ($only_public && !in_array($r['status'], ['published', 'sold'], true))) {
         return null;
     }
+    if ($only_public && $r['status'] === 'sold' && function_exists('ec_mls_private') && ec_mls_private($id)) {
+        return null; // yalnız havuzdaki ilan satılınca da sitede görünmez
+    }
     return ec_listings_present([$r], $lang, true)[0];
 }
 
@@ -518,11 +525,11 @@ function ec_listing_get(int $id, string $lang, bool $only_public = true): ?array
  * Arama. Filtreler: mode, ptype, subtype, city, district, rooms, min, max (seçili para biriminde),
  * currency, ids (favoriler), sort (new|price_asc|price_desc), agent_id.
  */
-function ec_listing_search(array $f, string $lang, int $page = 1, int $per = 24): array
+function ec_listing_search(array $f, string $lang, int $page = 1, int $per = 24, bool $with_mls = false): array
 {
     global $wpdb;
     $t = ec_table('listings');
-    $where = ["status = 'published'"];
+    $where = [$with_mls ? "status IN ('published','mls')" : "status = 'published'"]; // with_mls yalnız ofisler arası havuz için (REST'ten gelemez)
     $args = [];
     if (($f['mode'] ?? 'sale') !== 'sale') {
         unset($f['deed_type']); // kiralıkta tapu filtresi yok

@@ -11,6 +11,12 @@ if (!defined('ABSPATH')) {
 add_filter('emlak_tema_strings_extra', function (array $s): array {
     return array_merge($s, [
         'mls_tab' => ['Ofisler Arası', 'Agent Network', 'Сеть агентств', 'Maklerverbund', 'شبكة المكاتب'],
+        'st_mls' => ['Yalnız havuzda', 'Network only', 'Только в сети', 'Nur im Verbund', 'في الشبكة فقط'],
+        'f_mls_only' => ['🤝 Yalnız ofisler arası havuzda göster (sitede herkese yayınlanmaz)', '🤝 Show only in the agent network (not published to the public)', '🤝 Показывать только в сети агентств (не публикуется для всех)', '🤝 Nur im Maklerverbund zeigen (nicht öffentlich veröffentlicht)', '🤝 إظهار في شبكة المكاتب فقط (لا يُنشر للعامة)'],
+        'f_mls_only_h' => ['İlan aramada, sitede, sosyal medyada ve diğer sitelerde görünmez; yalnızca ofisler arası paylaşıma katılmış emlakçılar görür ve size teklif gönderir. Kutuyu kaldırdığınızda ilan herkese açılır.', 'The listing does not appear in search, on the site, on social media or on other portals; only agents in the network can see it and send you offers. Untick to publish it to everyone.', 'Объявление не появляется в поиске, на сайте, в соцсетях и на других порталах; его видят только агенты сети и могут прислать вам предложение. Снимите отметку, чтобы опубликовать для всех.', 'Das Inserat erscheint nicht in der Suche, auf der Website, in sozialen Medien oder auf anderen Portalen; nur Makler im Verbund sehen es und können Ihnen Angebote senden. Häkchen entfernen, um es öffentlich zu machen.', 'لا يظهر الإعلان في البحث أو على الموقع أو وسائل التواصل أو المواقع الأخرى؛ يراه فقط وكلاء الشبكة ويمكنهم إرسال عروض لك. ألغِ التحديد لنشره للجميع.'],
+        'f_mls_join' => ['Bu seçenek için önce Ofisler Arası Paylaşım’a katılın', 'Join the Agent Network first to use this option', 'Чтобы использовать этот вариант, сначала вступите в сеть агентств', 'Treten Sie zuerst dem Maklerverbund bei, um diese Option zu nutzen', 'انضم أولاً إلى شبكة المكاتب لاستخدام هذا الخيار'],
+        'f_status_mls_after' => ['İlanınız yalnız ofisler arası havuzda yayında.', 'Your listing is live in the agent network only.', 'Объявление опубликовано только в сети агентств.', 'Ihr Inserat ist nur im Maklerverbund online.', 'إعلانك منشور في شبكة المكاتب فقط.'],
+        'mls_preview' => ['🤝 Bu ilan yalnız ofisler arası havuzda; ziyaretçiler göremez.', '🤝 This listing is in the agent network only; the public cannot see it.', '🤝 Это объявление только в сети агентств; посетители его не видят.', '🤝 Dieses Inserat ist nur im Maklerverbund; Besucher sehen es nicht.', '🤝 هذا الإعلان في شبكة المكاتب فقط؛ لا يراه الزوار.'],
     ]);
 });
 
@@ -80,6 +86,7 @@ function ae_mls_strings(): array
         'suggest_pick' => ['İlanınız', 'Your listing', 'Ваш объект', 'Ihr Objekt', 'إعلانك'],
         'no_listings' => ['Yayında ilanınız yok.', 'You have no published listings.', 'У вас нет опубликованных объектов.', 'Keine veröffentlichten Objekte.', 'ليس لديك إعلانات منشورة.'],
         'mine_hint' => ['Havuza açtığınız ilanları yalnız üye emlakçılar ortak çalışma için görür; ilanınız sitede zaten yayında kalır.', 'Only member agents see your shared listings for co-operation; the listing stays public on the site as usual.', 'Открытые объекты видят только агенты-участники; на сайте объявление остаётся как обычно.', 'Nur Mitglieder sehen geteilte Objekte zur Kooperation; das Inserat bleibt normal öffentlich.', 'لا يرى إعلاناتك المشتركة سوى الوكلاء الأعضاء؛ ويبقى الإعلان منشوراً على الموقع كالمعتاد.'],
+        'private_tag' => ['Yalnız havuzda — sitede görünmez', 'Network only — hidden from the public', 'Только в сети — скрыто от посетителей', 'Nur im Verbund — öffentlich unsichtbar', 'في الشبكة فقط — مخفي عن العامة'],
         'in_pool' => ['Havuzda', 'Shared', 'В сети', 'Geteilt', 'مشترك'],
         'share_on' => ['Havuza aç', 'Share', 'Открыть', 'Teilen', 'شارك'],
         'share_off' => ['Havuzdan çıkar', 'Unshare', 'Убрать', 'Nicht mehr teilen', 'إلغاء المشاركة'],

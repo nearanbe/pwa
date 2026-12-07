@@ -23,6 +23,8 @@ return [
          'Ihr Inserat erscheint auf Türkisch, Englisch, Russisch, Deutsch und Arabisch, jede Sprache unter einer eigenen Adresse, und ist bei Google in jeder Sprache separat auffindbar.'],
         ['Suchanfragen kommen zu Ihnen',
          'Wer auf der Website nicht findet, was er sucht, hinterlässt eine Suchanfrage; Name, Telefonnummer und Wunsch gehen gleichzeitig an alle registrierten Büros. Wer schnell antwortet, gewinnt.'],
+        ['Maklerverbund (MLS)',
+         'Teilen Sie Ihr Portfolio mit anderen AdaCasa-Maklern und legen Sie die Provisionsteilung vorab fest (z. B. 50 %). Liegt die Wunschimmobilie Ihres Kunden bei einem anderen Büro, gleicht das System ab und benachrichtigt Sie; sobald beide Büros zustimmen, werden die Kontaktdaten freigegeben. Auf Wunsch zeigen Sie ein Inserat nur den Büros im Pool statt öffentlich: stiller Verkauf, Off-Market-Portfolio. Ohne Aufpreis.'],
         ['CRM Pro: kein Kunde geht verloren',
          'Jede Anfrage landet sofort auf Ihrem Handy und in Telegram und automatisch auf Ihrem Verkaufsboard. Das System erinnert Sie, wen Sie wann anrufen sollten; passt ein neues Inserat zum Wunsch eines Kunden, meldet es sich und bereitet die WhatsApp-Nachricht in der Sprache des Kunden vor. Kunden per Sprachnachricht in Telegram anlegen. (Premium)'],
         ['Miet- und Ferienvermietungsverwaltung',
@@ -61,7 +63,7 @@ return [
         ['Käufer, der nichts findet', 'Verlässt die Website und ist weg', 'Seine Suchanfrage erreicht alle Büros'],
     ],
     'pk_h' => 'Pakete und Preise',
-    'pk_p' => 'Unsere Preise sind transparent: keine versteckten Gebühren, keine Vertragsbindung, keine automatische Verlängerung. Endet Standard oder Premium, bleiben Ihre Inserate online; nur das Hinzufügen neuer Inserate und die Paketfunktionen enden.',
+    'pk_p' => 'Unsere Preise sind transparent: keine versteckten Gebühren, keine Vertragsbindung, keine automatische Verlängerung. Endet Basic, Standard oder Premium, bleiben Ihre Inserate online; nur das Hinzufügen neuer Inserate und die Paketfunktionen enden.',
     'svc_p' => 'Unsere Fotoservices: professionelle Fotos, Drohnenaufnahmen, Imagevideo, virtueller 360°-Rundgang und Grundriss – direkt zu Ihrem Inserat hinzugefügt. 10 % Rabatt für Premium-Mitglieder.',
     'start_h' => 'Starten Sie heute',
     'start' => [

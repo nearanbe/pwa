@@ -23,7 +23,7 @@ $listing = fn(int $aid, string $st = 'published') => ec_listing_create(['mode' =
 $codes = array_flip((array) get_option('ec_pkg_codes', []));
 $made = [];
 try {
-    $t('paketler kuruldu (5 ilan + 4 proje planı)', count(array_filter(array_keys($codes), fn($k) => !str_starts_with($k, 'mulk'))) === 9, $codes);
+    $t('paketler kuruldu (7 ilan + 4 proje planı)', count(array_filter(array_keys($codes), fn($k) => !str_starts_with($k, 'mulk'))) === 11, $codes);
     $t('ilan yayınlama paket gerektiriyor', ec_feature_requires_package('listing'));
     $p = ec_plans();
     $t('fiyatlar 10/39/59/390/590', [$p['tek']['amount'], $p['standart']['amount'], $p['premium']['amount'], $p['standart_yil']['amount'], $p['premium_yil']['amount']] == [10, 39, 59, 390, 590]);
@@ -39,7 +39,7 @@ try {
     $t('paketsiz: yayına alma engellendi', is_wp_error($r) && $r->get_error_code() === 'ec_no_package', $r);
     $t('paketsiz: diğer değişiklik kaydedildi', (float) ec_listing_row($id)['price'] === 140000.0);
     $t('paketsiz: durum taslak kaldı', ec_listing_row($id)['status'] === 'draft');
-    $t('mesajda fiyatlar var', is_wp_error($r) && str_contains($r->get_error_message(), '£10') && str_contains($r->get_error_message(), '£39') && str_contains($r->get_error_message(), '£59'));
+    $t('mesajda emlakçı fiyatları var (Basic/Standart/Premium)', is_wp_error($r) && str_contains($r->get_error_message(), '£19') && str_contains($r->get_error_message(), '£39') && str_contains($r->get_error_message(), '£59'));
 
     // Tek İlan
     $s1 = ec_subscription_grant($A, ['package_id' => $codes['tek']]);
@@ -133,8 +133,52 @@ try {
     $idE2 = $listing($E);
     $t('model kapalıyken paketsiz yayın serbest', in_array(ec_listing_row($idE2)['status'], ['published', 'pending'], true), ec_listing_row($idE2)['status']);
     update_option('ec_ucretli_ilan', 1);
+
+    // 1.39 Basic: aynı anda 10 ilan; Tek İlan yalnız ev sahibine
+    update_option('ec_kurucu', array_fill_keys(range(900001, 900100), ec_now()), false); // kontenjan dolu
+    $B = $mk('danisman', 'Test Basic Danışman');
+    $made[] = $B;
+    $p = ec_plans();
+    $t('Basic £19 / yıllık £190', $p['basic']['amount'] == 19 && $p['basic_yil']['amount'] == 190);
+    $sb = ec_subscription_grant($B, ['package_id' => $codes['basic']]);
+    $t('Basic tanımlandı', is_int($sb));
+    $ids = [];
+    for ($i = 0; $i < 10; $i++) {
+        $ids[] = $listing($B);
+    }
+    $t('Basic: 10 ilan yayında', count(array_filter($ids, fn($x) => ec_listing_row($x)['status'] === 'published')) === 10);
+    $x11 = $listing($B);
+    $t('Basic: 11. ilan taslak kaldı', ec_listing_row($x11)['status'] === 'draft');
+    ec_listing_update($ids[0], ['status' => 'passive']);
+    $r = ec_listing_update($x11, ['status' => 'published']);
+    $t('Basic: biri kalkınca yenisi yayına girer', $r === true && ec_listing_row($x11)['status'] === 'published', $r);
+    $r = ec_listing_update($ids[0], ['status' => 'published']);
+    $t('Basic: sınır doluyken eski ilan yeniden yayına alınamaz', is_wp_error($r), $r);
+    $t('Basic: kalkan ilan "kalıcı" sayılmaz (paket geçerliyken)', !ec_listing_kept($ids[0]));
+    ec_listing_update($ids[1], ['status' => 'sold']);
+    $r = ec_listing_update($ids[0], ['status' => 'published']);
+    $t('Basic: satılan ilan yer açar', $r === true, $r);
+    $r = ec_listing_update($ids[2], ['price' => 160000]);
+    $t('Basic: yayındaki ilan düzenlenebilir', $r === true, $r);
+    $wpdb->update(ec_table('subscriptions'), ['ends_at' => gmdate('Y-m-d H:i:s', time() - 60)], ['id' => $sb]);
+    ec_pricing_expire();
+    $t('Basic bitince ilanlar yayında kalır', ec_listing_row($ids[2])['status'] === 'published');
+    $t('Basic bitince yeni ilan taslak', ec_listing_row($listing($B))['status'] === 'draft');
+    $O = ec_agent($B);
+    $r = ec_order_create($O, (int) $codes['tek'], 'bank');
+    $t('emlakçı Tek İlan alamaz', is_wp_error($r), $r);
+    $S = $mk('sahibi', 'Test Ev Sahibi');
+    $made[] = $S;
+    $e = ec_listing_gate(ec_agent($S), 0);
+    $t('ev sahibine Tek İlan mesajı', is_wp_error($e) && str_contains($e->get_error_message(), '£10') && str_contains($e->get_error_message(), '£19'), is_wp_error($e) ? $e->get_error_message() : $e);
+    $r = ec_order_create(ec_agent($S), (int) $codes['tek'], ec_payment_methods()[0] ?? 'bank');
+    $t('ev sahibi Tek İlan sipariş verebilir', !is_wp_error($r) || $r->get_error_code() !== 'ec_invalid' || !str_contains($r->get_error_message(), 'Tek İlan'), $r);
+    if (!is_wp_error($r)) {
+        $wpdb->delete(ec_table('orders'), ['agent_id' => $S]);
+    }
 } catch (Throwable $e) {
     $t('istisna yok', false, $e->getMessage() . ' @' . $e->getFile() . ':' . $e->getLine());
+
 } finally {
     // Temizlik
     foreach ($made as $aid) {
@@ -144,6 +188,7 @@ try {
             $wpdb->delete(ec_table('listings'), ['id' => $lid]);
         }
         $wpdb->delete(ec_table('subscriptions'), ['agent_id' => $aid]);
+        $wpdb->delete(ec_table('orders'), ['agent_id' => $aid]);
         $wpdb->delete(ec_table('agents'), ['id' => $aid]);
     }
     update_option('ec_kurucu', $kurucuBackup, false);

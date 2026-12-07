@@ -1,6 +1,6 @@
 <?php
 /**
- * Fiyat kartları (1.19.0): Tek İlan · Standart · Premium, aylık / yıllık seçimi.
+ * Fiyat kartları (1.19.0): Tek İlan · Basic · Standart · Premium, aylık / yıllık seçimi.
  * Veri eklentiden: ec_plans() (fiyatlar Emlak → Paketler'deki tutarlardan). Panel (Paketim), İlan ver ve
  * Emlakçılar İçin sayfaları aynı bileşeni kullanır.
  */
@@ -29,7 +29,7 @@ function ae_pl(string $k, ...$a): string
         'current' => ['Şu anki paketiniz', 'Your current package', 'Ваш текущий пакет', 'Ihr aktuelles Paket', 'باقتك الحالية'],
         'kurucu_h' => ['🏅 Kurucu üye: ilk 100 ofise Premium 12 ay ücretsiz', '🏅 Founding members: Premium free for 12 months for the first 100 agencies', '🏅 Первые участники: «Премиум» бесплатно 12 месяцев для первых 100 агентств', '🏅 Gründungsmitglieder: Premium 12 Monate kostenlos für die ersten 100 Büros', '🏅 الأعضاء المؤسسون: الباقة المميزة مجاناً لمدة 12 شهراً لأول 100 مكتب'],
         'kurucu_p' => ['Emlak ofisi, inşaat firması ya da danışman olarak kaydolan ilk 100 üye, Premium paketi 12 ay boyunca ücretsiz kullanır. Taahhüt yok, kart istenmez. Süre bitmeden 30 gün önce haber veririz; devam etmek isterseniz yukarıdaki fiyatlar geçerlidir, etmezseniz ilanlarınız yayında kalır, yalnızca yeni ilan ekleme ve paket özellikleri durur.', 'The first 100 members who register as an agency, developer or consultant use Premium free for 12 months. No contract, no card. We will remind you 30 days before it ends; if you continue, the prices above apply, and if not, your listings stay live; only adding new listings and package features stop.', 'Первые 100 участников, зарегистрированных как агентство, застройщик или агент, 12 месяцев бесплатно пользуются пакетом «Премиум». Без договора и без карты. За 30 дней до окончания мы напомним; если продолжите, действуют цены выше, если нет, объявления остаются на сайте, прекращаются только добавление новых и функции пакета.', 'Die ersten 100 Mitglieder, die sich als Maklerbüro, Bauträger oder Makler registrieren, nutzen Premium 12 Monate kostenlos. Kein Vertrag, keine Karte. 30 Tage vor Ablauf erinnern wir Sie; wenn Sie weitermachen, gelten die Preise oben, sonst bleiben Ihre Inserate online, nur neue Inserate und Paketfunktionen entfallen.', 'أول 100 عضو يسجلون كمكتب عقاري أو شركة إنشاءات أو وكيل يستخدمون الباقة المميزة مجاناً لمدة 12 شهراً. بلا التزام وبلا بطاقة. نذكّرك قبل 30 يوماً من الانتهاء؛ إن واصلت تُطبق الأسعار أعلاه، وإن لم تواصل تبقى إعلاناتك منشورة ويتوقف فقط إضافة إعلانات جديدة وميزات الباقة.'],
-        'vat' => ['Fiyatlar sterlin (GBP). Paketler otomatik yenilenmez; Standart ya da Premium bitince ilanlarınız yayında kalır, yalnızca yeni ilan ekleme ve paket özellikleri durur.', 'Prices in pounds sterling (GBP). Packages do not renew automatically; when Standard or Premium ends your listings stay live, only adding new listings and package features stop.', 'Цены в фунтах стерлингов (GBP). Пакеты не продлеваются автоматически; по окончании «Стандарт» или «Премиум» объявления остаются на сайте, прекращаются только добавление новых и функции пакета.', 'Preise in Pfund Sterling (GBP). Pakete verlängern sich nicht automatisch; nach Ablauf von Standard oder Premium bleiben Ihre Inserate online, nur neue Inserate und Paketfunktionen entfallen.', 'الأسعار بالجنيه الإسترليني (GBP). لا تتجدد الباقات تلقائياً؛ عند انتهاء الباقة القياسية أو المميزة تبقى إعلاناتك منشورة، ويتوقف فقط إضافة إعلانات جديدة وميزات الباقة.'],
+        'vat' => ['Fiyatlar sterlin (GBP). Paketler otomatik yenilenmez; Basic, Standart ya da Premium bitince ilanlarınız yayında kalır, yalnızca yeni ilan ekleme ve paket özellikleri durur.', 'Prices in pounds sterling (GBP). Packages do not renew automatically; when Basic, Standard or Premium ends your listings stay live, only adding new listings and package features stop.', 'Цены в фунтах стерлингов (GBP). Пакеты не продлеваются автоматически; по окончании «Базового», «Стандарта» или «Премиума» объявления остаются на сайте, прекращаются только добавление новых и функции пакета.', 'Preise in Pfund Sterling (GBP). Pakete verlängern sich nicht automatisch; nach Ablauf von Basic, Standard oder Premium bleiben Ihre Inserate online, nur neue Inserate und Paketfunktionen entfallen.', 'الأسعار بالجنيه الإسترليني (GBP). لا تتجدد الباقات تلقائياً؛ عند انتهاء الباقة الأساسية أو القياسية أو المميزة تبقى إعلاناتك منشورة، ويتوقف فقط إضافة إعلانات جديدة وميزات الباقة.'],
     ];
     $i = array_search(function_exists('ec_lang') ? ec_lang() : 'tr', ['tr', 'en', 'ru', 'de', 'ar'], true);
     $t = $s[$k][$i === false ? 1 : $i] ?? $s[$k][1] ?? $k;
@@ -54,7 +54,9 @@ function ae_plans_html(array $o = []): string
     $uid = 'pl' . wp_rand(100, 999);
     $isProj = ($o['set'] ?? '') === 'project';
     $isPm = ($o['set'] ?? '') === 'pm';
-    $set = $isPm ? ['mulk', 'mulk_pro'] : ($isProj ? ['proje', 'proje_premium'] : ['tek', 'standart', 'premium']);
+    // 1.29 (07.12): Tek İlan yalnız ev sahiplerine; emlakçıya Basic / Standart / Premium. who: agent | owner | all
+    $who = $o['who'] ?? 'all';
+    $set = $isPm ? ['mulk', 'mulk_pro'] : ($isProj ? ['proje', 'proje_premium'] : ($who === 'owner' ? ['tek', 'basic'] : ($who === 'agent' ? ['basic', 'standart', 'premium'] : ['tek', 'basic', 'standart', 'premium'])));
     $money = fn($v) => ec_plan_money((float) $v);
     $showTl = function_exists('ec_try_equiv') && in_array('bank', function_exists('ec_payment_methods') ? ec_payment_methods() : [], true) && ($mode === 'buy' || $lang === 'tr');
     $tl = function ($v) use ($showTl) {
@@ -94,7 +96,7 @@ function ae_plans_html(array $o = []): string
         <input type="radio" name="<?php echo esc_attr($uid); ?>p" id="<?php echo esc_attr($uid); ?>m" class="plm" checked><label for="<?php echo esc_attr($uid); ?>m"><?php echo esc_html(ae_pl('monthly')); ?></label>
         <input type="radio" name="<?php echo esc_attr($uid); ?>p" id="<?php echo esc_attr($uid); ?>y" class="ply"><label for="<?php echo esc_attr($uid); ?>y"><?php echo esc_html(ae_pl('yearly')); ?></label>
       </div>
-      <div class="plgrid<?php echo $isProj || $isPm ? ' pl2' : ''; ?>">
+      <div class="plgrid<?php echo $isProj || $isPm || count($set) === 2 ? ' pl2' : (count($set) === 4 ? ' pl4' : ''); ?>">
         <?php foreach ($set as $code) : if (!isset($P[$code])) { continue; } $p = $P[$code]; $y = $P[$code . '_yil'] ?? null; $hl = $code === 'premium' || $code === 'proje_premium' || $code === 'mulk_pro'; ?>
           <div class="plan plan-<?php echo esc_attr($code); ?><?php echo $hl ? ' hl' : ''; ?>">
             <?php if ($hl) : ?><span class="pltag"><?php echo esc_html(ae_pl('popular')); ?></span><?php endif; ?>

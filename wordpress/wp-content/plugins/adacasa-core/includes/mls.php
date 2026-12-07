@@ -75,6 +75,8 @@ function ec_mls_t(string $k, string $lang = 'tr'): string
         'dup' => ['Bu teklif zaten gönderildi.', 'This offer has already been sent.', 'Это предложение уже отправлено.', 'Dieses Angebot wurde bereits gesendet.', 'تم إرسال هذا العرض بالفعل.'],
         'many' => ['Bugünkü teklif sınırına ulaştınız.', 'You reached today’s offer limit.', 'Достигнут дневной лимит предложений.', 'Tageslimit für Angebote erreicht.', 'وصلت إلى حد العروض اليومي.'],
         'state' => ['Bu teklif artık bu işlem için uygun değil.', 'This offer can no longer be changed this way.', 'Это предложение больше нельзя изменить так.', 'Dieses Angebot kann so nicht mehr geändert werden.', 'لا يمكن تعديل هذا العرض بهذه الطريقة.'],
+        'private_off' => ['Bu ilan yalnız havuzda yayında. Havuzdan çıkarmak için önce ilan formunda “Yalnız ofisler arası havuzda göster” seçeneğini kaldırın.', 'This listing is live only in the pool. To remove it, first untick “Show only in the agent network” on the listing form.', 'Это объявление опубликовано только в пуле. Чтобы убрать его, сначала снимите в форме отметку «Показывать только в сети агентств».', 'Dieses Inserat ist nur im Pool online. Entfernen Sie zuerst im Inseratsformular das Häkchen „Nur im Maklerverbund zeigen“.', 'هذا الإعلان منشور في المجمع فقط. لإزالته ألغِ أولاً خيار «إظهار في شبكة المكاتب فقط» في نموذج الإعلان.'],
+        'private_kind' => ['“Yalnız havuzda” seçeneği yalnız ofisler arası paylaşıma katılmış, onaylı üyeler içindir. Panelim → Ofisler Arası’ndan katılabilirsiniz.', 'The “network only” option is for approved members who have joined the agent network (My panel → Agent Network).', 'Вариант «только в сети» доступен подтверждённым участникам сети агентств (Кабинет → Сеть агентств).', 'Die Option „nur im Verbund“ gilt für bestätigte Mitglieder des Maklerverbunds (Mein Bereich → Maklerverbund).', 'خيار «الشبكة فقط» متاح للأعضاء المعتمدين المنضمين إلى شبكة المكاتب (لوحتي ← شبكة المكاتب).'],
         'req_many' => ['En fazla 50 açık talep olabilir.', 'You can have at most 50 open requests.', 'Не более 50 открытых запросов.', 'Höchstens 50 offene Gesuche.', 'الحد الأقصى 50 طلباً مفتوحاً.'],
     ];
     $i = array_search($lang, ['tr', 'en', 'ru', 'de', 'ar'], true);
@@ -135,6 +137,10 @@ function ec_mls_leave(array $agent): void
     global $wpdb;
     $aid = (int) $agent['id'];
     $wpdb->update(ec_table('agents'), ['mls_at' => null], ['id' => $aid]);
+    // yalnız havuzdaki ilanlar başka yerde görünmediği için pasife alınır (silinmez; herkese açmak için yeniden yayınlanabilir)
+    foreach ($wpdb->get_col($wpdb->prepare('SELECT s.listing_id FROM ' . ec_table('mls_shares') . ' s JOIN ' . ec_table('listings') . " l ON l.id = s.listing_id AND l.status = 'mls' WHERE s.agent_id = %d", $aid)) as $lid) {
+        $wpdb->update(ec_table('listings'), ['status' => 'passive', 'updated_at' => ec_now()], ['id' => (int) $lid]);
+    }
     $wpdb->delete(ec_table('mls_shares'), ['agent_id' => $aid]);
     $wpdb->query($wpdb->prepare('UPDATE ' . ec_table('mls_reqs') . " SET status = 'closed', updated_at = %s WHERE agent_id = %d AND status = 'open'", ec_now(), $aid));
     $wpdb->query($wpdb->prepare('UPDATE ' . ec_table('mls_offers') . " SET status = 'cancelled', updated_at = %s WHERE (from_id = %d OR to_id = %d) AND status = 'pending'", ec_now(), $aid, $aid));
@@ -166,10 +172,13 @@ function ec_mls_share(array $agent, int $lid, ?float $pct, string $note = '')
         return $l;
     }
     if ($pct === null) {
+        if (ec_mls_private($lid)) {
+            return new WP_Error('ec_mls_private', ec_mls_t('private_off', $lang), ['status' => 400]);
+        }
         $wpdb->delete(ec_table('mls_shares'), ['listing_id' => $lid]);
         return true;
     }
-    if ($l['status'] !== 'published') {
+    if (!in_array($l['status'], ['published', 'mls'], true)) {
         return new WP_Error('ec_mls_pub', ec_mls_t('not_pub', $lang), ['status' => 400]);
     }
     if ($pct < 10 || $pct > 100) {
@@ -179,6 +188,62 @@ function ec_mls_share(array $agent, int $lid, ?float $pct, string $note = '')
     $wpdb->query($wpdb->prepare('INSERT INTO ' . ec_table('mls_shares') . ' (listing_id, agent_id, pct, note, created_at, updated_at) VALUES (%d, %d, %f, %s, %s, %s)
         ON DUPLICATE KEY UPDATE pct = VALUES(pct), note = VALUES(note), updated_at = VALUES(updated_at)', $lid, (int) $l['agent_id'], round($pct, 2), $note, ec_now(), ec_now()));
     ec_mls_match_listing($lid);
+    return true;
+}
+
+/* ---------------- Yalnız havuzda (1.39) ---------------- */
+/*
+ * İlan "yalnız ofisler arası havuzda" işaretlenirse durumu 'mls' olur: sitede, aramada, site haritasında, akışlarda,
+ * sosyal medyada görünmez; yalnızca havuzdaki emlakçılar (ve sahibi) ilan sayfasını açabilir. Paket ve kota "yayında"
+ * gibi sayılır. İşaret mls_shares.private'tadır; ilan yeniden yayına alınırken (teyit, paket, Telegram) 'mls' kalır.
+ */
+
+function ec_mls_private(int $lid): bool
+{
+    global $wpdb;
+    return (bool) $wpdb->get_var($wpdb->prepare('SELECT private FROM ' . ec_table('mls_shares') . ' WHERE listing_id = %d', $lid));
+}
+
+/** Formdaki "Yalnız havuzda göster" kutusu. @return true|WP_Error */
+function ec_mls_set_private(array $agent, int $lid, bool $on)
+{
+    global $wpdb;
+    $lang = ec_mls_lang($agent);
+    $l = ec_mls_my_listing($agent, $lid);
+    if (is_wp_error($l)) {
+        return $l;
+    }
+    $was = ec_mls_private($lid);
+    if ($on) {
+        if (!ec_mls_member($agent) || ($agent['status'] ?? '') !== 'active') {
+            return new WP_Error('ec_mls_private', ec_mls_t('private_kind', $lang), ['status' => 403]);
+        }
+        $pct = (float) ($agent['mls_pct'] ?: 50);
+        $wpdb->query($wpdb->prepare('INSERT INTO ' . ec_table('mls_shares') . ' (listing_id, agent_id, pct, note, private, created_at, updated_at) VALUES (%d, %d, %f, %s, 1, %s, %s)
+            ON DUPLICATE KEY UPDATE private = 1, updated_at = VALUES(updated_at)', $lid, (int) $l['agent_id'], $pct, '', ec_now(), ec_now()));
+        if (in_array($l['status'], ['published', 'pending'], true)) {
+            $GLOBALS['ec_gate_bypass'] = true; // zaten yayında/onayda: kota yeniden sorulmaz
+            $wpdb->update(ec_table('listings'), ['status' => 'mls', 'updated_at' => ec_now()], ['id' => $lid]);
+            unset($GLOBALS['ec_gate_bypass']);
+            do_action('ec_listing_changed', $lid); // sitedeki önbellek, akış ve dizinler yenilensin
+        }
+        ec_mls_match_listing($lid);
+        return true;
+    }
+    if (!$was) {
+        return true;
+    }
+    $wpdb->update(ec_table('mls_shares'), ['private' => 0, 'updated_at' => ec_now()], ['listing_id' => $lid]);
+    if ($l['status'] === 'mls') {
+        // herkese açılırken üyelik onay kuralı uygulanır (danışman → onay bekler)
+        $target = ec_listing_target_status($agent, 'published');
+        $wpdb->update(ec_table('listings'), ['status' => $target, 'updated_at' => ec_now()] + ($target === 'published' && empty($l['published_at']) ? ['published_at' => ec_now()] : []), ['id' => $lid]);
+        if ($target === 'published') {
+            do_action('ec_listing_published', $lid);
+        } elseif (function_exists('ec_notify_pending_listing')) {
+            ec_notify_pending_listing($lid);
+        }
+    }
     return true;
 }
 
@@ -230,7 +295,7 @@ function ec_mls_req_row(int $id): ?array
 function ec_mls_pool_ids(array $exclude = []): array
 {
     global $wpdb;
-    $sql = 'SELECT s.listing_id FROM ' . ec_table('mls_shares') . ' s JOIN ' . ec_table('listings') . " l ON l.id = s.listing_id AND l.status = 'published' JOIN " . ec_table('agents') . ' a ON a.id = s.agent_id AND a.mls_at IS NOT NULL';
+    $sql = 'SELECT s.listing_id FROM ' . ec_table('mls_shares') . ' s JOIN ' . ec_table('listings') . " l ON l.id = s.listing_id AND l.status IN ('published','mls') JOIN " . ec_table('agents') . ' a ON a.id = s.agent_id AND a.mls_at IS NOT NULL';
     if ($exclude) {
         $sql .= ' WHERE s.agent_id NOT IN (' . implode(',', array_map('intval', $exclude)) . ')';
     }
@@ -253,7 +318,7 @@ function ec_mls_match_req(?array $req, bool $notify = true): int
     if ($ids) {
         $f = json_decode((string) $req['criteria'], true) ?: [];
         $f['ids'] = $ids;
-        $res = ec_listing_search($f, 'tr', 1, 30);
+        $res = ec_listing_search($f, 'tr', 1, 30, true);
         foreach ($res['items'] as $it) {
             if ($wpdb->query($wpdb->prepare('INSERT IGNORE INTO ' . ec_table('mls_matches') . ' (req_id, listing_id, created_at) VALUES (%d, %d, %s)', $req['id'], $it['id'], ec_now()))) {
                 $new[] = $it;
@@ -318,7 +383,7 @@ add_action('ec_mls_hourly', function () {
     // süresi dolan talepler kapanır
     $wpdb->query($wpdb->prepare('UPDATE ' . ec_table('mls_reqs') . " SET status = 'closed', updated_at = %s WHERE status = 'open' AND expires_at < UTC_TIMESTAMP()", ec_now()));
     // yayından kalkan ilanların bekleyen teklifleri iptal
-    $wpdb->query($wpdb->prepare('UPDATE ' . ec_table('mls_offers') . ' o JOIN ' . ec_table('listings') . " l ON l.id = o.listing_id SET o.status = 'cancelled', o.updated_at = %s WHERE o.status = 'pending' AND l.status <> 'published'", ec_now()));
+    $wpdb->query($wpdb->prepare('UPDATE ' . ec_table('mls_offers') . ' o JOIN ' . ec_table('listings') . " l ON l.id = o.listing_id SET o.status = 'cancelled', o.updated_at = %s WHERE o.status = 'pending' AND l.status NOT IN ('published','mls')", ec_now()));
     foreach ($wpdb->get_results('SELECT * FROM ' . ec_table('mls_reqs') . " WHERE status = 'open' ORDER BY match_at IS NOT NULL, match_at LIMIT 300", ARRAY_A) as $r) {
         ec_mls_match_req($r);
     }
@@ -340,7 +405,7 @@ function ec_mls_offer_create(array $from, array $in)
     $group = ec_mls_group($from);
     $req = $rid ? ec_mls_req_row($rid) : null;
     if ($kind === 'buyer') {
-        $sh = $wpdb->get_row($wpdb->prepare('SELECT s.* FROM ' . ec_table('mls_shares') . ' s JOIN ' . ec_table('listings') . " l ON l.id = s.listing_id AND l.status = 'published' WHERE s.listing_id = %d", $lid), ARRAY_A);
+        $sh = $wpdb->get_row($wpdb->prepare('SELECT s.* FROM ' . ec_table('mls_shares') . ' s JOIN ' . ec_table('listings') . " l ON l.id = s.listing_id AND l.status IN ('published','mls') WHERE s.listing_id = %d", $lid), ARRAY_A);
         if (!$sh) {
             return new WP_Error('ec_not_found', ec_mls_t('not_found', $lang), ['status' => 404]);
         }
@@ -357,7 +422,7 @@ function ec_mls_offer_create(array $from, array $in)
         if (is_wp_error($l)) {
             return $l;
         }
-        if ($l['status'] !== 'published') {
+        if (!in_array($l['status'], ['published', 'mls'], true)) {
             return new WP_Error('ec_mls_pub', ec_mls_t('not_pub', $lang), ['status' => 400]);
         }
         $sh = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . ec_table('mls_shares') . ' WHERE listing_id = %d', $lid), ARRAY_A);
@@ -518,21 +583,21 @@ function ec_mls_dataset(array $agent, string $lang, array $f = []): array
     foreach ($wpdb->get_results('SELECT * FROM ' . ec_table('mls_shares') . " WHERE agent_id IN ($sin)", ARRAY_A) as $s) {
         $shares[(int) $s['listing_id']] = $s;
     }
-    $mine = ec_listing_search(['ids' => $wpdb->get_col('SELECT id FROM ' . ec_table('listings') . " WHERE status = 'published' AND agent_id IN ($sin) ORDER BY id DESC LIMIT 300") ?: [0], 'sort' => 'new'], $lang, 1, 60);
-    $out['mine'] = array_map(fn($it) => ec_mls_listing_card($it) + ['pct' => isset($shares[$it['id']]) ? (float) $shares[$it['id']]['pct'] : null, 'note' => $shares[$it['id']]['note'] ?? ''], $mine['items']);
+    $mine = ec_listing_search(['ids' => $wpdb->get_col('SELECT id FROM ' . ec_table('listings') . " WHERE status IN ('published','mls') AND agent_id IN ($sin) ORDER BY id DESC LIMIT 300") ?: [0], 'sort' => 'new'], $lang, 1, 60, true);
+    $out['mine'] = array_map(fn($it) => ec_mls_listing_card($it) + ['pct' => isset($shares[$it['id']]) ? (float) $shares[$it['id']]['pct'] : null, 'note' => $shares[$it['id']]['note'] ?? '', 'private' => !empty($shares[$it['id']]['private'])], $mine['items']);
 
     // Havuz ilanları (filtreli)
     $ids = ec_mls_pool_ids($group);
     $pf = array_intersect_key($f, array_flip(['mode', 'city', 'ptype', 'min', 'max', 'currency', 'q']));
     $pf['ids'] = $ids ?: [0];
-    $pool = ec_listing_search($pf, $lang, max(1, (int) ($f['page'] ?? 1)), 30);
+    $pool = ec_listing_search($pf, $lang, max(1, (int) ($f['page'] ?? 1)), 30, true);
     $pshares = [];
     if ($pool['items']) {
         foreach ($wpdb->get_results('SELECT * FROM ' . ec_table('mls_shares') . ' WHERE listing_id IN (' . implode(',', array_map(fn($i) => (int) $i['id'], $pool['items'])) . ')', ARRAY_A) as $s) {
             $pshares[(int) $s['listing_id']] = $s;
         }
     }
-    $out['pool'] = array_map(fn($it) => ec_mls_listing_card($it) + ['pct' => (float) ($pshares[$it['id']]['pct'] ?? 0), 'note' => $pshares[$it['id']]['note'] ?? '',
+    $out['pool'] = array_map(fn($it) => ec_mls_listing_card($it) + ['pct' => (float) ($pshares[$it['id']]['pct'] ?? 0), 'note' => $pshares[$it['id']]['note'] ?? '', 'private' => !empty($pshares[$it['id']]['private']),
         'agent' => ec_mls_agent_card(ec_agent((int) ($pshares[$it['id']]['agent_id'] ?? $it['agent_id'])))], $pool['items']);
     $out['pool_total'] = $pool['total'];
     $out['pool_pages'] = $pool['pages'];
@@ -543,7 +608,7 @@ function ec_mls_dataset(array $agent, string $lang, array $f = []): array
         'agent' => ec_mls_agent_card(ec_agent((int) $r['agent_id']))],
         $wpdb->get_results('SELECT r.* FROM ' . ec_table('mls_reqs') . ' r JOIN ' . ec_table('agents') . " a ON a.id = r.agent_id AND a.mls_at IS NOT NULL WHERE r.status = 'open' AND r.agent_id NOT IN ($gin) ORDER BY r.id DESC LIMIT 100", ARRAY_A));
     $mc = [];
-    foreach ($wpdb->get_results('SELECT m.req_id, COUNT(*) n FROM ' . ec_table('mls_matches') . ' m JOIN ' . ec_table('listings') . " l ON l.id = m.listing_id AND l.status = 'published' JOIN " . ec_table('mls_reqs') . " r ON r.id = m.req_id AND r.agent_id = $aid GROUP BY m.req_id", ARRAY_A) as $m) {
+    foreach ($wpdb->get_results('SELECT m.req_id, COUNT(*) n FROM ' . ec_table('mls_matches') . ' m JOIN ' . ec_table('listings') . " l ON l.id = m.listing_id AND l.status IN ('published','mls') JOIN " . ec_table('mls_reqs') . " r ON r.id = m.req_id AND r.agent_id = $aid GROUP BY m.req_id", ARRAY_A) as $m) {
         $mc[(int) $m['req_id']] = (int) $m['n'];
     }
     $out['my_reqs'] = array_map(fn($r) => ['id' => (int) $r['id'], 'text' => $ct($r), 'criteria' => json_decode((string) $r['criteria'], true), 'note' => $r['note'], 'status' => $r['status'],
@@ -554,7 +619,7 @@ function ec_mls_dataset(array $agent, string $lang, array $f = []): array
     $mrows = $wpdb->get_results($wpdb->prepare('SELECT m.req_id, m.listing_id, m.created_at FROM ' . ec_table('mls_matches') . ' m JOIN ' . ec_table('mls_reqs') . " r ON r.id = m.req_id AND r.agent_id = %d AND r.status = 'open' ORDER BY m.id DESC LIMIT 60", $aid), ARRAY_A);
     $out['matches'] = [];
     if ($mrows) {
-        $its = ec_listing_search(['ids' => array_map(fn($m) => (int) $m['listing_id'], $mrows)], $lang, 1, 60)['items'];
+        $its = ec_listing_search(['ids' => array_map(fn($m) => (int) $m['listing_id'], $mrows)], $lang, 1, 60, true)['items'];
         $byId = [];
         foreach ($its as $it) {
             $byId[(int) $it['id']] = $it;

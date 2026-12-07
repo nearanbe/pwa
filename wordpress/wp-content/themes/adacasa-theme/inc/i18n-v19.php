@@ -20,11 +20,11 @@ add_filter('emlak_tema_strings_extra', function (array $s): array {
         ],
         'packages' => ['Paketler ve fiyatlar', 'Packages and prices', 'Пакеты и цены', 'Pakete und Preise', 'الباقات والأسعار'],
         'packages_sub' => [
-            'Ara sıra ilan verenler için Tek İlan; ofisler için sınırsız ilanlı Standart ve her yerde görünmek isteyenler için Premium. Taahhüt yok, otomatik yenileme yok.',
-            'Single Listing for occasional listers; Standard with unlimited listings for agencies; Premium for those who want to be seen everywhere. No contract, no automatic renewal.',
-            '«Одно объявление» — для разовых публикаций; «Стандарт» с безлимитом — для агентств; «Премиум» — для тех, кто хочет быть везде. Без договора и автопродления.',
-            'Einzelinserat für gelegentliche Inserenten; Standard mit unbegrenzten Inseraten für Büros; Premium für alle, die überall sichtbar sein wollen. Kein Vertrag, keine automatische Verlängerung.',
-            'إعلان واحد لمن ينشر أحياناً؛ القياسية بإعلانات غير محدودة للمكاتب؛ المميزة لمن يريد الظهور في كل مكان. بلا التزام وبلا تجديد تلقائي.',
+            'Mülk sahipleri için Tek İlan; az ilanla çalışanlar için aynı anda 10 ilanlı Basic; ofisler için sınırsız ilanlı Standart ve her yerde görünmek isteyenler için Premium. Taahhüt yok, otomatik yenileme yok.',
+            'Single Listing for property owners; Basic with up to 10 live listings for smaller agents; Standard with unlimited listings for agencies; Premium for those who want to be seen everywhere. No contract, no automatic renewal.',
+            '«Одно объявление» — для собственников; «Базовый» до 10 объявлений — для небольших агентов; «Стандарт» с безлимитом — для агентств; «Премиум» — для тех, кто хочет быть везде. Без договора и автопродления.',
+            'Einzelinserat für Eigentümer; Basic mit bis zu 10 Inseraten für kleinere Makler; Standard mit unbegrenzten Inseraten für Büros; Premium für alle, die überall sichtbar sein wollen. Kein Vertrag, keine automatische Verlängerung.',
+            'إعلان واحد لأصحاب العقارات؛ الأساسية حتى 10 إعلانات للوكلاء الصغار؛ القياسية بإعلانات غير محدودة للمكاتب؛ المميزة لمن يريد الظهور في كل مكان. بلا التزام وبلا تجديد تلقائي.',
         ],
         'pk_promo' => [
             '🏅 Kurucu üye teklifi: emlak ofisi, inşaat firması ya da danışman olarak kaydolan ilk 100 üye Premium paketi 12 ay ücretsiz kullanır. Taahhüt yok, kart istenmez.',

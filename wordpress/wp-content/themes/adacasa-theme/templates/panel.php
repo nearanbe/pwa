@@ -106,7 +106,7 @@ $data = [
     'project' => $editProject,
     't' => [
         'required' => ae_t('f_required'), 'deedRequired' => ae_t('f_deed_required'), 'rentTermRequired' => ae_t('rt_term_required'), 'minStayRequired' => ae_t('ms_required'), 'saved' => ae_t('f_saved'), 'errSave' => ae_t('f_err_save'), 'getPkg' => ae_t('pk_get'), 'stockAdded' => ae_t('pf_stock_added', '%s'),
-        'pendingAfter' => ae_t('f_status_pending_after'), 'liveAfter' => ae_t('f_status_live_after'), 'pPendingAfter' => ae_t('pf_status_pending_after'), 'pLiveAfter' => ae_t('pf_status_live_after'), 'uploading' => ae_t('f_uploading'), 'teamInvited' => ae_t('team_invited_ok', '%s'), 'prDone' => ae_t('pr_done'), 'payRef' => ae_t('pay_ref'), 'payAmount' => ae_t('pay_amount'), 'payIban' => ae_t('pay_iban'), 'payHolder' => ae_t('pay_holder'), 'payBankHint' => ae_t('pay_bank_hint2'), 'paySend' => ae_t('pay_send'), 'payRate' => ae_t('pay_rate', '%1$s', '%2$s'), 'payRefCode' => ae_t('pay_ref_code'), 'payRefHint' => ae_t('pay_ref_hint'), 'payCopied' => ae_t('pay_copied'), 'payRedirect' => ae_t('pay_redirect'), 'payReceiptOk' => ae_t('pay_receipt_ok'), 'ptDone' => ae_t('pt_done'), 'videoDone' => ae_t('f_video_done'), 'videoBig' => ae_t('f_video_big', size_format(wp_max_upload_size())), 'videoMax' => wp_max_upload_size(),
+        'pendingAfter' => ae_t('f_status_pending_after'), 'liveAfter' => ae_t('f_status_live_after'), 'mlsAfter' => ae_t('f_status_mls_after'), 'pPendingAfter' => ae_t('pf_status_pending_after'), 'pLiveAfter' => ae_t('pf_status_live_after'), 'uploading' => ae_t('f_uploading'), 'teamInvited' => ae_t('team_invited_ok', '%s'), 'prDone' => ae_t('pr_done'), 'payRef' => ae_t('pay_ref'), 'payAmount' => ae_t('pay_amount'), 'payIban' => ae_t('pay_iban'), 'payHolder' => ae_t('pay_holder'), 'payBankHint' => ae_t('pay_bank_hint2'), 'paySend' => ae_t('pay_send'), 'payRate' => ae_t('pay_rate', '%1$s', '%2$s'), 'payRefCode' => ae_t('pay_ref_code'), 'payRefHint' => ae_t('pay_ref_hint'), 'payCopied' => ae_t('pay_copied'), 'payRedirect' => ae_t('pay_redirect'), 'payReceiptOk' => ae_t('pay_receipt_ok'), 'ptDone' => ae_t('pt_done'), 'videoDone' => ae_t('f_video_done'), 'videoBig' => ae_t('f_video_big', size_format(wp_max_upload_size())), 'videoMax' => wp_max_upload_size(),
         'below' => ae_t('idx_compare_below', '%c', '%p'), 'above' => ae_t('idx_compare_above', '%c', '%p'), 'equal' => ae_t('idx_compare_equal', '%c'),
         'perMonth' => ae_t('per_month'), 'perNight' => ae_t('per_night'), 'confirm' => ae_t('act_delete_confirm'),
         'calc' => ae_t('pf_calc', '%1', '%2', '%3'), 'saveFirst' => ae_t('pf_save_first'), 'tgSoon' => ae_t('tg_bot_soon'), 'tgHint' => ae_t('tg_code_hint'),
@@ -176,7 +176,7 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
   <?php endif; ?>
 
   <?php if ($tab === 'ilanlar') :
-      $rows = $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . ec_table('listings') . ' WHERE agent_id = %d ORDER BY FIELD(status,"rejected","pending","draft","published","sold","passive"), id DESC LIMIT 500', $agent['id']), ARRAY_A);
+      $rows = $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . ec_table('listings') . ' WHERE agent_id = %d ORDER BY FIELD(status,"rejected","pending","draft","published","mls","sold","passive"), id DESC LIMIT 500', $agent['id']), ARRAY_A);
       $items = ec_listings_present($rows, $lang, true);
       $dupOf = array_column($rows, 'dup_of', 'id');
       $rowById = array_column($rows, null, 'id');
@@ -227,6 +227,10 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
               <?php $cfd = !empty($rowById[$a['id']]['confirmed_at']) ? (int) floor((time() - strtotime($rowById[$a['id']]['confirmed_at'] . ' UTC')) / DAY_IN_SECONDS) : 99; ?>
               <button class="ghost sm<?php echo !empty($rowById[$a['id']]['confirm_asked_at']) ? ' gold' : ''; ?>" data-confirm title="<?php echo esc_attr(ae_t('cf_days', $cfd)); ?>">✓ <?php ae_e('p_still'); ?><?php if ($cfd >= 25) : ?> (<?php echo esc_html(ae_t('cf_days', $cfd)); ?>)<?php endif; ?></button>
               <?php if (empty($rowById[$a['id']]['verified_at'])) : ?><label class="ghost sm vfup" title="<?php ae_e('vf_desc'); ?>">📄 <?php ae_e('p_verify'); ?><input type="file" accept="image/*,application/pdf" data-verify hidden></label><?php else : ?><span class="vfbadge">✔ <?php ae_e('vf_badge'); ?></span><?php endif; ?>
+              <button class="ghost sm" data-status="sold"><?php ae_e('act_sold'); ?></button>
+              <button class="ghost sm" data-status="passive"><?php ae_e('act_passive'); ?></button>
+            <?php elseif ($a['status'] === 'mls') : ?>
+              <button class="ghost sm" data-confirm>✓ <?php ae_e('p_still'); ?></button>
               <button class="ghost sm" data-status="sold"><?php ae_e('act_sold'); ?></button>
               <button class="ghost sm" data-status="passive"><?php ae_e('act_passive'); ?></button>
             <?php elseif (in_array($a['status'], ['draft', 'rejected', 'sold', 'passive'], true)) : ?>
@@ -393,7 +397,7 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
       <?php if (!empty($agent['kind']) && $agent['kind'] !== 'sahibi' && function_exists('ec_is_kurucu') && !ec_is_kurucu((int) $agent['id']) && ec_kurucu_left() > 0 && !$subs) : ?>
         <p class="note"><?php ae_e('pk_kurucu_wait'); ?></p>
       <?php endif; ?>
-      <?php echo ae_plans_html(['mode' => 'buy', 'methods' => $methods, 'current' => $curCodes]); ?>
+      <?php echo ae_plans_html(['mode' => 'buy', 'methods' => $methods, 'current' => $curCodes, 'who' => ($agent['kind'] ?? '') === 'sahibi' ? 'owner' : 'agent']); ?>
       <?php if ($canProjects) : ?>
         <h3 class="sec" id="proje-paketleri"><?php ae_e('pp_h'); ?></h3>
         <p class="sub"><?php ae_e('pp_p'); ?></p>

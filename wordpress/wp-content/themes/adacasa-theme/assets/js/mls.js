@@ -123,7 +123,7 @@
       h('div', { class: 'mls-lb' }, [
         h('a', { class: 'mls-lt', href: l.url, target: '_blank', rel: 'noopener', text: '#' + l.id + ' · ' + l.title }),
         h('div', { class: 'sub', text: [l.type, l.rooms, l.area ? l.area + ' m²' : '', l.city + (l.district ? ' / ' + l.district : '')].filter(Boolean).join(' · ') }),
-        h('div', { class: 'mls-row' }, [h('b', { class: 'mls-price', text: l.price }), l.pct ? h('span', { class: 'pm-tag t-paid', text: tr('share', l.pct) }) : null]),
+        h('div', { class: 'mls-row' }, [h('b', { class: 'mls-price', text: l.price }), l.pct ? h('span', { class: 'pm-tag t-paid', text: tr('share', l.pct) }) : null, l.private ? h('span', { class: 'pm-tag', text: '🔒 ' + T.private_tag }) : null]),
         l.agent ? agentLine(l.agent) : null,
         l.note ? h('p', { class: 'mls-note', text: '📝 ' + l.note }) : null,
         extra || null
@@ -274,13 +274,14 @@
         busy(e.target, true);
         api('PUT', '/listings/' + it.id, { pct: +pct.value, note: note.value }).then(function () { toast(T.saved); return load(); }).catch(function (er) { busy(e.target, false); fail(er); });
       }, 'btn sm');
-      var off = shared ? btn(T.share_off, function (e) {
+      var off = shared && !it.private ? btn(T.share_off, function (e) {
         busy(e.target, true);
         api('PUT', '/listings/' + it.id, { pct: null }).then(function () { toast(T.saved); return load(); }).catch(function (er) { busy(e.target, false); fail(er); });
       }, 'linkbtn') : null;
       var card = listingCard({ id: it.id, title: it.title, url: it.url, cover: it.cover, type: it.type, rooms: it.rooms, area: it.area, city: it.city, district: it.district, price: it.price, pct: null },
         h('div', { class: 'mls-share' }, [
           shared ? h('span', { class: 'pm-tag t-paid', text: '✓ ' + T.in_pool }) : null,
+          it.private ? h('span', { class: 'pm-tag', text: '🔒 ' + T.private_tag }) : null,
           h('label', { class: 'mls-pctl' }, [h('span', { text: T.pct }), pct]),
           note, h('div', { class: 'pm-acts' }, [save, off])
         ]));

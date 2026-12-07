@@ -125,9 +125,23 @@ add_action('rest_api_init', function () {
                 $source = sanitize_key($body['source'] ?? ($agent ? 'api' : 'panel'));
                 $requested = in_array($body['status'] ?? 'draft', ['draft', 'published'], true) ? ($body['status'] ?? 'draft') : 'draft';
                 $body['status'] = current_user_can('manage_options') && !$agent ? ($body['status'] ?? 'draft') : ec_listing_target_status($agent, $requested);
+                // 1.39: "Yalnız ofisler arası havuzda göster" → durum 'mls' (sitede görünmez, onay beklemez)
+                $mlsOnly = !empty($body['mls_only']) && $agent && function_exists('ec_mls_set_private');
+                unset($body['mls_only']);
+                if ($mlsOnly) {
+                    if (!ec_mls_member($agent) || $agent['status'] !== 'active') {
+                        return new WP_Error('ec_mls_private', ec_mls_t('private_kind', ec_mls_lang($agent)), ['status' => 403]);
+                    }
+                    if ($requested === 'published') {
+                        $body['status'] = 'mls';
+                    }
+                }
                 $id = ec_listing_create($body, $agentId, $source);
                 if (is_wp_error($id)) {
                     return $id;
+                }
+                if ($mlsOnly) {
+                    ec_mls_set_private($agent, (int) $id, true);
                 }
                 if (!empty($GLOBALS['ec_listing_gate_error'])) {
                     // Paket yok: ilan taslak kaydedildi; numarasıyla birlikte açıklama dön
@@ -173,6 +187,18 @@ add_action('rest_api_init', function () {
                     $body['status'] = $want;
                 }
                 unset($body['featured_until'], $body['agent_id']);
+                if (array_key_exists('mls_only', $body)) {
+                    if ($agent && function_exists('ec_mls_set_private')) {
+                        $pr = ec_mls_set_private($agent, (int) $r['id'], !empty($body['mls_only']));
+                        if (is_wp_error($pr)) {
+                            return $pr;
+                        }
+                        if (($body['status'] ?? '') === 'pending' && ec_mls_private((int) $r['id'])) {
+                            $body['status'] = 'published'; // ec_listing_update 'mls'e çevirir
+                        }
+                    }
+                    unset($body['mls_only']);
+                }
                 $res = ec_listing_update((int) $r['id'], $body);
                 if (!is_wp_error($res) && ($body['status'] ?? '') === 'pending' && $row['status'] !== 'pending') {
                     ec_notify_pending_listing((int) $r['id']);

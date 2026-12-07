@@ -119,6 +119,18 @@ function ec_subscription_used(int $sub_id): int
     return (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . ec_table('usage') . ' WHERE subscription_id = %d', $sub_id));
 }
 
+/** 1.39 Basic: kota "aynı anda yayında" sayılır (features içinde live_cap). Yayından kalkan ilan yer açar. */
+function ec_subscription_live_cap(array $s): bool
+{
+    return in_array('live_cap', explode(',', (string) $s['features']), true);
+}
+
+function ec_subscription_live_used(int $sub_id, int $except = 0): int
+{
+    global $wpdb;
+    return (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(DISTINCT u.listing_id) FROM ' . ec_table('usage') . ' u JOIN ' . ec_table('listings') . " l ON l.id = u.listing_id AND l.status IN ('published','pending','mls') WHERE u.subscription_id = %d AND u.listing_id <> %d", $sub_id, $except));
+}
+
 /** Özelliği içeren, kotası dolmamış ilk paket (önce bitecek olan kullanılır). $listing_id daha önce sayıldıysa o paket döner. */
 function ec_subscription_for(int $agent_id, string $feature, ?int $listing_id = null): ?array
 {
@@ -127,14 +139,18 @@ function ec_subscription_for(int $agent_id, string $feature, ?int $listing_id = 
         if (!in_array($feature, explode(',', $s['features']), true)) {
             continue;
         }
+        $cap = ec_subscription_live_cap($s);
         if ($listing_id && $wpdb->get_var($wpdb->prepare('SELECT id FROM ' . ec_table('usage') . ' WHERE subscription_id = %d AND listing_id = %d', $s['id'], $listing_id))) {
-            return $s; // bu ilan zaten bu pakette sayıldı
+            if (!$cap || ec_subscription_live_used((int) $s['id'], $listing_id) < (int) $s['quota']) {
+                return $s; // bu ilan zaten bu pakette sayıldı (Basic: yayındaki sayısı sınırı aşmıyorsa)
+            }
+            continue;
         }
         // Ofisin paketi: ofisin bu danışmana koyduğu aylık ilan sınırı
         if ((int) $s['agent_id'] !== $agent_id && function_exists('ec_team_left') && ec_team_left($agent_id, 'listings') === 0) {
             continue;
         }
-        if ((int) $s['quota'] === 0 || ec_subscription_used((int) $s['id']) < (int) $s['quota']) {
+        if ((int) $s['quota'] === 0 || ($cap ? ec_subscription_live_used((int) $s['id'], (int) $listing_id) : ec_subscription_used((int) $s['id'])) < (int) $s['quota']) {
             return $s;
         }
     }

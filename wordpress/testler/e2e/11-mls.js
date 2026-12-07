@@ -30,6 +30,13 @@ const git = async (p, v, dil = 'tr') => { await p.goto(BASE + `/${dil}/${PANEL[d
     t('ilan havuza girdi (%40)', sh && +sh.pct === 40, JSON.stringify(sh));
     t('nottaki telefon ayıklandı', sh && !/555/.test(sh.note), sh && sh.note);
     await p.screenshot({ path: `${SHOT}/11-portfoy.png`, fullPage: true });
+    // ilan formu: "yalnız ofisler arası havuzda göster"
+    await p.goto(BASE + `/tr/panelim/?bolum=ilan&id=${L}`); await p.waitForSelector('#wpublish', { state: 'attached' });
+    t('formda havuz kutusu etkin', await p.locator('input[name=mls_only]').isEnabled());
+    await p.evaluate(() => { document.querySelector('input[name=mls_only]').checked = true; document.getElementById('wpublish').click(); });
+    await p.waitForTimeout(2500);
+    t('ilan yalnız havuzda (mls)', wp(`echo ec_listing_row(${L})['status'];`).trim() === 'mls');
+    t('ilan herkese kapalı', wp(`var_export(ec_listing_get(${L},'tr'));`).trim() === 'NULL');
     // çıkış → danışman
     await p.context().clearCookies(); await p.context().addCookies([{ name: 'ec_cc', value: '1', domain: 'localhost', path: '/' }]);
     await giris(p, D);
@@ -38,6 +45,7 @@ const git = async (p, v, dil = 'tr') => { await p.goto(BASE + `/${dil}/${PANEL[d
     await p.locator('.mls-joinf button').click(); await p.waitForSelector('.pm-nav', { timeout: 8000 });
     await git(p, 'havuz');
     t('havuzda ofisin ilanı', await p.locator(`.mls-l a.mls-lt:has-text("#${L}")`).count() === 1);
+    t('havuzda 🔒 yalnız havuz etiketi', (await p.locator(`.mls-l:has(a.mls-lt:has-text("#${L}"))`).innerText()).includes('🔒'));
     t('paylaşım oranı görünüyor', (await p.locator('.mls-l .pm-tag').first().innerText()).includes('40'));
     await p.screenshot({ path: `${SHOT}/11-havuz.png`, fullPage: true });
     // talep oluştur → eşleşme
@@ -79,7 +87,7 @@ const git = async (p, v, dil = 'tr') => { await p.goto(BASE + `/${dil}/${PANEL[d
     await b2.close();
     t('JS hatası yok', !p.hatalar.length, p.hatalar.join(' | '));
   } finally {
-    wp(`global $wpdb; $p=$wpdb->prefix; $wpdb->update("{$p}ec_listings",['agent_id'=>52],['id'=>${L}]); $wpdb->query("DELETE FROM {$p}ec_mls_shares WHERE listing_id=${L}"); $wpdb->query("DELETE m FROM {$p}ec_mls_matches m JOIN {$p}ec_mls_reqs r ON r.id=m.req_id WHERE r.agent_id IN (${O.id},${D.id})"); $wpdb->query("DELETE FROM {$p}ec_mls_reqs WHERE agent_id IN (${O.id},${D.id})"); $wpdb->query("DELETE FROM {$p}ec_mls_offers WHERE from_id IN (${O.id},${D.id}) OR to_id IN (${O.id},${D.id})"); $wpdb->query("UPDATE {$p}ec_agents SET mls_at=NULL WHERE id IN (${O.id},${D.id})");`);
+    wp(`global $wpdb; $p=$wpdb->prefix; $wpdb->update("{$p}ec_listings",['agent_id'=>52,'status'=>'published'],['id'=>${L}]); $wpdb->query("DELETE FROM {$p}ec_mls_shares WHERE listing_id=${L}"); $wpdb->query("DELETE m FROM {$p}ec_mls_matches m JOIN {$p}ec_mls_reqs r ON r.id=m.req_id WHERE r.agent_id IN (${O.id},${D.id})"); $wpdb->query("DELETE FROM {$p}ec_mls_reqs WHERE agent_id IN (${O.id},${D.id})"); $wpdb->query("DELETE FROM {$p}ec_mls_offers WHERE from_id IN (${O.id},${D.id}) OR to_id IN (${O.id},${D.id})"); $wpdb->query("UPDATE {$p}ec_agents SET mls_at=NULL WHERE id IN (${O.id},${D.id})");`);
     await b.close(); sonuc();
   }
 })();

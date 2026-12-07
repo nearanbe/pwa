@@ -85,10 +85,27 @@ $t('önerilen ilan otomatik havuza açıldı', (bool) $wpdb->get_var("SELECT pct
 $t('B reddetti', ec_mls_offer_set($ag($B), (int) $o2['id'], 'rejected') === true);
 // kendi ofisine teklif
 $t('kendi ilanına teklif olmaz', is_wp_error(ec_mls_offer_create($ag($A), ['kind' => 'buyer', 'listing_id' => $lid])));
+// yalnız havuzda (özel) ilan
+$lid3 = (int) $wpdb->get_var("SELECT id FROM " . ec_table('listings') . " WHERE agent_id=$A AND status='published' AND id NOT IN ($lid," . (int) $lid2 . ") ORDER BY id LIMIT 1");
+$t('üye olmayan özel yapamaz', is_wp_error(ec_mls_set_private($ag($S), $lid3, true)));
+$t('özel açıldı', ec_mls_set_private($ag($A), $lid3, true) === true && ec_mls_private($lid3));
+$t('durum mls oldu', ec_listing_row($lid3)['status'] === 'mls');
+$t('genel aramada yok', !in_array($lid3, array_map(fn($x) => (int) $x['id'], ec_listing_search(['mode' => ec_listing_row($lid3)['mode']], 'tr', 1, 2000)['items'] ?? []), true));
+$t('genel ilan sayfası vermez', ec_listing_get($lid3, 'tr') === null);
+$t('B havuzda özel ilanı görür', ($c3 = array_values(array_filter(ec_mls_dataset($ag($B), 'tr')['pool'], fn($x) => $x['id'] === $lid3))[0] ?? null) !== null);
+$mine = array_values(array_filter(ec_mls_dataset($ag($A), 'tr')['mine'], fn($x) => (int) $x['id'] === $lid3))[0] ?? null;
+$t('kendi listesinde özel işareti', $mine && !empty($mine['private']));
+$t('özel ilan paylaşımdan çıkarılamaz', is_wp_error(ec_mls_share($ag($A), $lid3, null)));
+$r = ec_listing_update($lid3, ['status' => 'published']);
+$t('yeniden yayında mls kalır', ec_listing_row($lid3)['status'] === 'mls', is_wp_error($r) ? $r->get_error_message() : ec_listing_row($lid3)['status']);
+$t('özel kapatıldı → herkese açık', ec_mls_set_private($ag($A), $lid3, false) === true && !ec_mls_private($lid3) && in_array(ec_listing_row($lid3)['status'], ['published', 'pending'], true), ec_listing_row($lid3)['status']);
+ec_mls_set_private($ag($A), $lid3, true);
 // ayrılma
 ec_mls_leave($ag($A));
 $t('ayrılınca paylaşımlar kalkar', !$wpdb->get_var("SELECT COUNT(*) FROM " . ec_table('mls_shares') . " WHERE agent_id=$A"));
 $t('ayrılan havuzda görünmez', !in_array($lid, array_column(ec_mls_dataset($ag($B), 'tr')['pool'], 'id'), true));
+$t('ayrılınca özel ilan pasif', ec_listing_row($lid3)['status'] === 'passive');
+$wpdb->update(ec_table('listings'), ['status' => 'published'], ['id' => $lid3]);
 
 // temizlik
 foreach (['mls_offers' => "from_id IN ($A,$B) OR to_id IN ($A,$B)", 'mls_shares' => "agent_id IN ($A,$B)"] as $tb => $w) $wpdb->query("DELETE FROM " . ec_table($tb) . " WHERE $w");

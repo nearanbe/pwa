@@ -103,14 +103,14 @@ function ec_confirm_run(): array
     $asked = 0;
     $off = 0;
     $due = $wpdb->get_results($wpdb->prepare(
-        "SELECT * FROM $t WHERE status = 'published' AND confirm_asked_at IS NULL AND COALESCE(confirmed_at, published_at, created_at) < DATE_SUB(UTC_TIMESTAMP(), INTERVAL %d DAY) ORDER BY id LIMIT 100",
+        "SELECT * FROM $t WHERE status IN ('published','mls') AND confirm_asked_at IS NULL AND COALESCE(confirmed_at, published_at, created_at) < DATE_SUB(UTC_TIMESTAMP(), INTERVAL %d DAY) ORDER BY id LIMIT 100",
         EC_CONFIRM_DAYS
     ), ARRAY_A);
     foreach ($due as $row) {
         $asked += ec_confirm_ask($row) ? 1 : 0;
     }
     $late = $wpdb->get_results($wpdb->prepare(
-        "SELECT * FROM $t WHERE status = 'published' AND confirm_asked_at IS NOT NULL AND confirm_asked_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL %d DAY) ORDER BY id LIMIT 100",
+        "SELECT * FROM $t WHERE status IN ('published','mls') AND confirm_asked_at IS NOT NULL AND confirm_asked_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL %d DAY) ORDER BY id LIMIT 100",
         EC_CONFIRM_GRACE
     ), ARRAY_A);
     foreach ($late as $row) {
@@ -158,7 +158,7 @@ add_action('rest_api_init', function () {
 add_filter('rest_request_after_callbacks', function ($res, $handler, $req) {
     if ($req instanceof WP_REST_Request && $req->get_method() === 'PATCH' && preg_match('~^/' . preg_quote(EC_NS, '~') . '/listings/(\d+)$~', $req->get_route(), $m) && !is_wp_error($res)) {
         global $wpdb;
-        $wpdb->update(ec_table('listings'), ['confirmed_at' => ec_now(), 'confirm_asked_at' => null], ['id' => (int) $m[1], 'status' => 'published']);
+        $wpdb->query($wpdb->prepare('UPDATE ' . ec_table('listings') . " SET confirmed_at = %s, confirm_asked_at = NULL WHERE id = %d AND status IN ('published','mls')", ec_now(), (int) $m[1])); // yayındaki ya da yalnız havuzdaki ilan
     }
     return $res;
 }, 10, 3);

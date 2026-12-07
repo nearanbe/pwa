@@ -146,6 +146,19 @@ $steps = ['basics' => 'f_step_basics', 'location' => 'f_step_location', 'details
     <div id="pv" class="pv"></div>
   </section>
 
+  <?php
+  // 1.29: yalnız ofisler arası havuzda (MLS) — emlak ofisi, inşaat firması ve danışman
+  $mlsKind = function_exists('ec_mls_member') && defined('EC_MLS_KINDS') && in_array($agent['kind'] ?? '', EC_MLS_KINDS, true);
+  if ($mlsKind) :
+      $mlsMember = ec_mls_member($agent);
+      $mlsOn = !empty($L['id']) && ec_mls_private((int) $L['id']);
+      ?>
+    <div class="note mlsonly">
+      <label class="chk"><input type="checkbox" name="mls_only" value="1" <?php checked($mlsOn); ?> <?php disabled(!$mlsMember && !$mlsOn); ?>> <b><?php ae_e('f_mls_only'); ?></b></label>
+      <p class="sub"><?php ae_e('f_mls_only_h'); ?></p>
+      <?php if (!$mlsMember) : ?><p class="sub"><a href="<?php echo esc_url(add_query_arg('bolum', 'mls', ec_url_section('panel', ec_lang()))); ?>"><?php ae_e('f_mls_join'); ?> →</a></p><?php endif; ?>
+    </div>
+  <?php endif; ?>
   <p class="note warn dupwarn" id="dupwarn" role="alert" hidden></p>
   <p class="formmsg" role="status" id="lmsg"></p>
   <div class="wnav">

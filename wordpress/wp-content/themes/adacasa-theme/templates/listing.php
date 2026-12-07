@@ -167,7 +167,7 @@ $priceHtml = ae_price($a['price_gbp'], $a['mode']);
 echo ae_sticky_head(['logo' => $a['agent']['logo']['small'] ?? '', 'title' => $a['title'], 'price' => ae_money($a['price_gbp']) . esc_html(ae_price_suffix($a['mode'])), 'tel' => $tel, 'wa' => $waLink, 'sections' => $sections]);
 ?>
 <main id="main" class="main detail" data-listing="<?php echo (int) $a['id']; ?>">
-  <?php if (!empty($GLOBALS['ec_preview'])) : ?><p class="note warn">👁 <?php ae_e('st_' . $a['status']); ?><?php if ($a['reject_reason']) : ?> — <?php echo esc_html($a['reject_reason']); ?><?php endif; ?></p><?php endif; ?>
+  <?php if (!empty($GLOBALS['ec_preview']) && $a['status'] === 'mls') : ?><p class="note"><?php ae_e('mls_preview'); ?></p><?php elseif (!empty($GLOBALS['ec_preview'])) : ?><p class="note warn">👁 <?php ae_e('st_' . $a['status']); ?><?php if ($a['reject_reason']) : ?> — <?php echo esc_html($a['reject_reason']); ?><?php endif; ?></p><?php endif; ?>
   <nav class="crumbs" aria-label="breadcrumb">
     <a href="<?php echo esc_url(ec_url_home()); ?>"><?php ae_e('home'); ?></a> ›
     <a href="<?php echo esc_url(ec_url_section($a['mode'])); ?>"><?php ae_e($a['mode']); ?></a> ›

@@ -321,6 +321,7 @@
     function save(status) {
       var body = collect();
       if (status) body.status = status;
+      if (F.mls_only && !F.mls_only.disabled) body.mls_only = F.mls_only.checked ? 1 : 0; // yalnız ofisler arası havuzda
       var req = id ? api('PATCH', 'listings/' + id, body) : api('POST', 'listings', Object.assign(body, { status: status || 'draft' }));
       return req.then(function (r) {
         setTimeout(checkDup, 300);
@@ -408,7 +409,7 @@
       for (var s = 0; s < steps.length; s++) { if (!validate(steps[s])) { show(s); return; } }
       var b = this; b.disabled = true;
       save('published').then(function (r) {
-        msg(lmsg, r.status === 'published' ? T.liveAfter : T.pendingAfter, true);
+        msg(lmsg, r.status === 'published' ? T.liveAfter : r.status === 'mls' ? T.mlsAfter : T.pendingAfter, true);
         setTimeout(function () { location.href = D.panel + (D.panel.indexOf('?') > -1 ? '&' : '?') + 'bolum=ilanlar'; }, 1400);
       }).catch(function () { b.disabled = false; });
     });

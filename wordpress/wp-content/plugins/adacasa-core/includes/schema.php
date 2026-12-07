@@ -932,6 +932,7 @@ function ec_install_schema(): void
   agent_id bigint(20) unsigned NOT NULL,
   pct decimal(5,2) NOT NULL DEFAULT 50.00,
   note varchar(255) DEFAULT NULL,
+  private tinyint(1) NOT NULL DEFAULT 0,
   created_at datetime NOT NULL,
   updated_at datetime NOT NULL,
   PRIMARY KEY  (listing_id),

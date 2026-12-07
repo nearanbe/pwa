@@ -79,7 +79,7 @@ get_header();
 
   <h2 class="sec" id="fiyatlar"><?php echo esc_html($p($a['pk_h'])); ?></h2>
   <p><?php echo esc_html($p($a['pk_p'])); ?></p>
-  <?php echo ae_plans_html(['mode' => 'info']); ?>
+  <?php echo ae_plans_html(['mode' => 'info', 'who' => 'agent']); ?>
   <h2 class="sec" id="proje-paketleri"><?php ae_e('pp_h'); ?></h2>
   <p><?php ae_e('pp_p'); ?></p>
   <?php echo ae_plans_html(['mode' => 'info', 'set' => 'project']); ?>

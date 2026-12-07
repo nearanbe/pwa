@@ -196,6 +196,11 @@ add_action('template_redirect', function () {
         $row = ec_listing_row($id);
         $me = function_exists('ec_current_agent') ? ec_current_agent() : null;
         $private = $row && (current_user_can('manage_options') || ($me && (int) $row['agent_id'] === (int) $me['id']));
+        // 1.39: yalnız havuzdaki (mls) ilanı ofisler arası paylaşıma katılmış emlakçılar ve sahibinin ofisi görür
+        if ($row && !$private && $row['status'] === 'mls' && $me && function_exists('ec_mls_member') && ec_mls_member($me)
+            && (ec_mls_private($id) || in_array((int) $row['agent_id'], array_map('intval', ec_mls_group($me)), true))) {
+            $private = true;
+        }
         $item = ec_listing_get($id, ec_lang(), !$private);
         if ($item && !in_array($item['status'], ['published', 'sold'], true)) {
             $GLOBALS['ec_preview'] = true; // yayında değil: sadece sahibi ve yönetici görür

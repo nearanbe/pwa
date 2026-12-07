@@ -109,6 +109,10 @@ function ec_order_create(array $agent, int $package_id, string $method, bool $us
     if (!$pkg || $pkg['amount'] === null || (float) $pkg['amount'] <= 0) {
         return new WP_Error('ec_invalid', 'Bu paket online satın alınamıyor.', ['status' => 400]);
     }
+    // 1.39: Tek İlan yalnız ev sahiplerine (emlakçılar Basic / Standart / Premium alır)
+    if (function_exists('ec_package_code') && ec_package_code((int) $package_id) === 'tek' && ($agent['kind'] ?? '') !== 'sahibi') {
+        return new WP_Error('ec_invalid', 'Tek İlan paketi yalnız mülk sahipleri içindir; emlakçılar Basic, Standart ya da Premium paket alabilir.', ['status' => 400]);
+    }
     // 1.33: puanla ödeme (vitrin tamamen, paket kısmen)
     $pts = 0;
     $ptsGbp = 0.0;
