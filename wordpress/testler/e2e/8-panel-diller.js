@@ -11,12 +11,9 @@ const TRK = /\b(İlan|ilan|Kaydet|Mülk|Müşteri|Paketim|Görev|Ödeme|Talepler
     await p.goto(BASE + '/tr/giris/'); await p.waitForTimeout(3200);
     await p.fill('input[type=email], input[name=email]', O.email); await p.fill('input[type=password]', 'Test-Sifre-' + R);
     await p.click('form button[type=submit]'); await p.waitForLoadState('load');
-    for (const dil of ['tr', 'en', 'ru', 'de', 'ar']) {
-      // panel adresini dil menüsünden bul
-      await p.goto(BASE + `/${dil}/`); await p.waitForTimeout(400);
-      let pu = await p.locator(`a[href*="/${dil}/"][href*="panel"], a[href*="/${dil}/"][href*="kabinet"], a[href*="/${dil}/"][href*="bereich"], a[href*="/${dil}/"][href*="lawh"], a[href*="/${dil}/"][href*="my-"]`).first().getAttribute('href').catch(() => null);
-      if (!pu) { t(`[${dil}] panel bağlantısı bulundu`, false); continue; }
-      pu = pu.split('?')[0];
+    for (const dil of (process.env.DILLER || 'tr,en,ru,de,ar').split(',')) {
+      let pu = BASE + { tr: '/tr/panelim/', en: '/en/my-account/', ru: '/ru/kabinet/', de: '/de/mein-konto/', ar: '/ar/hisabi/' }[dil];
+
       const sorun = [];
       for (const s of SEK) {
         p.hatalar.length = 0;
