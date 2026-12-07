@@ -496,6 +496,7 @@ function ae_nav_items(): array
         [ec_url_section('project'), ae_t('projects'), in_array($page, ['project', 'projectd'], true)],
         [ec_url_section('index'), ae_t('price_index'), $page === 'index'],
         [ec_url_section('offices'), ae_t('firms'), in_array($page, ['offices', 'office'], true)],
+        [ec_url_section('pm'), ae_t('pm_menu'), $page === 'pm'],
         [ae_blog_url(), ae_t('blog'), $isBlog && !$page],
     ];
 }

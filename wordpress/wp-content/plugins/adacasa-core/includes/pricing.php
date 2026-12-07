@@ -71,6 +71,20 @@ function ec_plans(): array
         'de' => ['1 Projekt, Projektseite in fünf Sprachen (TR, EN, RU, DE, AR)', 'Einheitentabelle: Block, Etage, m², Preis, verfügbar / reserviert / verkauft', 'Zahlungsplan-Schritte und Ratenrechner', 'Datiertes Baufortschritts-Tagebuch mit Fortschrittsbalken', 'Grundrisse, Broschüre, Video, Karte und Umgebung', 'Anfragen direkt an Sie: WhatsApp, Telefon, Formular – ohne Provision', 'Aufruf- und Anfragestatistik'],
         'ar' => ['مشروع واحد، صفحة بخمس لغات (TR, EN, RU, DE, AR)', 'جدول الوحدات: المبنى، الطابق، م²، السعر، متاح / محجوز / مباع', 'مراحل خطة الدفع وحاسبة الأقساط', 'سجل بناء مؤرخ وشريط تقدم', 'مخططات الطوابق، كتيّب، فيديو، خريطة والأماكن القريبة', 'تصلك الطلبات مباشرة: واتساب، هاتف، نموذج — بلا عمولة', 'إحصاءات المشاهدات والطلبات'],
     ];
+    $pm25 = [
+        'tr' => ['25 mülke kadar, tek ekranda', 'Kira, aidat ve faturalar: ödendi / gecikti / eksik', 'Kiracı kartı, sözleşme, depozito, belgeler', 'Günlük kiralık takvimi + Airbnb / Booking eşitleme', 'Temizlik ve tamir işleri, temizlikçi bağlantısı', 'Telegram uyarıları ve her sabah özet', 'Ev sahibine aylık rapor (5 dilde)'],
+        'en' => ['Up to 25 properties on one screen', 'Rent, service charges and bills: paid / late / short', 'Tenant card, contract, deposit, documents', 'Holiday-rental calendar + Airbnb / Booking sync', 'Cleaning and repair jobs, cleaner link', 'Telegram alerts and a morning summary', 'Monthly owner report (in 5 languages)'],
+        'ru' => ['До 25 объектов на одном экране', 'Аренда, обслуживание и счета: оплачено / просрочено / недоплата', 'Карточка арендатора, договор, депозит, документы', 'Календарь посуточной аренды + синхронизация Airbnb / Booking', 'Уборка и ремонт, ссылка для уборщика', 'Уведомления в Telegram и утренняя сводка', 'Ежемесячный отчёт владельцу (на 5 языках)'],
+        'de' => ['Bis zu 25 Immobilien auf einem Bildschirm', 'Miete, Hausgeld und Rechnungen: bezahlt / überfällig / offen', 'Mieterkarte, Vertrag, Kaution, Dokumente', 'Ferienvermietungs-Kalender + Airbnb- / Booking-Abgleich', 'Reinigungs- und Reparaturaufträge, Link für Reinigungskräfte', 'Telegram-Hinweise und Morgenübersicht', 'Monatlicher Eigentümerbericht (in 5 Sprachen)'],
+        'ar' => ['حتى 25 عقاراً في شاشة واحدة', 'الإيجار ورسوم الخدمة والفواتير: مدفوع / متأخر / ناقص', 'بطاقة المستأجر، العقد، التأمين، المستندات', 'تقويم الإيجار اليومي + مزامنة Airbnb / Booking', 'مهام التنظيف والإصلاح، رابط لعامل النظافة', 'تنبيهات تيليجرام وملخص صباحي', 'تقرير شهري للمالك (بـ5 لغات)'],
+    ];
+    $pm100 = [
+        'tr' => ['100 mülke kadar', 'Mülk Yönetimi 25’teki her şey', 'Birden çok ev sahibi: her sahibe kendi raporu ve bağlantısı', 'Sınırsız temizlikçi ve tamirci', 'Excel’den toplu yükleme ve dışa aktarma', '100’den fazla mülk için bize yazın'],
+        'en' => ['Up to 100 properties', 'Everything in Property Management 25', 'Several owners: each gets their own report and link', 'Unlimited cleaners and repairers', 'Bulk import from Excel and export', 'More than 100 properties? Contact us'],
+        'ru' => ['До 100 объектов', 'Всё из «Управление недвижимостью 25»', 'Несколько владельцев: у каждого свой отчёт и ссылка', 'Без ограничений по уборщикам и мастерам', 'Массовая загрузка из Excel и выгрузка', 'Больше 100 объектов? Напишите нам'],
+        'de' => ['Bis zu 100 Immobilien', 'Alles aus Immobilienverwaltung 25', 'Mehrere Eigentümer: jeder mit eigenem Bericht und Link', 'Unbegrenzt Reinigungskräfte und Handwerker', 'Massenimport aus Excel und Export', 'Mehr als 100 Immobilien? Schreiben Sie uns'],
+        'ar' => ['حتى 100 عقار', 'كل ما في إدارة العقارات 25', 'عدة ملاك: لكل مالك تقريره ورابطه', 'عدد غير محدود من عمال النظافة والفنيين', 'استيراد جماعي من Excel وتصدير', 'أكثر من 100 عقار؟ تواصل معنا'],
+    ];
     $pPrem = [
         'tr' => ['Proje Standart’taki her şey', 'Ana sayfada ve Projeler listesinin en üstünde “Öne çıkan proje”', 'Facebook ve Instagram’da lansman paylaşımı + her ay ilerleme paylaşımı (ekibimiz hazırlar)', 'Aylık görüntülenme ve talep raporu', 'Drone ve tanıtım çekiminde %10 indirim'],
         'en' => ['Everything in Project Standard', '“Featured project” on the home page and at the top of the Projects list', 'Launch post on Facebook and Instagram + a monthly progress post (prepared by our team)', 'Monthly views and enquiries report', '10% off drone and promo filming'],
@@ -107,6 +121,19 @@ function ec_plans(): array
             'name' => ['tr' => 'Proje Standart (yıllık)', 'en' => 'Project Standard (yearly)', 'ru' => 'Проект «Стандарт» (год)', 'de' => 'Projekt Standard (jährlich)', 'ar' => 'المشروع القياسي (سنوية)'], 'items' => $pStd],
         'proje_premium_yil' => ['amount' => 1990, 'days' => 365, 'quota' => 1, 'features' => 'project,project_plus', 'sort' => 9, 'set' => 'project', 'year_of' => 'proje_premium',
             'name' => ['tr' => 'Proje Premium (yıllık)', 'en' => 'Project Premium (yearly)', 'ru' => 'Проект «Премиум» (год)', 'de' => 'Projekt Premium (jährlich)', 'ar' => 'المشروع المميز (سنوية)'], 'items' => $pPrem],
+        // Mülk Yönetimi (1.36): ayrı hizmet; kota = mülk sayısı. 5 mülke kadar ücretsiz (ec_pm_free).
+        'mulk' => ['amount' => 50, 'days' => 30, 'quota' => 25, 'features' => 'pm', 'sort' => 20, 'set' => 'pm',
+            'name' => ['tr' => 'Mülk Yönetimi 25', 'en' => 'Property Management 25', 'ru' => 'Управление недвижимостью 25', 'de' => 'Immobilienverwaltung 25', 'ar' => 'إدارة العقارات 25'],
+            'for' => ['tr' => '25 mülke kadar: birkaç binası ya da dairesi olan ev sahibi', 'en' => 'Up to 25 properties: owners with several flats or buildings', 'ru' => 'До 25 объектов: владельцы нескольких квартир или домов', 'de' => 'Bis zu 25 Immobilien: Eigentümer mehrerer Wohnungen oder Häuser', 'ar' => 'حتى 25 عقاراً: لمالكي عدة شقق أو مبانٍ'],
+            'items' => $pm25],
+        'mulk_pro' => ['amount' => 100, 'days' => 30, 'quota' => 100, 'features' => 'pm', 'sort' => 21, 'set' => 'pm',
+            'name' => ['tr' => 'Mülk Yönetimi 100', 'en' => 'Property Management 100', 'ru' => 'Управление недвижимостью 100', 'de' => 'Immobilienverwaltung 100', 'ar' => 'إدارة العقارات 100'],
+            'for' => ['tr' => '100 mülke kadar: yatırımcılar ve mülk yöneten emlak ofisleri', 'en' => 'Up to 100 properties: investors and agencies managing properties', 'ru' => 'До 100 объектов: инвесторы и агентства, управляющие недвижимостью', 'de' => 'Bis zu 100 Immobilien: Investoren und verwaltende Maklerbüros', 'ar' => 'حتى 100 عقار: للمستثمرين والمكاتب التي تدير العقارات'],
+            'items' => $pm100],
+        'mulk_yil' => ['amount' => 500, 'days' => 365, 'quota' => 25, 'features' => 'pm', 'sort' => 22, 'set' => 'pm', 'year_of' => 'mulk',
+            'name' => ['tr' => 'Mülk Yönetimi 25 (yıllık)', 'en' => 'Property Management 25 (yearly)', 'ru' => 'Управление недвижимостью 25 (год)', 'de' => 'Immobilienverwaltung 25 (jährlich)', 'ar' => 'إدارة العقارات 25 (سنوية)'], 'items' => $pm25],
+        'mulk_pro_yil' => ['amount' => 1000, 'days' => 365, 'quota' => 100, 'features' => 'pm', 'sort' => 23, 'set' => 'pm', 'year_of' => 'mulk_pro',
+            'name' => ['tr' => 'Mülk Yönetimi 100 (yıllık)', 'en' => 'Property Management 100 (yearly)', 'ru' => 'Управление недвижимостью 100 (год)', 'de' => 'Immobilienverwaltung 100 (jährlich)', 'ar' => 'إدارة العقارات 100 (سنوية)'], 'items' => $pm100],
     ];
     // Güncel fiyatlar paket tablosundan (yönetici değiştirdiyse)
     $codes = (array) get_option('ec_pkg_codes', []);
@@ -149,14 +176,14 @@ function ec_pricing_migrate(): void
 {
     global $wpdb;
     $ver = (int) get_option('ec_pkg_v2');
-    if ($ver >= 4 || !function_exists('ec_table')) {
+    if ($ver >= 5 || !function_exists('ec_table')) {
         return;
     }
     $t = ec_table('packages');
     if (!$wpdb->get_var("SHOW TABLES LIKE '$t'")) {
         return;
     }
-    update_option('ec_pkg_v2', 4);
+    update_option('ec_pkg_v2', 5); // 5: Mülk Yönetimi paketleri eklendi (eksik plan kodları aşağıda eklenir)
     if ($ver < 1) {
         // Vitrin (promos) paketleri kalır; ilan/otomasyon paketleri satıştan kalkar (aboneliği olanlar etkilenmez)
         $wpdb->query("UPDATE $t SET active = 0 WHERE (promos IS NULL OR promos = '') AND features NOT LIKE '%listing%'");

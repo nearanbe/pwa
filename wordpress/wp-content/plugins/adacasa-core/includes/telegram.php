@@ -195,6 +195,9 @@ function ec_tg_handle_update(array $u): void
 
     // Eşleştirme
     if (preg_match('~^/start(?:\s+([A-Za-z0-9]{6,20}))?~', $text, $mm)) {
+        if (!empty($mm[1]) && function_exists('ec_pm_tg_link') && ec_pm_tg_link($chat, strtoupper($mm[1]))) {
+            return; // Mülk Yönetimi: temizlikçi / tamirci / ev sahibi bağlantısı
+        }
         if (!empty($mm[1])) {
             ec_tg_link($chat, strtoupper($mm[1]), $m['from'] ?? []);
             return;
@@ -222,6 +225,9 @@ function ec_tg_handle_update(array $u): void
         return;
     }
 
+    if (!$agent && function_exists('ec_pm_tg_person_text') && ec_pm_tg_person_text($chat)) {
+        return;
+    }
     if (!$agent) {
         ec_tg_send($chat, "Bu sohbet bir üyeliğe bağlı değil.\nSiteye giriş yapıp <b>Panelim → Telegram → Telegram'ı bağla</b> düğmesine basın.\n" . ec_url_section('panel', 'tr'));
         return;
@@ -277,6 +283,9 @@ function ec_tg_handle_update(array $u): void
         return;
     }
 
+    if ($text !== '' && function_exists('ec_pm_tg_command') && ec_pm_tg_command($chat, $agent, $text)) {
+        return;
+    }
     // CRM Pro: "Müşteri: …" / /musteri (yazı ya da ses), /gorevler
     if ($text !== '' && function_exists('ec_crm_tg_command') && ec_crm_tg_command($chat, $agent, $text)) {
         return;
@@ -891,6 +900,10 @@ function ec_tg_handle_callback(array $q): void
         ec_tg_daily_hello($chat, $cbAgent);
     }
 
+    if ($act === 'pm' && function_exists('ec_pm_tg_callback')) {
+        ec_pm_tg_callback($chat, $arg, $ack, $q);
+        return;
+    }
     if (in_array($act, ['cm', 'ct'], true) && function_exists('ec_crm_tg_callback')) {
         ec_crm_tg_callback($chat, $act, $arg, $ack);
         return;

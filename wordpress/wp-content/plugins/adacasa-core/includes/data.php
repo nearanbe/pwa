@@ -97,6 +97,7 @@ function ec_sections(): array
         'agents'  => ['tr' => 'emlakcilar-icin', 'en' => 'for-agents', 'ru' => 'dlya-agentov', 'de' => 'fuer-makler', 'ar' => 'lil-wukala'],
         'compare' => ['tr' => 'karsilastir', 'en' => 'compare', 'ru' => 'sravnenie', 'de' => 'vergleich', 'ar' => 'muqarana'],
         'services' => ['tr' => 'hizmetler', 'en' => 'services', 'ru' => 'uslugi', 'de' => 'leistungen', 'ar' => 'khadamat'],
+        'pm'      => ['tr' => 'mulk-yonetimi', 'en' => 'property-management', 'ru' => 'upravlenie-nedvizhimostyu', 'de' => 'immobilienverwaltung', 'ar' => 'idarat-alaqarat'],
         'area'    => ['tr' => 'bolge', 'en' => 'area', 'ru' => 'rayon', 'de' => 'gebiete', 'ar' => 'manatiq'],
     ];
 }

@@ -53,7 +53,8 @@ function ae_plans_html(array $o = []): string
     $wa = preg_replace('/\D/', '', (string) (((array) get_option('ec_contact', []))['whatsapp'] ?? ''));
     $uid = 'pl' . wp_rand(100, 999);
     $isProj = ($o['set'] ?? '') === 'project';
-    $set = $isProj ? ['proje', 'proje_premium'] : ['tek', 'standart', 'premium'];
+    $isPm = ($o['set'] ?? '') === 'pm';
+    $set = $isPm ? ['mulk', 'mulk_pro'] : ($isProj ? ['proje', 'proje_premium'] : ['tek', 'standart', 'premium']);
     $money = fn($v) => ec_plan_money((float) $v);
     $showTl = function_exists('ec_try_equiv') && in_array('bank', function_exists('ec_payment_methods') ? ec_payment_methods() : [], true) && ($mode === 'buy' || $lang === 'tr');
     $tl = function ($v) use ($showTl) {
@@ -93,8 +94,8 @@ function ae_plans_html(array $o = []): string
         <input type="radio" name="<?php echo esc_attr($uid); ?>p" id="<?php echo esc_attr($uid); ?>m" class="plm" checked><label for="<?php echo esc_attr($uid); ?>m"><?php echo esc_html(ae_pl('monthly')); ?></label>
         <input type="radio" name="<?php echo esc_attr($uid); ?>p" id="<?php echo esc_attr($uid); ?>y" class="ply"><label for="<?php echo esc_attr($uid); ?>y"><?php echo esc_html(ae_pl('yearly')); ?></label>
       </div>
-      <div class="plgrid<?php echo $isProj ? ' pl2' : ''; ?>">
-        <?php foreach ($set as $code) : if (!isset($P[$code])) { continue; } $p = $P[$code]; $y = $P[$code . '_yil'] ?? null; $hl = $code === 'premium' || $code === 'proje_premium'; ?>
+      <div class="plgrid<?php echo $isProj || $isPm ? ' pl2' : ''; ?>">
+        <?php foreach ($set as $code) : if (!isset($P[$code])) { continue; } $p = $P[$code]; $y = $P[$code . '_yil'] ?? null; $hl = $code === 'premium' || $code === 'proje_premium' || $code === 'mulk_pro'; ?>
           <div class="plan plan-<?php echo esc_attr($code); ?><?php echo $hl ? ' hl' : ''; ?>">
             <?php if ($hl) : ?><span class="pltag"><?php echo esc_html(ae_pl('popular')); ?></span><?php endif; ?>
             <h3><?php echo esc_html(ec_plan_pick($p['name'], $lang)); ?></h3>
@@ -112,14 +113,14 @@ function ae_plans_html(array $o = []): string
           </div>
         <?php endforeach; ?>
       </div>
-      <?php if (!$isProj && !empty($o['kurucu']) && function_exists('ec_kurucu_left')) : ?>
+      <?php if (!$isProj && !$isPm && !empty($o['kurucu']) && function_exists('ec_kurucu_left')) : ?>
         <div class="agp-promo plk">
           <b><?php echo esc_html(ae_pl('kurucu_h')); ?></b>
           <p><?php echo esc_html(ae_pl('kurucu_p')); ?></p>
           <p class="kleft"><b><?php ae_e('kurucu_left', ec_kurucu_left()); ?></b></p>
         </div>
       <?php endif; ?>
-      <p class="sub plnote"><?php echo esc_html(ae_pl($isProj ? 'vat_p' : 'vat')); ?></p>
+      <p class="sub plnote"><?php echo esc_html($isPm ? ae_t('pm_vat') : ae_pl($isProj ? 'vat_p' : 'vat')); ?></p>
     </div>
     <?php
     return (string) ob_get_clean();

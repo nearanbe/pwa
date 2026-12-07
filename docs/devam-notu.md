@@ -6,6 +6,14 @@ Yeni oturumda **önce bu dosyayı oku**, sonra gerekirse `README.md`, `docs/kuru
 - **Paketleme:** `bash scripts/paketle.sh` → `dist/adacasa-core-X.zip`, `dist/adacasa-theme-X.zip`, `dist/ilan-aktarici-X.zip`. Sürüm numaraları dosya başlıklarından okunur.
 - Önceki ayrıntılı sürüm notları git geçmişinde: `git log`, `git show <commit>:docs/devam-notu.md`.
 
+## 0b. Mülk Yönetimi (07.12.2026, adacasa-core 1.36.0 db 27, tema 1.27.0, canlıda)
+- Ev sahibi / yatırımcı / emlakçı için ayrı hizmet (Premium'dan bağımsız, paket özelliği `pm`). İlk 5 mülk ücretsiz (`ec_pm_free`), Mülk Yönetimi 25 £50/ay (£500/yıl), 100 £100/ay (£1.000/yıl); 100+ iletişim. Canlı paket no 20–23 (kodlar mulk, mulk_pro, mulk_yil, mulk_pro_yil); Emlak → Paketler'den değiştirilebilir. Sınır aşılınca salt okunur (arşiv/silme serbest).
+- Kod: `includes/pm.php` (tablolar pm_props/leases/charges/expenses/tasks/people/files/checks, REST `/me/pm…`), `pm-cron.php` (saatlik `ec_pm_hourly`: iCal, çıkışa temizlik işi, 08:00 günlük özet/hatırlatmalar), `pm-pages.php` (?ec_pm=TOKEN temizlikçi/tamirci/sahip sayfası, ?ec_pm_k=TOKEN kiracı arıza sayfası, ?ec_pm_f imzalı dosya). Dosyalar web kökü dışında `/var/www/vhosts/adacasa.com/ec-pm-files`.
+- Tema: Panelim → "Mülk Yönetimi" sekmesi (`templates/parts/pm.php`, `assets/js/pm.js`, `pm.css`, metinler `inc/i18n-pm.php`), menüde "Mülk Yönetimi", tanıtım sayfası /tr/mulk-yonetimi/ (5 dil, site haritasında).
+- Yasal: gizlilik metnine 5 dilde Mülk Yönetimi maddesi; "son güncelleme" tarihi DEĞİŞTİRİLMEDİ (kullanıcıya soruldu).
+- Sonraya: temizlik firmalarından yönlendirme başına komisyon/ücret (kullanıcı: "sistem oturunca"), henüz yok.
+- Test: `wordpress/testler/pm-test.php` (55).
+
 ## 0a. Müşteri asistanı (03.12.2026, adacasa-core 1.18.1, canlıda AÇIK)
 - Sağ altta sohbet balonu (5 dil). Kod: `includes/assistant.php`, `assets/asistan.js`, `assets/asistan.css`. Ayar: **Emlak → Müşteri asistanı** (`ec_asistan`: on, model `claude-haiku-5-5` | `claude-sonnet-5-5`, günlük 800 / kişi başı saatlik 40 mesaj). Anahtar mevcut `ec_ai` anahtarı.
 - Uç: `POST /api/v1/assistant` {messages, lang, listing_id} → {reply, cards, form}; `POST /api/v1/assistant/contact`. Araçlar: `search_listings` (ec_ai_search şeması → ec_listing_search, 5 kart), `get_listing`, `buying_costs` (ec_cost_rules), `offer_contact_form`. Yönergede SSS (temadaki `ae_faq()`), tapu açıklamaları, site adresleri, marka kuralları (Koçan, evlek yok, rakip adı yok, yatırım vaadi yok, demo ilan "örnek" denir).

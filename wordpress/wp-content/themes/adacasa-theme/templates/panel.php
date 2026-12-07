@@ -50,7 +50,7 @@ if ($canProjects) {
 }
 $unread = ec_leads_unread((int) $agent['id']);
 $canSocial = ec_member_can($agent, 'social');
-$tabs += ['talepler' => 'p_leads', 'crm' => 'crm_tab', 'paket' => 'p_package', 'sosyal' => 'p_social', 'sitem' => 'p_site', 'profil' => 'p_profile', 'telegram' => 'p_telegram'];
+$tabs += ['talepler' => 'p_leads', 'crm' => 'crm_tab', 'mulk' => 'pm_tab', 'paket' => 'p_package', 'sosyal' => 'p_social', 'sitem' => 'p_site', 'profil' => 'p_profile', 'telegram' => 'p_telegram'];
 if (function_exists('ec_team_can_lead') && ec_team_can_lead($agent)) {
     $tabs = array_slice($tabs, 0, array_search('paket', array_keys($tabs), true), true) + ['ekip' => 'team_tab'] + array_slice($tabs, array_search('paket', array_keys($tabs), true), null, true);
 }
@@ -289,6 +289,7 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
   <?php endif; ?>
 
   <?php if ($tab === 'crm') : include __DIR__ . '/parts/crm.php'; endif; ?>
+  <?php if ($tab === 'mulk') : include __DIR__ . '/parts/pm.php'; endif; ?>
 
   <?php if ($tab === 'projeler' && $canProjects) :
       $prows = $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . ec_table('projects') . ' WHERE agent_id = %d ORDER BY id DESC', $agent['id']), ARRAY_A); ?>
@@ -342,14 +343,17 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
     </div>
   <?php endif; ?>
 
-  <?php if ($tab === 'paket') : $subs = ec_subscriptions_summary((int) $agent['id']); $fn = ['listing' => ae_t('pk_f_listing'), 'syndication' => ae_t('pk_f_syndication'), 'social' => ae_t('pk_f_social'), 'telegram' => ae_t('pk_f_telegram')]; ?>
+  <?php if ($tab === 'paket') : $subs = ec_subscriptions_summary((int) $agent['id']); $fn = ['listing' => ae_t('pk_f_listing'), 'syndication' => ae_t('pk_f_syndication'), 'social' => ae_t('pk_f_social'), 'telegram' => ae_t('pk_f_telegram'), 'pm' => ae_t('pm_tab')]; ?>
     <div class="panel">
       <h2><?php ae_e('p_package'); ?></h2>
       <?php foreach ($subs as $s) : ?>
         <div class="pkcard">
           <h3><?php echo esc_html($s['name']); ?></h3>
           <p class="sub"><?php echo esc_html(implode(' · ', array_map(fn($f) => $fn[$f] ?? $f, $s['features']))); ?></p>
-          <?php if ($s['quota']) : ?>
+          <?php if ($s['features'] === ['pm'] && function_exists('ec_pm_count')) : $pmN = ec_pm_count((int) $agent['id']); ?>
+            <?php if ($s['quota']) : ?><div class="pbar"><span style="width:<?php echo (int) min(100, $pmN / max(1, $s['quota']) * 100); ?>%"></span></div><?php endif; ?>
+            <p><a href="<?php echo $url('mulk'); ?>"><?php echo esc_html($pmN . ' / ' . ($s['quota'] ?: '∞')); ?> · <?php ae_e('pm_open'); ?> →</a></p>
+          <?php elseif ($s['quota']) : ?>
             <div class="pbar"><span style="width:<?php echo (int) min(100, $s['used'] / max(1, $s['quota']) * 100); ?>%"></span></div>
             <p><?php ae_e('pk_used', $s['used'], $s['quota']); ?></p>
           <?php else : ?><p><?php ae_e('pk_unlimited', $s['used']); ?></p><?php endif; ?>

@@ -731,5 +731,195 @@ function ec_install_schema(): void
         wp_schedule_single_event(time() + 30, 'ec_dup_backfill');
     }
 
+
+    // 1.36 (db 27): Mülk Yönetimi — ev sahibi / yatırımcı / emlakçı için ayrı hizmet (includes/pm.php)
+    $pmp = ec_table('pm_props');
+    dbDelta("CREATE TABLE $pmp (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  account_id bigint(20) unsigned NOT NULL,
+  code varchar(40) DEFAULT NULL,
+  name varchar(190) NOT NULL,
+  group_name varchar(120) DEFAULT NULL,
+  kind varchar(10) NOT NULL DEFAULT 'long',
+  city varchar(40) DEFAULT NULL,
+  address varchar(255) DEFAULT NULL,
+  listing_id bigint(20) unsigned DEFAULT NULL,
+  owner_id bigint(20) unsigned DEFAULT NULL,
+  fee_pct decimal(5,2) DEFAULT NULL,
+  aidat decimal(12,2) DEFAULT NULL,
+  aidat_cur char(3) NOT NULL DEFAULT 'GBP',
+  aidat_payer varchar(8) NOT NULL DEFAULT 'owner',
+  aidat_day tinyint(2) unsigned NOT NULL DEFAULT 1,
+  aidat_to varchar(190) DEFAULT NULL,
+  unit_id bigint(20) unsigned DEFAULT NULL,
+  cleaner_id bigint(20) unsigned DEFAULT NULL,
+  clean_status varchar(10) NOT NULL DEFAULT 'ready',
+  checkin_time varchar(5) DEFAULT NULL,
+  access_info text,
+  meters varchar(255) DEFAULT NULL,
+  notes text,
+  archived tinyint(1) NOT NULL DEFAULT 0,
+  created_at datetime NOT NULL,
+  updated_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  KEY account_id (account_id,archived),
+  KEY unit_id (unit_id)
+) $c;");
+    $pml = ec_table('pm_leases');
+    dbDelta("CREATE TABLE $pml (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  account_id bigint(20) unsigned NOT NULL,
+  prop_id bigint(20) unsigned NOT NULL,
+  tenant_name varchar(120) DEFAULT NULL,
+  tenant_phone varchar(40) DEFAULT NULL,
+  tenant_email varchar(190) DEFAULT NULL,
+  tenant_lang char(2) NOT NULL DEFAULT 'tr',
+  tenant_idno varchar(60) DEFAULT NULL,
+  tenant_nat varchar(60) DEFAULT NULL,
+  emergency varchar(190) DEFAULT NULL,
+  rent decimal(14,2) NOT NULL DEFAULT 0,
+  currency char(3) NOT NULL DEFAULT 'GBP',
+  every tinyint(2) unsigned NOT NULL DEFAULT 1,
+  due_day tinyint(2) unsigned NOT NULL DEFAULT 1,
+  start_date date DEFAULT NULL,
+  end_date date DEFAULT NULL,
+  track_from char(7) DEFAULT NULL,
+  deposit decimal(14,2) DEFAULT NULL,
+  deposit_status varchar(10) NOT NULL DEFAULT 'held',
+  deposit_note varchar(255) DEFAULT NULL,
+  bills_payer varchar(8) NOT NULL DEFAULT 'tenant',
+  token char(24) NOT NULL,
+  status varchar(10) NOT NULL DEFAULT 'active',
+  rem_sent varchar(255) NOT NULL DEFAULT '',
+  notes text,
+  created_at datetime NOT NULL,
+  updated_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  KEY account_id (account_id,status),
+  KEY prop_id (prop_id),
+  KEY token (token)
+) $c;");
+    $pmc = ec_table('pm_charges');
+    dbDelta("CREATE TABLE $pmc (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  account_id bigint(20) unsigned NOT NULL,
+  prop_id bigint(20) unsigned NOT NULL,
+  lease_id bigint(20) unsigned NOT NULL DEFAULT 0,
+  kind varchar(10) NOT NULL DEFAULT 'rent',
+  period char(7) NOT NULL,
+  due_date date NOT NULL,
+  amount decimal(14,2) NOT NULL DEFAULT 0,
+  paid decimal(14,2) NOT NULL DEFAULT 0,
+  currency char(3) NOT NULL DEFAULT 'GBP',
+  paid_on date DEFAULT NULL,
+  method varchar(12) DEFAULT NULL,
+  note varchar(255) DEFAULT NULL,
+  notified varchar(20) NOT NULL DEFAULT '',
+  created_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  KEY account_id (account_id,due_date),
+  KEY prop_kind (prop_id,kind,period),
+  KEY lease_id (lease_id)
+) $c;");
+    $pme = ec_table('pm_expenses');
+    dbDelta("CREATE TABLE $pme (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  account_id bigint(20) unsigned NOT NULL,
+  prop_id bigint(20) unsigned NOT NULL,
+  date date NOT NULL,
+  category varchar(12) NOT NULL DEFAULT 'other',
+  amount decimal(14,2) NOT NULL DEFAULT 0,
+  currency char(3) NOT NULL DEFAULT 'GBP',
+  note varchar(255) DEFAULT NULL,
+  file_id bigint(20) unsigned DEFAULT NULL,
+  task_id bigint(20) unsigned DEFAULT NULL,
+  created_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  KEY account_id (account_id,date),
+  KEY prop_id (prop_id)
+) $c;");
+    $pmpe = ec_table('pm_people');
+    dbDelta("CREATE TABLE $pmpe (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  account_id bigint(20) unsigned NOT NULL,
+  role varchar(10) NOT NULL DEFAULT 'cleaner',
+  name varchar(120) NOT NULL,
+  company varchar(120) DEFAULT NULL,
+  phone varchar(40) DEFAULT NULL,
+  email varchar(190) DEFAULT NULL,
+  lang char(2) NOT NULL DEFAULT 'tr',
+  token char(24) NOT NULL,
+  tg_code char(10) DEFAULT NULL,
+  tg_chat varchar(40) DEFAULT NULL,
+  active tinyint(1) NOT NULL DEFAULT 1,
+  created_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  KEY account_id (account_id),
+  KEY token (token),
+  KEY tg_code (tg_code),
+  KEY tg_chat (tg_chat)
+) $c;");
+    $pmt = ec_table('pm_tasks');
+    dbDelta("CREATE TABLE $pmt (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  account_id bigint(20) unsigned NOT NULL,
+  prop_id bigint(20) unsigned NOT NULL,
+  kind varchar(10) NOT NULL DEFAULT 'clean',
+  title varchar(190) DEFAULT NULL,
+  body text,
+  due_date date DEFAULT NULL,
+  person_id bigint(20) unsigned DEFAULT NULL,
+  status varchar(10) NOT NULL DEFAULT 'open',
+  source varchar(10) NOT NULL DEFAULT 'manual',
+  booking_id bigint(20) unsigned DEFAULT NULL,
+  lease_id bigint(20) unsigned DEFAULT NULL,
+  cost decimal(14,2) DEFAULT NULL,
+  currency char(3) DEFAULT NULL,
+  files varchar(255) NOT NULL DEFAULT '',
+  done_note varchar(255) DEFAULT NULL,
+  done_at datetime DEFAULT NULL,
+  notified tinyint(1) NOT NULL DEFAULT 0,
+  created_at datetime NOT NULL,
+  updated_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  KEY account_id (account_id,status),
+  KEY person_id (person_id,status),
+  KEY booking_id (booking_id)
+) $c;");
+    $pmk = ec_table('pm_checks');
+    dbDelta("CREATE TABLE $pmk (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  account_id bigint(20) unsigned NOT NULL,
+  prop_id bigint(20) unsigned NOT NULL,
+  lease_id bigint(20) unsigned DEFAULT NULL,
+  kind varchar(4) NOT NULL DEFAULT 'in',
+  date date NOT NULL,
+  items mediumtext,
+  note text,
+  created_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  KEY prop_id (prop_id)
+) $c;");
+    $pmf = ec_table('pm_files');
+    dbDelta("CREATE TABLE $pmf (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  account_id bigint(20) unsigned NOT NULL,
+  prop_id bigint(20) unsigned DEFAULT NULL,
+  path varchar(255) NOT NULL,
+  name varchar(190) DEFAULT NULL,
+  mime varchar(60) NOT NULL,
+  size int(10) unsigned NOT NULL DEFAULT 0,
+  person_id bigint(20) unsigned DEFAULT NULL,
+  created_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  KEY account_id (account_id),
+  KEY prop_id (prop_id)
+) $c;");
+    // Günlük kiralık rezervasyonlarına misafir dili ve kişi sayısı (Mülk Yönetimi misafir mesajı)
+    $bkx = ec_table('bookings');
+    if (!$wpdb->get_var("SHOW COLUMNS FROM $bkx LIKE 'guest_lang'")) {
+        $wpdb->query("ALTER TABLE $bkx ADD guest_lang char(2) DEFAULT NULL, ADD guests tinyint(3) unsigned DEFAULT NULL, ADD checkin_time varchar(5) DEFAULT NULL");
+    }
+
     update_option('ec_db_version', EC_DB_VERSION);
 }
