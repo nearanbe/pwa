@@ -146,12 +146,19 @@ add_action('plugins_loaded', function () {
         return; // www ve ofis alt alan adları her zamanki yoldan
     }
     $accept = strtolower($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '');
-    $lang = str_starts_with($accept, 'ru') ? 'ru' : (str_starts_with($accept, 'tr') || $accept === '' ? 'tr' : 'en');
+    $lang = ec_accept_lang($accept);
     header('Vary: Accept-Language');
     header('Cache-Control: private, max-age=0');
     wp_redirect(home_url('/' . $lang . '/'), 302);
     exit;
 }, 1);
+
+/** Tarayıcı dilinden site dili (ilk tercih): tr, ru, de, ar; boşsa tr, diğerleri en */
+function ec_accept_lang(string $accept): string
+{
+    $a = substr(trim($accept), 0, 2);
+    return $accept === '' ? 'tr' : (in_array($a, ['tr', 'ru', 'de', 'ar'], true) ? $a : 'en');
+}
 
 /**
  * Kök adres (/) ziyaretçinin tarayıcı diline göre /tr/, /en/ veya /ru/ adresine gider.
@@ -180,7 +187,7 @@ add_action('template_redirect', function () {
     }
     if (!$page && !ec_request_office_slug() && (is_front_page() || is_home()) && !is_paged() && trim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/') === trim((string) parse_url(home_url('/'), PHP_URL_PATH), '/')) {
         $accept = strtolower($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '');
-        $lang = str_starts_with($accept, 'ru') ? 'ru' : (str_starts_with($accept, 'tr') || $accept === '' ? 'tr' : 'en');
+        $lang = ec_accept_lang($accept);
         wp_safe_redirect(ec_url_home($lang), 302);
         exit;
     }

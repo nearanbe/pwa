@@ -365,7 +365,10 @@ function ec_indexnow_ping(array $urls): void
  * Boş dil blog listesi indekslenmesin (ince sayfa); dolunca kendiliğinden açılır
  * ------------------------------------------------------------------ */
 add_filter('wp_robots', function ($r) {
-    if (is_home() && get_query_var('ec_lang') && !have_posts()) {
+    // Yalnız gerçek blog listesi (/{dil}/blog/): sitenin diğer dil sayfaları da WordPress'te "home" sayıldığı için ayrıca denetlenir
+    $pfp = (int) get_option('page_for_posts');
+    $isBlog = get_query_var('ec_blog') || ($pfp && (int) get_query_var('page_id') === $pfp);
+    if ($isBlog && is_home() && get_query_var('ec_lang') && !have_posts()) {
         $r['noindex'] = true;
         $r['follow'] = true;
     }

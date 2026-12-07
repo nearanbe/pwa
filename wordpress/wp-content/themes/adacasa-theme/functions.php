@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('AE_VER', '1.27.1');
+define('AE_VER', '1.27.2');
 
 if (!function_exists('ec_table')) {
     // Eklenti kapalıysa: hiçbir eklenti fonksiyonu TANIMLANMAZ (aksi halde eklenti etkinleştirilirken
@@ -150,11 +150,11 @@ add_filter('template_include', function ($tpl) {
 /** En çok kullanılan iki yazı tipini önceden yükle (ilk görüntü daha hızlı) */
 add_action('wp_head', function () {
     foreach (['inter-latin-400-normal.woff2', 'cormorant-garamond-latin-600-normal.woff2'] as $f) {
-        echo '<link rel="preload" href="' . esc_url(get_theme_file_uri('assets/fonts/' . $f)) . '" as="font" type="font/woff2" crossorigin>' . "\n";
+        echo '<link rel="preload" href="' . esc_url(wp_make_link_relative(get_theme_file_uri('assets/fonts/' . $f))) . '" as="font" type="font/woff2" crossorigin>' . "\n";
     }
-    // Yazı tipi tanımları sayfaya gömülü (ayrı CSS isteği yok)
+    // Yazı tipi tanımları sayfaya gömülü (ayrı CSS isteği yok). Adresler köke göre: ofis alt alan adlarında (ad.adacasa.com) yazı tipleri aynı kaynaktan gelir, CORS engeli olmaz.
     $css = (string) @file_get_contents(get_theme_file_path('assets/fonts/fonts.css'));
-    echo '<style id="ae-fonts">' . str_replace('url(', 'url(' . esc_url(get_theme_file_uri('assets/fonts/')), preg_replace('~/\*.*?\*/~s', '', $css)) . '</style>' . "\n";
+    echo '<style id="ae-fonts">' . str_replace('url(', 'url(' . esc_url(wp_make_link_relative(get_theme_file_uri('assets/fonts/'))), preg_replace('~/\*.*?\*/~s', '', $css)) . '</style>' . "\n";
 }, 1);
 
 add_filter('language_attributes', function ($out) {

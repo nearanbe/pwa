@@ -12,7 +12,13 @@ foreach (EC_LANGS as $l) {
 }
 ae_seo([
     'title' => $o['name'] . ' – ' . ($o['city'] ? ec_city_name($o['city'], $lang) . ' ' : '') . $kind,
-    'description' => $o['bio'] ?: $o['name'],
+    'description' => $o['bio'] ?: sprintf([
+        'tr' => '%1$s – %2$s. Satılık ve kiralık ilanları, iletişim bilgileri ve ekibi AdaCasa\'da.',
+        'en' => '%1$s – %2$s. Properties for sale and rent, contact details and team on AdaCasa.',
+        'ru' => '%1$s – %2$s. Объекты на продажу и в аренду, контакты и команда на AdaCasa.',
+        'de' => '%1$s – %2$s. Immobilien zum Kauf und zur Miete, Kontaktdaten und Team auf AdaCasa.',
+        'ar' => '%1$s – %2$s. عقارات للبيع والإيجار وبيانات التواصل والفريق على AdaCasa.',
+    ][$lang] ?? '%1$s – %2$s.', $o['name'], trim(($o['city'] ? ec_city_name($o['city'], $lang) . ' ' : '') . $kind)),
     'canonical' => $alts[$lang],
     'alternates' => $alts,
     'image' => $o['logo']['large'] ?? '',

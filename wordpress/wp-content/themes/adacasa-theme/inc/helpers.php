@@ -358,7 +358,11 @@ function ae_seo(array $s): void
 
 add_filter('pre_get_document_title', function ($t) {
     $s = $GLOBALS['ae_seo'] ?? null;
-    return $s && !empty($s['title']) ? $s['title'] . ' | ' . ae_brand() : $t;
+    if (!$s || empty($s['title'])) {
+        return $t;
+    }
+    // Başlıkta marka zaten geçiyorsa ("… | AdaCasa", "AdaCasa – Girne Emlak Ofisi") ikinci kez eklenmez
+    return stripos($s['title'], ae_brand()) !== false ? $s['title'] : $s['title'] . ' | ' . ae_brand();
 });
 
 /* Tema kendi canonical etiketini basıyorsa WordPress'in ikinci etiketi çıkmasın (1.25.2) */

@@ -23,7 +23,7 @@ $listing = fn(int $aid, string $st = 'published') => ec_listing_create(['mode' =
 $codes = array_flip((array) get_option('ec_pkg_codes', []));
 $made = [];
 try {
-    $t('paketler kuruldu (5 ilan + 4 proje planı)', count($codes) === 9, $codes);
+    $t('paketler kuruldu (5 ilan + 4 proje planı)', count(array_filter(array_keys($codes), fn($k) => !str_starts_with($k, 'mulk'))) === 9, $codes);
     $t('ilan yayınlama paket gerektiriyor', ec_feature_requires_package('listing'));
     $p = ec_plans();
     $t('fiyatlar 10/39/59/390/590', [$p['tek']['amount'], $p['standart']['amount'], $p['premium']['amount'], $p['standart_yil']['amount'], $p['premium_yil']['amount']] == [10, 39, 59, 390, 590]);

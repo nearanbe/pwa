@@ -86,6 +86,9 @@ function ec_promo_packages_seed(): void
         ['Vitrin: 5 × Yukarı taşı', 30, 'bump:5', 7, 2, 15],
         ['Vitrin Paketi Pro (aylık)', 30, 'featured:10,home:3,cat:10,urgent:10,bump:30', 7, 29, 16],
     ] as [$n, $d, $pr, $pd, $amt, $sort]) {
+        if ($wpdb->get_var($wpdb->prepare('SELECT id FROM ' . ec_table('packages') . ' WHERE promos = %s LIMIT 1', $pr))) {
+            continue; // zaten var (tekrar ekleme)
+        }
         $wpdb->insert(ec_table('packages'), ['name' => $n, 'days' => $d, 'quota' => 0, 'features' => '', 'price' => '£' . $amt, 'amount' => $amt, 'currency' => 'GBP',
             'promos' => $pr, 'promo_days' => $pd, 'active' => 1, 'sort' => $sort, 'created_at' => ec_now()]);
     }
