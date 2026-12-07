@@ -58,9 +58,9 @@
 @media (max-width:560px){
   .eca-btn .eca-lbl{display:none}
   .eca-btn{padding:14px}
-  .eca-panel{right:0;left:0;bottom:0;top:0;width:auto;max-width:none;height:auto;border-radius:0;border:0;padding-top:env(safe-area-inset-top,0px)}
+  .eca-panel{right:0;left:0;bottom:0;top:auto;width:auto;max-width:none;height:min(560px,72vh);height:min(560px,72dvh);border-radius:18px 18px 0 0;border:0;box-shadow:0 -12px 40px rgba(4,10,24,.35)}
   .eca.open{position:relative;z-index:60}
-  .eca-panel .eca-head{border-radius:0}
+  .eca-panel .eca-head{border-radius:18px 18px 0 0}
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .eca-m.err{background:#3a1d17;color:#ffc9bb;border-color:#6b3326}}
 :root[data-theme="dark"] .eca-m.err{background:#3a1d17;color:#ffc9bb;border-color:#6b3326}
