@@ -411,6 +411,7 @@ function ec_tg_help(array $agent): string
         . "🎙 İsterseniz metni yazmak yerine <b>sesli mesaj</b> gönderin; yazıya çevrilip aynı şekilde işlenir (düzeltmeler de sesle olur).\n"
         . "🪄 Sonra <b>İlanı hazırla</b>'ya basın: yapay zekâ bilgileri çıkarır, Türkçe, İngilizce, Rusça, Almanca ve Arapçaya çevirir.\n"
         . "✅ Önizlemeyi kontrol edip <b>Yayınla</b> ya da <b>Düzelt</b> deyin.\n\n"
+        . "🧩 İlanlarınızı diğer ilan sitelerine aktarmak için Chrome eklentisi: " . EC_EXT_STORE_URL . "\n\n"
         . "✏️ Yayındaki bir ilanı değiştirmek, bilgi eklemek, fotoğraf eklemek/silmek ya da ilanı kaldırmak için /ilanlarim yazıp ilanın düğmesine basın (ya da <i>/duzenle 123</i>).\n\n"
         . "Komutlar:\n/yeni – yeni ilana başla\n/iptal – açık taslağı ya da düzenlemeyi kapat\n/ilanlarim – son ilanlarım ve düzenleme\n/duzenle 123 – 123 numaralı ilanı düzenle\n/bilgi – ilan için gerekli ve önerilen bilgiler\n/hitap Aylin Hanım – size nasıl hitap edeyim\n/dil – bot dili (Türkçe, English, Русский, Deutsch, العربية)\n/yardim – bu mesaj"
         . "\n\n👤 <b>Müşteri takibi (CRM Pro):</b> <i>Müşteri: Ahmet Yılmaz 0533…, Girne’de 2+1 satılık arıyor, bütçe 150 bin £, yarın 11’de ara</i> yazın ya da sesli söyleyin; müşteri kaydedilir, görev kurulur, uygun ilanlar bulunur.\n/gorevler – bugünkü görevler ve aranmayan müşteriler"

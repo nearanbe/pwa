@@ -58,7 +58,7 @@ get_header();
   <h2 class="sec"><?php echo esc_html($p($a['why_h'])); ?></h2>
   <p><?php echo esc_html($p($a['why_p'])); ?></p>
   <div class="agp-grid">
-    <?php foreach ($a['why'] as [$h, $t]) : ?><div class="agp-card"><h3><?php echo esc_html($p($h)); ?></h3><p><?php echo esc_html($p($t)); ?></p></div><?php endforeach; ?>
+    <?php foreach ($a['why'] as $wi => [$h, $t]) : ?><div class="agp-card"><h3><?php echo esc_html($p($h)); ?></h3><p><?php echo esc_html($p($t)); ?></p><?php if ($wi === 1 && defined('EC_EXT_STORE_URL')) : ?><p><a href="<?php echo esc_url(EC_EXT_STORE_URL); ?>" target="_blank" rel="noopener"><?php echo esc_html(['tr' => 'Chrome eklentisini yükle →', 'en' => 'Add the Chrome extension →', 'ru' => 'Установить расширение Chrome →', 'de' => 'Chrome-Erweiterung installieren →', 'ar' => 'تثبيت إضافة Chrome ←'][$lang] ?? 'Add the Chrome extension →'); ?></a></p><?php endif; ?></div><?php endforeach; ?>
   </div>
 
   <h2 class="sec"><?php echo esc_html($p($a['how_h'])); ?></h2>

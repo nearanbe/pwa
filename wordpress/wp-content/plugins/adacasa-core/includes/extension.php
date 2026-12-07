@@ -16,6 +16,8 @@ if (!defined('ABSPATH')) {
 }
 
 const EC_EXT_SITES = ['101evler', 'hangiev'];
+/** Chrome Web Mağazası (liste dışı, yalnız bağlantıyla; 07.12.2026 yayınlandı) */
+const EC_EXT_STORE_URL = 'https://chromewebstore.google.com/detail/dnopjplmckbadhnjonhbedgoiknealcj';
 
 /** Varsayılan modül ayarları. Siteler formlarını değiştirirse Emlak → Ayarlar → Chrome eklentisi'nden JSON olarak güncellenir. */
 function ec_ext_default_config(): array

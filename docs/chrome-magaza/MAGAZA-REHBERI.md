@@ -106,3 +106,8 @@ Bu eklenti yalnızca adacasa.com üyesi emlakçılar içindir ve çalışması i
 - Mağaza paketinde yerel test izni (localhost) yoktur; `paketle.sh` bunu çıkarır.
 - 0.9.0 değişiklikleri: "tabs" izni kaldırıldı (gereksizdi, kurulumda "tarama geçmişi" uyarısı çıkarıyordu), adacasa.com izni pakete eklendi (ayarlarda ayrıca izin sorulmaz), site adresi varsayılan https://adacasa.com, açıklama genelleştirildi.
 - Mağaza açıklaması ve görsellerinde diğer ilan sitelerinin adı geçmez (Site A / Site B).
+
+
+## Durum (07.12.2026)
+Yayınlandı, liste dışı: https://chromewebstore.google.com/detail/dnopjplmckbadhnjonhbedgoiknealcj
+Sitede: `EC_EXT_STORE_URL` (adacasa-core 1.34.1, includes/extension.php); Emlakçılar sayfası 'Tek tıkla diğer ilan sitelerine' kartında 5 dilde 'Chrome eklentisini yükle' (tema 1.25.3), Telegram /yardim mesajında. Rehber PDF'lerine henüz eklenmedi.
