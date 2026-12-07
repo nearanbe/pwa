@@ -122,7 +122,7 @@ function ec_stats_report_text(array $agent, string $month): ?array
     $L = ec_table('listings');
     // O ay yayında olmuş (ya da hâlâ yayında) gerçek ilan var mı?
     $live = (int) $wpdb->get_var($wpdb->prepare(
-        "SELECT COUNT(*) FROM $L WHERE agent_id = %d AND source <> 'demo' AND status IN ('published','sold') AND created_at < %s",
+        "SELECT COUNT(*) FROM $L WHERE agent_id = %d AND source <> 'demo' AND status IN ('published','sold','mls') AND created_at < %s",
         $agent['id'], $to . ' 00:00:00'
     ));
     if (!$live) {
@@ -140,6 +140,13 @@ function ec_stats_report_text(array $agent, string $month): ?array
 
     $head = "📊 AdaCasa aylık raporu · $ay";
     $sum = "👁 İlan görüntülenme: {$t['views']}\n📞 Telefon gösterme/arama: {$t['tel']}\n💬 WhatsApp tıklaması: {$t['wa']}\n✉️ Mesaj formu (talep): {$t['leads']}\n🔗 Paylaşım: {$t['share']}\n🏠 Yayındaki ilan: $live";
+    // 1.40: ofisler arası havuz
+    $mls = function_exists('ec_mls_month_stats') ? ec_mls_month_stats($agent, $from, $to) : null;
+    if ($mls) {
+        $sum .= "\n🤝 Ofisler arası havuz: {$mls['offices']} ofis ilanlarınızı inceledi · {$mls['in']} ortak çalışma teklifi geldi · {$mls['acc']} kabul · {$mls['out']} teklif gönderdiniz";
+    } elseif (in_array($agent['kind'] ?? '', defined('EC_MLS_KINDS') ? EC_MLS_KINDS : [], true)) {
+        $sum .= "\n🤝 Ofisler arası havuza henüz katılmadınız: portföyünüzü diğer ofislerle paylaşıp müşterilerinize uyan evleri bulabilirsiniz (Panelim → Ofisler Arası).";
+    }
     $topTxt = '';
     $topHtml = '';
     foreach ($top as $id => $r) {

@@ -157,6 +157,7 @@
     var steps = $$('.wstep', F).map(function (s) { return s.dataset.step; });
     var cur = 0, mapCtl = null, photos = L0.photos || [];
     var lmsg = $('#lmsg');
+    if (F.mls_only && F.mls_owner_ok) F.mls_only.addEventListener('change', function () { var w = F.mls_owner_ok.closest('.mlsowner'); if (w) w.hidden = !F.mls_only.checked; });
 
     // Seçenekleri doldur
     Object.keys(D.types).forEach(function (k) { F.ptype.appendChild(opt(k, D.types[k].name)); });
@@ -321,7 +322,7 @@
     function save(status) {
       var body = collect();
       if (status) body.status = status;
-      if (F.mls_only && !F.mls_only.disabled) body.mls_only = F.mls_only.checked ? 1 : 0; // yalnız ofisler arası havuzda
+      if (F.mls_only && !F.mls_only.disabled) { body.mls_only = F.mls_only.checked ? 1 : 0; if (F.mls_owner_ok) body.mls_owner_ok = F.mls_owner_ok.checked ? 1 : 0; } // yalnız ofisler arası havuzda + mal sahibi izni
       var req = id ? api('PATCH', 'listings/' + id, body) : api('POST', 'listings', Object.assign(body, { status: status || 'draft' }));
       return req.then(function (r) {
         setTimeout(checkDup, 300);

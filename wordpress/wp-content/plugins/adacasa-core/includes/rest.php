@@ -127,10 +127,14 @@ add_action('rest_api_init', function () {
                 $body['status'] = current_user_can('manage_options') && !$agent ? ($body['status'] ?? 'draft') : ec_listing_target_status($agent, $requested);
                 // 1.39: "Yalnız ofisler arası havuzda göster" → durum 'mls' (sitede görünmez, onay beklemez)
                 $mlsOnly = !empty($body['mls_only']) && $agent && function_exists('ec_mls_set_private');
-                unset($body['mls_only']);
+                $ownerOk = !empty($body['mls_owner_ok']);
+                unset($body['mls_only'], $body['mls_owner_ok']);
                 if ($mlsOnly) {
                     if (!ec_mls_member($agent) || $agent['status'] !== 'active') {
                         return new WP_Error('ec_mls_private', ec_mls_t('private_kind', ec_mls_lang($agent)), ['status' => 403]);
+                    }
+                    if (!$ownerOk) {
+                        return new WP_Error('ec_mls_owner', ec_mls_t('private_owner', ec_mls_lang($agent)), ['status' => 400]);
                     }
                     if ($requested === 'published') {
                         $body['status'] = 'mls';
@@ -141,7 +145,7 @@ add_action('rest_api_init', function () {
                     return $id;
                 }
                 if ($mlsOnly) {
-                    ec_mls_set_private($agent, (int) $id, true);
+                    ec_mls_set_private($agent, (int) $id, true, true);
                 }
                 if (!empty($GLOBALS['ec_listing_gate_error'])) {
                     // Paket yok: ilan taslak kaydedildi; numarasıyla birlikte açıklama dön
@@ -189,7 +193,7 @@ add_action('rest_api_init', function () {
                 unset($body['featured_until'], $body['agent_id']);
                 if (array_key_exists('mls_only', $body)) {
                     if ($agent && function_exists('ec_mls_set_private')) {
-                        $pr = ec_mls_set_private($agent, (int) $r['id'], !empty($body['mls_only']));
+                        $pr = ec_mls_set_private($agent, (int) $r['id'], !empty($body['mls_only']), !empty($body['mls_owner_ok']));
                         if (is_wp_error($pr)) {
                             return $pr;
                         }
@@ -199,6 +203,7 @@ add_action('rest_api_init', function () {
                     }
                     unset($body['mls_only']);
                 }
+                unset($body['mls_owner_ok']);
                 $res = ec_listing_update((int) $r['id'], $body);
                 if (!is_wp_error($res) && ($body['status'] ?? '') === 'pending' && $row['status'] !== 'pending') {
                     ec_notify_pending_listing((int) $r['id']);

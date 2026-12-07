@@ -63,7 +63,7 @@ return [
         ['Käufer, der nichts findet', 'Verlässt die Website und ist weg', 'Seine Suchanfrage erreicht alle Büros'],
     ],
     'pk_h' => 'Pakete und Preise',
-    'pk_p' => 'Unsere Preise sind transparent: keine versteckten Gebühren, keine Vertragsbindung, keine automatische Verlängerung. Endet Basic, Standard oder Premium, bleiben Ihre Inserate online; nur das Hinzufügen neuer Inserate und die Paketfunktionen enden.',
+    'pk_p' => 'Unsere Preise sind transparent: keine versteckten Gebühren, keine Vertragsbindung, keine automatische Verlängerung. Endet Standard oder Premium, bleiben Ihre Inserate online (nach Basic noch 180 Tage); nur das Hinzufügen neuer Inserate und die Paketfunktionen enden.',
     'svc_p' => 'Unsere Fotoservices: professionelle Fotos, Drohnenaufnahmen, Imagevideo, virtueller 360°-Rundgang und Grundriss – direkt zu Ihrem Inserat hinzugefügt. 10 % Rabatt für Premium-Mitglieder.',
     'start_h' => 'Starten Sie heute',
     'start' => [

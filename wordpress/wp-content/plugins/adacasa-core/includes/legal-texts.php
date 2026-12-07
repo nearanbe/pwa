@@ -674,7 +674,7 @@ H,
 <ul>
 <li>Bir ilanın yayına (ya da onaya) gönderilmesi için geçerli bir ilan paketi gerekir; taslak kaydetmek ücretsizdir.</li>
 <li>Tek İlan paketi bir ilan için kullanılır; ilan yayından kaldırılsa da paket başka ilana aktarılmaz.</li>
-<li>Basic, Standart, Premium ya da kurucu üye paketi bitince bu paketle yayına çıkmış ilanlar yayında kalır; yalnızca yeni ilan ekleme ve paket özellikleri (başka sitelere aktarım, sosyal medya paylaşımı vb.) durur. İlanlar üye kaldırmadıkça ya da ilan teyidine yanıt vermedikçe yayından kalkmaz. Tek İlan süresi bitince ilan yayından kaldırılır ancak silinmez; yeni paket alındığında kendiliğinden yeniden yayına girer.</li>
+<li>Standart, Premium ya da kurucu üye paketi bitince bu paketle yayına çıkmış ilanlar yayında kalır; Basic Paket bitince ise ilanlar paket bitiminden sonra 180 gün daha yayında kalır, ardından yayından kaldırılır ancak silinmez. Her iki durumda yalnızca yeni ilan ekleme ve paket özellikleri (başka sitelere aktarım, sosyal medya paylaşımı vb.) durur. İlanlar üye kaldırmadıkça ya da ilan teyidine yanıt vermedikçe yayından kalkmaz. Tek İlan süresi bitince ilan yayından kaldırılır ancak silinmez; yeni paket alındığında kendiliğinden yeniden yayına girer.</li>
 <li>Kullanılmayan vitrin kredileri paket süresi bitince sona erer, sonraki döneme devretmez. Uygulanmış bir vitrin başka bir ilana aktarılamaz.</li>
 <li>Ofis paketleri, ofisin izin verdiği ve belirlediği sınırlar içinde ekip üyelerince kullanılabilir.</li>
 </ul>
@@ -728,7 +728,7 @@ H,
 <ul>
 <li>A valid listing package is needed to publish a listing (or submit it for review); saving drafts is free.</li>
 <li>A Single Listing package is used for one listing and cannot be moved to another listing, even if that listing is taken offline.</li>
-<li>When a Basic, Standard, Premium or founding membership package ends, listings published with it stay live; only adding new listings and package features (transfer to other portals, social media sharing, etc.) stop. Listings are not taken offline unless the member removes them or does not answer a listing confirmation. When a Single Listing package ends, the listing is taken offline but not deleted; it is republished automatically when a new package is purchased.</li>
+<li>When a Standard, Premium or founding membership package ends, listings published with it stay live; when a Basic package ends, its listings stay live for a further 180 days and are then taken offline but not deleted. In both cases only adding new listings and package features (transfer to other portals, social media sharing, etc.) stop. Listings are not taken offline unless the member removes them or does not answer a listing confirmation. When a Single Listing package ends, the listing is taken offline but not deleted; it is republished automatically when a new package is purchased.</li>
 <li>Unused showcase credits expire at the end of the package period and do not carry over. A showcase cannot be transferred to another listing once applied.</li>
 <li>Agency packages may be used by team members within the permissions and limits set by the agency.</li>
 </ul>
@@ -782,7 +782,7 @@ H,
 <ul>
 <li>Для публикации объявления (или отправки на проверку) нужен действующий пакет объявлений; сохранение черновиков бесплатно.</li>
 <li>Пакет «Одно объявление» используется для одного объявления и не переносится на другое, даже если объявление снято с публикации.</li>
-<li>По окончании пакета «Базовый», «Стандарт», «Премиум» или пакета участника-основателя опубликованные с ним объявления остаются на сайте; прекращаются только добавление новых объявлений и функции пакета (передача на другие порталы, публикации в соцсетях и т. п.). Объявления не снимаются, если участник сам их не снимет или не ответит на подтверждение актуальности. По окончании пакета «Одно объявление» объявление снимается с публикации, но не удаляется и автоматически публикуется снова после покупки нового пакета.</li>
+<li>По окончании пакета «Стандарт», «Премиум» или пакета участника-основателя опубликованные с ним объявления остаются на сайте; по окончании пакета «Базовый» объявления остаются на сайте ещё 180 дней, затем снимаются с публикации, но не удаляются. В обоих случаях прекращаются только добавление новых объявлений и функции пакета (передача на другие порталы, публикации в соцсетях и т. п.). Объявления не снимаются, если участник сам их не снимет или не ответит на подтверждение актуальности. По окончании пакета «Одно объявление» объявление снимается с публикации, но не удаляется и автоматически публикуется снова после покупки нового пакета.</li>
 <li>Неиспользованные кредиты витрины сгорают по окончании срока пакета. Применённую витрину нельзя перенести на другое объявление.</li>
 <li>Пакеты агентства могут использовать участники команды в пределах разрешений и лимитов агентства.</li>
 </ul>

@@ -33,7 +33,13 @@ const git = async (p, v, dil = 'tr') => { await p.goto(BASE + `/${dil}/${PANEL[d
     // ilan formu: "yalnız ofisler arası havuzda göster"
     await p.goto(BASE + `/tr/panelim/?bolum=ilan&id=${L}`); await p.waitForSelector('#wpublish', { state: 'attached' });
     t('formda havuz kutusu etkin', await p.locator('input[name=mls_only]').isEnabled());
-    await p.evaluate(() => { document.querySelector('input[name=mls_only]').checked = true; document.getElementById('wpublish').click(); });
+    t('mal sahibi izni kutusu başta gizli', await p.locator('.mlsowner').isHidden());
+    await p.locator('input[name=mls_only]').check({ force: true });
+    t('kutu işaretlenince izin kutusu görünür', await p.locator('.mlsowner').isVisible().catch(() => false) || await p.locator('.mlsowner').evaluate(e => !e.hidden));
+    await p.evaluate(() => document.getElementById('wpublish').click());
+    await p.waitForTimeout(2000);
+    t('izinsiz yalnız havuz olmaz', wp(`echo ec_listing_row(${L})['status'];`).trim() !== 'mls');
+    await p.evaluate(() => { document.querySelector('input[name=mls_owner_ok]').checked = true; document.getElementById('wpublish').disabled = false; document.getElementById('wpublish').click(); });
     await p.waitForTimeout(2500);
     t('ilan yalnız havuzda (mls)', wp(`echo ec_listing_row(${L})['status'];`).trim() === 'mls');
     t('ilan herkese kapalı', wp(`var_export(ec_listing_get(${L},'tr'));`).trim() === 'NULL');
@@ -85,7 +91,7 @@ const git = async (p, v, dil = 'tr') => { await p.goto(BASE + `/${dil}/${PANEL[d
     await m.screenshot({ path: `${SHOT}/11-mobil.png`, fullPage: true });
     t('mobil JS hatası yok', !m.hatalar.length, m.hatalar.join(' | '));
     await b2.close();
-    t('JS hatası yok', !p.hatalar.length, p.hatalar.join(' | '));
+    { const h = p.hatalar.filter(x => !/400/.test(x)); t('JS hatası yok (beklenen izin 400 hariç)', !h.length, h.join(' | ')); }
   } finally {
     wp(`global $wpdb; $p=$wpdb->prefix; $wpdb->update("{$p}ec_listings",['agent_id'=>52,'status'=>'published'],['id'=>${L}]); $wpdb->query("DELETE FROM {$p}ec_mls_shares WHERE listing_id=${L}"); $wpdb->query("DELETE m FROM {$p}ec_mls_matches m JOIN {$p}ec_mls_reqs r ON r.id=m.req_id WHERE r.agent_id IN (${O.id},${D.id})"); $wpdb->query("DELETE FROM {$p}ec_mls_reqs WHERE agent_id IN (${O.id},${D.id})"); $wpdb->query("DELETE FROM {$p}ec_mls_offers WHERE from_id IN (${O.id},${D.id}) OR to_id IN (${O.id},${D.id})"); $wpdb->query("UPDATE {$p}ec_agents SET mls_at=NULL WHERE id IN (${O.id},${D.id})");`);
     await b.close(); sonuc();

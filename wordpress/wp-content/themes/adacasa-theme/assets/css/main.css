@@ -1268,3 +1268,4 @@ html[dir=rtl] .cmpb{right:auto;left:46px}
 .avg .past{color:var(--muted);opacity:.45}
 .avlg{display:flex;align-items:center;gap:6px;font-size:13px;margin:10px 0 0}
 .avlg span{display:inline-block;width:14px;height:14px;border-radius:4px}.avlg .free{background:color-mix(in srgb,#2f9e5b 25%,transparent)}.avlg .busy{background:#d64545;margin-inline-start:10px}
+.mlsonly .mlsowner[hidden]{display:none}.mlsonly .mlsowner{margin-top:6px;font-size:14px}

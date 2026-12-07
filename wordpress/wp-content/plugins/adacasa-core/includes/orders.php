@@ -113,6 +113,11 @@ function ec_order_create(array $agent, int $package_id, string $method, bool $us
     if (function_exists('ec_package_code') && ec_package_code((int) $package_id) === 'tek' && ($agent['kind'] ?? '') !== 'sahibi') {
         return new WP_Error('ec_invalid', 'Tek İlan paketi yalnız mülk sahipleri içindir; emlakçılar Basic, Standart ya da Premium paket alabilir.', ['status' => 400]);
     }
+    // 1.40: Basic'ten geçene Standart/Premium ilk ay indirimi
+    $upg = function_exists('ec_upgrade_applies') && ec_upgrade_applies($agent, $package_id);
+    if ($upg) {
+        $pkg['amount'] = ec_upgrade_price((float) $pkg['amount']);
+    }
     // 1.33: puanla ödeme (vitrin tamamen, paket kısmen)
     $pts = 0;
     $ptsGbp = 0.0;
@@ -143,6 +148,9 @@ function ec_order_create(array $agent, int $package_id, string $method, bool $us
         'method' => $method, 'status' => 'pending', 'ref' => $ref, 'created_at' => ec_now(),
         'points' => $pts, 'points_value' => $pts ? $ptsGbp : null,
     ];
+    if ($upg) {
+        $row['note'] = 'Basic geçiş: ilk ay %' . EC_UPGRADE_PCT . ' indirim';
+    }
     if ($pts > 0) {
         $wpdb->insert(ec_table('orders'), $row);
         $oid = (int) $wpdb->insert_id;

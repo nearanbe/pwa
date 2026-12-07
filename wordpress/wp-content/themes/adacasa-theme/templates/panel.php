@@ -397,7 +397,7 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
       <?php if (!empty($agent['kind']) && $agent['kind'] !== 'sahibi' && function_exists('ec_is_kurucu') && !ec_is_kurucu((int) $agent['id']) && ec_kurucu_left() > 0 && !$subs) : ?>
         <p class="note"><?php ae_e('pk_kurucu_wait'); ?></p>
       <?php endif; ?>
-      <?php echo ae_plans_html(['mode' => 'buy', 'methods' => $methods, 'current' => $curCodes, 'who' => ($agent['kind'] ?? '') === 'sahibi' ? 'owner' : 'agent']); ?>
+      <?php echo ae_plans_html(['mode' => 'buy', 'methods' => $methods, 'current' => $curCodes, 'who' => ($agent['kind'] ?? '') === 'sahibi' ? 'owner' : 'agent', 'upgrade' => function_exists('ec_upgrade_eligible') && ec_upgrade_eligible($agent)]); ?>
       <?php if ($canProjects) : ?>
         <h3 class="sec" id="proje-paketleri"><?php ae_e('pp_h'); ?></h3>
         <p class="sub"><?php ae_e('pp_p'); ?></p>

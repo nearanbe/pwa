@@ -250,6 +250,15 @@ Yerinde fotoğraf, drone, tanıtım videosu, 360° tur, kat planı, tam paket, p
 - Emlakçılar İçin sayfasına MLS kartı (5 dil); rehber v14 / Agents-Guide v4, Z broşür v13 / Brochure v6 (Basic satırı, MLS kutusu).
 - Testler: `testler/mls-test.php` (47), `ucretli-ilan-test.php` (52), e2e `11-mls.js` (24).
 
+## 9d. Basic 180 gün, yükseltme teklifi, sahip izni, havuz raporu — 07.12, eklenti 1.40.0 / tema 1.31.0
+
+- **Basic bitince:** ilanlar 180 gün daha yayında kalır (`EC_BASIC_GRACE_DAYS`, `ec_listing_kept`), sonra pasife düşer (silinmez). Standart/Premium/kurucu ilanları süresiz kalır, Tek İlan biter bitmez kalkar. Kullanım şartları, SSS, asistan, paket notları, rehber v15 / broşür v14 (5 dil) güncel.
+- **Yükseltme teklifi** (`includes/upgrade.php`): Basic üyesi 10 ilan sınırına gelince Telegram + e-posta (7 günde en çok bir kez); Standart/Premium aylık ilk ay %50 (£19,50 / £29,50), yalnız bir kez ve daha önce sınırsız paketi (Standart/Premium/kurucu) olmamış üyeye. Sipariş notu "Basic geçiş". Kapatma: `ec_upgrade_off` seçeneği.
+- **Yalnız havuzda → sahip izni:** ilan formunda "Mülk sahibinin yazılı iznini aldım" kutusu zorunlu; zaman `mls_shares.owner_ok_at` (db 30). Kullanım şartları 6b'ye madde (5 dil).
+- **Aylık rapora havuz satırı:** kaç ofis ilanlarınızı inceledi (`mls_views`, günlük tekil), gelen/kabul edilen/gönderilen ortak çalışma teklifleri; havuza katılmamış ofislere davet satırı.
+- **Duyuru:** 07.12 canlıda duyuru gönderilecek gerçek ofis yoktu (aktif ofislerin hepsi demo, iç hesap ya da Feriha) — gönderilmedi.
+- Testler: ücretli ilan 60, MLS 53, e2e 11-mls 27.
+
 ## 10. Yönetim (WordPress → Emlak menüsü)
 
 İlanlar (onay, fotoğraf/360) · Yeni ilan · Danışmanlar/Üyeler · Paketler (+ Siparişler, Ödeme ayarları) · Puanlar · Hizmetler · Sosyal medya · Reels · Müşteri asistanı · Portföy aktarımı · Reklam alanları · Ayarlar (şirket ve yasal bilgiler, Telegram, YZ anahtarları, hız/önbellek, çerez) · **Canlıya çıkış kontrolü** (yeşil/sarı/kırmızı liste).

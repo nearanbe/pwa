@@ -88,7 +88,10 @@ $t('kendi ilanına teklif olmaz', is_wp_error(ec_mls_offer_create($ag($A), ['kin
 // yalnız havuzda (özel) ilan
 $lid3 = (int) $wpdb->get_var("SELECT id FROM " . ec_table('listings') . " WHERE agent_id=$A AND status='published' AND id NOT IN ($lid," . (int) $lid2 . ") ORDER BY id LIMIT 1");
 $t('üye olmayan özel yapamaz', is_wp_error(ec_mls_set_private($ag($S), $lid3, true)));
-$t('özel açıldı', ec_mls_set_private($ag($A), $lid3, true) === true && ec_mls_private($lid3));
+$t('mal sahibi izni olmadan özel olmaz', is_wp_error(ec_mls_set_private($ag($A), $lid3, true)) && !ec_mls_private($lid3));
+$t('özel açıldı (izinle)', ec_mls_set_private($ag($A), $lid3, true, true) === true && ec_mls_private($lid3));
+$t('izin zamanı kaydedildi', (bool) $wpdb->get_var("SELECT owner_ok_at FROM " . ec_table('mls_shares') . " WHERE listing_id=$lid3"));
+$t('izinli ilan yeniden kaydedilince izin tekrar sorulmaz', ec_mls_set_private($ag($A), $lid3, true) === true);
 $t('durum mls oldu', ec_listing_row($lid3)['status'] === 'mls');
 $t('genel aramada yok', !in_array($lid3, array_map(fn($x) => (int) $x['id'], ec_listing_search(['mode' => ec_listing_row($lid3)['mode']], 'tr', 1, 2000)['items'] ?? []), true));
 $t('genel ilan sayfası vermez', ec_listing_get($lid3, 'tr') === null);
@@ -99,7 +102,16 @@ $t('özel ilan paylaşımdan çıkarılamaz', is_wp_error(ec_mls_share($ag($A), 
 $r = ec_listing_update($lid3, ['status' => 'published']);
 $t('yeniden yayında mls kalır', ec_listing_row($lid3)['status'] === 'mls', is_wp_error($r) ? $r->get_error_message() : ec_listing_row($lid3)['status']);
 $t('özel kapatıldı → herkese açık', ec_mls_set_private($ag($A), $lid3, false) === true && !ec_mls_private($lid3) && in_array(ec_listing_row($lid3)['status'], ['published', 'pending'], true), ec_listing_row($lid3)['status']);
-ec_mls_set_private($ag($A), $lid3, true);
+ec_mls_set_private($ag($A), $lid3, true, true);
+// aylık rapor: havuz ilgisi
+ec_mls_view_record($ag($B), ec_listing_row($lid3));
+ec_mls_view_record($ag($B), ec_listing_row($lid3));
+ec_mls_view_record($ag($A), ec_listing_row($lid3));
+$ms = ec_mls_month_stats($ag($A), wp_date('Y-m-01'), wp_date('Y-m-d', strtotime('+1 day')));
+$t('raporda 1 ofis inceledi (tekrar ve sahibi sayılmaz)', $ms && $ms['offices'] === 1, json_encode($ms));
+$t('raporda gelen/kabul edilen teklif', $ms && $ms['in'] >= 1 && $ms['acc'] >= 1, json_encode($ms));
+$rep = ec_stats_report_text($ag($A), wp_date('Y-m'));
+$t('aylık rapor metninde havuz satırı', $rep && str_contains($rep['plain'], 'Ofisler arası havuz'), $rep ? '' : 'rapor yok');
 // ayrılma
 ec_mls_leave($ag($A));
 $t('ayrılınca paylaşımlar kalkar', !$wpdb->get_var("SELECT COUNT(*) FROM " . ec_table('mls_shares') . " WHERE agent_id=$A"));
@@ -111,5 +123,6 @@ $wpdb->update(ec_table('listings'), ['status' => 'published'], ['id' => $lid3]);
 foreach (['mls_offers' => "from_id IN ($A,$B) OR to_id IN ($A,$B)", 'mls_shares' => "agent_id IN ($A,$B)"] as $tb => $w) $wpdb->query("DELETE FROM " . ec_table($tb) . " WHERE $w");
 $wpdb->query("DELETE FROM " . ec_table('mls_matches') . " WHERE req_id IN (SELECT id FROM " . ec_table('mls_reqs') . " WHERE agent_id IN ($A,$B))");
 $wpdb->query("DELETE FROM " . ec_table('mls_reqs') . " WHERE agent_id IN ($A,$B)");
+$wpdb->query("DELETE FROM " . ec_table('mls_views') . " WHERE viewer_id IN ($A,$B)");
 foreach ($keep as $id => $k) $wpdb->update(ec_table('agents'), ['mls_at' => $k->mls_at, 'mls_pct' => $k->mls_pct, 'telegram_chat_id' => $k->telegram_chat_id], ['id' => $id]);
 echo "\nSONUÇ: $ok geçti, $bad kaldı\n";

@@ -202,6 +202,9 @@ add_action('template_redirect', function () {
             $private = true;
         }
         $item = ec_listing_get($id, ec_lang(), !$private);
+        if ($item && $me && function_exists('ec_mls_view_record')) {
+            ec_mls_view_record($me, $row); // 1.40: havuzdan inceleyen ofis (aylık rapor)
+        }
         if ($item && !in_array($item['status'], ['published', 'sold'], true)) {
             $GLOBALS['ec_preview'] = true; // yayında değil: sadece sahibi ve yönetici görür
         }

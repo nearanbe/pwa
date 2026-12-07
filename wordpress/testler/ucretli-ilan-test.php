@@ -149,6 +149,10 @@ try {
     $t('Basic: 10 ilan yayında', count(array_filter($ids, fn($x) => ec_listing_row($x)['status'] === 'published')) === 10);
     $x11 = $listing($B);
     $t('Basic: 11. ilan taslak kaldı', ec_listing_row($x11)['status'] === 'draft');
+    delete_transient('ec_upg_nudge_' . $B);
+    $g = ec_listing_gate(ec_agent($B), 0);
+    $t('Basic sınırda: geçiş teklifi mesajda (%50)', is_wp_error($g) && str_contains($g->get_error_message(), '%50'), is_wp_error($g) ? $g->get_error_message() : '');
+    $t('Basic sınırda: Telegram/e-posta haberi (7 günde bir)', (bool) get_transient('ec_upg_nudge_' . $B) && ec_upgrade_nudge(ec_agent($B)) === false);
     ec_listing_update($ids[0], ['status' => 'passive']);
     $r = ec_listing_update($x11, ['status' => 'published']);
     $t('Basic: biri kalkınca yenisi yayına girer', $r === true && ec_listing_row($x11)['status'] === 'published', $r);
@@ -164,6 +168,24 @@ try {
     ec_pricing_expire();
     $t('Basic bitince ilanlar yayında kalır', ec_listing_row($ids[2])['status'] === 'published');
     $t('Basic bitince yeni ilan taslak', ec_listing_row($listing($B))['status'] === 'draft');
+    // 1.40: geçiş indirimi (aylık Standart/Premium ilk ay %50, yıllıkta yok)
+    $t('Basic kullanmış üye geçiş indirimine uygun', ec_upgrade_eligible(ec_agent($B)));
+    $o1 = ec_order_create(ec_agent($B), (int) $codes['standart'], 'bank');
+    $t('Standart ilk ay %50 (£19,50)', !is_wp_error($o1) && abs((float) $o1['amount'] - 19.5) < 0.01 && str_contains((string) $o1['note'], '%50'), is_wp_error($o1) ? $o1->get_error_message() : $o1['amount']);
+    $o2 = ec_order_create(ec_agent($B), (int) $codes['standart_yil'], 'bank');
+    $t('yıllık pakette indirim yok', !is_wp_error($o2) && abs((float) $o2['amount'] - 390) < 0.01);
+    foreach ([$o1, $o2] as $oo) { if (!is_wp_error($oo)) $wpdb->delete(ec_table('orders'), ['id' => $oo['id']]); }
+    $sbU = ec_subscription_grant($B, ['package_id' => (int) $codes['standart'], 'note' => 'test']);
+    $t('sınırsız paket alan artık uygun değil', !ec_upgrade_eligible(ec_agent($B)));
+    $wpdb->delete(ec_table('subscriptions'), ['id' => $sbU]);
+    $wpdb->query($wpdb->prepare('DELETE FROM ' . ec_table('usage') . ' WHERE subscription_id = %d', $sbU));
+    // 1.40: Basic bitince 180 gün daha yayında, sonra pasif
+    $wpdb->update(ec_table('subscriptions'), ['ends_at' => gmdate('Y-m-d H:i:s', time() - 179 * DAY_IN_SECONDS)], ['id' => $sb]);
+    ec_pricing_expire();
+    $t('Basic bitişinden 179 gün sonra hâlâ yayında', ec_listing_row($ids[2])['status'] === 'published');
+    $wpdb->update(ec_table('subscriptions'), ['ends_at' => gmdate('Y-m-d H:i:s', time() - 181 * DAY_IN_SECONDS)], ['id' => $sb]);
+    ec_pricing_expire();
+    $t('Basic bitişinden 181 gün sonra pasif (silinmez)', ec_listing_row($ids[2])['status'] === 'passive');
     $O = ec_agent($B);
     $r = ec_order_create($O, (int) $codes['tek'], 'bank');
     $t('emlakçı Tek İlan alamaz', is_wp_error($r), $r);

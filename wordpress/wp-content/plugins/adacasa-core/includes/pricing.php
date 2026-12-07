@@ -176,7 +176,7 @@ function ec_plan_pick(array $x, string $lang)
 /** "£390" biçimi */
 function ec_plan_money(float $v): string
 {
-    return '£' . number_format($v, 0, ',', '.');
+    return '£' . number_format($v, abs($v - round($v)) > 0.001 ? 2 : 0, ',', '.'); // £19 · £19,50
 }
 
 /** Paket satırının plan kodu (yoksa '') */
@@ -306,7 +306,12 @@ function ec_listing_gate(?array $agent, int $listing_id = 0)
         }
     }
     $lang = function_exists('ec_member_lang') && !empty($agent['wp_user_id']) ? ec_member_lang((int) $agent['wp_user_id']) : 'tr';
-    return new WP_Error('ec_no_package', ec_no_package_msg($lang, ($agent['kind'] ?? '') === 'sahibi'), ['status' => 402, 'package' => true, 'panel' => add_query_arg('bolum', 'paket', ec_url_section('panel', $lang))]);
+    $upLine = '';
+    if ($agent && function_exists('ec_upgrade_cap_state') && ec_upgrade_cap_state($agent)) {
+        ec_upgrade_nudge($agent); // Basic sınırı dolu: 7 günde bir Telegram + e-posta
+        $upLine = ec_upgrade_eligible($agent) ? ' ' . ec_upgrade_line($lang) : '';
+    }
+    return new WP_Error('ec_no_package', ec_no_package_msg($lang, ($agent['kind'] ?? '') === 'sahibi') . $upLine, ['status' => 402, 'package' => true, 'panel' => add_query_arg('bolum', 'paket', ec_url_section('panel', $lang))]);
 }
 
 /** Yayına çıkan ilanı paketten düş (Tek İlan kotası). Muaf/ücretsiz modda bir şey yapmaz. */
@@ -317,10 +322,17 @@ function ec_listing_gate_record(?array $agent, int $listing_id): void
     }
     if (ec_subscription_for((int) $agent['id'], 'listing', $listing_id)) {
         ec_quota_use($agent, $listing_id, 'listing');
+        if (function_exists('ec_upgrade_nudge')) {
+            ec_upgrade_nudge($agent); // Basic'te 10. ilan yayına çıktıysa haber ver
+        }
     }
 }
 
-/** İlan bir sınırsız paketle (Standart/Premium/kurucu, quota 0) yayına çıktı mı? Öyleyse paket bitince yayında kalır. */
+if (!defined('EC_BASIC_GRACE_DAYS')) {
+    define('EC_BASIC_GRACE_DAYS', 180); // Basic bitince ilanların yayında kalacağı gün
+}
+
+/** İlan bir sınırsız paketle (Standart/Premium/kurucu, quota 0) yayına çıktı mı? Öyleyse paket bitince yayında kalır (Basic: 180 gün). */
 function ec_listing_kept(int $listing_id): bool
 {
     global $wpdb;
@@ -329,10 +341,11 @@ function ec_listing_kept(int $listing_id): bool
     if ($wpdb->get_var($wpdb->prepare("SELECT u.id FROM $U u JOIN $S s ON s.id = u.subscription_id AND FIND_IN_SET('listing', s.features) AND s.quota = 0 WHERE u.listing_id = %d LIMIT 1", $listing_id))) {
         return true;
     }
-    // 1.39 Basic (aynı anda 10 ilan): paket bitince ilan yayında kalır; ama üyenin geçerli bir Basic paketi varken
-    // sınır aşılmasın diye bu ayrıcalık kullanılmaz (yeniden yayın sınır içinde olmalı).
-    $aid = (int) $wpdb->get_var($wpdb->prepare("SELECT u.agent_id FROM $U u JOIN $S s ON s.id = u.subscription_id AND FIND_IN_SET('listing', s.features) AND FIND_IN_SET('live_cap', s.features) WHERE u.listing_id = %d LIMIT 1", $listing_id));
-    if (!$aid) {
+    // 1.39 Basic (aynı anda 10 ilan): paket bitince ilan EC_BASIC_GRACE_DAYS (180) gün daha yayında kalır; ama üyenin
+    // geçerli bir Basic paketi varken sınır aşılmasın diye bu ayrıcalık kullanılmaz (yeniden yayın sınır içinde olmalı).
+    $b = $wpdb->get_row($wpdb->prepare("SELECT u.agent_id, MAX(s.ends_at) AS ends FROM $U u JOIN $S s ON s.id = u.subscription_id AND FIND_IN_SET('listing', s.features) AND FIND_IN_SET('live_cap', s.features) WHERE u.listing_id = %d GROUP BY u.agent_id ORDER BY ends DESC LIMIT 1", $listing_id), ARRAY_A);
+    $aid = (int) ($b['agent_id'] ?? 0);
+    if (!$aid || strtotime($b['ends'] . ' UTC') + EC_BASIC_GRACE_DAYS * DAY_IN_SECONDS < time()) {
         return false;
     }
     foreach (ec_subscriptions_active($aid) as $a) {
@@ -369,7 +382,7 @@ function ec_pricing_expire(): void
     update_option('ec_pkg_paused', $paused, false);
     foreach ($by as $aid => $ids) {
         $a = ec_agent($aid);
-        $msg = 'Tek İlan paketinizin süresi doldu; ' . count($ids) . ' ilanınız (#' . implode(', #', $ids) . ') yayından kaldırıldı. İlanlar silinmedi: yeni paket aldığınızda kendiliğinden yeniden yayına girer. ' . add_query_arg('bolum', 'paket', ec_url_section('panel', 'tr'));
+        $msg = 'Paketinizin süresi doldu; ' . count($ids) . ' ilanınız (#' . implode(', #', $ids) . ') yayından kaldırıldı. İlanlar silinmedi: yeni paket aldığınızda kendiliğinden yeniden yayına girer. ' . add_query_arg('bolum', 'paket', ec_url_section('panel', 'tr'));
         ec_notify_member($a, 'İlanlarınız yayından kaldırıldı', $msg);
         if (!empty($a['telegram_chat_id']) && function_exists('ec_tg_send') && ec_tg_ready()) {
             ec_tg_send($a['telegram_chat_id'], '⏸ ' . $msg);

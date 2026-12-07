@@ -152,10 +152,12 @@ $steps = ['basics' => 'f_step_basics', 'location' => 'f_step_location', 'details
   if ($mlsKind) :
       $mlsMember = ec_mls_member($agent);
       $mlsOn = !empty($L['id']) && ec_mls_private((int) $L['id']);
+      $mlsOk = $mlsOn && $GLOBALS['wpdb']->get_var($GLOBALS['wpdb']->prepare('SELECT owner_ok_at FROM ' . ec_table('mls_shares') . ' WHERE listing_id = %d', (int) $L['id']));
       ?>
     <div class="note mlsonly">
       <label class="chk"><input type="checkbox" name="mls_only" value="1" <?php checked($mlsOn); ?> <?php disabled(!$mlsMember && !$mlsOn); ?>> <b><?php ae_e('f_mls_only'); ?></b></label>
       <p class="sub"><?php ae_e('f_mls_only_h'); ?></p>
+      <label class="chk mlsowner"<?php echo $mlsOn ? '' : ' hidden'; ?>><input type="checkbox" name="mls_owner_ok" value="1" <?php checked((bool) $mlsOk); ?>> <?php ae_e('f_mls_owner'); ?></label>
       <?php if (!$mlsMember) : ?><p class="sub"><a href="<?php echo esc_url(add_query_arg('bolum', 'mls', ec_url_section('panel', ec_lang()))); ?>"><?php ae_e('f_mls_join'); ?> →</a></p><?php endif; ?>
     </div>
   <?php endif; ?>

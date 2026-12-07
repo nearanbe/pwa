@@ -8,8 +8,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-const AE_AGENTS_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Emlakci-Rehberi-v14.pdf';
-const AE_AGENTS_PDF_EN = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Agents-Guide-EN-v4.pdf';
+const AE_AGENTS_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Emlakci-Rehberi-v15.pdf';
+const AE_AGENTS_PDF_EN = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Agents-Guide-EN-v5.pdf';
 const AE_CRM_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-CRM-Pro.pdf';
 
 /** Emlakçı rehberi PDF'i: her dilin kendi dosyası ve düğme yazısı. */
@@ -19,9 +19,9 @@ function ae_guide_pdf(string $lang): array
     $x = [
         'tr' => [AE_AGENTS_PDF, 'Rehberi indirin (PDF)'],
         'en' => [AE_AGENTS_PDF_EN, 'Download the guide (PDF)'],
-        'ru' => [$u . '-RU-v4.pdf', 'Скачать руководство (PDF)'],
-        'de' => [$u . '-DE-v4.pdf', 'Leitfaden herunterladen (PDF)'],
-        'ar' => [$u . '-AR-v4.pdf', 'تنزيل الدليل (PDF)'],
+        'ru' => [$u . '-RU-v5.pdf', 'Скачать руководство (PDF)'],
+        'de' => [$u . '-DE-v5.pdf', 'Leitfaden herunterladen (PDF)'],
+        'ar' => [$u . '-AR-v5.pdf', 'تنزيل الدليل (PDF)'],
     ];
     return $x[$lang] ?? $x['en'];
 }
@@ -31,11 +31,11 @@ function ae_brochure_pdf(string $lang): array
 {
     $u = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Z-Brochure';
     $x = [
-        'tr' => ['https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Z-Brosur-v13.pdf', 'Broşür (PDF)'],
-        'en' => [$u . '-EN-v6.pdf', 'Brochure (PDF)'],
-        'ru' => [$u . '-RU-v6.pdf', 'Брошюра (PDF)'],
-        'de' => [$u . '-DE-v6.pdf', 'Broschüre (PDF)'],
-        'ar' => [$u . '-AR-v6.pdf', 'الكتيّب (PDF)'],
+        'tr' => ['https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Z-Brosur-v14.pdf', 'Broşür (PDF)'],
+        'en' => [$u . '-EN-v7.pdf', 'Brochure (PDF)'],
+        'ru' => [$u . '-RU-v7.pdf', 'Брошюра (PDF)'],
+        'de' => [$u . '-DE-v7.pdf', 'Broschüre (PDF)'],
+        'ar' => [$u . '-AR-v7.pdf', 'الكتيّب (PDF)'],
     ];
     return $x[$lang] ?? $x['en'];
 }
@@ -168,8 +168,8 @@ function ae_agents_base(): array
         ],
         'pk_h' => ['tr' => 'Paketler ve fiyatlar', 'en' => 'Packages and prices'],
         'pk_p' => [
-            'tr' => 'Fiyatlarımız açık: gizli ücret, taahhüt ve otomatik yenileme yok. Basic, Standart ya da Premium bitince ilanlarınız yayında kalır; yalnızca yeni ilan ekleme ve paket özellikleri durur.',
-            'en' => 'Our prices are public: no hidden fees, no contract and no automatic renewal. When Basic, Standard or Premium ends your listings stay live; only adding new listings and package features stop.',
+            'tr' => 'Fiyatlarımız açık: gizli ücret, taahhüt ve otomatik yenileme yok. Standart ya da Premium bitince ilanlarınız yayında kalır (Basic’te 180 gün daha); yalnızca yeni ilan ekleme ve paket özellikleri durur.',
+            'en' => 'Our prices are public: no hidden fees, no contract and no automatic renewal. When Standard or Premium ends your listings stay live (180 more days after Basic); only adding new listings and package features stop.',
         ],
         'svc_p' => [
             'tr' => 'Çekim hizmetlerimiz: profesyonel fotoğraf, drone, tanıtım videosu, 360° sanal tur ve kat planı; çekimler doğrudan ilanınıza eklenir. Premium üyelere %10 indirim.',

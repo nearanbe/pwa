@@ -933,6 +933,7 @@ function ec_install_schema(): void
   pct decimal(5,2) NOT NULL DEFAULT 50.00,
   note varchar(255) DEFAULT NULL,
   private tinyint(1) NOT NULL DEFAULT 0,
+  owner_ok_at datetime DEFAULT NULL,
   created_at datetime NOT NULL,
   updated_at datetime NOT NULL,
   PRIMARY KEY  (listing_id),
@@ -984,6 +985,16 @@ function ec_install_schema(): void
   KEY from_id (from_id,status),
   KEY to_id (to_id,status),
   KEY listing_id (listing_id)
+) $c;");
+
+    // 1.40: havuzdaki ilanı inceleyen ofisler (aylık rapor için; ofis başına günde bir)
+    $mvw = ec_table('mls_views');
+    dbDelta("CREATE TABLE $mvw (
+  listing_id bigint(20) unsigned NOT NULL,
+  viewer_id bigint(20) unsigned NOT NULL,
+  day date NOT NULL,
+  PRIMARY KEY  (listing_id,viewer_id,day),
+  KEY day (day)
 ) $c;");
 
     update_option('ec_db_version', EC_DB_VERSION);
