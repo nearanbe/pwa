@@ -3,47 +3,102 @@
 <title>AdaCasa — Broschüre</title>
 <link rel="stylesheet" href="ortak.css">
 <style>
-/* Z-kırım (akordeon) broşür: A4 yatay (297 x 210 mm), çift yüz, 3 eşit panel (99 mm).
-   Baskı: çift taraflı, "uzun kenardan çevir". Kırım çizgileri 99 mm ve 198 mm; zikzak katlayın, kapak üstte kalsın.
-   1. yüz: [Kapak] [Neden AdaCasa] [Paketler ve fiyatlar]
-   2. yüz: [Arka kapak: iletişim] [4 adımda başlayın] [Müşteri, ölçüm, güven]
-   (2. yüzün sol paneli, 1. yüzün sağ panelinin arkasıdır; katlanınca arka kapak olur.) */
+/* Z-kırım broşür v3 (07.12): A4 yatay, çift yüz, 3 panel (99 mm). Sık düzen, küçük logo, "neden biz" odaklı.
+   Baskı: çift taraflı, "uzun kenardan çevir"; kırımlar 99 ve 198 mm.
+   1. yüz: [Kapak: 3 neden + eskiden/şimdi] [1 Telegram] [2 Aktarım + sosyal + alıcı]
+   2. yüz: [Arka kapak: kurucu teklif, başlangıç, iletişim] [3 CRM Pro] [Fiyatlar + ayrıca + ödeme] */
 @page{size:297mm 210mm;margin:0}
-.sayfa{width:297mm;height:210mm;position:relative;overflow:hidden;break-after:page;font-size:9.5pt;line-height:1.45}
+.sayfa{width:297mm;height:210mm;position:relative;overflow:hidden;break-after:page;font-size:8.5pt;line-height:1.38}
 .sayfa:last-child{break-after:auto}
-.p{position:absolute;top:0;width:99mm;height:210mm;padding:11mm 8.5mm 10mm}
+.p{position:absolute;top:0;width:99mm;height:210mm;padding:7mm 6.5mm 6mm;display:flex;flex-direction:column}
 .p1{left:0}.p2{left:99mm}.p3{left:198mm}
 .p2{border-left:.25mm solid var(--line);border-right:.25mm solid var(--line)}
 .koyu{background:var(--soft)}
-h2{font-size:17pt;margin-bottom:1.5mm}
-.ustb{font:600 6.4pt/1 Int;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:2mm}
-.giris{color:var(--muted);margin-bottom:3mm}
-h3{font-size:11.5pt;margin:3.2mm 0 .6mm}
-ul.t{display:grid;gap:1.1mm}
+.lacivert{background:var(--navy);color:#dfe6f1}
+.lacivert h2,.lacivert h3,.lacivert b{color:#fff}
+.ust{display:flex;align-items:center;gap:2mm;margin-bottom:2.2mm}
+.ust .no{width:7mm;height:7mm;border-radius:50%;background:var(--gold);color:#fff;font:600 11pt/7mm Cor;text-align:center;flex:none}
+.ust .k{font:600 6.2pt/1 Int;letter-spacing:.15em;text-transform:uppercase;color:var(--gold)}
+h2{font-size:16pt;line-height:1.02;margin-bottom:1.4mm}
+.giris{color:var(--muted);margin-bottom:2mm;font-size:8.6pt}
+.lacivert .giris{color:#c5d0e2}
+h3{font-size:10.6pt;margin:2.4mm 0 .5mm}
+ul.t{display:grid;gap:.8mm}
+ul.t li{padding-left:3.4mm}
+ul.t li::before{width:1.3mm;height:1.3mm;top:.6em}
+.lacivert ul.t li::before{background:var(--gold2)}
+.ic{transform-origin:0 0}
 /* kapak */
-.kapak .marka img{width:24mm}
-.kapak .marka .w{font-size:22pt}
-.kapak h1{font-size:28pt;line-height:1.02;margin-top:20mm}
-.kapak .alti{font-size:10.2pt;color:var(--muted);margin-top:4mm}
-.kapak .ozet{margin-top:8mm;display:grid;gap:3mm}
-.kapak .ozet div{border-left:.6mm solid var(--navy);padding-left:3mm;color:var(--muted)}
-.kapak .ozet b{display:block;font:600 12.5pt/1.1 Cor;color:var(--navy)}
-.kapak .kutu{position:absolute;left:8.5mm;right:8.5mm;bottom:10mm;font-size:8.6pt;padding:3mm 3.5mm}
-.kapak .kutu b{display:block;font:600 11.5pt/1.15 Cor;color:var(--navy);margin-bottom:1mm}
-table{font-size:8.8pt}
-th,td{padding:1.6mm 1.6mm}
-th{background:#fff;font-size:7.4pt}
-td.ok{color:var(--ok);font-weight:600;white-space:nowrap}
-.adim{display:grid;grid-template-columns:7mm 1fr;gap:2.5mm;padding:2.4mm 0;border-bottom:.25mm solid var(--line)}
-.adim .n{width:6.5mm;height:6.5mm;border-radius:50%;background:var(--navy);color:#fff;font:600 10.5pt/6.5mm Cor;text-align:center}
-.adim h3{margin:0 0 .5mm;font-size:11pt}
-.yol{display:inline-block;font:600 7pt/1.2 Int;color:var(--navy);background:var(--soft);border-radius:1.2mm;padding:.6mm 1.5mm;margin-bottom:.8mm}
-.ornek{margin-top:2.5mm;border-left:.5mm solid var(--gold);padding-left:2.5mm;color:var(--muted);font-size:8.3pt}
-.qr{display:block;width:36mm;height:36mm;margin:4mm auto 1.5mm}
-.qrn{text-align:center;font-size:7.8pt;color:var(--muted)}
-.kim{margin-top:6mm;text-align:center}
-.kim b{display:block;font:600 13pt/1.2 Cor;color:var(--navy)}
-.not{font-size:7.3pt;color:var(--muted);margin-top:3mm}
+.marka img{width:11mm}
+.marka .w{font-size:15pt}
+.marka small{font-size:4.8pt;margin-top:.8mm}
+.kapak h1{font-size:23pt;line-height:1;margin:5mm 0 2mm}
+.kapak h1 em{font-style:normal;color:#b8893f}
+.kapak .alti{color:var(--muted);font-size:9pt;margin-bottom:3mm}
+.neden{display:grid;gap:2mm}
+.neden div{display:grid;grid-template-columns:8mm 1fr;gap:2.2mm;align-items:start;background:var(--soft);border-radius:2mm;padding:2.2mm 2.5mm}
+.neden .i{width:8mm;height:8mm;border-radius:2mm;background:var(--navy);color:#fff;font:600 12pt/8mm Cor;text-align:center}
+.neden b{display:block;font:600 11pt/1.1 Cor;color:var(--navy);margin-bottom:.4mm}
+table.kars{font-size:7.9pt;margin-top:3mm}
+table.kars th,table.kars td{padding:1.15mm 1.3mm;line-height:1.25}
+table.kars th{font-size:6.6pt;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:#fff}
+table.kars td:first-child{color:var(--muted)}
+table.kars td:last-child{color:var(--ok);font-weight:600}
+.kutu{padding:2.4mm 2.8mm;font-size:8pt;line-height:1.33}
+.kutu b.bas{display:block;font:600 11pt/1.1 Cor;color:var(--navy);margin-bottom:.8mm}
+/* akış */
+.akis{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2mm;margin:1mm 0 2mm;text-align:center;font-size:7pt;line-height:1.2;color:var(--muted)}
+.akis div{background:var(--soft);border-radius:1.6mm;padding:1.6mm .8mm}
+.akis b{display:block;font:600 13pt/1 Cor;color:var(--gold);margin-bottom:.6mm}
+.ornek{border-left:.5mm solid var(--gold);padding:.6mm 0 .6mm 2.4mm;color:var(--muted);font-size:7.9pt;margin:1mm 0}
+.mesaj{background:#e7f6ea;border-radius:2mm 2mm 2mm .4mm;padding:1.6mm 2.2mm;font-size:7.9pt;margin:1mm 0;color:#1d3b26}
+.iki{display:grid;grid-template-columns:1fr 1fr;gap:0 3.5mm}
+.kod{font:600 7.4pt/1.3 Int;color:var(--navy)}
+.etiket{display:inline-block;font:600 6pt/1 Int;letter-spacing:.06em;color:var(--navy);background:#fff;border:.25mm solid var(--line);border-radius:1mm;padding:.6mm 1.2mm;margin-left:1mm;vertical-align:.3mm}
+.yeni{font-size:5.8pt;padding:.6mm 1.2mm}
+.cizgi{border-top:.25mm solid var(--line);margin:2.4mm 0 0}
+/* fiyat */
+table.fiyat{font-size:7.9pt}
+table.fiyat th,table.fiyat td{padding:1.15mm 1.3mm;line-height:1.28}
+table.fiyat th{font-size:6.6pt;background:#fff}
+table.fiyat td:last-child{white-space:nowrap;font-weight:600;color:var(--navy);text-align:right}
+table.fiyat td.ok{color:var(--ok)}
+.izgara{display:grid;grid-template-columns:1fr 1fr;gap:1.4mm;margin-top:1mm}
+.izgara div{background:#fff;border:.25mm solid var(--line);border-radius:1.6mm;padding:1.4mm 1.8mm;font-size:7.5pt;line-height:1.28;color:var(--muted)}
+.izgara b{display:block;color:var(--navy);font-size:7.9pt}
+.odeme{font-size:7.6pt;line-height:1.35;background:#fff;border:.25mm solid var(--line);border-radius:1.6mm;padding:1.8mm 2.2mm;margin-top:2mm}
+/* arka kapak */
+.adimlar{counter-reset:a;display:grid;gap:1.2mm;margin-top:1mm}
+.adimlar div{counter-increment:a;display:grid;grid-template-columns:5.5mm 1fr;gap:1.8mm;align-items:start;font-size:7.9pt;line-height:1.3}
+.adimlar div::before{content:counter(a);width:5.5mm;height:5.5mm;border-radius:50%;background:var(--gold);color:#fff;font:600 9.5pt/5.5mm Cor;text-align:center}
+.iletisim{display:grid;grid-template-columns:26mm 1fr;gap:3mm;align-items:center;background:#fff;color:var(--ink);border-radius:2mm;padding:2.6mm;margin-top:2.4mm}
+.iletisim img{width:26mm;height:26mm;display:block}
+.iletisim b{display:block;font:600 11.5pt/1.1 Cor;color:var(--navy)}
+.iletisim span{font-size:7.7pt;line-height:1.35;color:var(--muted)}
+.teklif{border:.35mm solid var(--gold2);border-radius:2mm;padding:2.6mm 3mm;margin-top:2mm}
+.teklif .buyuk{font:600 20pt/1 Cor;color:var(--gold2)}
+.not{font-size:6.8pt;color:var(--muted);margin-top:1.6mm}
+.lacivert .not{color:#9fb0c9}
+.lacivert .ornek{color:#dfe6f1;border-color:var(--gold2)}
+
+.pano{display:grid;grid-template-columns:repeat(4,1fr);gap:1mm;margin:1.2mm 0 1mm;font-size:6.4pt;line-height:1.2}
+.pano>div{background:var(--soft);border-radius:1.4mm;padding:1.1mm}
+.pano h4{font:600 6pt/1 Int;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:0 0 1mm}
+.pano>div>span{display:block;background:#fff;border:.25mm solid var(--line);border-left:.7mm solid var(--navy);border-radius:.8mm;padding:.8mm 1mm;margin-top:.8mm;color:var(--ink)}
+.pano>div>span.s{border-left-color:#d4a72c}.pano>div>span.k{border-left-color:#c0392b}.pano>div>span.y{border-left-color:var(--ok)}
+.pano i{display:block;font-style:normal;color:var(--muted)}
+.serit{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6mm;font-size:6.9pt;line-height:1.2;text-align:center;margin-top:1mm}
+.serit div{background:#fff;border:.25mm solid var(--line);border-radius:1.4mm;padding:1.4mm .8mm;position:relative}
+.serit div:not(:last-child)::after{content:"›";position:absolute;right:-1.5mm;top:50%;transform:translateY(-50%);color:var(--gold);font-weight:600}
+table.fark{font-size:7.5pt;margin-top:1mm}
+table.fark th,table.fark td{padding:.75mm 1.2mm;line-height:1.25}
+table.fark th{font-size:6.4pt;background:#fff;text-align:center}
+table.fark td+td{text-align:center;width:15mm;font-weight:600;color:var(--ok)}
+table.fark td.y{color:#b9c2d0}
+.sss b{display:block;color:#fff;font-size:8pt}
+.sss div{margin-top:1.3mm;font-size:7.8pt;line-height:1.32}
+.kim2{display:grid;grid-template-columns:1fr 1fr;gap:1.2mm;margin-top:1mm;font-size:7.5pt;line-height:1.25}
+.kim2 div{background:rgba(255,255,255,.07);border-radius:1.4mm;padding:1.3mm 1.6mm}
 </style></head><body>
 
 <style>
@@ -57,102 +112,209 @@ body{font-family:Int,SansAr,Arial,sans-serif}
 h1,h2,h3,.ust .w,.marka .w,.saat .s,.buyuk,.soz{font-family:Cor,NaskhAr,Georgia,serif}
 </style>
 <style>
-.ustb,.yol,.yeni,.marka small{font-family:Int,SansAr,Arial,sans-serif}
-.adim .n,.kapak .ozet b,.kapak .kutu b,.kim b{font-family:Cor,NaskhAr,Georgia,serif}
+.ust .k,.etiket,.yeni,.marka small,.kod,.pano h4,table th{font-family:Int,SansAr,Arial,sans-serif}
+.ust .no,.neden .i,.neden b,.kutu b.bas,.akis b,.teklif .buyuk,.iletisim b,.adimlar div::before{font-family:Cor,NaskhAr,Georgia,serif}
 </style>
-<style>
-section.sayfa:nth-of-type(1) .p3{font-size:8.7pt;line-height:1.37}section.sayfa:nth-of-type(1) .p3 h3{margin:2.4mm 0 .4mm;font-size:10.6pt}section.sayfa:nth-of-type(1) .p3 table{font-size:8.1pt}section.sayfa:nth-of-type(1) .p3 th,section.sayfa:nth-of-type(1) .p3 td{padding-top:1.1mm;padding-bottom:1.1mm}
-section.sayfa:nth-of-type(2) .p3{font-size:8.8pt;line-height:1.38}section.sayfa:nth-of-type(2) .p3 h3{margin:2.4mm 0 .4mm;font-size:10.6pt}section.sayfa:nth-of-type(2) .p3 table{font-size:8.200000000000001pt}section.sayfa:nth-of-type(2) .p3 th,section.sayfa:nth-of-type(2) .p3 td{padding-top:1.1mm;padding-bottom:1.1mm}
-</style>
-
 <!-- SIDE 1 -->
 <section class="sayfa">
   <div class="p p1 kapak">
     <div class="marka"><img src="../../wordpress/wp-content/themes/adacasa-theme/assets/img/logo-mark.svg" alt=""><div><div class="w">Ada<em>Casa</em></div><small>IMMOBILIENPORTAL</small></div></div>
-    <h1>AdaCasa für Makler</h1>
-    <p class="alti">Inserat einmal eingeben – in fünf Sprachen, in sozialen Medien und auf anderen Portalen online.</p>
-    <div class="ozet">
-      <div><b>Per Telegram inserieren</b>Fotos + ein paar Zeilen oder eine Sprachnachricht.</div>
-      <div><b>5 Sprachen</b>Türkisch · Englisch · Russisch · Deutsch · Arabisch</div>
-      <div><b>Faire Preise</b>Einzelinserat £10 · unbegrenzt £39/Monat</div>
+    <h1>Kunden betreuen,<br><em>nicht</em> Inserate tippen.</h1>
+    <p class="alti">AdaCasa übernimmt drei Zeitfresser: Inserate schreiben, überall verbreiten und jeden Kunden nachverfolgen.</p>
+    <div class="neden">
+      <div><span class="i">1</span><span><b>Eine Telegram-Nachricht, Inserat in 5 Sprachen</b>Fotos senden, tippen oder sprechen. Türkisch, Englisch, Russisch, Deutsch und Arabisch in Minuten fertig.</span></div>
+      <div><span class="i">2</span><span><b>Einmal eingeben, überall online</b>Automatische Posts auf Facebook und Instagram; per Chrome-Erweiterung mit einem Klick auf andere Portale.</span></div>
+      <div><span class="i">3</span><span><b>Kein Kunde geht verloren</b>CRM Pro bündelt alle Anfragen auf einem Board, erinnert an Anrufe und gleicht neue Objekte mit passenden Kunden ab.</span></div>
     </div>
-    <div class="kutu"><b>🏅 Premium 12 Monate gratis für die ersten 100 Mitglieder</b>Unbegrenzte Inserate, CRM Pro, Übertragung auf andere Portale, Posts auf Facebook und Instagram: Das Premium-Paket (£59/Monat) ist für Gründungsmitglieder 12 Monate gratis. Ohne Bindung, ohne Karte.</div>
+    <table class="kars">
+      <tr><th>Heute</th><th>Mit AdaCasa</th></tr>
+      <tr><td>Dasselbe Inserat überall neu schreiben</td><td>Einmal eingeben, übertragen</td></tr>
+      <tr><td>Übersetzen für Auslandskunden</td><td>Text in 5 Sprachen</td></tr>
+      <tr><td>Neuer Preis, überall einzeln ändern</td><td>Ein Satz: „Preis 175.000“</td></tr>
+      <tr><td>Kunden verstreut in Heft und Handy</td><td>Ein Board + Erinnerung</td></tr>
+      <tr><td>„Ich rufe Freitag an“ – vergessen</td><td>Pünktliche Benachrichtigung</td></tr>
+      <tr><td>„Bringt dieses Inserat etwas?“</td><td>Monatsbericht pro Inserat</td></tr>
+    </table>
+        <div class="kutu"><b class="bas">🏅 Premium 12 Monate gratis für die ersten 100 Mitglieder</b>Unbegrenzte Inserate, CRM Pro, Übertragung auf andere Portale, Facebook/Instagram-Posts. Paket für £59/Monat; ohne Bindung, ohne Karte.</div>
   </div>
 
   <div class="p p2">
-    <div class="ustb">Auf einen Blick</div>
-    <h2>Warum AdaCasa?</h2>
-    <p class="giris">Dasselbe Inserat überall eingeben, ausländischen Kunden in ihrer Sprache antworten, jede Anfrage verfolgen: Das übernimmt das System.</p>
-    <h3>Per Telegram, auch per Sprache</h3><p>Fotos senden, Details tippen oder sprechen. In Minuten ist das Inserat in fünf Sprachen fertig und geht nach Ihrer Freigabe der Vorschau online.</p>
-    <h3>Mit einem Satz ändern</h3><p>„Preis 175.000 Pfund“, „verkauft“: Der Text ändert sich in allen fünf Sprachen zugleich.</p>
-    <h3>Soziale Medien und andere Portale</h3><p>Automatische Posts auf Facebook und Instagram. Die Erweiterung überträgt das Inserat auf andere Portale; „Veröffentlichen“ klicken Sie selbst. Installation: <a href="https://adacasa.com/extension" style="color:inherit;font-weight:700">adacasa.com/extension</a></p>
-    <h3>Kunden kommen und bleiben</h3><p>Nachrichten, WhatsApp, Videobesichtigungen und Suchanfragen landen auf Handy, Telegram und E-Mail; Notizen, Status und Erinnerungen im Panel.</p>
-    <h3>Ergebnisse in Zahlen <span class="yeni">NEU</span></h3><p>Aufrufe, Telefon- und WhatsApp-Klicks pro Inserat; jeden Monatsanfang ein Bericht.</p>
-    <h3>Punkte pro Inserat <span class="yeni">NEU</span></h3><p>10 Punkte für jedes Inserat, das 14 Tage online ist, +5 für 8+ Fotos plus Video/360° oder ausführliche Beschreibung. 1 Punkt = £0,10: Werbeoptionen ganz, Pakete bis zur Hälfte. Teampunkte sammeln sich im Bürokonto.</p>
+    <div class="ust"><span class="no">1</span><span class="k">Telegram-Assistent</span></div>
+    <h2>Inserieren per Handy und Stimme</h2>
+    <p class="giris">Keine App, kein Formular. Eine Nachricht in Telegram genügt.</p>
+    <div class="akis">
+      <div><b>📷</b>Fotos senden</div>
+      <div><b>🎙</b>Tippen oder sprechen</div>
+      <div><b>5 Sprachen</b>Inseratstext entsteht</div>
+      <div><b>✅</b>Prüfen, veröffentlichen</div>
+    </div>
+    <div class="mesaj">🎙 „2+1 zu verkaufen in Alsancak, 95 m², Meerblick, Gemeinschaftspool. 145.000 Pfund, türkischer Grundbuchtitel.“</div>
+    <div class="mesaj" style="background:var(--soft);color:var(--ink)">🤖 <b>Inserat fertig.</b> Titel, Beschreibung und Merkmale in 🇹🇷 🇬🇧 🇷🇺 🇩🇪 🇸🇦 fünf Sprachen. 📖 Vorschau · ✅ Veröffentlichen · ✏️ Ändern</div>
+    <h3>Mit einem Satz ändern</h3>
+    <p>„Preis 175.000 Pfund“, „verkauft“, „Inserat entfernen“: Der Text ändert sich in allen fünf Sprachen.</p>
+    <h3>Kunden per Telegram anlegen</h3>
+    <p>„Neuer Kunde: Herr Ahmet, sucht 3+1 in Kyrenia, bis 250.000“ – CRM-Eintrag, Suchkriterien und Erinnerung entstehen, Sie speichern mit ✅.</p>
+    <h3>Alles aufs Handy</h3>
+    <ul class="t">
+      <li>Neue Nachricht, Suchanfrage, Videobesichtigung: sofortige Benachrichtigung.</li>
+      <li>Jeden Morgen die Tagesaufgaben; Erinnerung vor jedem Termin.</li>
+      <li>Alle 2 Monate „Ist Ihr Inserat noch aktuell?“; Antwort per Klick.</li>
+      <li>Der Bot spricht Türkisch, Englisch, Russisch, Deutsch oder Arabisch.</li>
+    </ul>
+    <div class="mesaj" style="background:var(--soft);color:var(--ink)">☀️ <b>Guten Morgen, heute 3 Aufgaben</b><br>10:00 M. K. anrufen (Kyrenia 3+1, bis £250k)<br>14:00 Besichtigung Alsancak 2+1 · S. A.<br>🔎 2 neue Inserate passen zu 3 Kunden<br><span style="color:var(--muted);font-size:7pt">Beispiel Morgenübersicht · täglich 08:30</span></div>
+    <h3>Häufige Befehle</h3>
+    <div class="iki kod">
+      <div>/listings · Inserate, ✏️ bearbeiten</div><div>/edit · Fotos, verkauft</div>
+      <div>/tasks · heutige Aufgaben</div><div>/info · nötige Angaben</div>
+    </div>
+        <div class="ornek">Jeder im Büro inseriert über sein eigenes Telegram; alles erscheint im Büro-Schaufenster.</div>
   </div>
 
   <div class="p p3 koyu">
-    <div class="ustb">Preise</div>
-    <h2>Pakete und Preise</h2>
-    <p class="giris">Registrierung gratis. Ohne Bindung, ohne automatische Verlängerung.</p>
-    <table>
-      <tr><th>Paket</th><th>Preis</th></tr>
-      <tr><td><b>Einzelinserat</b> · 1 Inserat, 180 Tage</td><td>£10</td></tr>
-      <tr><td><b>Standard</b> · unbegrenzte Inserate, 5 Sprachen, Telegram, Anfragen, Kundenverwaltung, Statistik, Schaufenster, XML</td><td>£39/Monat<br>£390/Jahr</td></tr>
-      <tr><td><b>Premium</b> · Standard + CRM Pro (Verkaufsboard, Erinnerungen, Inseratsabgleich, Kalender für Miete und Ferienvermietung) + Übertragung auf andere Portale + Facebook/Instagram-Posts + 10 % Rabatt auf Fotos</td><td class="ok">£59/Monat<br>£590/Jahr</td></tr>
-      <tr><td><b>Projekt</b> (Bauträger) · Projektseite, Einheitentabelle, Zahlungsplan, Bautagebuch</td><td>£119 / £199 pro Monat</td></tr>
-      <tr><td><b>Fotografie</b> · Fotos, Drohne, Video, 360°, Grundriss</td><td>ab £30</td></tr>
-    </table>
-    <h3>Gründungsmitglieder</h3>
-    <ul class="t">
-      <li>Die ersten 100 Büros, Bauträger und Makler; automatisch nach Freigabe des Kontos.</li>
-      <li>Premium 12 Monate gratis; die ersten 10 Projekte 3 Monate gratis. Ohne Karte.</li>
-      <li>Wir informieren Sie 30 Tage vor Ablauf; Ihre Inserate bleiben auch dann online.</li>
-      <li>Abzeichen „🏅 Gründungsmitglied“ im Profil.</li>
-    </ul>
-    <h3>Zahlung</h3>
-    <p style="font-size:8.6pt;line-height:1.4">Mein Konto → Mein Paket → <b>Banküberweisung</b>. Der TL-Betrag zum Tageskurs und Ihr Code (z. B. <b>AdaCasa01</b>) erscheinen am Bildschirm.<br><b>Enpara</b> · Umut Demir Özdemir<br><b>IBAN:</b> TR65 0015 7000 0000 0126 8053 99<br>Als Verwendungszweck nur den Code angeben.</p>
+    <div class="ust"><span class="no">2</span><span class="k">Übertragung und Reichweite</span></div>
+    <h2>Einmal eingeben, überall online</h2>
+    <p class="giris">Schluss mit doppeltem Schreiben. Ihr AdaCasa-Inserat wird zur Quelle.</p>
+    <h3>Übertragung auf andere Portale <span class="etiket">Premium</span></h3>
+    <p>Die Chrome-Erweiterung füllt das Formular anderer Portale mit Ihrem Inserat: Titel, Beschreibung, Preis, Merkmale und Fotos ohne Wasserzeichen. „Veröffentlichen“ klicken Sie selbst. Installation: <b>adacasa.com/extension</b></p>
+    <h3>Facebook und Instagram <span class="etiket">Premium</span></h3>
+    <p>Sobald das Inserat online ist, erscheint automatisch ein Post mit Fotos und Text auf Ihrer Seite.</p>
+    <h3>Ihre eigene Website</h3>
+    <p>Jedes Büro erhält ein Schaufenster; mit zwei Zeilen Code erscheinen Ihre Inserate auch auf Ihrer Website. Liefert sie einen XML-Feed, kommen Ihre Inserate automatisch und aktuell zu AdaCasa.</p>
+    <h3>Inseratsseite, die Käufer hält</h3>
+    <div class="izgara">
+      <div><b>Eigene Sprache und Währung</b>5 Sprachen, eigene Währung</div>
+      <div><b>Gesamtkosten</b>Steuern und Gebühren auf einen Blick</div>
+      <div><b>Kredit und Mietrendite</b>Monatsrate, Jahresrendite</div>
+      <div><b>Vergleich</b>4 Inserate nebeneinander</div>
+      <div><b>360°-Tour, virtuelle Möbel</b>Leeres Haus einrichten</div>
+      <div><b>Preissenkungsalarm</b>Hinweis bei gespeicherter Suche</div>
+    </div>
+    <h3>Kein Käufer geht verloren</h3>
+    <div class="serit"><div>Käufer schreibt oder hinterlässt eine Anfrage</div><div>Sofort in Telegram</div><div>Landet im CRM-Board</div><div>Erinnerung an den Anruf</div></div>
+    <h3>Projektseite für Bauträger</h3>
+    <p>Einheitentabelle (aus Excel einfügen), Zahlungsplan, Bautagebuch, Umgebung.</p>
+    <h3>Ihre Fotos sind geschützt</h3>
+    <p>AdaCasa-Wasserzeichen auf großen Fotos; übertragen wird das Original ohne Wasserzeichen.</p>
+        <div class="ornek">Findet ein Käufer nichts, geht seine Anfrage an alle Büros zugleich: Rufen Sie zuerst an.</div>
   </div>
 </section>
 
 <!-- SIDE 2 -->
 <section class="sayfa">
-  <div class="p p1 koyu">
-    <div class="ustb">Kontakt</div>
-    <h2>Heute starten</h2>
-    <p class="giris">Fragen und Vorschläge per WhatsApp; auf Wunsch kommen wir in Ihr Büro und richten alles gemeinsam ein.</p>
-    <img class="qr" src="qr-whatsapp.svg" alt="WhatsApp-QR-Code">
-    <div class="qrn">Scannen und per WhatsApp schreiben</div>
-    <div class="kim"><b>Umut Demir Özdemir</b>Gründer, AdaCasa<br>WhatsApp: +90 548 857 01 07<br>bilgi@adacasa.com · adacasa.com</div>
-    <h3 style="margin-top:7mm">Ehrlich gesagt</h3>
-    <p>AdaCasa ist neu; unsere Google-Position wächst täglich. Deshalb bringen wir Ihr Inserat auch in soziale Medien und auf andere Portale und zeigen Ihnen monatlich die Ergebnisse in Zahlen. Einige Inserate dienen derzeit zur Demonstration und sind als „Beispielanzeige“ markiert.</p>
+  <div class="p p1 lacivert">
+    <div class="ust"><span class="k" style="color:var(--gold2)">Gründungsmitglied</span></div>
+    <h2 style="font-size:15pt">Heute starten, 12 Monate nichts zahlen</h2>
+    <div class="teklif">
+      <div class="buyuk">£0 <span style="font-size:10pt">· 12 Monate Premium</span></div>
+      <ul class="t" style="margin-top:1.6mm">
+        <li>Die ersten 100 Büros, Bauträger und Makler; automatisch nach Freigabe des Kontos.</li>
+        <li>Die ersten 10 Projekte 3 Monate gratis. Ohne Karte, ohne Bindung.</li>
+        <li>Wir informieren 30 Tage vor Ablauf; Ihre Inserate bleiben auch danach online.</li>
+        <li>Abzeichen „🏅 Gründungsmitglied“ im Profil.</li>
+      </ul>
+    </div>
+    <h3>Erstes Inserat in 10 Minuten</h3>
+    <div class="adimlar">
+      <div><span><b>Registrieren:</b> adacasa.com → Registrieren (auch mit Google oder Facebook).</span></div>
+      <div><span><b>Schaufenster füllen:</b> Logo, Adresse, Lizenz-Nr., soziale Medien.</span></div>
+      <div><span><b>Telegram verbinden:</b> Mein Konto → Telegram verbinden → Start.</span></div>
+      <div><span><b>Inserat senden:</b> Fotos + Text oder Sprachnachricht → ✅ Veröffentlichen.</span></div>
+    </div>
+    <h3>Für wen?</h3>
+    <div class="kim2"><div><b>Immobilienbüro</b><br>Team, Schaufenster, Kundenverteilung</div><div><b>Makler</b><br>allein, per Handy</div><div><b>Bauträger</b><br>Projektseite, Einheitentabelle</div><div><b>Eigentümer</b><br>Einzelinserat, £10</div></div>
+    <h3>Häufige Fragen</h3>
+    <div class="sss">
+      <div><b>Brauche ich einen Computer?</b>Nein, für Inserate und Kunden reicht Telegram. Für die Übertragung auf andere Portale nutzen Sie Chrome.</div>
+      <div><b>Was passiert nach Paketende?</b>Mit Standard und Premium geschaltete Inserate bleiben online; nur neue Inserate und Paketfunktionen stoppen.</div>
+    </div>
+        <p class="ornek" style="font-size:8pt">Auf Wunsch kommen wir in Ihr Büro und richten mit Ihnen das erste Inserat ein.</p>
+    <div class="iletisim">
+      <img src="qr-whatsapp.svg" alt="WhatsApp-QR-Code">
+      <div><b>Umut Demir Özdemir</b><span>Gründer, AdaCasa<br>WhatsApp:<br><b style="font:600 8.6pt Int;color:var(--navy);white-space:nowrap">+90 548 857 01 07</b>bilgi@adacasa.com<br>adacasa.com</span><span style="display:block;margin-top:1mm;font-weight:600;color:var(--navy)">Scannen, per WhatsApp schreiben</span></div>
+    </div>
   </div>
 
   <div class="p p2">
-    <div class="ustb">So geht’s</div>
-    <h2>Erstes Inserat in 4 Schritten</h2>
-    <p class="giris">Das erste Inserat dauert etwa 10 Minuten, die nächsten wenige Minuten.</p>
-    <div class="adim"><div class="n">1</div><div><span class="yol">adacasa.com → Registrieren</span><h3>Anmelden</h3>Immobilienbüro, Bauträger, Makler oder Eigentümer. Auch mit Google oder Facebook.</div></div>
-    <div class="adim"><div class="n">2</div><div><span class="yol">Mein Konto → Profil &amp; Schaufenster</span><h3>Schaufenster einrichten</h3>Logo, Adresse, Lizenz-Nr., soziale Medien; eine Schaufenster-Adresse für Ihre Visitenkarte.</div></div>
-    <div class="adim"><div class="n">3</div><div><span class="yol">Mein Konto → Telegram verbinden</span><h3>Telegram verbinden</h3>Im Chat „Start“ tippen. <b>/info</b> zeigt die nötigen Angaben; <b>/language</b> stellt die Sprache des Bots ein.</div></div>
-    <div class="adim"><div class="n">4</div><div><span class="yol">Telegram</span><h3>Inserat senden</h3>Fotos + Text oder 🎙 Sprachnachricht → „Inserat vorbereiten“ → Vorschau → ✅ Veröffentlichen.</div></div>
-    <div class="ornek">Beispiel: „2+1 zu verkaufen in Alsancak, 95 m², Meerblick, Gemeinschaftspool. 145.000 Pfund, türkischer Grundbuchtitel.“</div>
-    <h3>Telegram-Befehle</h3>
-    <ul class="t"><li><b>/listings</b>: Ihre Inserate und ✏️ Bearbeiten</li><li><b>/edit</b>: Fotos, Dokumente, verkauft, entfernen</li><li><b>/info</b>: Pflicht- und empfohlene Angaben</li></ul>
+    <div class="ust"><span class="no">3</span><span class="k">CRM Pro · Kundenverwaltung</span></div>
+    <h2>Verlieren Sie keinen Kunden</h2>
+    <p class="giris">Das Problem ist selten, Kunden zu finden, sondern „ich rufe Freitag an“ zu vergessen. Das passende Objekt für den 2+1-Kunden von vor drei Monaten kommt heute; CRM Pro erinnert Sie.</p>
+    <h3>Ein Board</h3>
+    <div class="pano">
+      <div><h4>Neu</h4><span>A. Y.<i>Kyrenia 3+1 · £250k</i></span><span class="k">D. M.<i>Miete · 2 Tage überfällig</i></span></div>
+      <div><h4>Kontaktiert</h4><span class="s">K. S.<i>Iskele Villa · 9 Tage</i></span><span>R. T.<i>Nikosia 2+1</i></span></div>
+      <div><h4>Besichtigt</h4><span>M. K.<i>Alsancak · morgen 14:00</i></span></div>
+      <div><h4>Verkauf</h4><span class="y">E. B.<i>£145k · Provision £4.350</i></span></div>
+    </div>
+    <p>Kunden aus Formular, WhatsApp, Anfrage und Website-Assistent auf einem Bildschirm. Phasen per Drag &amp; Drop; Wert und Provision sichtbar. Lange nicht angerufen: gelb, überfällig: rot.</p>
+    <h3>Pünktliche Erinnerung</h3>
+    <p>Zur Aufgabenzeit eine Benachrichtigung aufs Handy; jeden Morgen um 08:30 die Tagesübersicht in Telegram.</p>
+    <h3>Passendes Objekt, fertige Nachricht</h3>
+    <p>Kundenwunsch einmal speichern. Kommt ein passendes Objekt rein, gleicht das System ab und liefert eine WhatsApp-Nachricht in der Sprache des Kunden.</p>
+    <h3>Für Büros</h3>
+    <ul class="t">
+      <li>Neue Kunden einem Makler zuweisen oder reihum verteilen.</li>
+      <li>Verkaufsberichte, Export nach Excel (CSV).</li>
+      <li>Kunden per Text oder Stimme anlegen; Notizen und Verlauf an einem Ort.</li>
+    </ul>
+    <h3>Alles auf der Kundenkarte</h3>
+    <p>Telefon und WhatsApp, Suchwunsch (Region, Zimmer, Budget), Notizen, Gesprächsverlauf, offene Aufgaben und passende Inserate auf einer Seite.</p>
+    <h3>Auch Mieten im Griff</h3>
+    <p>Bei Langzeitmiete Zahlungsverfolgung, Verzugsmeldung, Erinnerung an Mieter in ihrer Sprache, Hinweis 60/30/7 Tage vor Vertragsende. Bei Ferienvermietung Belegungskalender; Abgleich mit Airbnb und Booking, Warnung bei Überschneidung.</p>
+        <div class="ornek">CRM Pro im Premium-Paket; für Gründungsmitglieder 12 Monate gratis.</div>
   </div>
 
-  <div class="p p3">
-    <div class="ustb">Kunden · Ergebnisse · Vertrauen</div>
-    <h2>Nach dem Inserat</h2>
-    <h3>Anfragen in einer Liste</h3><p>Käufer aus Kontaktformular, WhatsApp, Videobesichtigung, Suchanfrage und Website-Assistent. Status, Notizen und Erinnerungen 1 Tag / 1 Stunde / 5 Minuten vorher.</p>
-    <h3>Suchanfragen</h3><p>Findet ein Käufer nichts Passendes, geht seine Anfrage an alle registrierten Büros. Rufen Sie zuerst an.</p>
-    <h3>Statistik und Monatsbericht <span class="yeni">NEU</span></h3><p>Aufrufe, Telefon, WhatsApp, Teilen und Anfragen der letzten 30 Tage im Panel; monatlicher Bericht per Telegram und E-Mail.</p>
-    <h3>Vertrauen</h3><p>„✔ Verifiziertes Angebot“ mit Grundbuchtitel oder Vollmacht; alle 2 Monate „Ist Ihr Inserat noch aktuell?“; Prüfung auf Doppelinserate.</p>
-    <h3>Foto-Wasserzeichen <span class="yeni">NEU</span></h3><p>AdaCasa-Logo auf großen Fotos; Übertragungen auf andere Portale nutzen das Original ohne Wasserzeichen.</p>
-    <h3>Ihre eigene Website <span class="yeni">NEU</span></h3><p>Mein Konto → Website &amp; XML: Zwei Zeilen Code zeigen Ihre Inserate auf Ihrer Website; mit einer XML-Feed-Adresse werden sie automatisch in AdaCasa importiert.</p>
-    <h3>Was der Käufer sieht</h3><p>Eigene Sprache und Währung, Gesamtkostenrechner, Alarm bei Preissenkung und gespeicherter Suche, virtuelle Einrichtung, 360°-Tour; neu: Inseratsvergleich, Kredit- und Mietrenditerechner, Dönüm/m²-Umrechner.</p>
+  <div class="p p3 koyu">
+    <div class="ust"><span class="k">Preise</span></div>
+    <h2>Pakete und Preise</h2>
+    <p class="giris">Registrierung gratis. Ohne Bindung, ohne automatische Verlängerung.</p>
+    <table class="fiyat">
+      <tr><th>Paket</th><th style="text-align:right">Preis</th></tr>
+      <tr><td><b>Einzelinserat</b> · 1 Inserat, 180 Tage</td><td>£10</td></tr>
+      <tr><td><b>Standard</b> · unbegrenzte Inserate, 5 Sprachen, Telegram, Anfragen, Statistik, Schaufenster, XML</td><td>£39/Mon.<br>£390/Jahr</td></tr>
+      <tr><td><b>Premium</b> · Standard + CRM Pro + Übertragung auf andere Portale + Facebook/Instagram + 10 % Rabatt auf Fotos</td><td class="ok">£59/Mon.<br>£590/Jahr</td></tr>
+      <tr><td><b>Projekt</b> (Bauträger) · Projektseite, Einheitentabelle, Zahlungsplan, Bautagebuch</td><td>£119 /<br>£199 Mon.</td></tr>
+      <tr><td><b>Hervorheben</b> · Startseite, Top-Inserat, dringend, nach oben schieben</td><td>ab £2</td></tr>
+      <tr><td><b>Fotografie</b> · Fotos, Drohne, Video, 360°, Grundriss</td><td>ab £30</td></tr>
+    </table>
+    <h3>Standard oder Premium?</h3>
+    <table class="fark">
+      <tr><th style="text-align:left"></th><th>Standard</th><th>Premium</th></tr>
+      <tr><td>Unbegrenzte Inserate, 5 Sprachen, Telegram</td><td>✓</td><td>✓</td></tr>
+      <tr><td>Anfragen, Statistik, Schaufenster, XML</td><td>✓</td><td>✓</td></tr>
+      <tr><td>CRM Pro (Board, Erinnerung, Abgleich, Miete)</td><td class="y">–</td><td>✓</td></tr>
+      <tr><td>Übertragung auf andere Portale</td><td class="y">–</td><td>✓</td></tr>
+      <tr><td>Posts auf Facebook und Instagram</td><td class="y">–</td><td>✓</td></tr>
+      <tr><td>10 % Rabatt auf Fotografie</td><td class="y">–</td><td>✓</td></tr>
+    </table>
+    <h3>In jedem Paket</h3>
+    <div class="izgara">
+      <div><b>Monatsbericht</b>Aufrufe, Telefon, WhatsApp pro Inserat</div>
+      <div><b>Punkte pro Inserat</b>10 Punkte nach 14 Tagen online; 1 Punkt = £0,10</div>
+      <div><b>✔ Verifiziertes Inserat</b>Mit Grundbuchtitel oder Vollmacht</div>
+      <div><b>Prüfung auf Doppelinserate</b>Duplikate werden aussortiert</div>
+    </div>
+    <p class="not">Mit Punkten zahlen Sie Werbeoptionen ganz, Pakete bis zur Hälfte. Teampunkte sammeln sich im Bürokonto.</p>
+        <div class="odeme"><b style="color:var(--navy)">Zahlung</b> Mein Konto → Mein Paket → <b>Banküberweisung</b>. Der TL-Betrag zum Tageskurs und Ihr Code (z. B. <b>AdaCasa01</b>) erscheinen am Bildschirm.<br><b>Enpara</b> · Umut Demir Özdemir · <b>IBAN:</b> TR65 0015 7000 0000 0126 8053 99<br>Als Verwendungszweck nur den Code angeben.</div>
     <p class="not">Dezember 2026 · Kosten- und Grundbuchangaben sind allgemeine Informationen.</p>
   </div>
 </section>
 
+<script>
+/* Sığdırma: her yüzde tüm paneller sığana kadar yazı birlikte büyür; kalan boşluk başlıkların üstüne eşit dağıtılır. */
+document.fonts.ready.then(()=>{
+ document.querySelectorAll('.sayfa').forEach(sf=>{
+  const ps=[...sf.querySelectorAll('.p')];
+  ps.forEach(p=>{const ic=document.createElement('div');ic.className='ic';while(p.firstChild)ic.appendChild(p.firstChild);p.appendChild(ic)});
+  const ic=p=>p.firstElementChild, ic_h=p=>{const cs=getComputedStyle(p);return p.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)}, ic_w=p=>{const cs=getComputedStyle(p);return p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)};
+  const uy=z=>ps.forEach(p=>{const e=ic(p);e.style.zoom=z;e.style.width=(ic_w(p)/z)+'px'});
+  const sigar=()=>ps.every(p=>ic(p).getBoundingClientRect().height<=ic_h(p));
+  let z=1;uy(z); /* yazı büyütülmez; boşluk içerikle doldurulur. Uzun dillerde taşarsa az küçültülür (en çok %12). */
+  while(!sigar()&&z>0.88){z-=0.01;uy(z)}
+  ps.forEach(p=>{const bos=ic_h(p)-ic(p).getBoundingClientRect().height;const hs=[...ic(p).querySelectorAll('h3,.kutu,.iletisim,.odeme,.ornek,table,.izgara,.akis,.teklif,.adimlar')].filter(e=>e!==ic(p).firstElementChild);
+   if(bos>2&&hs.length){const ek=Math.min(bos/hs.length/z,6);hs.forEach(h=>{h.style.marginTop=(parseFloat(getComputedStyle(h).marginTop)+ek)+'px'})}});
+  sf.dataset.zoom=z.toFixed(2);
+ });
+ document.body.dataset.hazir=1;
+});
+</script>
 </body></html>

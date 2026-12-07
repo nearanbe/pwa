@@ -25,8 +25,8 @@ rtl = """<style>
 [dir=rtl] table.fark td+td,[dir=rtl] table.fark th+th{text-align:center}
 [dir=rtl] .yeni,[dir=rtl] .etiket{margin-left:0;margin-right:1mm}
 [dir=rtl] .marka{direction:ltr;justify-content:flex-end}
-[dir=rtl] .pano span{border-left:.25mm solid var(--line);border-right:.7mm solid var(--navy)}
-[dir=rtl] .pano span.s{border-right-color:#d4a72c}[dir=rtl] .pano span.k{border-right-color:#c0392b}[dir=rtl] .pano span.y{border-right-color:var(--ok)}
+[dir=rtl] .pano>div>span{border-left:.25mm solid var(--line);border-right:.7mm solid var(--navy)}
+[dir=rtl] .pano>div>span.s{border-right-color:#d4a72c}[dir=rtl] .pano>div>span.k{border-right-color:#c0392b}[dir=rtl] .pano>div>span.y{border-right-color:var(--ok)}
 [dir=rtl] .serit div:not(:last-child)::after{content:"‹";right:auto;left:-1.5mm}
 [dir=rtl] .mesaj{border-radius:2mm 2mm .4mm 2mm}
 [dir=rtl] .ltr{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
