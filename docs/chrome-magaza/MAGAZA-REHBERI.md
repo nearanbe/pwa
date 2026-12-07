@@ -110,4 +110,4 @@ Bu eklenti yalnızca adacasa.com üyesi emlakçılar içindir ve çalışması i
 
 ## Durum (07.12.2026)
 Yayınlandı, liste dışı: https://chromewebstore.google.com/detail/dnopjplmckbadhnjonhbedgoiknealcj
-Sitede: `EC_EXT_STORE_URL` (adacasa-core 1.34.1, includes/extension.php); Emlakçılar sayfası 'Tek tıkla diğer ilan sitelerine' kartında 5 dilde 'Chrome eklentisini yükle' (tema 1.25.3), Telegram /yardim mesajında. Rehber PDF'lerine henüz eklenmedi.
+Sitede: `EC_EXT_STORE_URL` (adacasa-core 1.34.1, includes/extension.php); Emlakçılar sayfası 'Tek tıkla diğer ilan sitelerine' kartında 5 dilde 'Chrome eklentisini yükle' (tema 1.25.3), Telegram /yardim mesajında. Kısa adres /eklenti ve /extension (301, core 1.34.2). Rehber ve Z broşürde 5 dilde kurulum satırı: sitede Rehberi-v13, Agents-Guide-{EN,RU,DE,AR}-v3, Z-Brosur-v10, Z-Brochure-{EN,RU,DE,AR}-v3 (tema 1.25.4).

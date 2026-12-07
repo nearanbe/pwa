@@ -314,3 +314,13 @@ add_action('rest_api_init', function () {
         },
     ]);
 });
+
+/** Kısa adres: /eklenti ve /extension → Chrome Web Mağazası (basılı rehber ve broşürde kullanılır) */
+add_action('plugins_loaded', function () {
+    $path = trim((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
+    if (in_array($path, ['eklenti', 'extension'], true)) {
+        header('Cache-Control: public, max-age=3600');
+        wp_redirect(EC_EXT_STORE_URL, 301);
+        exit;
+    }
+}, 1);
