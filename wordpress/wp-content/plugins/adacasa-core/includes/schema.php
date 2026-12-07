@@ -921,5 +921,69 @@ function ec_install_schema(): void
         $wpdb->query("ALTER TABLE $bkx ADD guest_lang char(2) DEFAULT NULL, ADD guests tinyint(3) unsigned DEFAULT NULL, ADD checkin_time varchar(5) DEFAULT NULL");
     }
 
+    // 1.38 (db 28): Ofisler Arası Paylaşım (MLS) — includes/mls.php
+    $ag = ec_table('agents');
+    if (!$wpdb->get_var("SHOW COLUMNS FROM $ag LIKE 'mls_at'")) {
+        $wpdb->query("ALTER TABLE $ag ADD mls_at datetime DEFAULT NULL, ADD mls_pct decimal(5,2) DEFAULT NULL");
+    }
+    $msh = ec_table('mls_shares');
+    dbDelta("CREATE TABLE $msh (
+  listing_id bigint(20) unsigned NOT NULL,
+  agent_id bigint(20) unsigned NOT NULL,
+  pct decimal(5,2) NOT NULL DEFAULT 50.00,
+  note varchar(255) DEFAULT NULL,
+  created_at datetime NOT NULL,
+  updated_at datetime NOT NULL,
+  PRIMARY KEY  (listing_id),
+  KEY agent_id (agent_id)
+) $c;");
+    $mrq = ec_table('mls_reqs');
+    dbDelta("CREATE TABLE $mrq (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  agent_id bigint(20) unsigned NOT NULL,
+  lead_id bigint(20) unsigned DEFAULT NULL,
+  mode varchar(10) NOT NULL DEFAULT 'sale',
+  criteria text NOT NULL,
+  note varchar(500) DEFAULT NULL,
+  status varchar(10) NOT NULL DEFAULT 'open',
+  expires_at datetime NOT NULL,
+  match_at datetime DEFAULT NULL,
+  created_at datetime NOT NULL,
+  updated_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  KEY agent_id (agent_id,status),
+  KEY status (status)
+) $c;");
+    $mma = ec_table('mls_matches');
+    dbDelta("CREATE TABLE $mma (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  req_id bigint(20) unsigned NOT NULL,
+  listing_id bigint(20) unsigned NOT NULL,
+  notified tinyint(1) NOT NULL DEFAULT 0,
+  created_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY req_listing (req_id,listing_id),
+  KEY listing_id (listing_id)
+) $c;");
+    $mof = ec_table('mls_offers');
+    dbDelta("CREATE TABLE $mof (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  kind varchar(10) NOT NULL DEFAULT 'buyer',
+  listing_id bigint(20) unsigned NOT NULL,
+  req_id bigint(20) unsigned DEFAULT NULL,
+  from_id bigint(20) unsigned NOT NULL,
+  to_id bigint(20) unsigned NOT NULL,
+  pct decimal(5,2) NOT NULL DEFAULT 50.00,
+  message varchar(600) DEFAULT NULL,
+  status varchar(10) NOT NULL DEFAULT 'pending',
+  accepted_at datetime DEFAULT NULL,
+  created_at datetime NOT NULL,
+  updated_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  KEY from_id (from_id,status),
+  KEY to_id (to_id,status),
+  KEY listing_id (listing_id)
+) $c;");
+
     update_option('ec_db_version', EC_DB_VERSION);
 }

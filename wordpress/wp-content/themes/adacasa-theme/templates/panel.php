@@ -50,7 +50,7 @@ if ($canProjects) {
 }
 $unread = ec_leads_unread((int) $agent['id']);
 $canSocial = ec_member_can($agent, 'social');
-$tabs += ['talepler' => 'p_leads', 'crm' => 'crm_tab', 'mulk' => 'pm_tab', 'paket' => 'p_package', 'sosyal' => 'p_social', 'sitem' => 'p_site', 'profil' => 'p_profile', 'telegram' => 'p_telegram'];
+$tabs += ['talepler' => 'p_leads', 'crm' => 'crm_tab'] + (in_array($agent['kind'], ['ofis', 'insaat', 'danisman'], true) && function_exists('ec_mls_dataset') ? ['mls' => 'mls_tab'] : []) + ['mulk' => 'pm_tab', 'paket' => 'p_package', 'sosyal' => 'p_social', 'sitem' => 'p_site', 'profil' => 'p_profile', 'telegram' => 'p_telegram'];
 if (function_exists('ec_team_can_lead') && ec_team_can_lead($agent)) {
     $tabs = array_slice($tabs, 0, array_search('paket', array_keys($tabs), true), true) + ['ekip' => 'team_tab'] + array_slice($tabs, array_search('paket', array_keys($tabs), true), null, true);
 }
@@ -290,6 +290,7 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
 
   <?php if ($tab === 'crm') : include __DIR__ . '/parts/crm.php'; endif; ?>
   <?php if ($tab === 'mulk') : include __DIR__ . '/parts/pm.php'; endif; ?>
+  <?php if ($tab === 'mls') : include __DIR__ . '/parts/mls.php'; endif; ?>
 
   <?php if ($tab === 'projeler' && $canProjects) :
       $prows = $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . ec_table('projects') . ' WHERE agent_id = %d ORDER BY id DESC', $agent['id']), ARRAY_A); ?>
