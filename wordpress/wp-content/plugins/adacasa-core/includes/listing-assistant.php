@@ -63,6 +63,7 @@ function ec_la_t(string $k, string $lang, ...$args): string
         'photo_bad' => ['Bu dosya bir fotoğraf değil ya da okunamadı.', 'This file is not a photo or could not be read.', 'Файл не является фото или не читается.', 'Die Datei ist kein Foto oder nicht lesbar.', 'الملف ليس صورة أو تعذرت قراءته.'],
         'photo_big' => ['Fotoğraf çok büyük (en fazla %1 MB).', 'Photo is too large (max %1 MB).', 'Фото слишком большое (макс. %1 МБ).', 'Foto zu groß (max. %1 MB).', 'الصورة كبيرة جدًا (الحد %1 م.ب).'],
         'photo_max' => ['Bir ilana en fazla %1 fotoğraf eklenebilir.', 'A listing can have at most %1 photos.', 'Максимум %1 фото в объявлении.', 'Höchstens %1 Fotos pro Inserat.', 'الحد الأقصى %1 صورة للإعلان.'],
+        'ref_not_yours' => ['#%1 numaralı ilan hesabınızdaki ilanlar arasında yok. Numarayı kontrol edin ya da "✏️ Var olan ilanı düzenle" ile listeden seçin.', 'Listing #%1 is not among the listings in your account. Check the number or pick it with "✏️ Edit an existing listing".', 'Объявления №%1 нет среди объявлений вашего аккаунта. Проверьте номер или выберите его через «✏️ Изменить объявление».', 'Inserat Nr. %1 gehört nicht zu den Inseraten Ihres Kontos. Prüfen Sie die Nummer oder wählen Sie es über „✏️ Bestehendes Inserat bearbeiten“.', 'الإعلان رقم %1 غير موجود ضمن إعلانات حسابك. تحقق من الرقم أو اختره عبر «✏️ تعديل إعلان موجود».'],
         'not_yours' => ['Bu ilan bulunamadı ya da size ait değil.', 'This listing was not found or is not yours.', 'Объявление не найдено или не ваше.', 'Inserat nicht gefunden oder nicht Ihres.', 'الإعلان غير موجود أو ليس لك.'],
         'locked' => ['🔒 Bu ilan ayrıldığınız ofisin portföyünde; ofis aktarımı tamamlanana kadar değiştirilemez.', '🔒 This listing is in your former office\'s portfolio and cannot be changed until the transfer is complete.', '🔒 Объявление в портфеле прежнего офиса; изменить нельзя до завершения передачи.', '🔒 Dieses Inserat gehört zum Portfolio Ihres früheren Büros und kann bis zur Übergabe nicht geändert werden.', '🔒 هذا الإعلان في محفظة مكتبك السابق ولا يمكن تغييره حتى اكتمال النقل.'],
         'open_draft' => ['📝 Yarım kalmış bir ilan taslağınız var. Önce onu yayınlayın ya da silin, sonra başka ilana geçin.', '📝 You have an unfinished draft. Publish or delete it first, then switch to another listing.', '📝 У вас есть незавершённый черновик. Сначала опубликуйте или удалите его.', '📝 Sie haben einen offenen Entwurf. Bitte zuerst veröffentlichen oder löschen.', '📝 لديك مسودة غير مكتملة. انشرها أو احذفها أولًا.'],
@@ -703,6 +704,23 @@ function ec_la_edit_start(array $agent, int $lid, string $lang)
     return true;
 }
 
+/** Mesajdaki ilan numarası ("#11017", "11017 nolu", "ilan no 11017", "Nr. 11017", "№ 11017", "رقم 11017"); yoksa 0 */
+function ec_la_ref_id(string $text): int
+{
+    $p = [
+        '/#\s*(\d{3,9})\b/u',
+        '/\b(\d{3,9})\s*(?:[\'’]?\s*no[\'’]?lu|nolu|numaral[ıi])/iu',
+        '/(?:[iİ]lan|listing|inserat|anzeige|объявлени\p{L}*)\s*(?:no|nr|numaras[ıi]|number|id|№)\s*[:.]?\s*(\d{3,9})\b/iu',
+        '/(?:№|رقم)\s*(\d{3,9})\b/u',
+    ];
+    foreach ($p as $re) {
+        if (preg_match($re, $text, $m)) {
+            return (int) $m[1];
+        }
+    }
+    return 0;
+}
+
 /** Yüklenen tek görseli oturuma ekler. @return int|WP_Error eklenen sayı */
 function ec_la_add_photo(array $agent, array $file, string $lang)
 {
@@ -793,6 +811,18 @@ add_action('rest_api_init', function () {
         }
         if (!ec_la_quota($a, 'ai', EC_LA_AI_DAY)) {
             return new WP_Error('ec_la_limit', ec_la_t('limit', $l, EC_LA_AI_DAY), ['status' => 429]);
+        }
+        // Mesajda ilan numarası varsa ("#11017", "11017 nolu ilan", "ilan no 11017"): o ilanı düzenlemeye aç
+        $ref = ec_la_ref_id($text);
+        if ($ref && !($d && !empty(ec_tg_j($d['data'])['existing']) && (int) $d['listing_id'] === $ref)) {
+            $res = ec_la_edit_start($a, $ref, $l);
+            if (is_wp_error($res)) {
+                if ($res->get_error_code() === 'ec_la' && $res->get_error_data()['status'] === 404) {
+                    return new WP_Error('ec_la', ec_la_t('ref_not_yours', $l, $ref), ['status' => 404]);
+                }
+                return $res;
+            }
+            $d = ec_la_session($a);
         }
         $d = $d ?: ec_la_session_open($a, $l);
         $data = ec_tg_j($d['data']);

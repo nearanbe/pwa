@@ -91,6 +91,28 @@ const temizle = () => wp(`global $wpdb; $p=$wpdb->prefix; foreach($wpdb->get_col
     await p.waitForFunction(() => !document.querySelector('.la-card'));
     t('Bitti: kart kapandı', true);
 
+    // Sohbette ilan numarasıyla: "#ID nolu ilanın fiyatı ... oldu" → o ilan açılır, öneri gelir, yeni taslak açılmaz
+    const say0 = +wp(`global $wpdb; echo $wpdb->get_var("SELECT COUNT(*) FROM ".ec_table("listings")." WHERE agent_id=${O.id}");`);
+    await p.fill('.la-comp textarea', `#${lid} nolu ilanın fiyatı 266.000 stg oldu, düzenle`);
+    await p.locator('.la-comp .la-send').click();
+    await p.waitForSelector('.la-prop', { timeout: 15000 });
+    t('numarayla: doğru ilan açıldı', (await p.locator('.la-card').first().innerText()).includes('#' + lid));
+    t('numarayla: öneride £266.000', (await p.locator('.la-prop').innerText()).includes('£266.000'));
+    t('numarayla: onaysız değişmedi', +row(lid).price === 270000);
+    t('numarayla: yeni taslak açılmadı', +wp(`global $wpdb; echo $wpdb->get_var("SELECT COUNT(*) FROM ".ec_table("listings")." WHERE agent_id=${O.id}");`) === say0);
+    await p.screenshot({ path: `${SHOT}/12-numara.png` });
+    await p.locator('.la-prop .btn', { hasText: 'Seçilenleri kaydet' }).click();
+    await p.waitForFunction(() => !document.querySelector('.la-prop'), null, { timeout: 10000 });
+    t('numarayla: kaydedince 266.000', +row(lid).price === 266000);
+    await p.fill('.la-comp textarea', '#999999999 nolu ilan fiyatı 1 sterlin');
+    await p.locator('.la-comp .la-send').click();
+    await p.waitForSelector('.la-toast.bad', { timeout: 10000 });
+    t('başka/olmayan numara: uyarı, yazı kutuda kaldı', (await p.locator('.la-toast.bad').innerText()).includes('999999999') && (await p.inputValue('.la-comp textarea')).includes('999999999'));
+    p.hatalar = p.hatalar.filter(x => !/status of 404/.test(x)); // bilerek reddedilen numara
+    await p.fill('.la-comp textarea', '');
+    await p.locator('.la-card .btn', { hasText: 'Bitti' }).click();
+    await p.waitForFunction(() => !document.querySelector('.la-card'));
+
     // İlan seçici
     await p.locator('.la-top button', { hasText: 'Var olan ilanı' }).click();
     await p.waitForSelector('.la-modal .la-pick');

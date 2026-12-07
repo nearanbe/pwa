@@ -30,7 +30,7 @@ $fake = function (string $msg, ?array $cur, string $corr): array {
     if (str_contains($l, 'daire')) { $d['ptype'] = 'konut'; $d['subtype'] = 'daire'; }
     if (str_contains($l, 'girne')) { $d['city'] = 'girne'; }
     if (str_contains($l, 'alsancak')) { $d['district'] = 'Alsancak'; }
-    if (preg_match('/(\d{1,3}(?:\.\d{3})+|\d+)\s*(?:bin)?\s*(?:sterlin|£)/u', $l, $m)) {
+    if (preg_match('/(\d{1,3}(?:\.\d{3})+|\d+)\s*(?:bin)?\s*(?:sterlin|£|stg)/u', $l, $m)) {
         $v = (float) str_replace('.', '', $m[1]);
         $d['price'] = str_contains($m[0], 'bin') ? $v * 1000 : $v;
     }
@@ -292,6 +292,42 @@ try {
     $r = $call('GET', '');
     $t('B üyesi A\'nın sohbetini görmez', $r['d']['state'] === 'none' && !$logHas($r['d'], 'İlanınız'));
     wp_set_current_user($A['uid']);
+
+    /* 15b) Mesajda ilan numarası: o ilanı düzenlemeye açar, yeni taslak açmaz */
+    $refs = ['#11017' => 11017, '11017 nolu ilan' => 11017, "11017'nolu" => 11017, '11017 numaralı ilanın' => 11017, 'ilan no 11017' => 11017, 'İlan no: 11017' => 11017,
+        'Listing #11017' => 11017, 'listing no 11017' => 11017, 'Inserat Nr. 11017' => 11017, 'объявление № 11017' => 11017, 'إعلان رقم 11017' => 11017,
+        'Girne satılık daire 270.000 sterlin' => 0, 'ilan 270000 sterlin' => 0, '3+1 180 m2 havuzlu' => 0, 'fiyat 270000 oldu' => 0, 'aidat 40' => 0];
+    $wrong = [];
+    foreach ($refs as $txt => $want) {
+        if (ec_la_ref_id($txt) !== $want) {
+            $wrong[$txt] = ec_la_ref_id($txt);
+        }
+    }
+    $t('ilan numarası tanıma (16 örnek)', !$wrong, $wrong);
+    $cnt = fn() => (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . ec_table('listings') . ' WHERE agent_id = %d', $A['id']));
+    $n0 = $cnt();
+    $p0 = (float) ec_listing_row($lid)['price'];
+    $r = $call('POST', '/message', ['text' => '#' . $lid . ' nolu ilanın fiyatı 265.000 stg oldu, düzenle']);
+    $t('numaralı mesaj: o ilan düzenlemeye açıldı', $r['code'] === 200 && $r['d']['existing'] === true && ($r['d']['card']['id'] ?? 0) === $lid, [$r['code'], $r['d']['state'] ?? '', $r['d']['card']['id'] ?? null]);
+    $pr = array_values(array_filter((array) ($r['d']['pending'] ?? []), fn($c) => $c['k'] === 'price'))[0] ?? [];
+    $t('numaralı mesaj: fiyat önerisi geldi', ($pr['new'] ?? '') === '£265.000', $r['d']['pending'] ?? null);
+    $t('numaralı mesaj: onaysız fiyat değişmedi', (float) ec_listing_row($lid)['price'] === $p0);
+    $t('numaralı mesaj: yeni taslak açılmadı', $cnt() === $n0, [$n0, $cnt()]);
+    $t('numaralı mesaj: kullanıcı mesajı sohbette', $logHas($r['d'], '265.000 stg'));
+    $r = $call('POST', '/apply', ['keys' => ['price']]);
+    $t('numaralı mesaj: onaylayınca fiyat 265.000', (float) ec_listing_row($lid)['price'] === 265000.0);
+    $r = $call('POST', '/message', ['text' => '#' . $foreign . ' fiyatı 5 sterlin']);
+    $t('başkasının ilan numarası: reddedildi', $r['code'] === 404 && str_contains((string) ($r['d']['message'] ?? ''), '#' . $foreign), $r);
+    $t('başkasının ilanına dokunulmadı', (float) ec_listing_row($foreign)['price'] === 1.0);
+    $r = $call('GET', '');
+    $t('reddedince açık düzenleme yerinde kaldı', ($r['d']['card']['id'] ?? 0) === $lid);
+    $r = $call('POST', '/message', ['text' => 'ilan no 987654321 fiyat 1 sterlin']);
+    $t('olmayan ilan numarası: 404', $r['code'] === 404);
+    $call('POST', '/done');
+    $call('POST', '/message', ['text' => 'Lefkoşa satılık daire']);
+    $r = $call('POST', '/message', ['text' => '#' . $lid . ' fiyatı 260.000 sterlin']);
+    $t('yarım yeni taslak varken numaralı mesaj: 409, taslak korunur', $r['code'] === 409 && (float) ec_listing_row($lid)['price'] === 265000.0, $r['code']);
+    $call('POST', '/cancel');
 
     /* 16) Takılmış iş ve meşgul */
     $call('POST', '/message', ['text' => 'Girne satılık daire 111.000 sterlin']);
