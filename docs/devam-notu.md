@@ -9,6 +9,7 @@ Yeni oturumda **önce bu dosyayı oku**, sonra gerekirse `README.md`, `docs/kuru
 ## 0a2. Emlakçı rehberi 7.3 (08.12.2026, tema 1.32.2, canlıda)
 - Rehber A4 beş dilde Mülk Yönetimi: 2. sayfa fiyat tablosuna satır (ilk 5 mülk ücretsiz, 25/100 mülk £50/£100 ay, £500/£1.000 yıl), 3. sayfaya "Ev sahibi ve yatırımcı" maddesi, 6. sayfaya "🏘 Yeni: Mülk Yönetimi" kutusu (100+ iletişim, ilan paketi gerekmez). Ayrıca 7.2: İlan Asistanı + ✅ Onayla akışı (4. sayfa).
 - Sitede: AdaCasa-Emlakci-Rehberi-v17.pdf, AdaCasa-Agents-Guide-{EN,RU,DE,AR}-v7.pdf (inc/agents.php yalnız rehber bağlantıları). Broşür bağlantıları değişmedi (Z-Brosur-v14, Z-Brochure-*-v7). Teslim: teslim/AdaCasa-Emlakci-Rehberi-5-dil.zip.
+- Z broşür (08.12, tema 1.32.3): 2. panel "Tek cümleyle güncelleme" artık numarayla değişiklik + ✅ Onayla + Panelim → 🤖 İlan Asistanı (5 dil). Sitede AdaCasa-Z-Brosur-v15.pdf, AdaCasa-Z-Brochure-{EN,RU,DE,AR}-v8.pdf. Teslim: teslim/AdaCasa-Z-Brosur-5-dil.zip.
 - DİKKAT: docs/rehber/ceviri/*.govde.html ESKİ (MLS, İlan Asistanı, Mülk Yönetimi yok); rehber-cevir.py çalıştırma, rehber-a4-{dil}.html doğrudan düzenlenir. Sayfa sıkıştırma kuralları </body> öncesinde <style> olarak.
 
 ## 0b. Mülk Yönetimi (07.12.2026, adacasa-core 1.36.0 db 27, tema 1.27.0, canlıda)
