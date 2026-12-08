@@ -1,0 +1,322 @@
+<title>AdaCasa Pazarlama Stratejisi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work — a strategy document to read and act on
+   IDEA an estate agent's property brochure: navy cover, gold rules, plans drawn to scale
+   PICTURE 13-week growth staircase: offices 0→10→25→50 and real listings, with the moves under each step
+   COLOUR white ground, AdaCasa navy #14284b leads, gold #b8893f supports, sea blue #4a8fc7 accent
+   TYPE Manrope 800 display + Inter text
+   LAYOUT laptop: title+verdict left, figures right, staircase full width below; phone: stacked title, figures, staircase */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1526);--ink:light-dark(#142036,#eef2f7);--mut:light-dark(#5f6c82,#93a3ba);--line:light-dark(#e3e8f0,#1f3150);--navy:light-dark(#14284b,#7db3df);--navyf:#14284b;--gold:light-dark(#b8893f,#d9bd83);--sea:light-dark(#4a8fc7,#7db3df);--soft:light-dark(#eef3f9,#111f36);--warn:light-dark(#fff4e0,#2a2112)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+h1,h2,h3{font-family:Manrope,Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px);font-weight:800}
+h2{font-size:clamp(24px,2.6vw,32px);font-weight:800;margin-bottom:14px}
+h3{font-size:19px;font-weight:600;margin:0 0 6px}
+p{margin:0 0 12px}
+a{color:var(--sea)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+.cover{background:var(--navyf);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.6rem)}
+.cover h1{color:#fff}
+.cover .lead{font-size:18px;color:#dfe8f4;max-width:60ch}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.kicker{color:#d9bd83;font-weight:600;margin-bottom:10px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#2b4169;border:1px solid #2b4169;border-radius:10px;overflow:hidden}
+.figs div{background:#182f57;padding:14px 16px}
+.figs b{display:block;font:800 30px/1 Manrope,sans-serif;color:#fff;white-space:nowrap}
+.figs span{font-size:13px;color:#b9c8dd}
+.stair{margin-top:34px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end}
+.step{background:#21406f;border-top:4px solid #d9bd83;border-radius:8px 8px 0 0;padding:14px;display:flex;flex-direction:column;justify-content:flex-end}
+.step .w{font-size:13px;color:#d9bd83;font-weight:600}
+.step .n{font:800 clamp(28px,3vw,40px)/1 Manrope,sans-serif;color:#fff}
+.step .u{font-size:13px;color:#cfdbea;margin-bottom:8px}
+.step ul{margin:0;padding-left:18px;font-size:14px;color:#e6eef8}
+.s1{min-height:190px}.s2{min-height:250px}.s3{min-height:310px}.s4{min-height:370px;background:#2b5590}
+.note{font-size:13px;color:#9fb2cc;margin-top:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+.box{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:18px}
+.warn{background:var(--warn);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.pos{font:800 clamp(22px,2.4vw,30px)/1.2 Manrope,sans-serif;color:var(--navy);border-left:4px solid var(--gold);padding-left:16px;margin:8px 0 18px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 10px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td b{color:var(--navy)}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.seg .box h3{color:var(--navy)}
+.seg dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;font-size:15px}
+.seg dt{color:var(--mut);font-weight:600}
+.seg dd{margin:0}
+.tag{display:inline-block;font-size:12px;font-weight:600;background:var(--navyf);color:#fff;border-radius:99px;padding:2px 9px;margin-left:6px;vertical-align:middle}
+.tag.g{background:#b8893f}
+.moves{counter-reset:m;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.moves .box{border-top:3px solid var(--gold)}
+.tl{display:grid;gap:0}
+.tl .r{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.tl .d{font:800 16px/1.3 Manrope,sans-serif;color:var(--navy)}
+.tl ul{margin:0;padding-left:18px}
+pre{white-space:pre-wrap;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:14px;font:14px/1.55 Inter,sans-serif;margin:0 0 12px}
+.src{font-size:13px;color:var(--mut)}
+ul.tight li{margin-bottom:6px}
+@media(max-width:860px){.top,.two{grid-template-columns:minmax(0,1fr)}.stair{grid-template-columns:repeat(2,minmax(0,1fr))}.s1,.s2,.s3,.s4{min-height:0}.tl .r{grid-template-columns:minmax(0,1fr);gap:4px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mut);font-weight:600;flex:none;max-width:40%}}
+</style>
+
+<section class="band cover">
+ <div class="in">
+  <div class="top">
+   <div>
+    <div class="kicker">AdaCasa · pazarlama stratejisi · 8 Aralık 2026</div>
+    <h1>Önce 50 emlak ofisi, sonra alıcı</h1>
+    <p class="lead" style="margin-top:14px">AdaCasa artık ilan sitesinden çok bir emlak ofisi yazılımı. Bu yüzden ilk 90 günde alıcıya reklam yapmıyoruz. Emlakçıya, inşaat firmasına ve ev sahibine <b>bugün işine yarayan araçları</b> sunuyoruz. Onların ilanları geldikçe alıcı trafiği kendiliğinden büyür; reklam o zaman açılır.</p>
+   </div>
+   <div class="figs" aria-label="Bugünkü gerçek durum">
+    <div><b>4</b><span>gerçek ilan (63 demo)</span></div>
+    <div><b>0 / 100</b><span>kurucu üye</span></div>
+    <div><b>6</b><span>Google tıklaması, son 30 gün</span></div>
+    <div><b>2.353</b><span>Google gösterimi, ort. sıra 38</span></div>
+   </div>
+  </div>
+
+  <div class="stair" aria-label="13 haftalık hedef merdiveni">
+   <div class="step s1"><div class="w">Hafta 1–2 · 21 Aralık'a kadar</div><div class="n">3</div><div class="u">pilot ofis</div><ul><li>Demo çantası, öncelik listesi</li><li>Emlakçılar Birliği randevusu</li></ul></div>
+   <div class="step s2"><div class="w">Hafta 3–6 · 18 Ocak'a kadar</div><div class="n">10</div><div class="u">kurucu ofis · ~200 ilan</div><ul><li>Girne + İskele saha turu</li><li>İlk 3 proje</li></ul></div>
+   <div class="step s3"><div class="w">Hafta 7–10 · 15 Şubat'a kadar</div><div class="n">25</div><div class="u">ofis · ~500 ilan</div><ul><li>Mülk Yönetimi ev sahiplerine</li><li>Yabancı dil içerik</li></ul></div>
+   <div class="step s4"><div class="w">Hafta 11–13 · 8 Mart'a kadar</div><div class="n">50</div><div class="u">ofis · 1.000+ ilan</div><ul><li>Demo ilanlar kalkar</li><li>Alıcı reklamları açılır</li></ul></div>
+  </div>
+  <p class="note">Rakamlar canlı siteden ve Search Console'dan, 8 Aralık 2026. Hedefler 5 Aralık raporundaki 10/25/50 planıyla aynı.</p>
+ </div>
+</section>
+
+<section class="band">
+ <div class="in two">
+  <div>
+   <h2>Konumlandırma: ilan sitesi değil, ofisin iş aracı</h2>
+   <p class="pos">“İlanınızı tek mesajla beş dilde yayınlayın; müşterinizi, kiranızı ve mülkünüzü tek yerden yönetin.”</p>
+   <p>KKTC'de emlakçılar bugün ilanı 3–4 siteye ayrı ayrı giriyor. Müşteriyi WhatsApp'ta, kirayı defterde takip ediyor. Yabancı alıcının mesajını çeviriyle anlamaya çalışıyor. Bizim ürünümüz bu dağınıklığı topluyor. Rakipler “ilanınızı koyun” der; biz <b>“ofisinizi yönetin, ilanınız da yayında olsun”</b> diyoruz.</p>
+   <p>İlan sitesi olarak yeniyiz, Google'da henüz görünmüyoruz. Ama yazılım olarak ilk günden değer veriyoruz. Önce bu değeri satarız: <b>önce araç için gelirler, ağ için kalırlar.</b> Ağın değeri ilan sayısı arttıkça büyür.</p>
+  </div>
+  <div class="box">
+   <h3>Elimizdeki kozlar (hepsi canlıda çalışıyor)</h3>
+   <ul class="tight">
+    <li><b>İlan Asistanı:</b> Telegram'a yazı ya da sesli mesaj → 5 dilde ilan, “✅ Onayla” ile güncelleme</li>
+    <li><b>Otomatik paylaşım:</b> Facebook, Instagram, Reels kuyruğu</li>
+    <li><b>CRM Pro:</b> pano, görevler, otomatik eşleştirme, müşterinin dilinde WhatsApp metni</li>
+    <li><b>Mülk Yönetimi:</b> kira, aidat, günlük kiralık + iCal, temizlik; ilk 5 mülk ücretsiz</li>
+    <li><b>Projeler:</b> stok tablosu, ödeme planı, inşaat günlüğü</li>
+    <li><b>Aktarım:</b> XML, Chrome eklentisi, kendi sitesine vitrin</li>
+    <li><b>Müşteri asistanı</b> 7/24, aylık ilan raporu, puan sistemi</li>
+    <li>Basılı malzeme: A4 rehber, Z broşür, CRM Pro PDF; her biri 5 dilde</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="background:var(--soft)">
+ <div class="in">
+  <h2>Kime, nerede, hangi teklifle</h2>
+  <p>Sıra önemli: 1 ve 2 arzı (ilan) getirir, 3 ve 4 güveni ve stoğu büyütür. 5 ve 6 talebi getirir ama ancak ilanlar dolunca açılır.</p>
+  <div class="seg">
+   <div class="box"><h3>1. Emlak ofisleri <span class="tag">şimdi</span></h3><dl>
+    <dt>Kim</dt><dd>Ruhsatlı ofis sahipleri. Öncelik Girne (merkez, Alsancak, Lapta, Esentepe), İskele/Long Beach, Gazimağusa, Lefkoşa</dd>
+    <dt>Nerede</dt><dd>Ofis kapısı (saha ziyareti); herkese açık iş WhatsApp'ı; Kıbrıs Türk Emlakçılar Birliği toplantıları</dd>
+    <dt>Teklif</dt><dd>Kurucu üye: Premium 12 ay ücretsiz, kart ve taahhüt yok, ilanlarını izinle biz aktarırız</dd>
+    <dt>Kanca</dt><dd>Masada 60 saniyelik canlı gösteri (aşağıda)</dd>
+    <dt>Dil</dt><dd>TR; Long Beach ofislerinde EN/RU</dd></dl></div>
+   <div class="box"><h3>2. Bağımsız ve yabancı danışmanlar <span class="tag">şimdi</span></h3><dl>
+    <dt>Kim</dt><dd>Ofise bağlı ya da serbest çalışan Rus, İranlı, Türk, İngiliz danışmanlar (çoğu İskele'de)</dd>
+    <dt>Nerede</dt><dd>Instagram profilleri, Telegram kanalları, LinkedIn, ofisin içindeki ekip</dd>
+    <dt>Teklif</dt><dd>Kendi dilinde bot, müşterinin dilinde mesaj taslağı, kişisel profil sayfası</dd>
+    <dt>Not</dt><dd>Danışmanı ofisle birlikte kazan: ofis ekibe ekler, puan ofise yazılır</dd></dl></div>
+   <div class="box"><h3>3. İnşaat firmaları ve projeler <span class="tag">şimdi</span></h3><dl>
+    <dt>Kim</dt><dd>Orta ölçekli müteahhitler ve satış ofisleri (İskele, Esentepe, Tatlısu, Girne doğusu)</dd>
+    <dt>Nerede</dt><dd>Proje satış ofisleri ve şantiye showroom'ları; Kıbrıs Türk İnşaat Müteahhitleri Birliği</dd>
+    <dt>Teklif</dt><dd>İlk 10 proje 3 ay ücretsiz; stok tablosunu Excel'den yapıştırma, inşaat günlüğü</dd>
+    <dt>Kanca</dt><dd>“Yurt dışındaki alıcınız inşaatın ilerleyişini 5 dilde tek bağlantıdan izlesin.” Firma bu bağlantıyı kendi alıcılarına gönderir; bu bizim için ücretsiz tanıtımdır</dd></dl></div>
+   <div class="box"><h3>4. Ev sahibi ve yatırımcı <span class="tag g">Ocak</span></h3><dl>
+    <dt>Kim</dt><dd>Long Beach'te kiraya veren yabancı yatırımcılar, birkaç dairesi olan yerel ev sahipleri</dd>
+    <dt>Nerede</dt><dd>Expat Facebook grupları (yönetici izniyle), site yönetimleri, avukat ve muhasebeci bürolarına bırakılan broşür</dd>
+    <dt>Teklif</dt><dd>Mülk Yönetimi: ilk 5 mülk ücretsiz, Airbnb/Booking takvimi, kiracıya kendi dilinde hatırlatma</dd>
+    <dt>Neden</dt><dd>Satmak ya da kiralamak istediğinde ilanı zaten bizde açar ve ofislere yönlendirilir</dd></dl></div>
+   <div class="box"><h3>5. Kiracı ve öğrenci <span class="tag g">Ocak–Eylül</span></h3><dl>
+    <dt>Kim</dt><dd>Gazimağusa, Lefkoşa ve Girne'deki üniversite öğrencileri ve aileleri; Türkiye'den gelenler</dd>
+    <dt>Kanıt</dt><dd>Search Console'da en çok gösterim alan sorgular öğrenci kiralıkları (üniversite adlarıyla) ve İngilizce Gazimağusa/Lefkoşa kiralık aramaları</dd>
+    <dt>Nerede</dt><dd>Google (üniversite + kiralık sayfaları), öğrenci Instagram/Telegram grupları</dd>
+    <dt>Zaman</dt><dd>Şubat dönem başı küçük dalga; asıl dalga Temmuz–Eylül. Hazırlık şimdi</dd></dl></div>
+   <div class="box"><h3>6. Alıcılar, beş dilde <span class="tag g">Mart</span></h3><dl>
+    <dt>Kim</dt><dd>Türkiye (en büyük gösterim kaynağı), İngiltere, Rusça konuşanlar, Almanya, Körfez</dd>
+    <dt>Nerede</dt><dd>Google (bölge rehberleri, her gün yeni yazı), Instagram Reels, YouTube Shorts, yapay zekâ arama motorları (llms.txt)</dd>
+    <dt>Şart</dt><dd>En az 1.000 gerçek ilan ve demo ilanlar kalkmış olmalı. Öncesinde alıcıya para harcamak boşa gider</dd></dl></div>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="in">
+  <h2>Fark yaratacak sekiz dokunuş</h2>
+  <div class="moves">
+   <div class="box"><h3>1. 60 saniye gösterisi</h3><p>Ofiste emlakçının kendi telefonundan bota sesli mesaj: “Alsancak'ta 3+1, havuzlu, 245 bin sterlin.” Bir dakika içinde beş dilde ilan taslağı gelir, Onayla'ya basar. Broşür anlatmaz; bu an satar. Her ziyaretin merkezi budur.</p></div>
+   <div class="box"><h3>2. “İlanlarınızı biz taşırız”</h3><p>En büyük itiraz zaman. Yazılı izin alınca ofisin 20–50 ilanını aynı gün XML ya da eklentiyle aktarırız. Ofis ertesi sabah dolu bir profil görür.</p></div>
+   <div class="box"><h3>3. Ruhsatlı emlakçı rozeti</h3><p>Birlik bu ay ruhsatsız emlakçılara karşı şikâyet formu açtı. Sitede doğrulanmış rozet zaten var. Birliğe öneri: üye ofislere “Ruhsatlı” rozeti, alıcıya güven. Birlik duyurursa 50 ofis tek toplantıda bize gelebilir.</p></div>
+   <div class="box"><h3>4. Kurucu üye duvarı</h3><p>Emlakçılar sayfasında “kalan kontenjan X / 100” canlı sayılıyor. Her yeni kurucuyu (izniyle) Instagram'da “AdaCasa'ya hoş geldiniz” kartıyla duyurun. Kart ofisin kendi reklamıdır; ofis paylaşır, meslektaşları görür.</p></div>
+   <div class="box"><h3>5. Aylık gerçek rapor</h3><p>Her ayın 1'inde ofis ilanlarının görüntülenme, telefon, WhatsApp sayılarını alıyor. Küçük olsa bile gerçek. İlk 3 ay bu raporu ziyaretle ya da arayarak birlikte okuyun. Rakipler bunu yapmıyor.</p></div>
+   <div class="box"><h3>6. Vitrin = ücretsiz bağlantı</h3><p>Kendi sitesi olan ofise vitrin kodunu biz yerleştirelim. Ofisin ilanları kendi sitesinde güncel görünür; altında “AdaCasa ile” bağlantısı olur. Her ofis sitesi Google'a bizden söz eder.</p></div>
+   <div class="box"><h3>7. Proje bağlantısı alıcıya gider</h3><p>İnşaat günlüğü ve stok tablosu proje firmasının yurt dışındaki alıcısına gönderdiği bağlantıdır. Yabancı alıcı bizi ilk kez satıcının kendi mesajında görür. Güvenle gelir.</p></div>
+   <div class="box"><h3>8. Ofis ofisi getirir</h3><p>Puan sistemi hazır. Öneri: kurucu ofis tavsiyeyle yeni bir ofis getirirse iki tarafa da puan (vitrin için). Kural ve miktar sizin kararınız; karar verirseniz bir günde eklenir.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="background:var(--soft)">
+ <div class="in">
+  <h2>Kanal kanal ne yapacağız</h2>
+  <div class="scroll">
+  <table class="stack">
+   <thead><tr><th>Kanal</th><th>Kime</th><th>Ne</th><th>Sıklık</th><th>Maliyet</th></tr></thead>
+   <tbody>
+    <tr><td data-l="Kanal"><b>Saha ziyareti</b></td><td data-l="Kime">Ofis, proje</td><td data-l="Ne">15 dakika: 60 sn gösterisi, Z broşür, kurucu teklifi, aynı gün aktarım sözü</td><td data-l="Sıklık">Haftada 8–12 ofis</td><td data-l="Maliyet">Yakıt, broşür baskısı</td></tr>
+    <tr><td data-l="Kanal"><b>WhatsApp</b></td><td data-l="Kime">Ofis (açık iş numarası)</td><td data-l="Ne">Ziyaret öncesi tek mesaj + en çok 1 hatırlatma</td><td data-l="Sıklık">Günde 5–10</td><td data-l="Maliyet">0</td></tr>
+    <tr><td data-l="Kanal"><b>Emlakçılar Birliği</b></td><td data-l="Kime">Tüm üyeler</td><td data-l="Ne">Toplantıda 10 dakikalık sunum, ruhsatlı rozeti önerisi</td><td data-l="Sıklık">Bir kez + takip</td><td data-l="Maliyet">0</td></tr>
+    <tr><td data-l="Kanal"><b>Müteahhitler Birliği</b></td><td data-l="Kime">Proje firmaları</td><td data-l="Ne">İlk 10 proje 3 ay ücretsiz duyurusu</td><td data-l="Sıklık">Bir kez</td><td data-l="Maliyet">0</td></tr>
+    <tr><td data-l="Kanal"><b>Instagram / Reels</b></td><td data-l="Kime">Emlakçı, yatırımcı</td><td data-l="Ne">Haftada 2 Reels: “60 saniyede 5 dilde ilan” ekran kaydı, kurucu karşılama kartları</td><td data-l="Sıklık">Haftada 3 gönderi</td><td data-l="Maliyet">0 (kuyruk hazır)</td></tr>
+    <tr><td data-l="Kanal"><b>Facebook grupları</b></td><td data-l="Kime">Expat ev sahibi</td><td data-l="Ne">Yönetici izniyle faydalı yazı (kira vergisi, iCal ile çift rezervasyon önleme) + Mülk Yönetimi bağlantısı</td><td data-l="Sıklık">Grup başına ayda en çok 1</td><td data-l="Maliyet">0</td></tr>
+    <tr><td data-l="Kanal"><b>Google (SEO)</b></td><td data-l="Kime">Kiracı, alıcı</td><td data-l="Ne">Günlük TR + dönüşümlü yabancı dil yazısı; öğrenci kiralık ve bölge sayfaları</td><td data-l="Sıklık">Her gün (otomatik)</td><td data-l="Maliyet">0</td></tr>
+    <tr><td data-l="Kanal"><b>Yerel basın</b></td><td data-l="Kime">Sektör, kamuoyu</td><td data-l="Ne">“KKTC'de geliştirilen 5 dilli emlak yazılımı” haberi; Türkçe ve İngilizce yerel gazetelere</td><td data-l="Sıklık">10 kurucu olunca 1 kez</td><td data-l="Maliyet">0</td></tr>
+    <tr><td data-l="Kanal"><b>Google Ads</b></td><td data-l="Kime">Önce emlakçı, sonra alıcı</td><td data-l="Ne">Hazır emlakçı kampanyası (/tr/emlakcilar-icin/); alıcı kampanyası 1.000 ilandan sonra</td><td data-l="Sıklık">Ocak'ta aç</td><td data-l="Maliyet">Günde £5–10</td></tr>
+    <tr><td data-l="Kanal"><b>İş ortakları</b></td><td data-l="Kime">Yatırımcı, alıcı</td><td data-l="Ne">Tapu avukatı, muhasebeci, site yönetimi, nakliyat, mobilya firmalarına broşür ve karşılıklı bağlantı</td><td data-l="Sıklık">Ayda 4–5 görüşme</td><td data-l="Maliyet">Baskı</td></tr>
+   </tbody>
+  </table>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="in">
+  <h2>13 hafta, adım adım</h2>
+  <div class="tl">
+   <div class="r"><div class="d">8–21 Aralık</div><ul>
+    <li>Firma listesinden (Excel) ilk 60 ofisi sırala: ruhsatlı, aktif ilanı çok, Girne ve İskele önce</li>
+    <li>“Demo çantası”: telefon (bot açık), 20 Z broşür, 5 A4 rehber, CRM Pro PDF (TR/EN/RU)</li>
+    <li>60 saniye gösterisinin ekran kaydı: Reels ve WhatsApp'ta kullanılacak</li>
+    <li>Emlakçılar Birliği başkanlığından randevu iste; ruhsatlı rozeti önerisini götür</li>
+    <li>Tanıdık 3 ofisle pilot: sorunlarını hemen düzeltiriz</li></ul></div>
+   <div class="r"><div class="d">22 Aralık – 18 Ocak</div><ul>
+    <li>Saha: Girne merkez + Alsancak/Lapta (1. hafta), İskele/Long Beach (2.), Gazimağusa (3.), Lefkoşa (4.)</li>
+    <li>Her “evet” diyen ofisin ilanlarını 24 saatte aktar, ertesi gün ara: “Profilinizi gördünüz mü?”</li>
+    <li>İlk 3 proje: İskele ve Esentepe satış ofisleri</li>
+    <li>Not: yılbaşı haftası ofisler yarı açık; o hafta proje ve broşür hazırlığına ayır</li></ul></div>
+   <div class="r"><div class="d">19 Ocak – 15 Şubat</div><ul>
+    <li>25 ofis hedefi; ilk aylık raporları (1 Şubat) ofislerle birlikte oku</li>
+    <li>Mülk Yönetimi: 3 expat grubu, 2 site yönetimi, 5 avukat/muhasebeci bürosu</li>
+    <li>Öğrenci kiralık sayfaları ve yazıları (Şubat dönem başı)</li>
+    <li>Basın haberi (10 kurucu olduysa); Google Ads emlakçı kampanyası günde £5 ile</li></ul></div>
+   <div class="r"><div class="d">16 Şubat – 8 Mart</div><ul>
+    <li>50 ofis ve 1.000+ gerçek ilan hedefi</li>
+    <li>Demo ilanlar kaldırılır (o gün size sorulur; Feriha'nın ilanı da)</li>
+    <li>Alıcı reklamları: TR (Türkiye), EN, RU; şehir + “satılık/kiralık” kelimeleri</li>
+    <li>Değerlendirme: hangi şehir, hangi mesaj, hangi kanal getirdi → 2. çeyrek planı</li></ul></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="background:var(--soft)">
+ <div class="in two">
+  <div>
+   <h2>Hazır metinler</h2>
+   <h3>Ziyarette ilk 30 saniye</h3>
+   <pre>“İlanlarınızı kaç siteye ayrı ayrı giriyorsunuz? Size bir şey göstereyim: telefonunuzdan bu bota bir ilanı sesle anlatın. Bir dakika içinde beş dilde hazır olacak, Facebook ve Instagram'a da gidecek. İlk 100 ofise 12 ay ücretsiz, kart ya da taahhüt istemiyoruz. İsterseniz mevcut ilanlarınızı da yarın biz taşıyalım.”</pre>
+   <h3>İnşaat firmasına e-posta (kısa)</h3>
+   <pre>Konu: Projeniz 5 dilde, stok tablosuyla
+
+Merhaba [Ad] Bey/Hanım,
+AdaCasa'da projeler için stok tablosu (Excel'den yapıştırma), ödeme planı ve yabancı alıcının izleyebileceği 5 dilli inşaat günlüğü var. İlk 10 projeye 3 ay ücretsiz. Satış ofisinizde 15 dakika göstermemi ister misiniz? İlgilenmezseniz bir daha yazmam.</pre>
+  </div>
+  <div>
+   <h3>Ev sahibine Facebook grup yazısı (EN, yönetici izniyle)</h3>
+   <pre>Renting out a flat in Long Beach or Kyrenia? Two things that save landlords money: 1) sync your Airbnb and Booking calendars so you never get a double booking, 2) send rent reminders in your tenant's own language. We built a free tool on AdaCasa for this; the first 5 properties are free, no card. Happy to answer questions here.</pre>
+   <h3>Rusça danışmana WhatsApp</h3>
+   <pre>Здравствуйте, [Имя]! Я из AdaCasa, новый портал недвижимости Северного Кипра на 5 языках. Голосовое сообщение в Telegram → готовое объявление на TR/EN/RU/DE/AR и публикация в Instagram. Первым 100 агентствам 12 месяцев бесплатно, без договора. Если неинтересно, больше не напишу.</pre>
+   <p class="src">Diğer TR ve EN WhatsApp metinleri ile itiraz cevapları: emlakçı kazanma becerisinde ve 5 Aralık raporunda.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="in two">
+  <div>
+   <h2>Bütçe seçenekleri</h2>
+   <div class="scroll"><table>
+    <thead><tr><th>Seçenek</th><th>Aylık</th><th>İçerik</th></tr></thead>
+    <tbody>
+     <tr><td><b>A · Sıfır</b></td><td style="white-space:nowrap">£0</td><td>Saha, WhatsApp, birlikler, Reels, SEO. 50 ofise ulaşmak mümkün ama yavaş; saha gücü sizsiniz.</td></tr>
+     <tr><td><b>B · Önerilen</b></td><td style="white-space:nowrap">~£300</td><td>A + 300 Z broşür baskısı, Google Ads emlakçı kampanyası (~£150), Instagram öne çıkarma (~£50), yakıt.</td></tr>
+     <tr><td><b>C · Hızlı</b></td><td style="white-space:nowrap">~£1.000</td><td>B + yarı zamanlı saha temsilcisi (kayıt başına prim), Mart'ta alıcı reklamları.</td></tr>
+    </tbody>
+   </table></div>
+   <p class="src">Tutarlar tahmindir; harcama kararı sizin.</p>
+  </div>
+  <div>
+   <h2>Her hafta bakacağımız sayılar</h2>
+   <div class="scroll"><table>
+    <thead><tr><th>Ölçüt</th><th>Hedef</th></tr></thead>
+    <tbody>
+     <tr><td>Ziyaret edilen ofis → kurucu olan</td><td>%30+</td></tr>
+     <tr><td>Kurucu ofis, haftada ilan ekleyen</td><td>%60+</td></tr>
+     <tr><td>Gerçek ilan sayısı</td><td>200 / 500 / 1.000</td></tr>
+     <tr><td>Ofis başı aylık talep (telefon, WhatsApp, form)</td><td>3+</td></tr>
+     <tr><td>60 günlük ilan teyidine yanıt</td><td>%80+</td></tr>
+     <tr><td>Ayrılan ofis</td><td>%10'dan az</td></tr>
+     <tr><td>Google tıklaması / ay</td><td>6 → 300 (Mart)</td></tr>
+    </tbody>
+   </table></div>
+   <p class="src">Bu tabloyu her pazartesi SEO raporuyla birlikte Telegram'dan gönderebilirim.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="background:var(--soft)">
+ <div class="in two">
+  <div class="box warn">
+   <h3>Yapmayacağımız şeyler</h3>
+   <ul class="tight">
+    <li>“En büyük”, “tek”, “alıcı garantisi” demeyeceğiz; ziyaretçi sayısını şişirmeyeceğiz. “KKTC için yapıldı” deriz.</li>
+    <li>Demo ilanları gerçek gibi göstermeyeceğiz; alıcı reklamı demo ilanlar kalkınca açılır.</li>
+    <li>Rakip siteden izinsiz toplu ilan çekmeyeceğiz; aktarım yalnız yazılı izinle.</li>
+    <li>Kişisel numaralara toplu mesaj yok: kişi başı 1 mesaj + 1 hatırlatma, “istemezseniz bir daha yazmam”.</li>
+    <li>Rakiplerin adını yayınlanan içerikte kullanmayacağız.</li>
+    <li>“Ömür boyu ücretsiz” vaadi yok; yalnız 12 ay ve 30 gün önceden haber.</li>
+   </ul>
+  </div>
+  <div class="box">
+   <h3>Riskler ve önlemler</h3>
+   <ul class="tight">
+    <li><b>Ofis katılır ama ilan girmez:</b> ilk hafta aktarımı biz yaparız, 7. gün ararız.</li>
+    <li><b>Talep gelmezse kurucu küser:</b> aylık raporla beklentiyi baştan dürüst kurarız; ilk aylar sosyal medya görünürlüğü öne çıkar.</li>
+    <li><b>Saha gücü tek kişi:</b> C seçeneği ya da kurucu ofislerin tavsiyesi (puan önerisi).</li>
+    <li><b>Yapay zekâ hatası:</b> her ilan “✅ Onayla” ile yayına girer.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="in">
+  <h2>Sizden beklenen kararlar</h2>
+  <ol class="tight">
+   <li>Bütçe: A, B ya da C?</li>
+   <li>Tavsiye puanı (ofis ofis getirince puan) eklensin mi; miktar ne olsun?</li>
+   <li>Emlakçılar Birliği'ne ruhsatlı rozeti önerisini götürelim mi?</li>
+   <li>İlk 60 ofisin öncelik listesini ve ziyaret programını hazırlayayım mı?</li>
+  </ol>
+  <p class="src">Kaynaklar: canlı site ve Search Console verisi (8 Aralık 2026); emlakçı kazanma raporu (5 Aralık 2026);
+  Birlik ve ruhsatsız emlakçı haberleri: <a href="https://emlakkulisi.com/kibrista-300e-yakin-kacak-emlakci-var/476846">Emlak Kulisi</a>, <a href="https://www.cyprus-faq.com/en/north/news/na-severnom-kipre-zapushchena-onlain-forma-dlya-zhalob-na-nelitsenzirovannykh-rieltorov/">Cyprus FAQ</a>;
+  alıcı profili ve İskele: <a href="https://www.emlakplatform.com.tr/tr/articles/north-cyprus-real-estate-investment-prices-yields-owners">Emlak Platform</a>;
+  öğrenci barınması: <a href="https://www.turkiyegazetesi.com.tr/egitim/turkiye-kktcye-gelen-universite-ogrencileri-icin-yurt-binasi-kiraladi-996250">Türkiye Gazetesi</a>;
+  yurt dışı fuarlar: <a href="https://www.homesoverseas.ru/eng/events/12746">MIPIF</a>, <a href="https://northernland.com/en/north-cyprus-investment-forum-spain">North Cyprus Investment Forum</a>.</p>
+ </div>
+</section>
