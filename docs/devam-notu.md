@@ -6,6 +6,14 @@ Yeni oturumda **önce bu dosyayı oku**, sonra gerekirse `README.md`, `docs/kuru
 - **Paketleme:** `bash scripts/paketle.sh` → `dist/adacasa-core-X.zip`, `dist/adacasa-theme-X.zip`, `dist/ilan-aktarici-X.zip`. Sürüm numaraları dosya başlıklarından okunur.
 - Önceki ayrıntılı sürüm notları git geçmişinde: `git log`, `git show <commit>:docs/devam-notu.md`.
 
+## 0a6. Agresif (temiz) SEO — 08.12.2026
+- GSC adacasa son 30 gün: 6 tık, 2353 gösterim; sayfalar dizinde ama 30–60. sırada. İlk sayfaya yakın sorgular: ortaköy (31 gösterim, ~12. sıra), guzelyurt property for sale (~16), iskele satılık ev (~22), lefke günlük kiralık ev (~19), köşklüçiftlik, gemikonağı, doğanköy, edremit, kaşgar, yenikent, fiyat endeksi.
+- 7 bölge rehberinin TR metnine (ortakoy, kosklucftlik, gemikonagi, dogankoy, edremit, kasgar, yenikent) "adım adım ev arama" + 3 SSS eklendi (iç bağlantılar: satılık/kiralık ilçe süzgeci, fiyat endeksi, satın alma rehberi, TAKBİS yazısı). Yedek seçenek `ec_areas_yedek_20261208`.
+- Tema 1.34.1: `templates/area.php` metindeki "Sık sorulan sorular" H3/P çiftlerinden FAQPage JSON-LD üretir (7 sayfada 3'er soru doğrulandı).
+- TR yazı görevi (trig_01FkKdijSnPwgi3ap5gKAsqQ): öğrenci/Gazimağusa konuları yalnız PAZARTESİ (Bölüm 1e); her yazıda ilk sayfaya yakın (5–25. sıra, ≥3 gösterim) 1–2 sayfaya iç bağlantı; 1d'ye "dijital tapu döneminde emlak ofisi".
+- Kullanıcı kararı: toplu dizin kaydı / ping / bağlantı şeması YOK. Bing ve Yandex Webmaster eklendi (kullanıcı). Basın bülteni taslağı `docs/pazarlama/basin-bulteni-takbis-2026-12-08.md` (TR+EN, gönderimi kullanıcı yapar).
+- Hatırlatma trig_01KgZjA5tmu3VqhnQYx3aheU: 05.01.2027 10:00 Binnur Hanım (BD Estate) — TAKBİS netleşince, baskısız takip.
+
 ## 0a5. Güvenlik (08.12.2026)
 - Plesk MFA açıldı (kullanıcı; Android saat dilimi elle Lefkoşa, otomatik saat açık). Benim API erişimim etkilenmez.
 - Plesk Firewall eklentisi kuruldu ama KAPALI. API ile --apply onayı alınamadı (60 sn sonra geri alındı); --disable Docker iptables zincirlerini sildi, n8n durdu → sunucu yeniden başlatıldı, düzeldi. DİKKAT: Firewall açılırsa 'forward' politikası İZİN VER olmalı; uygulandıktan sonra n8n kontrol edilmeli. 08.12 akşam kullanıcı Plesk ekranından AÇTI: SSH 22, FTP 21, SFTP 8023 Deny; forward Allow; Sieve 4190 Allow (firma SSH'ye ihtiyacı olmadığını söyledi). Acil erişim: Plesk SSH Terminal. Tekrar açmak: aynı ekranda satır → Allow → uygula.

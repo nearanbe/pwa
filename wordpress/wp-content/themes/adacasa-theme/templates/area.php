@@ -66,19 +66,27 @@ $idxR = function_exists('ec_index_series') ? ec_index_series($a['city'], 'rent',
 $idxRLast = $idxR ? end($idxR) : null;
 $siblings = array_filter(ec_area_list(), fn($x, $s) => $x[0] === $a['city'] && $s !== $slug && !empty($all[$s]), ARRAY_FILTER_USE_BOTH);
 
+// Metindeki "Sık sorulan sorular" bölümünden FAQPage (H3 soru + ardından gelen P cevap)
+$faqLd = [];
+$faqPos = mb_stripos((string) ($tx['body'] ?? ''), 'Sık sorulan sorular');
+if ($faqPos !== false && preg_match_all('~<h3>(.*?)</h3>\s*<p>(.*?)</p>~su', mb_substr($tx['body'], $faqPos), $fm, PREG_SET_ORDER)) {
+    foreach ($fm as $f) {
+        $faqLd[] = ['@type' => 'Question', 'name' => wp_strip_all_tags($f[1]), 'acceptedAnswer' => ['@type' => 'Answer', 'text' => wp_strip_all_tags($f[2])]];
+    }
+}
 ae_seo([
     'title' => $tx['title'],
     'description' => $tx['desc'],
     'canonical' => $alts[$lang],
     'alternates' => $alts,
     'image' => $latest[0]['cover']['large'] ?? '',
-    'jsonld' => ['@context' => 'https://schema.org', '@graph' => [
+    'jsonld' => ['@context' => 'https://schema.org', '@graph' => array_merge([
         ae_breadcrumb_ld([[ae_t('home'), ec_url_home()], [ae_t('ar_list_title'), ec_url_area()], [$place, $alts[$lang]]]),
         ['@type' => 'Article', 'headline' => $tx['title'], 'description' => $tx['desc'], 'inLanguage' => $lang, 'url' => $alts[$lang],
             'about' => ['@type' => 'Place', 'name' => $place, 'address' => ['@type' => 'PostalAddress', 'addressLocality' => $place, 'addressRegion' => $cityName, 'addressCountry' => 'CY']],
             'publisher' => ['@type' => 'Organization', 'name' => ae_brand(), 'url' => ec_url_home()],
             'dateModified' => gmdate('c', strtotime(($a['texts']['reviewed'] ?? $a['texts']['generated_at'] ?? ec_now()) . ' UTC'))],
-    ]],
+    ], $faqLd ? [['@type' => 'FAQPage', 'mainEntity' => $faqLd]] : [])],
 ]);
 get_header();
 ?>
