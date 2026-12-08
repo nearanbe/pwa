@@ -8,7 +8,7 @@ Yeni oturumda **önce bu dosyayı oku**, sonra gerekirse `README.md`, `docs/kuru
 
 ## 0a5. Güvenlik (08.12.2026)
 - Plesk MFA açıldı (kullanıcı; Android saat dilimi elle Lefkoşa, otomatik saat açık). Benim API erişimim etkilenmez.
-- Plesk Firewall eklentisi kuruldu ama KAPALI. API ile --apply onayı alınamadı (60 sn sonra geri alındı); --disable Docker iptables zincirlerini sildi, n8n durdu → sunucu yeniden başlatıldı, düzeldi. DİKKAT: Firewall açılırsa 'forward' politikası İZİN VER olmalı; uygulandıktan sonra n8n kontrol edilmeli. SSH/FTP kapatma kullanıcıyla Plesk ekranından yapılacak (firma IP bekleniyor).
+- Plesk Firewall eklentisi kuruldu ama KAPALI. API ile --apply onayı alınamadı (60 sn sonra geri alındı); --disable Docker iptables zincirlerini sildi, n8n durdu → sunucu yeniden başlatıldı, düzeldi. DİKKAT: Firewall açılırsa 'forward' politikası İZİN VER olmalı; uygulandıktan sonra n8n kontrol edilmeli. 08.12 akşam kullanıcı Plesk ekranından AÇTI: SSH 22, FTP 21, SFTP 8023 Deny; forward Allow; Sieve 4190 Allow (firma SSH'ye ihtiyacı olmadığını söyledi). Acil erişim: Plesk SSH Terminal. Tekrar açmak: aynı ekranda satır → Allow → uygula.
 - Cloudflare adacasa: hız sınırı kuralı (IP başına 10 sn'de 40 sayfa → 10 sn blok; wp-content/includes/json/admin hariç). Testte tetiklenmedi, doğrulanmadı. Bot Fight Mode için anahtar yetkisi yok.
 - Silindi (kullanıcı onayı): 5 sitede Twenty Twenty-Four/Three, Hello Dolly, Akismet; stetosgop Max Mega Menu; adavira WP Mail SMTP (pasifti); adacasa eski Emlak Tema 0.6.1. Kaldı: Twenty Twenty-Five (yedek tema), Feriha WPTimetics (eski randevu verisi).
 
