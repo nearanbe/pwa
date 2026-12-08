@@ -8,8 +8,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-const AE_AGENTS_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Emlakci-Rehberi-v16.pdf';
-const AE_AGENTS_PDF_EN = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Agents-Guide-EN-v6.pdf';
+const AE_AGENTS_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Emlakci-Rehberi-v17.pdf';
+const AE_AGENTS_PDF_EN = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Agents-Guide-EN-v7.pdf';
 const AE_CRM_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-CRM-Pro.pdf';
 
 /** Emlakçı rehberi PDF'i: her dilin kendi dosyası ve düğme yazısı. */
@@ -19,9 +19,9 @@ function ae_guide_pdf(string $lang): array
     $x = [
         'tr' => [AE_AGENTS_PDF, 'Rehberi indirin (PDF)'],
         'en' => [AE_AGENTS_PDF_EN, 'Download the guide (PDF)'],
-        'ru' => [$u . '-RU-v6.pdf', 'Скачать руководство (PDF)'],
-        'de' => [$u . '-DE-v6.pdf', 'Leitfaden herunterladen (PDF)'],
-        'ar' => [$u . '-AR-v6.pdf', 'تنزيل الدليل (PDF)'],
+        'ru' => [$u . '-RU-v7.pdf', 'Скачать руководство (PDF)'],
+        'de' => [$u . '-DE-v7.pdf', 'Leitfaden herunterladen (PDF)'],
+        'ar' => [$u . '-AR-v7.pdf', 'تنزيل الدليل (PDF)'],
     ];
     return $x[$lang] ?? $x['en'];
 }

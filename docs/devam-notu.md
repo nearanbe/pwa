@@ -6,6 +6,11 @@ Yeni oturumda **önce bu dosyayı oku**, sonra gerekirse `README.md`, `docs/kuru
 - **Paketleme:** `bash scripts/paketle.sh` → `dist/adacasa-core-X.zip`, `dist/adacasa-theme-X.zip`, `dist/ilan-aktarici-X.zip`. Sürüm numaraları dosya başlıklarından okunur.
 - Önceki ayrıntılı sürüm notları git geçmişinde: `git log`, `git show <commit>:docs/devam-notu.md`.
 
+## 0a2. Emlakçı rehberi 7.3 (08.12.2026, tema 1.32.2, canlıda)
+- Rehber A4 beş dilde Mülk Yönetimi: 2. sayfa fiyat tablosuna satır (ilk 5 mülk ücretsiz, 25/100 mülk £50/£100 ay, £500/£1.000 yıl), 3. sayfaya "Ev sahibi ve yatırımcı" maddesi, 6. sayfaya "🏘 Yeni: Mülk Yönetimi" kutusu (100+ iletişim, ilan paketi gerekmez). Ayrıca 7.2: İlan Asistanı + ✅ Onayla akışı (4. sayfa).
+- Sitede: AdaCasa-Emlakci-Rehberi-v17.pdf, AdaCasa-Agents-Guide-{EN,RU,DE,AR}-v7.pdf (inc/agents.php yalnız rehber bağlantıları). Broşür bağlantıları değişmedi (Z-Brosur-v14, Z-Brochure-*-v7). Teslim: teslim/AdaCasa-Emlakci-Rehberi-5-dil.zip.
+- DİKKAT: docs/rehber/ceviri/*.govde.html ESKİ (MLS, İlan Asistanı, Mülk Yönetimi yok); rehber-cevir.py çalıştırma, rehber-a4-{dil}.html doğrudan düzenlenir. Sayfa sıkıştırma kuralları </body> öncesinde <style> olarak.
+
 ## 0b. Mülk Yönetimi (07.12.2026, adacasa-core 1.36.0 db 27, tema 1.27.0, canlıda)
 - Ev sahibi / yatırımcı / emlakçı için ayrı hizmet (Premium'dan bağımsız, paket özelliği `pm`). İlk 5 mülk ücretsiz (`ec_pm_free`), Mülk Yönetimi 25 £50/ay (£500/yıl), 100 £100/ay (£1.000/yıl); 100+ iletişim. Canlı paket no 20–23 (kodlar mulk, mulk_pro, mulk_yil, mulk_pro_yil); Emlak → Paketler'den değiştirilebilir. Sınır aşılınca salt okunur (arşiv/silme serbest).
 - Kod: `includes/pm.php` (tablolar pm_props/leases/charges/expenses/tasks/people/files/checks, REST `/me/pm…`), `pm-cron.php` (saatlik `ec_pm_hourly`: iCal, çıkışa temizlik işi, 08:00 günlük özet/hatırlatmalar), `pm-pages.php` (?ec_pm=TOKEN temizlikçi/tamirci/sahip sayfası, ?ec_pm_k=TOKEN kiracı arıza sayfası, ?ec_pm_f imzalı dosya). Dosyalar web kökü dışında `/var/www/vhosts/adacasa.com/ec-pm-files`.
