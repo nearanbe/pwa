@@ -187,6 +187,7 @@
     ['area_m2', 'rooms', 'baths', 'district', 'floor', 'total_floors', 'year_built', 'sea_distance_m', 'payment_plan', 'video_url', 'tour_url', 'lat', 'lng'].forEach(function (k) { set(k, L0[k]); });
     ['furnished', 'vat_paid', 'transformer_paid'].forEach(function (k) { if (L0[k] !== undefined && L0[k] !== null) F[k].value = L0[k] ? '1' : '0'; });
     $$('input[name=deed_type]', F).forEach(function (r) { r.checked = r.value === L0.deed_type; });
+    if (F.pc_village) { var P0 = L0.parcel || {}; ['village', 'sheet', 'block', 'parcel'].forEach(function (k) { F['pc_' + k].value = P0[k] || ''; }); }
     // Kiralık koşulları
     $$('input[name=rent_term]', F).forEach(function (r) { r.checked = String(L0.rent_term || '') === r.value; });
     if (L0.deposit_months !== undefined && L0.deposit_months !== null) F.deposit_months.value = String(Math.round(L0.deposit_months));
@@ -285,6 +286,7 @@
         fee_amount: mode() !== 'daily' && F.fee_type.value === 'amount' ? num(F.fee_amount.value) : null,
         features: $$('input[name=features]:checked', F).map(function (c) { return c.value; }),
         video_url: F.video_url.value.trim(), tour_url: F.tour_url.value.trim(),
+        parcel: F.pc_village && mode() === 'sale' ? { village: F.pc_village.value.trim(), sheet: F.pc_sheet.value.trim(), block: F.pc_block.value.trim(), parcel: F.pc_parcel.value.trim() } : undefined,
         i18n: i18n, source: 'panel'
       };
     }

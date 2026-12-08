@@ -258,7 +258,7 @@ function ec_blog_quality_issues(int $id, string $title, string $content, string 
     if (!$thumb) {
         $err[] = 'Öne çıkan görsel (featured_media) yok.';
     }
-    if (preg_match('/\b(casino|kumar|bahis|kasino|казино|ставк[аи]|كازينو|قمار)\b/iu', wp_strip_all_tags($title . ' ' . $content))) {
+    if (preg_match('/\b(casino|kumar|bahis|kasino|казино|букмекер\w*|ставк[аи] на спорт|كازينو|قمار)\b/iu', wp_strip_all_tags($title . ' ' . $content))) {
         $err[] = 'Yasaklı konu (kumar/casino) geçiyor.';
     }
     global $wpdb;

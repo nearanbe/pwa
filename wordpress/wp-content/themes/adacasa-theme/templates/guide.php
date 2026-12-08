@@ -124,6 +124,12 @@ get_header();
             <dd><?php echo esc_html(ec_deed_desc($k, $lang)); ?></dd>
           <?php endforeach; ?>
         </dl>
+        <?php if (!empty($g['dig_h'])) : ?>
+          <h3 id="dijital-tapu"><?php echo esc_html($p($g['dig_h'])); ?></h3>
+          <p><?php echo esc_html($p($g['dig_p'])); ?></p>
+          <ul><?php foreach ($g['dig_items'] as $it) : ?><li><?php echo esc_html($p($it)); ?></li><?php endforeach; ?></ul>
+          <p class="gnote"><?php echo sprintf(esc_html($p($g['dig_note'])), '<a href="http://tapu.gov.ct.tr/" target="_blank" rel="noopener nofollow">tapu.gov.ct.tr</a>'); ?></p>
+        <?php endif; ?>
       </section>
 
       <section class="panel" id="adimlar">

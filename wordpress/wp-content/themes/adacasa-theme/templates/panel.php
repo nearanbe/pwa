@@ -73,6 +73,7 @@ if ($tab === 'ilan' && $id) {
             $editListing['i18n'][$t['lang']] = ['title' => $t['title'], 'description' => $t['description']];
         }
         $editListing += ['price_raw' => (float) $row['price'], 'lat' => $row['lat'], 'lng' => $row['lng']];
+        $editListing['parcel'] = function_exists('ec_parcel_get') ? ec_parcel_get($id) : null; // gizli; yalnız sahibine
     }
 }
 $editProject = null;

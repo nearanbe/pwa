@@ -1013,5 +1013,17 @@ function ec_install_schema(): void
   KEY referrer_id (referrer_id,status)
 ) $c;");
 
+    // 1.43: gizli tapu konumu (ada/parsel) — sitede hiç gösterilmez, yalnız doğrulamada kullanılır
+    $pc = ec_table('parcels');
+    dbDelta("CREATE TABLE $pc (
+  listing_id bigint(20) unsigned NOT NULL,
+  village varchar(80) DEFAULT NULL,
+  sheet varchar(30) DEFAULT NULL,
+  block varchar(30) DEFAULT NULL,
+  parcel varchar(30) DEFAULT NULL,
+  updated_at datetime NOT NULL,
+  PRIMARY KEY  (listing_id)
+) $c;");
+
     update_option('ec_db_version', EC_DB_VERSION);
 }

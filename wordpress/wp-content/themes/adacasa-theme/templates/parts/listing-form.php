@@ -54,6 +54,16 @@ $steps = ['basics' => 'f_step_basics', 'location' => 'f_step_location', 'details
         <?php endforeach; ?>
       </div>
     </fieldset>
+    <fieldset class="pcbox sale-only">
+      <legend>🔒 <?php ae_e('pc_h'); ?></legend>
+      <p class="sub"><?php ae_e('pc_hint'); ?></p>
+      <div class="fg">
+        <label><?php ae_e('pc_village'); ?><input name="pc_village" maxlength="80" autocomplete="off"></label>
+        <label><?php ae_e('pc_sheet'); ?><input name="pc_sheet" maxlength="30" autocomplete="off"></label>
+        <label><?php ae_e('pc_block'); ?><input name="pc_block" maxlength="30" autocomplete="off"></label>
+        <label><?php ae_e('pc_parcel'); ?><input name="pc_parcel" maxlength="30" autocomplete="off"></label>
+      </div>
+    </fieldset>
     <fieldset class="rentbox rent-only">
       <legend><?php ae_e('rt_title'); ?></legend>
       <p class="sub"><?php ae_e('rt_term_hint'); ?></p>

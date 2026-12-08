@@ -145,7 +145,9 @@ function ec_verify_notify_admin(int $id): void
     $a = ec_agent((int) $d['agent_id']);
     if ($l) {
         $it = ec_listings_present([$l], 'tr')[0];
-        $text = "📄 Doğrulama belgesi #$id\nİlan #{$l['id']} " . $it['title'] . "\n" . $it['url'] . "\nGönderen: " . ($a['name'] ?? '-') . "\nBelge: " . ec_verify_kind_name($d['kind']) . "\n\nBelgedeki ada/parsel ve malik bilgisinin ilanla uyuştuğunu kontrol edin.";
+        $text = "📄 Doğrulama belgesi #$id\nİlan #{$l['id']} " . $it['title'] . "\n" . $it['url'] . "\nGönderen: " . ($a['name'] ?? '-') . "\nBelge: " . ec_verify_kind_name($d['kind'])
+            . (function_exists('ec_parcel_line') && ($pl = ec_parcel_line((int) $l['id'])) !== '' ? "\nTapu konumu (gizli): " . $pl . "\n(Resmî Parsel Sorgu'dan da kontrol edebilirsiniz.)" : '')
+            . "\n\nBelgedeki ada/parsel ve malik bilgisinin ilanla uyuştuğunu kontrol edin.";
     } else {
         $text = "🏢 Ofis doğrulama belgesi #$id\nHesap: " . ($a['name'] ?? '-') . ' #' . (int) $d['agent_id'] . ' (' . ($a['kind'] ?? '') . ")\nBelge: " . ec_verify_kind_name($d['kind']) . "\n\nBelgedeki firma / kişi adının hesapla uyuştuğunu ve belgenin geçerli olduğunu kontrol edin. Onaylarsanız ✔ Doğrulanmış ofis rozeti verilir.";
     }
@@ -280,7 +282,7 @@ function ec_admin_verify(): void
         $l = (int) $d['listing_id'] ? ec_listing_row((int) $d['listing_id']) : null;
         $it = $l ? ec_listings_present([$l], 'tr')[0] : null;
         $a = ec_agent((int) $d['agent_id']);
-        echo '<tr><td>' . (int) $d['id'] . '</td><td>' . ($it ? '<a href="' . esc_url($it['url']) . '" target="_blank">#' . (int) $l['id'] . ' ' . esc_html($it['title']) . '</a>' : (!(int) $d['listing_id'] ? '<b>🏢 Ofis doğrulaması</b>' : '-')) . '</td><td>' . esc_html($a['name'] ?? '-') . '</td>';
+        echo '<tr><td>' . (int) $d['id'] . '</td><td>' . ($it ? '<a href="' . esc_url($it['url']) . '" target="_blank">#' . (int) $l['id'] . ' ' . esc_html($it['title']) . '</a>' . (function_exists('ec_parcel_line') && ($pl = ec_parcel_line((int) $l['id'])) !== '' ? '<br><small>Tapu konumu (gizli): ' . esc_html($pl) . '</small>' : '') : (!(int) $d['listing_id'] ? '<b>🏢 Ofis doğrulaması</b>' : '-')) . '</td><td>' . esc_html($a['name'] ?? '-') . '</td>';
         echo '<td><a class="button" target="_blank" href="' . esc_url(admin_url('admin-post.php?action=ec_verify_file&id=' . (int) $d['id'])) . '">Belgeyi aç</a><br>' . esc_html(ec_verify_kind_name($d['kind'])) . '</td><td>';
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
         wp_nonce_field('ec_verify');

@@ -157,6 +157,35 @@ function ae_guide(): array
             'ar' => 'تذكر إعلاناتنا نوع سند الملكية لكل عقار معروض للبيع. وقد يؤثر نوع السند على السعر وإجراءات البيع؛ اطلب من محاميك فحص قيد الطابو قبل الشراء.',
         ],
 
+        // 3b. Dijital tapu (TAKBİS, 3 Aralık 2026)
+        'dig_h' => [
+            'tr' => 'Tapu dijitale geçti (Aralık 2026)',
+            'en' => 'The land registry went digital (December 2026)',
+            'ru' => 'Земельный кадастр перешёл на цифровую систему (декабрь 2026)',
+            'de' => 'Das Grundbuch ist digital (Dezember 2026)',
+            'ar' => 'السجل العقاري أصبح رقميًا (ديسمبر 2026)',
+        ],
+        'dig_p' => [
+            'tr' => 'KKTC Tapu ve Kadastro Dairesi 3 Aralık 2026’dan beri yeni dijital sistemle (TAKBİS) çalışıyor. Tapu kayıtları haritadaki konumla eşleştiriliyor (MEGSİS); Parsel Sorgu, Web Tapu ve yabancı alıcılara bilgi veren çok dilli Your Key KKTC portalı da bu sistemin parçası. Açıklamalara göre işlemler artık bulunduğunuz yerden başlatılabiliyor.',
+            'en' => 'Since 3 December 2026 the North Cyprus Land Registry and Cadastre Office has been working with a new digital system (TAKBİS). Title records are matched with their location on the map (MEGSİS), and Parcel Query, Web Tapu and the multilingual Your Key KKTC portal for foreign buyers are part of the same system. According to official statements, transactions can now be started remotely.',
+            'ru' => 'С 3 декабря 2026 года Земельный и кадастровый департамент Северного Кипра работает в новой цифровой системе (TAKBİS). Записи о правах сопоставляются с местоположением на карте (MEGSİS); в систему также входят поиск участка (Parsel Sorgu), Web Tapu и многоязычный портал Your Key KKTC для иностранных покупателей. По официальным заявлениям, сделку теперь можно начать дистанционно.',
+            'de' => 'Seit dem 3. Dezember 2026 arbeitet das Grundbuch- und Katasteramt Nordzyperns mit einem neuen digitalen System (TAKBİS). Grundbucheinträge werden mit der Lage auf der Karte verknüpft (MEGSİS); auch die Flurstücksuche (Parsel Sorgu), Web Tapu und das mehrsprachige Portal Your Key KKTC für ausländische Käufer gehören dazu. Laut offiziellen Angaben lassen sich Vorgänge nun von unterwegs starten.',
+            'ar' => 'منذ 3 ديسمبر 2026 تعمل دائرة الطابو والمساحة في شمال قبرص بنظام رقمي جديد (TAKBİS). تُربط سجلات الملكية بموقعها على الخريطة (MEGSİS)، ويشمل النظام أيضًا خدمة الاستعلام عن القطعة (Parsel Sorgu) وWeb Tapu وبوابة Your Key KKTC متعددة اللغات للمشترين الأجانب. وبحسب التصريحات الرسمية يمكن الآن بدء المعاملات عن بُعد.',
+        ],
+        'dig_items' => [
+            ['tr' => 'Satın almadan önce satıcıdan ya da emlakçıdan mülkün köy/mahalle, ada ve parsel bilgisini isteyin; yerini resmî Parsel Sorgu hizmetinden kendiniz kontrol edin.', 'en' => 'Before buying, ask the seller or agent for the village/quarter, block and parcel numbers, and check the location yourself on the official Parcel Query service.', 'ru' => 'Перед покупкой попросите у продавца или агента деревню/квартал, номер блока и участка и сами проверьте местоположение в официальном сервисе поиска участка.', 'de' => 'Fragen Sie vor dem Kauf Verkäufer oder Makler nach Dorf/Viertel, Block- und Parzellennummer und prüfen Sie die Lage selbst über die amtliche Flurstücksuche.', 'ar' => 'قبل الشراء اطلب من البائع أو الوكيل اسم القرية/الحي ورقم البلوك والقطعة، وتحقق من الموقع بنفسك عبر خدمة الاستعلام الرسمية عن القطعة.'],
+            ['tr' => 'Haritadaki konum tek başına yeterli değildir: malik, ipotek ve şerh gibi bilgileri avukatınıza tapu dairesinden resmî araştırmayla kontrol ettirin.', 'en' => 'The map location alone is not enough: have your lawyer check the owner, mortgages and encumbrances with an official land registry search.', 'ru' => 'Одного местоположения на карте недостаточно: собственника, ипотеку и обременения пусть проверит ваш юрист официальным запросом в земельный департамент.', 'de' => 'Die Lage auf der Karte allein reicht nicht: Lassen Sie Eigentümer, Hypotheken und Belastungen von Ihrem Anwalt durch eine amtliche Grundbuchauskunft prüfen.', 'ar' => 'الموقع على الخريطة وحده لا يكفي: اطلب من محاميك التحقق من المالك والرهون والقيود عبر بحث رسمي لدى دائرة الطابو.'],
+            ['tr' => 'KKTC’de taşınmazınız varsa Tapu Dairesi, dijital hizmetlerden yararlanmak için Web Tapu kaydı oluşturmanızı tavsiye ediyor (webtapukayit.tapu.gov.ct.tr).', 'en' => 'If you already own property in North Cyprus, the Land Registry recommends creating a Web Tapu account to use the digital services (webtapukayit.tapu.gov.ct.tr).', 'ru' => 'Если у вас уже есть недвижимость на Северном Кипре, Земельный департамент рекомендует создать учётную запись Web Tapu для цифровых услуг (webtapukayit.tapu.gov.ct.tr).', 'de' => 'Wenn Sie bereits Immobilien in Nordzypern besitzen, empfiehlt das Grundbuchamt, für die digitalen Dienste ein Web-Tapu-Konto anzulegen (webtapukayit.tapu.gov.ct.tr).', 'ar' => 'إذا كنت تملك عقارًا في شمال قبرص فإن دائرة الطابو توصي بإنشاء حساب Web Tapu للاستفادة من الخدمات الرقمية (webtapukayit.tapu.gov.ct.tr).'],
+            ['tr' => 'Sistem yeni; işlem süresi ve işlemin hangi tapu amirliğinde yapılacağı konusunda başlamadan önce ilgili amirliğe ya da avukatınıza danışın.', 'en' => 'The system is new: before you start, ask the relevant district land office or your lawyer about processing times and which office handles your transaction.', 'ru' => 'Система новая: перед началом уточните в районном земельном отделе или у юриста сроки и то, какой отдел ведёт вашу сделку.', 'de' => 'Das System ist neu: Klären Sie vorab mit dem zuständigen Bezirksgrundbuchamt oder Ihrem Anwalt die Bearbeitungszeit und welches Amt zuständig ist.', 'ar' => 'النظام جديد: قبل البدء استفسر من مكتب الطابو المختص أو من محاميك عن مدة المعاملة والمكتب الذي يتولاها.'],
+        ],
+        'dig_note' => [
+            'tr' => 'Hizmetlerin güncel adresleri ve kullanım koşulları için resmî kaynak: KKTC Tapu ve Kadastro Dairesi, %s. Geçişle ilgili resmî açıklamalarda harç ve vergi oranlarına dair bir değişiklik yer almadı.',
+            'en' => 'Official source for current service addresses and terms: North Cyprus Land Registry and Cadastre Office, %s. The official statements on the switch-over did not mention any change to fees or tax rates.',
+            'ru' => 'Официальный источник актуальных адресов и условий: Земельный и кадастровый департамент Северного Кипра, %s. В официальных заявлениях о переходе изменения пошлин и налогов не упоминались.',
+            'de' => 'Amtliche Quelle für aktuelle Adressen und Bedingungen: Grundbuch- und Katasteramt Nordzyperns, %s. In den offiziellen Mitteilungen zur Umstellung war keine Änderung von Gebühren oder Steuersätzen erwähnt.',
+            'ar' => 'المصدر الرسمي للعناوين والشروط المحدّثة: دائرة الطابو والمساحة في شمال قبرص، %s. لم تتضمن التصريحات الرسمية عن التحول أي تغيير في الرسوم أو نسب الضرائب.',
+        ],
+
         // 4. Adımlar
         'steps' => [
             [['tr' => 'Bütçeyi belirleyin', 'en' => 'Set your budget', 'ru' => 'Определите бюджет', 'de' => 'Budget festlegen', 'ar' => 'حدد ميزانيتك'],

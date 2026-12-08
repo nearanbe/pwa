@@ -380,8 +380,8 @@ table.facts{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
 .live{margin-top:14px;padding:10px 12px;background:var(--soft);border-radius:12px;font-size:14px}
 .cmpline{margin-top:6px;font-weight:600}.cmpline.below{color:#1f6b3d}.cmpline.above{color:#8a2a1f}
 .map{height:340px;border-radius:14px;margin-top:8px;z-index:1}
-.deedbox{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}
-.deedbox legend{font-weight:700;padding:0 6px}
+.deedbox,.pcbox{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}
+.deedbox legend,.pcbox legend{font-weight:700;padding:0 6px}
 .deeds{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
 .deed{border:1.5px solid var(--line);border-radius:12px;padding:10px;display:flex !important;flex-direction:column;gap:4px;cursor:pointer;font-weight:400 !important;margin:0 !important}
 .deed input{width:auto;align-self:flex-start}

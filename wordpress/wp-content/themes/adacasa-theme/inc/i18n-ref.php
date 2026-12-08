@@ -40,5 +40,12 @@ add_filter('emlak_tema_strings_extra', function (array $s): array {
         'of_verified_t' => ['Ruhsat ya da şirket belgesi AdaCasa tarafından incelendi', 'Licence or company document reviewed by AdaCasa', 'Лицензия или документ компании проверены AdaCasa', 'Lizenz oder Firmendokument von AdaCasa geprüft', 'راجعت AdaCasa الترخيص أو مستند الشركة'],
         'pt_k_referral' => ['Tavsiye', 'Referral', 'Рекомендация', 'Empfehlung', 'إحالة'],
         'pt_ref_locked' => ['Bunun %s puanı tavsiye puanıdır; yalnız vitrinde kullanılır.', '%s of these are referral points, usable only for showcase.', 'Из них %s — баллы за рекомендацию, только для продвижения.', 'Davon sind %s Empfehlungspunkte, nur für Hervorhebungen.', 'منها %s نقطة إحالة تُستخدم للإبراز فقط.'],
+        // 1.34: gizli tapu konumu (ilan formu)
+        'pc_h' => ['Tapu konumu (isteğe bağlı, gizli)', 'Title deed location (optional, private)', 'Данные кочана (необязательно, скрыто)', 'Grundbuchlage (optional, vertraulich)', 'موقع سند الملكية (اختياري، سري)'],
+        'pc_hint' => ['Sitede hiçbir yerde görünmez; yalnız “✔ Doğrulanmış ilan” incelemesinde tapuyla ve resmî parsel kaydıyla karşılaştırmak için kullanılır.', 'Never shown anywhere on the site; used only to compare with the deed and the official parcel record when reviewing a “✔ Verified listing”.', 'Нигде на сайте не отображается; используется только при проверке «✔ Проверенное объявление» для сверки с документом и официальной записью участка.', 'Wird nirgends auf der Website angezeigt; dient nur beim Prüfen von „✔ Verifiziertes Inserat“ zum Abgleich mit Urkunde und amtlichem Flurstückeintrag.', 'لا يظهر في أي مكان على الموقع؛ يُستخدم فقط عند مراجعة «✔ إعلان موثّق» للمطابقة مع السند وسجل القطعة الرسمي.'],
+        'pc_village' => ['Köy / mahalle', 'Village / quarter', 'Деревня / квартал', 'Dorf / Viertel', 'القرية / الحي'],
+        'pc_sheet' => ['Pafta / plan', 'Sheet / plan', 'Лист / план', 'Blatt / Plan', 'اللوحة / المخطط'],
+        'pc_block' => ['Ada', 'Block', 'Блок (ада)', 'Block (Ada)', 'البلوك'],
+        'pc_parcel' => ['Parsel', 'Parcel', 'Участок (парсель)', 'Parzelle', 'القطعة'],
     ]);
 });
