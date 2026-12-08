@@ -6,6 +6,12 @@ Yeni oturumda **önce bu dosyayı oku**, sonra gerekirse `README.md`, `docs/kuru
 - **Paketleme:** `bash scripts/paketle.sh` → `dist/adacasa-core-X.zip`, `dist/adacasa-theme-X.zip`, `dist/ilan-aktarici-X.zip`. Sürüm numaraları dosya başlıklarından okunur.
 - Önceki ayrıntılı sürüm notları git geçmişinde: `git log`, `git show <commit>:docs/devam-notu.md`.
 
+## 0a5. Güvenlik (08.12.2026)
+- Plesk MFA açıldı (kullanıcı; Android saat dilimi elle Lefkoşa, otomatik saat açık). Benim API erişimim etkilenmez.
+- Plesk Firewall eklentisi kuruldu ama KAPALI. API ile --apply onayı alınamadı (60 sn sonra geri alındı); --disable Docker iptables zincirlerini sildi, n8n durdu → sunucu yeniden başlatıldı, düzeldi. DİKKAT: Firewall açılırsa 'forward' politikası İZİN VER olmalı; uygulandıktan sonra n8n kontrol edilmeli. SSH/FTP kapatma kullanıcıyla Plesk ekranından yapılacak (firma IP bekleniyor).
+- Cloudflare adacasa: hız sınırı kuralı (IP başına 10 sn'de 40 sayfa → 10 sn blok; wp-content/includes/json/admin hariç). Testte tetiklenmedi, doğrulanmadı. Bot Fight Mode için anahtar yetkisi yok.
+- Silindi (kullanıcı onayı): 5 sitede Twenty Twenty-Four/Three, Hello Dolly, Akismet; stetosgop Max Mega Menu; adavira WP Mail SMTP (pasifti); adacasa eski Emlak Tema 0.6.1. Kaldı: Twenty Twenty-Five (yedek tema), Feriha WPTimetics (eski randevu verisi).
+
 ## 0a4. TAKBİS / dijital tapu (08.12.2026, adacasa-core 1.43.1 db 32, tema 1.34.0, canlıda)
 - KKTC tapusu 3.12.2026'dan beri TAKBİS'te (MEGSİS, Parsel Sorgu, Web Tapu, Your Key KKTC). Resmî site yalnız http://tapu.gov.ct.tr (HTTPS zinciri bozuk). Parsel Sorgu/Web Tapu/Your Key adresleri doğrulanamadı → içerikte adres verilmez. Kamuya açık API yok.
 - B: gizli ada/parsel alanı `includes/parcel.php`, tablo `ec_parcels` (köy, pafta, ada, parsel). Yalnız satılık formda (`.pcbox`), REST `parcel` anahtarı (rest_post_dispatch; PATCH'te id URL'den). Herkese açık sayfa/arama/present() çıktısında YOK; yalnız doğrulanmış ilan yönetici bildirimi ve tablosunda. Test `testler/parsel-test.php` (23), e2e 2-ilan (25).
