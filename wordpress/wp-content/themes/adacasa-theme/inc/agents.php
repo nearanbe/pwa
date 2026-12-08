@@ -8,8 +8,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-const AE_AGENTS_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Emlakci-Rehberi-v17.pdf';
-const AE_AGENTS_PDF_EN = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Agents-Guide-EN-v7.pdf';
+const AE_AGENTS_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Emlakci-Rehberi-v18.pdf';
+const AE_AGENTS_PDF_EN = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Agents-Guide-EN-v8.pdf';
 const AE_CRM_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-CRM-Pro.pdf';
 
 /** Emlakçı rehberi PDF'i: her dilin kendi dosyası ve düğme yazısı. */
@@ -19,9 +19,9 @@ function ae_guide_pdf(string $lang): array
     $x = [
         'tr' => [AE_AGENTS_PDF, 'Rehberi indirin (PDF)'],
         'en' => [AE_AGENTS_PDF_EN, 'Download the guide (PDF)'],
-        'ru' => [$u . '-RU-v7.pdf', 'Скачать руководство (PDF)'],
-        'de' => [$u . '-DE-v7.pdf', 'Leitfaden herunterladen (PDF)'],
-        'ar' => [$u . '-AR-v7.pdf', 'تنزيل الدليل (PDF)'],
+        'ru' => [$u . '-RU-v8.pdf', 'Скачать руководство (PDF)'],
+        'de' => [$u . '-DE-v8.pdf', 'Leitfaden herunterladen (PDF)'],
+        'ar' => [$u . '-AR-v8.pdf', 'تنزيل الدليل (PDF)'],
     ];
     return $x[$lang] ?? $x['en'];
 }
@@ -31,11 +31,11 @@ function ae_brochure_pdf(string $lang): array
 {
     $u = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Z-Brochure';
     $x = [
-        'tr' => ['https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Z-Brosur-v15.pdf', 'Broşür (PDF)'],
-        'en' => [$u . '-EN-v8.pdf', 'Brochure (PDF)'],
-        'ru' => [$u . '-RU-v8.pdf', 'Брошюра (PDF)'],
-        'de' => [$u . '-DE-v8.pdf', 'Broschüre (PDF)'],
-        'ar' => [$u . '-AR-v8.pdf', 'الكتيّب (PDF)'],
+        'tr' => ['https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Z-Brosur-v16.pdf', 'Broşür (PDF)'],
+        'en' => [$u . '-EN-v9.pdf', 'Brochure (PDF)'],
+        'ru' => [$u . '-RU-v9.pdf', 'Брошюра (PDF)'],
+        'de' => [$u . '-DE-v9.pdf', 'Broschüre (PDF)'],
+        'ar' => [$u . '-AR-v9.pdf', 'الكتيّب (PDF)'],
     ];
     return $x[$lang] ?? $x['en'];
 }
