@@ -997,5 +997,21 @@ function ec_install_schema(): void
   KEY day (day)
 ) $c;");
 
+    // 1.42: tavsiye (bir üye başka bir üyeyi getirdi; şart dolunca iki tarafa puan)
+    $rf = ec_table('referrals');
+    dbDelta("CREATE TABLE $rf (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  referrer_id bigint(20) unsigned NOT NULL,
+  referred_id bigint(20) unsigned NOT NULL,
+  status varchar(10) NOT NULL DEFAULT 'pending',
+  source varchar(10) NOT NULL DEFAULT 'form',
+  note varchar(255) DEFAULT NULL,
+  created_at datetime NOT NULL,
+  paid_at datetime DEFAULT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY referred_id (referred_id),
+  KEY referrer_id (referrer_id,status)
+) $c;");
+
     update_option('ec_db_version', EC_DB_VERSION);
 }

@@ -16,7 +16,7 @@
  *  - Siparişte puan sipariş açılınca düşülür; sipariş iptal edilir ya da başarısız olursa puan iade edilir.
  *
  * Defter: ec_points (wallet_id, member_id, listing_id, order_id, delta, kind, note, by_user, created_at)
- *   kind: earn | bonus | revoke | spend | refund | admin | expire
+ *   kind: earn | bonus | revoke | spend | refund | admin | expire | referral (tavsiye, referral.php)
  */
 
 if (!defined('ABSPATH')) {
@@ -124,7 +124,9 @@ function ec_points_quote(array $agent, array $pkg): array
         $bal = ec_points_balance((int) $agent['id']);
         return $bal >= $need ? [$need, $gbp, true] : [0, 0.0, false];
     }
-    $pts = min(ec_points_balance((int) $agent['id']), (int) floor(round($max / $val, 6)));
+    // Tavsiye puanı (referral.php) yalnız vitrinde kullanılır: paket ödemesinde o kısım düşülür
+    $usable = ec_points_balance((int) $agent['id']) - (function_exists('ec_ref_locked') ? ec_ref_locked((int) $agent['id']) : 0);
+    $pts = max(0, min($usable, (int) floor(round($max / $val, 6))));
     return [$pts, round($pts * $val, 2), false];
 }
 
@@ -341,7 +343,7 @@ add_filter('ec_legal_docs', function (array $docs): array {
 
 function ec_points_kind_name(string $k): string
 {
-    return ['earn' => 'İlan', 'bonus' => 'Kalite bonusu', 'revoke' => 'Geri alındı', 'spend' => 'Harcandı', 'refund' => 'İade', 'admin' => 'Yönetici', 'expire' => 'Süresi doldu'][$k] ?? $k;
+    return ['earn' => 'İlan', 'bonus' => 'Kalite bonusu', 'revoke' => 'Geri alındı', 'spend' => 'Harcandı', 'refund' => 'İade', 'admin' => 'Yönetici', 'expire' => 'Süresi doldu', 'referral' => 'Tavsiye'][$k] ?? $k;
 }
 
 /** Yönetici düzeltmesi (ekran ve Telegram ortak) */
@@ -419,6 +421,9 @@ function ec_admin_points(): void
     }
     echo '</tbody></table>';
 
+    if (function_exists('ec_ref_admin_section')) {
+        ec_ref_admin_section();
+    }
     echo '<h2>Ayarlar</h2>' . ec_admin_form('ec_points_save', '<table class="form-table">'
         . '<tr><th>Puan sistemi</th><td><label><input type="checkbox" name="on" value="1"' . checked((int) $s['on'], 1, false) . '> Açık</label><p class="description">Kapatınca yeni puan verilmez ve puanla ödeme gizlenir; mevcut bakiyeler korunur.</p></td></tr>'
         . '<tr><th>İlan başına puan</th><td><input type="number" min="0" name="earn" value="' . (int) $s['earn'] . '" style="width:80px"> · kalite bonusu <input type="number" min="0" name="bonus" value="' . (int) $s['bonus'] . '" style="width:80px"> · XML ilan <input type="number" min="0" name="xml" value="' . (int) $s['xml'] . '" style="width:80px"><p class="description">Kalite: en az 8 fotoğraf ve video/360° ya da en az 400 karakter açıklama.</p></td></tr>'

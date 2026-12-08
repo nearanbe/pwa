@@ -59,8 +59,12 @@ get_header();
           <select name="city"><option value=""><?php ae_e('city'); ?></option>
             <?php foreach (ec_cities() as $ck => $c) : ?><option value="<?php echo esc_attr($ck); ?>" <?php selected($old['city'] ?? '', $ck); ?>><?php echo esc_html($c['name'][$lang]); ?></option><?php endforeach; ?>
           </select></label>
+        <?php $refCode = (string) ($old['davet'] ?? ($_GET['davet'] ?? '')); $refBy = $refCode !== '' && function_exists('ec_ref_agent_by_code') ? ec_ref_agent_by_code($refCode) : null; ?>
         <?php if (!$sg) : ?>
         <label><?php ae_e('password'); ?> <span class="sub">(<?php ae_e('password_hint'); ?>)</span><input name="password" type="password" required minlength="8" autocomplete="new-password"><?php echo ae_field_error($e, 'password'); ?></label>
+        <?php endif; ?>
+        <?php if (function_exists('ec_ref_on') && ec_ref_on()) : ?>
+        <label><?php ae_e('reg_ref'); ?><input name="davet" maxlength="30" autocomplete="off" value="<?php echo esc_attr(strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $refCode))); ?>"><?php if ($refBy) : ?><span class="sub ok">✔ <?php ae_e('reg_ref_ok', $refBy['name']); ?></span><?php endif; ?></label>
         <?php endif; ?>
       </div>
       <fieldset class="tgq">

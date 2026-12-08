@@ -390,8 +390,22 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
               <tr><td><?php echo esc_html(wp_date('d.m.Y', strtotime($h['created_at'] . ' UTC'))); ?></td><td><?php ae_e('pt_k_' . $h['kind']); ?><?php if ($h['listing_id']) : ?> #<?php echo (int) $h['listing_id']; ?><?php endif; ?><?php if ($h['kind'] === 'admin' && $h['note']) : ?> — <?php echo esc_html($h['note']); ?><?php endif; ?><?php if ($h['member_name'] && (int) $h['member_id'] !== (int) $agent['id']) : ?> · <?php echo esc_html($h['member_name']); ?><?php endif; ?></td><td><b class="<?php echo (int) $h['delta'] > 0 ? 'ok' : 'warn'; ?>"><?php echo ((int) $h['delta'] > 0 ? '+' : '') . (int) $h['delta']; ?></b></td></tr>
             <?php endforeach; ?></tbody></table></details>
           <?php else : ?><p class="sub"><?php ae_e('pt_none', (int) $ptS['days']); ?></p><?php endif; ?>
+          <?php $ptLock = function_exists('ec_ref_locked') ? ec_ref_locked($ptW) : 0; if ($ptLock > 0) : ?><p class="sub"><?php ae_e('pt_ref_locked', number_format_i18n($ptLock)); ?></p><?php endif; ?>
           <?php if ($ptCan && $ptBal > 0) : ?><label class="chk ptuse"><input type="checkbox" id="usepts"> <?php ae_e('pt_use', (int) $ptS['pkg_pct']); ?></label><?php endif; ?>
         </div>
+        <?php if (function_exists('ec_ref_on') && ec_ref_on() && ($agent['kind'] ?? '') !== 'sahibi') :
+          $rf = ec_ref_summary($agent, $lang); $rs = $rf['settings']; ?>
+        <div class="pkcard refbox" id="davet">
+          <h3><?php ae_e('ref_h'); ?></h3>
+          <p class="sub"><?php ae_e('ref_how', (int) $rs['min'], (int) $rs['days'], number_format_i18n((int) $rs['pts']), ec_plan_money(ec_points_gbp((int) $rs['pts']))); ?></p>
+          <p><span class="sub"><?php ae_e('ref_code'); ?></span><br><b class="copy reftxt" data-copy><?php echo esc_html($rf['code']); ?></b></p>
+          <p><span class="sub"><?php ae_e('ref_link'); ?></span><br><b class="copy" data-copy style="overflow-wrap:anywhere"><?php echo esc_html($rf['url']); ?></b></p>
+          <p><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text=<?php echo rawurlencode(ae_t('ref_wa_text', $rf['url'])); ?>"><?php ae_e('ref_wa'); ?></a></p>
+          <?php if ($rf['list']) : ?>
+            <details><summary><?php ae_e('ref_list'); ?> (<?php echo count($rf['list']); ?>)</summary><table class="ordtable"><tbody><?php foreach ($rf['list'] as $x) : ?><tr><td><?php echo esc_html($x['name']); ?></td><td><?php ae_e('ref_st_' . $x['status']); ?></td></tr><?php endforeach; ?></tbody></table></details>
+          <?php endif; ?>
+        </div>
+        <?php endif; ?>
       <?php endif; ?>
       <?php if (isset($_GET['odeme'])) : ?><p class="note <?php echo $_GET['odeme'] === 'ok' ? 'ok' : 'warn'; ?>"><?php echo $_GET['odeme'] === 'ok' ? esc_html(ae_t('pay_ok', sanitize_text_field($_GET['sip'] ?? ''))) : esc_html(ae_t('pay_fail') . (isset($_GET['mesaj']) ? ' (' . sanitize_text_field(wp_unslash($_GET['mesaj'])) . ')' : '')); ?></p><?php endif; ?>
       <?php
@@ -516,6 +530,21 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
 
   <?php if ($tab === 'profil') :
       $soc = $agent['socials'] ? (array) json_decode($agent['socials'], true) : []; ?>
+    <?php if (in_array($agent['kind'], ['ofis', 'insaat', 'danisman'], true) && empty($agent['parent_id']) && function_exists('ec_verify_office_kinds')) : ?>
+    <div class="panel ovbox" id="dogrulama">
+      <h2>✔ <?php ae_e('ov_h'); ?></h2>
+      <?php if (!empty($agent['verified'])) : ?><p class="note ok"><?php ae_e('ov_done'); ?></p>
+      <?php elseif (ec_verify_office_pending((int) $agent['id'])) : ?><p class="note"><?php ae_e('ov_pending'); ?></p>
+      <?php else : ?>
+        <p class="sub"><?php ae_e('ov_how'); ?></p>
+        <div class="fg two">
+          <label><?php ae_e('ov_kind'); ?><select id="ovkind"><?php foreach (['ruhsat', 'birlik', 'sirket'] as $k) : ?><option value="<?php echo $k; ?>"><?php ae_e('ov_k_' . $k); ?></option><?php endforeach; ?></select></label>
+          <label class="ghost filebtn"><?php ae_e('ov_upload'); ?><input type="file" id="ovfile" accept="image/jpeg,image/png,image/webp,application/pdf" hidden></label>
+        </div>
+        <p class="sub"><?php ae_e('ov_privacy'); ?></p>
+      <?php endif; ?>
+    </div>
+    <?php endif; ?>
     <form class="panel form" id="profileform">
       <div class="logorow">
         <div class="logoprev" id="logoprev"><?php echo !empty($agent['logo_path']) ? '<img src="' . esc_url(ec_image_urls($agent['logo_path'])['small']) . '" alt="">' : AE_ICON; ?></div>

@@ -123,6 +123,17 @@
     });
   });
 
+  /* ---------- Doğrulanmış ofis: belge yükle ---------- */
+  var ovf = $('#ovfile');
+  if (ovf) ovf.addEventListener('change', function () {
+    if (!ovf.files[0]) return;
+    var fd = new FormData(); fd.append('doc', ovf.files[0]); fd.append('kind', ($('#ovkind') || {}).value || 'ruhsat');
+    var lbl = ovf.closest('label'); lbl.classList.add('busy');
+    api('POST', 'me/verify-office', fd, true)
+      .then(function (r) { lbl.classList.remove('busy'); var bx = $('#dogrulama'); if (bx) bx.insertAdjacentHTML('beforeend', '<p class="note ok">' + r.message + '</p>'); ovf.value = ''; })
+      .catch(function (e) { alert(T.errSave + e.message); lbl.classList.remove('busy'); });
+  });
+
   /* ---------- İlan teyidi: "Hâlâ güncel" ---------- */
   $$('.myrow [data-confirm]').forEach(function (b) {
     b.addEventListener('click', function () {

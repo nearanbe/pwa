@@ -156,7 +156,7 @@ function ae_card(array $a): string
     <?php if ($specs) : ?><ul class="cspecs"><?php foreach ($specs as [$ic, $v, $lb]) : ?><li title="<?php echo esc_attr($lb); ?>"><?php echo ae_icon($ic, 16); ?><span><?php echo esc_html($v); ?></span></li><?php endforeach; ?></ul><?php endif; ?>
     <?php if ($a['deed_name']) : ?><div class="cdeed"><?php echo ae_icon('deed', 14); ?> <?php echo esc_html($a['deed_name']); ?></div><?php endif; ?>
     <?php if (!empty($a['agent'])) : $ag = $a['agent']; ?>
-      <div class="cagent"><?php echo $ag['logo'] ? '<img src="' . esc_url($ag['logo']['small']) . '" alt="" loading="lazy" width="28" height="28">' : '<span class="av xs">' . esc_html(mb_substr($ag['name'], 0, 1)) . '</span>'; ?><span><?php echo esc_html($ag['name']); ?></span><?php if ($ag['verified']) : ?> <span class="vbadge sm" title="<?php ae_e('of_verified'); ?>">✔</span><?php endif; ?><?php if (!empty($ag['kurucu'])) : ?> <span class="kbadge sm" title="<?php ae_e('kurucu_badge'); ?>">🏅</span><?php endif; ?></div>
+      <div class="cagent"><?php echo $ag['logo'] ? '<img src="' . esc_url($ag['logo']['small']) . '" alt="" loading="lazy" width="28" height="28">' : '<span class="av xs">' . esc_html(mb_substr($ag['name'], 0, 1)) . '</span>'; ?><span><?php echo esc_html($ag['name']); ?></span><?php if ($ag['verified']) : ?> <span class="vbadge sm" title="<?php ae_e('of_verified_t'); ?>">✔</span><?php endif; ?><?php if (!empty($ag['kurucu'])) : ?> <span class="kbadge sm" title="<?php ae_e('kurucu_badge'); ?>">🏅</span><?php endif; ?></div>
     <?php endif; ?>
   </div>
 </article>

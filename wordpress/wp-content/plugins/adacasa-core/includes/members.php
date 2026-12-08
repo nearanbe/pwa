@@ -171,6 +171,7 @@ function ec_member_register(array $in, ?array $social = null)
     if ($social) {
         ec_sl_pending_done($social, (int) $uid);
     }
+    do_action('ec_member_registered', $id, $in); // tavsiye kodu vb. (referral.php)
     if (!$socialVerified) {
         ec_member_send_verification($id);
     }
