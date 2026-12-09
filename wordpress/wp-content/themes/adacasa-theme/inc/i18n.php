@@ -76,6 +76,8 @@ function emlak_tema_strings(): array
         'ad' => ['Reklam', 'Advertisement', 'Реклама'],
         'ad_space' => ['Reklam alanı', 'Ad space', 'Место для рекламы'],
         'ad_here' => ['Bu alana reklam verebilirsiniz', 'Advertise here', 'Здесь может быть ваша реклама'],
+        'ad_here_sub' => ['Kuzey Kıbrıs’ta ev arayanlara doğrudan ulaşın', 'Reach people looking for a home in North Cyprus', 'Обращайтесь напрямую к тем, кто ищет жильё на Северном Кипре', 'Erreichen Sie Menschen, die in Nordzypern ein Zuhause suchen', 'تواصل مباشرة مع الباحثين عن منزل في شمال قبرص'],
+        'ad_here_btn' => ['Bilgi ve fiyat', 'Info & prices', 'Условия и цены', 'Infos & Preise', 'المعلومات والأسعار'],
         'sort' => ['Sırala', 'Sort', 'Сортировка'],
         'sort_new' => ['En yeni', 'Newest', 'Новые'],
         'sort_price_asc' => ['Fiyat (artan)', 'Price (low to high)', 'Цена (по возрастанию)'],

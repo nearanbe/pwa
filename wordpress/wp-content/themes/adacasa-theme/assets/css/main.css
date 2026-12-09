@@ -1274,3 +1274,15 @@ html[dir=rtl] .cmpb{right:auto;left:46px}
 
 /* 1.35 kiralık şehir rehberi */
 .rent-guide{margin:28px 0 8px;padding:22px 22px 8px;border:1px solid var(--line,#e3e7ee);border-radius:14px;background:var(--card,#fff);line-height:1.65}.rent-guide h2{font-size:1.25rem;margin:0 0 10px}.rent-guide h2+p{margin-top:0}.rent-guide h3{font-size:1.02rem;margin:18px 0 6px}.rent-guide ul,.rent-guide ol{padding-left:20px;margin:6px 0 10px}.rent-guide li{margin:4px 0}.rent-guide a{color:var(--blue,#3d7fc2)}.rent-guide-owner{margin-top:18px;padding:12px 14px;border-radius:10px;background:rgba(217,189,131,.15)}
+
+/* "Bu alana reklam verebilirsiniz" kutusu (1.35.2, resimsiz) */
+.ad .ad-ev,.ad-ev{display:flex;align-items:center;justify-content:space-between;gap:18px;max-width:728px;margin:0 auto;padding:16px 22px;border-radius:12px;background:linear-gradient(135deg,#14284b,#1e3c6e);border:1px solid rgba(217,189,131,.5);color:#fff;text-decoration:none;text-align:start;line-height:1.3}
+.ad-ev:hover{border-color:#d9bd83}.ad-ev-x{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ad-ev-t{font-family:"Cormorant Garamond",Georgia,serif;font-size:24px;font-weight:600}
+.ad-ev-s{font-size:14px;color:rgba(255,255,255,.78)}
+.ad-ev-b{flex:none;background:#d9bd83;color:#14284b;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600;white-space:nowrap}
+.ad-s-top .ad-ev{max-width:970px;min-height:150px;padding:28px 40px}.ad-s-top .ad-ev-t{font-size:32px}.ad-s-top .ad-ev-s{font-size:16px}
+.ad-feed .ad-ev{flex-direction:column;justify-content:center;text-align:center;min-height:250px;height:100%;max-width:none}
+.ad-g .ad-yedek{display:flex}html.ec-ads-on .ad-g .ad-yedek{display:none}
+[dir="rtl"] .ad-ev-b span{display:inline-block;transform:scaleX(-1)}
+@media (max-width:640px){.ad-ev,.ad-s-top .ad-ev{flex-direction:column;text-align:center;padding:18px 16px;min-height:0}.ad-ev-t,.ad-s-top .ad-ev-t{font-size:22px}}

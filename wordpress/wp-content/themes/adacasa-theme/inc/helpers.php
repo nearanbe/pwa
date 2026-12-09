@@ -182,23 +182,28 @@ function ae_ad(string $slot, string $extra_class = ''): string
             $cls = 'ad-img';
             break;
         case 'adsense':
-            // İzin yoksa (ya da AdSense doldurmazsa) yerine kendi "reklam verebilirsiniz" görselimiz görünür; ec-ads-on sınıfı izinle eklenir
-            $l = in_array(ec_lang(), ['tr', 'en', 'ru'], true) ? ec_lang() : 'en'; // DE/AR görseli yok: İngilizcesi
-            $f = fn(array $wh) => get_template_directory_uri() . '/assets/img/tanitim/tanitim-' . $wh[0] . 'x' . $wh[1] . '-' . $l . '.webp';
+            // İzin yoksa (ya da AdSense doldurmazsa) yerine kendi "reklam verebilirsiniz" kutumuz görünür; ec-ads-on sınıfı izinle eklenir
             $inner = $label . '<ins class="adsbygoogle" style="display:block" data-ad-client="' . esc_attr($r['client']) . '" data-ad-slot="' . esc_attr($r['id']) . '" data-ad-format="auto" data-full-width-responsive="true"></ins>'
-                . '<a class="ad-yedek" href="' . esc_url(function_exists('ec_ad_house_url') ? ec_ad_house_url() : '#', ['https', 'http', 'mailto', 'tel']) . '" rel="nofollow">' . $pic($f($sz['d']), $f($sz['m']), ae_t('ad_here')) . '</a>';
+                . ae_ad_house_box(function_exists('ec_ad_house_url') ? ec_ad_house_url() : '#', 'ad-yedek');
             $cls = 'ad-img ad-g';
             break;
         case 'house':
-            $l = in_array(ec_lang(), ['tr', 'en', 'ru'], true) ? ec_lang() : 'en'; // DE/AR görseli yok: İngilizcesi
-            $f = fn(array $wh) => get_template_directory_uri() . '/assets/img/tanitim/tanitim-' . $wh[0] . 'x' . $wh[1] . '-' . $l . '.webp';
-            $inner = '<a href="' . esc_url($r['href'], ['https', 'http', 'mailto', 'tel']) . '" rel="nofollow">' . $pic($f($sz['d']), $f($sz['m']), ae_t('ad_here')) . '</a>';
+            // Resimsiz (yazı + CSS): reklam engelleyiciler ve önbellek kırık resim gösteremez, tema rengine ve 5 dile uyar
+            $inner = ae_ad_house_box((string) $r['href']);
             $cls = 'ad-img ad-house';
             break;
         default:
             return '';
     }
     return '<aside class="ad ' . esc_attr(trim($cls . ' ad-s-' . $slot . ' ' . $extra_class)) . '" aria-label="' . esc_attr(ae_t('ad')) . '">' . $inner . '</aside>';
+}
+
+/** "Bu alana reklam verebilirsiniz" kutusu: resim dosyası yok */
+function ae_ad_house_box(string $href, string $class = ''): string
+{
+    return '<a class="ad-ev' . ($class ? ' ' . esc_attr($class) : '') . '" href="' . esc_url($href, ['https', 'http', 'mailto', 'tel']) . '" rel="nofollow">'
+        . '<span class="ad-ev-x"><span class="ad-ev-t">' . esc_html(ae_t('ad_here')) . '</span><span class="ad-ev-s">' . esc_html(ae_t('ad_here_sub')) . '</span></span>'
+        . '<span class="ad-ev-b">' . esc_html(ae_t('ad_here_btn')) . ' <span aria-hidden="true">→</span></span></a>';
 }
 
 function ae_ad_card(): string
