@@ -61,7 +61,7 @@ add_action('rss2_ns', function () {
 });
 
 add_action('rss2_item', function () {
-    $g = ec_rss_gorsel((int) get_the_ID());
+    $g = (function_exists('ec_pin_feed_active') && ec_pin_feed_active()) ? ec_pin_gorsel((int) get_the_ID()) : ec_rss_gorsel((int) get_the_ID());
     if (!$g) {
         return;
     }

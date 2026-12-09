@@ -90,7 +90,7 @@ add_action('pre_get_posts', function (WP_Query $q) {
     if ($q->is_post_type_archive() && $q->get('post_type') !== 'post') {
         return;
     }
-    $lang = $q->is_feed() ? EC_DEFAULT_LANG : ec_lang();
+    $lang = ec_lang(); // beslemelerde /{dil}/blog/feed/ kuralı ec_lang verir, yoksa Türkçe
     $mq = (array) $q->get('meta_query');
     $mq[] = ec_blog_lang_mq($lang);
     $q->set('meta_query', $mq);

@@ -6,6 +6,11 @@ Yeni oturumda **önce bu dosyayı oku**, sonra gerekirse `README.md`, `docs/kuru
 - **Paketleme:** `bash scripts/paketle.sh` → `dist/adacasa-core-X.zip`, `dist/adacasa-theme-X.zip`, `dist/ilan-aktarici-X.zip`. Sürüm numaraları dosya başlıklarından okunur.
 - Önceki ayrıntılı sürüm notları git geçmişinde: `git log`, `git show <commit>:docs/devam-notu.md`.
 
+## 0a7. Pinterest (09.12.2026, adacasa-core 1.44.0)
+- adacasa.com DNS TXT pinterest-site-verification (Cloudflare kayıt a5970441627f0307ed4b1e2fc6161fcc).
+- `includes/pinterest.php`: dil başına blog RSS `/{en|ru|de|ar}/blog/feed/`; Pinterest beslemesi `/feed/pinterest/` (TR) ve `/{dil}/blog/feed/pinterest/` — yalnız özet, en çok 30 yazı, görsel 1000x1500 dikey (fotoğraf + altın çizgi + etiket + başlık Inter + logo `assets/pin-logo.png`), `uploads/pinterest/`; Arapçada başlık yazılmaz (GD harf birleştiremiyor), yalnız logo. Normal `/feed/` (n8n FB/IG) değişmedi. Fontlar `assets/font/Inter-*.otf` (OFL).
+- Kullanıcı Pinterest'te Ayarlar → Toplu Pin oluştur → RSS bağlar; her dil ayrı panoya.
+
 ## 0a6. Agresif (temiz) SEO — 08.12.2026
 - GSC adacasa son 30 gün: 6 tık, 2353 gösterim; sayfalar dizinde ama 30–60. sırada. İlk sayfaya yakın sorgular: ortaköy (31 gösterim, ~12. sıra), guzelyurt property for sale (~16), iskele satılık ev (~22), lefke günlük kiralık ev (~19), köşklüçiftlik, gemikonağı, doğanköy, edremit, kaşgar, yenikent, fiyat endeksi.
 - 7 bölge rehberinin TR metnine (ortakoy, kosklucftlik, gemikonagi, dogankoy, edremit, kasgar, yenikent) "adım adım ev arama" + 3 SSS eklendi (iç bağlantılar: satılık/kiralık ilçe süzgeci, fiyat endeksi, satın alma rehberi, TAKBİS yazısı). Yedek seçenek `ec_areas_yedek_20261208`.
