@@ -8,7 +8,7 @@ $alts = [];
 foreach (EC_LANGS as $l) {
     $alts[$l] = ec_url_section('project', $l);
 }
-ae_seo(['title' => ae_t('new_projects') . ' – ' . ae_t('tagline'), 'description' => ae_t('hero_sub'), 'canonical' => $alts[$lang], 'alternates' => $alts]);
+ae_seo(['title' => ae_t('new_projects') . ' – ' . ae_t('tagline'), 'description' => ae_t('projects_desc'), 'canonical' => $alts[$lang], 'alternates' => $alts]);
 $projects = ec_projects($lang, 60);
 get_header();
 ?>
