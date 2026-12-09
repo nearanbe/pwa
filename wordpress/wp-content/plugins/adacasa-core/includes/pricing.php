@@ -103,7 +103,7 @@ function ec_plans(): array
     $plans = [
         'tek' => ['amount' => 10, 'days' => 180, 'quota' => 1, 'features' => 'listing,telegram', 'sort' => 1,
             'name' => ['tr' => 'Tek İlan', 'en' => 'Single Listing', 'ru' => 'Одно объявление', 'de' => 'Einzelinserat', 'ar' => 'إعلان واحد'],
-            'for' => ['tr' => 'Mülk sahipleri ve ara sıra ilan verenler', 'en' => 'For owners and occasional listers', 'ru' => 'Для собственников и разовых объявлений', 'de' => 'Für Eigentümer und gelegentliche Inserenten', 'ar' => 'للمالكين ومن ينشرون أحياناً'],
+            'for' => ['tr' => 'Satılık ilan veren mülk sahipleri (kiralıkta 2 ilan ücretsiz)', 'en' => 'For owners selling a property (2 rental listings are free)', 'ru' => 'Для собственников, продающих объект (2 объявления об аренде бесплатно)', 'de' => 'Für Eigentümer, die verkaufen (2 Mietinserate sind kostenlos)', 'ar' => 'للمالكين الذين يبيعون عقاراً (إعلانا إيجار مجانيان)'],
             'items' => $one],
         'basic' => ['amount' => 19, 'days' => 30, 'quota' => 10, 'features' => 'listing,telegram,live_cap', 'sort' => 2,
             'name' => ['tr' => 'Basic Paket', 'en' => 'Basic', 'ru' => 'Базовый', 'de' => 'Basic', 'ar' => 'الباقة الأساسية'],
@@ -281,7 +281,7 @@ function ec_no_package_msg(string $lang = 'tr', bool $owner = false): string
  * Üye bu ilanı yayına (ya da onaya) çıkarabilir mi?
  * @return true|WP_Error
  */
-function ec_listing_gate(?array $agent, int $listing_id = 0)
+function ec_listing_gate(?array $agent, int $listing_id = 0, string $mode = '')
 {
     if (!ec_paid_listing_on() || ec_package_exempt($agent) || !empty($GLOBALS['ec_gate_bypass'])) {
         return true;
@@ -291,6 +291,13 @@ function ec_listing_gate(?array $agent, int $listing_id = 0)
         if (!$me || (int) $me['id'] !== (int) $agent['id']) {
             return true; // yönetici başka üyenin ilanını yönetiyor
         }
+    }
+    // 1.45: bireysel ev sahibine aynı anda 2 kiralık / günlük kiralık ilan 180 gün ücretsiz (free-rent.php)
+    if ($mode === '' && $listing_id) {
+        $mode = (string) (ec_listing_row($listing_id)['mode'] ?? '');
+    }
+    if (function_exists('ec_free_rent_ok') && ec_free_rent_ok($agent, $mode, $listing_id)) {
+        return true;
     }
     if (ec_subscription_for((int) $agent['id'], 'listing', $listing_id ?: null)) {
         return true;
@@ -311,6 +318,11 @@ function ec_listing_gate(?array $agent, int $listing_id = 0)
         ec_upgrade_nudge($agent); // Basic sınırı dolu: 7 günde bir Telegram + e-posta
         $upLine = ec_upgrade_eligible($agent) ? ' ' . ec_upgrade_line($lang) : '';
     }
+    if (($agent['kind'] ?? '') === 'sahibi' && function_exists('ec_free_rent_mode_ok') && ec_free_rent_mode_ok($mode) && ec_free_rent_on()) {
+        $upLine = ' ' . sprintf(ec_free_rent_t('full', $lang), EC_FREE_RENT_MAX) . $upLine; // ücretsiz kiralık hakkı dolu
+    } elseif (($agent['kind'] ?? '') === 'sahibi' && function_exists('ec_free_rent_t') && ec_free_rent_on()) {
+        $upLine = ' ' . sprintf(ec_free_rent_t('note', $lang), EC_FREE_RENT_MAX, EC_FREE_RENT_DAYS) . $upLine;
+    }
     return new WP_Error('ec_no_package', ec_no_package_msg($lang, ($agent['kind'] ?? '') === 'sahibi') . $upLine, ['status' => 402, 'package' => true, 'panel' => add_query_arg('bolum', 'paket', ec_url_section('panel', $lang))]);
 }
 
@@ -319,6 +331,9 @@ function ec_listing_gate_record(?array $agent, int $listing_id): void
 {
     if (!$agent || !ec_paid_listing_on() || ec_package_exempt($agent)) {
         return;
+    }
+    if (function_exists('ec_free_rent_record') && ec_free_rent_record($agent, $listing_id)) {
+        return; // ücretsiz kiralık hakkından yayında; paket kotası düşmez
     }
     if (ec_subscription_for((int) $agent['id'], 'listing', $listing_id)) {
         ec_quota_use($agent, $listing_id, 'listing');

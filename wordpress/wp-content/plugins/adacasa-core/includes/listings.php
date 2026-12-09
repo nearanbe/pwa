@@ -232,7 +232,7 @@ function ec_listing_create(array $in, ?int $agent_id = null, string $source = 'p
     // 1.23: yayına (ya da onaya) çıkmak için paket gerekir; yoksa taslak kaydedilir (ec_listing_gate_error okunur)
     $GLOBALS['ec_listing_gate_error'] = null;
     if (in_array($d['status'], ['published', 'pending', 'mls'], true) && function_exists('ec_listing_gate')) {
-        $g = ec_listing_gate($owner);
+        $g = ec_listing_gate($owner, 0, (string) ($d['mode'] ?? ''));
         if (is_wp_error($g)) {
             $d['status'] = 'draft';
             $GLOBALS['ec_listing_gate_error'] = $g;
@@ -299,7 +299,7 @@ function ec_listing_update(int $id, array $in)
     $goingLive = isset($d['status']) && in_array($d['status'], ['published', 'pending', 'mls'], true) && !in_array($row['status'], ['published', 'pending', 'mls'], true);
     if ($goingLive && function_exists('ec_listing_gate')) {
         $owner = $row['agent_id'] ? ec_agent((int) $row['agent_id']) : null;
-        $g = ec_listing_gate($owner, $id);
+        $g = ec_listing_gate($owner, $id, (string) $final['mode']);
         if (is_wp_error($g)) {
             unset($in['status']);
             if (array_diff(array_keys($in), ['status'])) {

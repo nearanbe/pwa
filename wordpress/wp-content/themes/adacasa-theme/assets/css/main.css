@@ -1271,3 +1271,6 @@ html[dir=rtl] .cmpb{right:auto;left:46px}
 .mlsonly .mlsowner[hidden]{display:none}.mlsonly .mlsowner{margin-top:6px;font-size:14px}
 /* İlan Asistanı tanıtım kutusu (Yeni İlan sekmesi) */
 .la-promo{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--soft);border-radius:14px;padding:12px 14px;margin:0 0 16px}.la-promo p{margin:0}
+
+/* 1.35 kiralık şehir rehberi */
+.rent-guide{margin:28px 0 8px;padding:22px 22px 8px;border:1px solid var(--line,#e3e7ee);border-radius:14px;background:var(--card,#fff);line-height:1.65}.rent-guide h2{font-size:1.25rem;margin:0 0 10px}.rent-guide h2+p{margin-top:0}.rent-guide h3{font-size:1.02rem;margin:18px 0 6px}.rent-guide ul,.rent-guide ol{padding-left:20px;margin:6px 0 10px}.rent-guide li{margin:4px 0}.rent-guide a{color:var(--blue,#3d7fc2)}.rent-guide-owner{margin-top:18px;padding:12px 14px;border-radius:10px;background:rgba(217,189,131,.15)}

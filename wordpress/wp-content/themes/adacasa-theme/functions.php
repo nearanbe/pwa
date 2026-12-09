@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('AE_VER', '1.34.1');
+define('AE_VER', '1.35.0');
 
 if (!function_exists('ec_table')) {
     // Eklenti kapalıysa: hiçbir eklenti fonksiyonu TANIMLANMAZ (aksi halde eklenti etkinleştirilirken
@@ -40,6 +40,7 @@ require_once __DIR__ . '/inc/guide.php';
 require_once __DIR__ . '/inc/agents.php';
 require_once __DIR__ . '/inc/plans.php';
 require_once __DIR__ . '/inc/pwa.php';
+require_once __DIR__ . '/inc/rent-guide.php';
 
 add_action('after_setup_theme', function () {
     add_theme_support('title-tag');

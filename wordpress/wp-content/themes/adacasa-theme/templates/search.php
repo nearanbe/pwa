@@ -65,6 +65,8 @@ $ldItems = [];
 foreach (array_slice($res['items'], 0, 24) as $i => $it) {
     $ldItems[] = ['@type' => 'ListItem', 'position' => $i + 1, 'url' => $it['url'], 'name' => $it['title']];
 }
+// 1.35: kiralık şehir rehberi (yalnız TR, süzgeçsiz şehir sayfasının ilk sayfası)
+$rentGuide = ($lang === 'tr' && $mode === 'rent' && $city && !$f['district'] && !$f['ptype'] && !$filtered && $pg === 1 && $view === 'izgara' && function_exists('ae_rent_guide')) ? ae_rent_guide($city) : null;
 ae_seo([
     'title' => $seoTitle,
     'description' => ae_t('seo_search_desc', $seoTitle, number_format_i18n($res['total'])),
@@ -76,6 +78,7 @@ ae_seo([
             ['@type' => 'CollectionPage', 'name' => $seoTitle, 'url' => $alts[$lang], 'inLanguage' => $lang, 'isPartOf' => ['@id' => home_url('/#website')]],
             ae_breadcrumb_ld($crumbs),
             $ldItems ? ['@type' => 'ItemList', 'numberOfItems' => (int) $res['total'], 'itemListElement' => $ldItems] : null,
+            $rentGuide ? ae_rent_guide_ld($rentGuide) : null,
         ])),
     ],
 ]);
@@ -240,6 +243,7 @@ get_header();
         <?php if ($pg < $res['pages']) : ?><a class="ghost" href="<?php echo esc_url($pageUrl($pg + 1)); ?>" rel="next" aria-label="<?php ae_e('next'); ?>">›</a><?php endif; ?>
       </nav>
     <?php endif; ?>
+    <?php if ($rentGuide) { echo ae_rent_guide_html($city, $rentGuide); } ?>
     <?php echo ae_ad('mid'); ?>
   </section>
   <div class="sf-backdrop" data-sf-close hidden></div>
