@@ -33,7 +33,7 @@ function ec_social_login_providers(): array
     if ($s['google_id'] !== '' && $s['google_secret'] !== '') {
         $out['google'] = 'Google';
     }
-    if ($s['fb_id'] !== '' && $s['fb_secret'] !== '') {
+    if ($s['fb_id'] !== '' && $s['fb_secret'] !== '' && !get_option('ec_sl_fb_kapali')) {
         $out['facebook'] = 'Facebook';
     }
     return $out;
@@ -261,6 +261,7 @@ add_action('admin_post_ec_sl_save', function () {
         'fb_secret' => $g('fb_secret') !== '' ? ec_encrypt($g('fb_secret')) : $old['fb_secret'],
         'fb_ver' => preg_match('/^v\d+\.\d$/', $g('fb_ver')) ? $g('fb_ver') : 'v27.0',
     ], false);
+    update_option('ec_sl_fb_kapali', empty($_POST['fb_kapali']) ? 0 : 1);
     wp_safe_redirect(add_query_arg('kaydedildi', 1, admin_url('options-general.php?page=adacasa-sosyal-giris')));
     exit;
 });
@@ -283,6 +284,7 @@ function ec_sl_admin_page(): void
           <tr><th>İstemci gizli anahtarı</th><td><input type="password" class="regular-text" name="google_secret" autocomplete="new-password" placeholder="<?php echo $s['google_secret'] ? 'Kayıtlı (değiştirmek için yazın)' : 'GOCSPX-...'; ?>"></td></tr>
         </table>
         <h2>Facebook</h2>
+        <p><label><input type="checkbox" name="fb_kapali" value="1" <?php checked((bool) get_option('ec_sl_fb_kapali')); ?>> <b>Facebook ile giriş/kayıt geçici olarak kapalı</b> (düğme sitede görünmez; anahtarlar korunur)</label></p>
         <table class="form-table">
           <tr><th>Geçerli OAuth yönlendirme URI'si</th><td><input readonly class="large-text code" value="<?php echo esc_attr(ec_sl_redirect_uri('facebook')); ?>" onclick="this.select()"><p class="description">developers.facebook.com → uygulama → Facebook Girişi → Ayarlar → <b>Geçerli OAuth Yönlendirme URI'leri</b>.</p></td></tr>
           <tr><th>Uygulama Kimliği (App ID)</th><td><input class="regular-text code" name="fb_id" value="<?php echo esc_attr($s['fb_id']); ?>"></td></tr>
