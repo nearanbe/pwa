@@ -3,7 +3,7 @@
 # Kullanım: bash baski-pdf.sh   (Playwright, Ghostscript ve pypdf gerekir)
 set -e
 cd "$(dirname "$0")"
-node ciz.js /tmp
+node ciz.js /tmp/claude-0/kv
 python3 - <<'PY'
 from pypdf import PdfReader,PdfWriter,Transformation
 from pypdf.generic import RectangleObject
