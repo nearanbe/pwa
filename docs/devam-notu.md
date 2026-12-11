@@ -266,3 +266,10 @@ mkdir -p /tmp/wpdev && cd /tmp/wpdev && composer require -q johnpbloch/wordpress
 
 - 11.12 GSC: TAKBİS yazısı (266) 7 günde 14 tıklama/273 gösterim, sıra 7,5 (sorgular webtapukayit.tapu.gov.ct.tr, takbis kktc); site günlük gösterim ~190 → ~300, tıklama 6–7/gün (9–10.12). Kullanıcı: "böyle içerikler". TR yazı görevi (trig_01FkKdijSnPwgi3ap5gKAsqQ) Bölüm 1a: her gün önce son 14 günde resmî gelişme kontrolü; Salı/Cuma/Pazar resmî işlem rehberi (1. tapu kaydı sorgulama/webtapu, 2. tapu devri, 3. yabancı mülk edinme, 4. sözleşme yatırma, 5. ipotekli ev, 6. kat mülkiyeti, 7. tamamlama belgesi, 8. elektrik/su aboneliği, 9. emlak vergisi, 10. avukat); Çarşamba/Cumartesi 1c listesi. Kartvizit: docs/pazarlama/kartvizit/. Kullanıcı kuralı: kararlarda önce "ben olsaydım" (karşı tarafın yerine geç).
 - 11.12 yabancı dil yazı görevi (trig_01Lm3H7m8WkghsRDCmki3YrX) Bölüm 1a: k=floor((gün-06.12)/4); k çift → resmî işlem rehberi (TAKBİS/tapu sorgulama, satın alma izni, sözleşme yatırma, tapu devri, ipotek/şerh, ayrı tapu, tamamlama belgesi, elektrik/su, vergiler, avukat), k tek → 1c listesi; 1a-0 güncel resmî gelişme her gün. İlk resmî işlem yazıları 14.12 EN, 15 RU, 16 DE, 17 AR.
+
+## 11.12 TAKBİS aksaması (AdaCasa blog)
+- 3 Aralık TAKBİS geçişinden beri tapu işlemleri aksıyor (KTEB ~8 gün; Barolar ve KTEB eski sisteme dönüş istiyor; İçişleri: geçiş süreci, Web Tapu kaydı zorunlu). Kaynaklar: kibristurk.com 11.12, haberkibris.com 10.12, kibrisgercek.com 10.12.
+- Yeni yazı 303 https://adacasa.com/kktc-tapu-islemleri-aksarken/ (kategori 6, kapak 304?, iç görsel; ~900 kelime, siyasi isim ve doğrulanmamış rakam yok, "Son kontrol: 11 Aralık 2026"). Kaynak metin scratchpad tapu-aksama/.
+- 266 (dijital tapu TAKBİS) ilk paragraftan sonra "Güncel durum (11 Aralık 2026)" kutusu → 303'e bağlantı. Önceki içerik yedeği scratchpad tapu-aksama/p266-yedek.html.
+- Sistem düzelince ya da harç indirimi uzatılırsa: 266 kutusunu ve 303'ü güncelle ("Henüz netleşmeyenler", Son kontrol tarihi).
+- Bu yüzden 11.12'de TR günlük görev yazı yazmadı (bugün TR yazı var); "tapu kaydı sorgulama" sıradaki Sal/Cum/Paz gününe kaldı.
