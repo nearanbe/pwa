@@ -10,6 +10,7 @@ Firma listesi: `docs/KKTC-Emlak-Firmalari-Listesi.xlsx` ("Mail durumu", "WhatsAp
 Emlakçı rehberi (Aralık 2026, sürüm 4): `docs/rehber/rehber-a4.html` (A4, 8 sayfa) ve `docs/rehber/z-brosur.html` (Z-kırım), PDF için `cd docs/rehber && node ciz.js`. Sitedeki indirme: uploads/2026/12/AdaCasa-Emlakci-Rehberi-v4.pdf. Satış sayfası: adacasa.com/tr/emlakcilar-icin/.
 
 ## Değişmez kurallar
+- **"Ben olsaydım" testi (kullanıcı kuralı, 11.12):** Her öneri ve kararda önce karşı tarafın (emlakçı, alıcı, ev sahibi) yerine geç: "Ben bu ofisin sahibi olsaydım, dün açılmış bir siteye bunu kabul eder miydim?" Kabul etmeyeceği şeyi (henüz trafik yokken vitrin çıkartması vb.) önerme; önce bugünden kazandırdığını göster.
 - Dürüstlük: Google'da yeni olduğumuzu saklama; "alıcı garantisi", "en büyük", ilan/ziyaretçi sayısı şişirme YOK. Rakam yalnız ölçülmüş gerçek veri.
 - Demo ilanlar gerçek gibi sunulmaz. "Deneme"/"(Тест)" ilanlarına ve demo ilanlara kullanıcı komutu olmadan dokunma.
 - Vaat yalnız: 12 ay ücretsiz (ilk 100 kurucu üye; vitrin/doping dahil değil), taahhüt/kart yok, ücretli plan olursa 30 gün önce bildirim. "Ömür boyu" vaat yok.
