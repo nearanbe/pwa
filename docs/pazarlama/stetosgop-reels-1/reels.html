@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:P;font-weight:400;src:url(font/poppins-400-latin-ext.woff2)}
+@font-face{font-family:P;font-weight:400;src:url(font/poppins-400-latin.woff2)}
+@font-face{font-family:P;font-weight:500;src:url(font/poppins-500-latin-ext.woff2)}
+@font-face{font-family:P;font-weight:500;src:url(font/poppins-500-latin.woff2)}
+@font-face{font-family:P;font-weight:600;src:url(font/poppins-600-latin-ext.woff2)}
+@font-face{font-family:P;font-weight:600;src:url(font/poppins-600-latin.woff2)}
+@font-face{font-family:P;font-weight:700;src:url(font/poppins-700-latin-ext.woff2)}
+@font-face{font-family:P;font-weight:700;src:url(font/poppins-700-latin.woff2)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#06345f}
+body{font-family:P,sans-serif;color:#fff}
+#bg{position:absolute;inset:0;background:linear-gradient(160deg,#0a4f8f 0%,#0c6fa6 55%,#13a4c4 100%)}
+.halka{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.10)}
+.sahne{position:absolute;inset:0;opacity:0}
+.ust{position:absolute;left:80px;right:150px;top:250px}
+.etiket{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);padding:12px 28px;border-radius:40px;font-weight:600;font-size:34px;letter-spacing:.5px}
+h1{font-weight:700;font-size:96px;line-height:1.08;letter-spacing:-1.5px}
+h2{font-weight:700;font-size:72px;line-height:1.12;letter-spacing:-1px}
+.vurgu{color:#9ff0ff}
+p.alt{font-size:40px;line-height:1.35;font-weight:500;opacity:.92;margin-top:26px}
+.tel{position:absolute;left:50%;width:600px;height:1100px;margin-left:-300px;border-radius:70px;background:#0b1b2b;padding:18px;box-shadow:0 40px 90px rgba(0,0,0,.35)}
+.ekr{width:100%;height:100%;border-radius:54px;overflow:hidden;background:#fff;position:relative}
+.ekr img{position:absolute;left:0;top:0;width:564px}
+.cent{position:absolute;left:80px;right:80px;text-align:center}
+.cip{display:inline-block;background:#fff;color:#0a4f8f;font-weight:700;font-size:40px;padding:16px 34px;border-radius:50px;margin:0 8px 18px}
+.isaret{width:300px;height:300px}
+.logo{width:860px}
+.btn{display:inline-block;background:#fff;color:#0a4f8f;font-weight:700;font-size:48px;padding:26px 60px;border-radius:70px}
+</style></head><body>
+<div id="bg"></div>
+<div class="halka" id="h1" style="width:900px;height:900px;left:-300px;top:-200px"></div>
+<div class="halka" id="h2" style="width:1300px;height:1300px;left:300px;top:1100px"></div>
+
+<!-- 1: kanca -->
+<div class="sahne" id="s1">
+ <div class="cent" style="top:560px">
+  <svg class="isaret" id="eczIkon" viewBox="0 0 120 120"><circle cx="60" cy="60" r="58" fill="#fff"/><path d="M60 30v60M30 60h60" stroke="#13a4c4" stroke-width="16" stroke-linecap="round"/></svg>
+  <h1 style="margin-top:70px" id="s1a">Mesai bitti,<br>ilaç lazım.</h1>
+  <h1 class="vurgu" style="margin-top:30px" id="s1b">Hangi eczane<br>nöbetçi?</h1>
+ </div>
+</div>
+
+<!-- 2: eczane sayfası -->
+<div class="sahne" id="s2">
+ <div class="ust"><span class="etiket">Nöbetçi eczaneler</span>
+  <h2 style="margin-top:28px">KKTC'nin 9 bölgesi<br><span class="vurgu">tek sayfada</span></h2></div>
+ <div class="tel" id="t2" style="top:640px"><div class="ekr"><img id="i2" src="ekran/eczane.png"></div></div>
+</div>
+
+<!-- 3: ara / yol tarifi + 3 dil -->
+<div class="sahne" id="s3">
+ <div class="ust"><span class="etiket">Tek dokunuş</span>
+  <h2 style="margin-top:28px">Hemen ara ya da<br><span class="vurgu">yol tarifi al</span></h2></div>
+ <div class="tel" id="t3" style="top:640px"><div class="ekr"><img id="i3" src="ekran/eczane-en.png"></div></div>
+ <div class="cent" id="diller" style="top:1450px"><span class="cip">Türkçe</span><span class="cip">English</span><span class="cip">Русский</span></div>
+</div>
+
+<!-- 4: uzmanlar -->
+<div class="sahne" id="s4">
+ <div class="ust"><span class="etiket">Sağlık uzmanı mısınız?</span>
+  <h2 style="margin-top:28px">Randevu talepleri<br><span class="vurgu">doğrudan size</span></h2></div>
+ <div class="tel" id="t4" style="top:640px"><div class="ekr"><img id="i4" src="ekran/uzman.png"></div></div>
+ <div class="cent" id="teklif" style="top:1380px"><div class="btn" style="font-size:46px">İlk 50 uzmana 12 ay ücretsiz</div></div>
+</div>
+
+<!-- 5: kapanış -->
+<div class="sahne" id="s5">
+ <div class="cent" style="top:520px">
+  <div style="background:#fff;border-radius:60px;padding:50px 40px;display:inline-block" id="logoKutu">
+   <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 200">
+ <g transform="translate(8 10) scale(1.5)">
+ <defs>
+  <linearGradient id="z" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a4f8f"/><stop offset="1" stop-color="#13a4c4"/></linearGradient>
+ </defs>
+ <circle cx="60" cy="60" r="60" fill="url(#z)"/>
+ <g transform="translate(-5 1)">
+  <g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M33 23 V42 Q33 61 51 61 Q69 61 69 42 V23"/>
+   <path d="M51 61 V74 Q51 90 65 90 H68 L72.5 81 L78 99 L82.5 90 H86 Q96 90 96 80 V79"/>
+  </g>
+  <g fill="#fff"><circle cx="33" cy="21" r="5"/><circle cx="69" cy="21" r="5"/></g>
+  <circle cx="96" cy="67" r="12.5" fill="#fff"/>
+  <path d="M96 60.5v13M89.5 67h13" stroke="#1190b8" stroke-width="4.4" stroke-linecap="round"/>
+ </g>
+</g>
+ <text x="212" y="106" font-family="P" font-weight="700" font-size="92" letter-spacing="-1.8"><tspan fill="#0a4f8f">stetos</tspan><tspan fill="#1190b8">gop</tspan></text>
+ <text x="215" y="174" font-family="P" font-weight="500" font-size="29.5" fill="#586875" letter-spacing="0.6">Sağlık &amp; Randevu Platformu</text>
+</svg></div>
+  <h2 style="margin-top:90px">KKTC sağlık rehberi</h2>
+  <p class="alt">Nöbetçi eczaneler · Uzmanlar · Online randevu talebi</p>
+  <div style="margin-top:80px" id="adres"><span class="btn">stetosgop.com</span></div>
+  <p class="alt" style="margin-top:40px;font-size:36px">Bağlantı profilde</p>
+ </div>
+</div>
+
+<script>
+const S=n=>document.getElementById(n);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const e=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}; // easeInOutCubic
+const eo=x=>{x=cl(x);return 1-Math.pow(1-x,3)};
+// sahne zamanları (sn): [başla, bitir]
+const Z={s1:[0,3.4],s2:[3.4,8.6],s3:[8.6,12.8],s4:[12.8,17.4],s5:[17.4,21]};
+const SUR=21;
+function giris(id,t){const [a,b]=Z[id];const gi=eo((t-(a>0?a-.3:a))/.45),ci=id==='s5'?1:1-e((t-(b-.35))/.35);
+ const o=cl(Math.min(gi,ci));S(id).style.opacity=o;S(id).style.transform=`translateY(${(1-gi)*60}px)`;return (t-a);}
+function cerceve(t){
+ S('h1').style.transform=`rotate(${t*6}deg) translate(${Math.sin(t/2)*30}px,0)`;
+ S('h2').style.transform=`translate(${Math.cos(t/3)*40}px,${Math.sin(t/3)*20}px)`;
+ for(const id in Z){S(id).style.opacity=0}
+ for(const id in Z){const [a,b]=Z[id];if(t<(a>0?a-.3:a)-.01||t>b+.01)continue;const r=giris(id,t);
+  if(id==='s1'){const p=1+0.06*Math.sin(r*5);S('eczIkon').style.transform=`scale(${eo(r/.5)*p})`;
+   S('s1b').style.opacity=eo((r-1.1)/.4);S('s1b').style.transform=`translateY(${(1-eo((r-1.1)/.4))*40}px)`;}
+  if(id==='s2'){const tp=e((r-1.2)/3.6);S('i2').style.top=(-tp*900)+'px';S('t2').style.transform=`translateY(${(1-eo(r/.7))*300}px)`;}
+  if(id==='s3'){S('i3').style.top=(-e((r-.6)/2.6)*560)+'px';
+   const d=S('diller').children;for(let k=0;k<3;k++){const q=eo((r-1.4-k*.3)/.35);d[k].style.opacity=q;d[k].style.transform=`scale(${.6+.4*q})`;}}
+  if(id==='s4'){S('i4').style.top=(-e((r-.8)/3.2)*700)+'px';S('t4').style.transform=`translateY(${(1-eo(r/.7))*300}px)`;
+   const q=eo((r-1.8)/.4);S('teklif').style.opacity=q;S('teklif').style.transform=`scale(${.7+.3*q})`;}
+  if(id==='s5'){S('logoKutu').style.transform=`scale(${.8+.2*eo(r/.6)})`;const q=eo((r-1)/.4);
+   S('adres').style.opacity=q;S('adres').style.transform=`scale(${(.8+.2*q)*(1+0.03*Math.sin(Math.max(0,r-1.5)*4))})`;}
+ }
+}
+window.cerceve=cerceve;window.SUR=SUR;cerceve(0);
+</script></body></html>
