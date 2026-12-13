@@ -184,16 +184,21 @@ function ec_admin_social(): void
 
     // 2. Bağlan
     echo '<h2>2. Facebook hesabınızla bağlanın</h2>';
+    if ($s['user_name']) {
+        echo '<p>✅ Bağlı: <b>' . esc_html($s['user_name']) . '</b> (' . esc_html(get_date_from_gmt($s['connected_at'], 'd.m.Y H:i')) . '). Sayfa listesi her gün kendiliğinden yenilenir.</p>';
+    }
     if (!$s['app_id'] || !$s['app_secret']) {
-        echo '<p>Önce 1. adımı tamamlayın.</p>';
+        echo '<p>“Facebook ile bağlan” için önce 1. adımı tamamlayın. Sistem kullanıcısı anahtarı için 1. adım gerekmez:</p>'
+            . ec_admin_form('ec_social_token', '<input name="token" type="password" autocomplete="off" class="large-text code" placeholder="Sistem kullanıcısı anahtarı (EAA…)">', 'Bağla', 'button button-primary')
+            . ($s['user_token'] ? ec_admin_form('ec_social_sync', '', 'Sayfa listesini yenile', 'button') : '');
     } else {
-        echo '<p>' . ($s['user_name'] ? '✅ Bağlı hesap: <b>' . esc_html($s['user_name']) . '</b> (' . esc_html(get_date_from_gmt($s['connected_at'], 'd.m.Y H:i')) . '). ' : '') . 'Bu hesabın yönettiği <b>tüm sayfalar</b> (müşterilerin size erişim verdiği sayfalar dahil) aşağıya gelir.</p>';
+        echo '<p>Bu hesabın yönettiği <b>tüm sayfalar</b> (müşterilerin size erişim verdiği sayfalar dahil) aşağıya gelir.</p>';
         echo '<p><a class="button button-primary button-hero" href="' . esc_url(ec_fb_login_url()) . '">Facebook ile bağlan</a> ';
         if ($s['user_token']) {
             echo ec_admin_form('ec_social_sync', '', 'Sayfa listesini yenile', 'button');
         }
-        echo '</p><details><summary>Yedek yol: anahtarı elle yapıştır</summary><p>Graph API Explorer’da aldığınız <b>kullanıcı</b> ya da <b>sayfa</b> anahtarını yapıştırın.</p>'
-            . ec_admin_form('ec_social_token', '<input name="token" class="large-text code" placeholder="EAAG…">', 'Ekle', 'button') . '</details>';
+        echo '</p><details><summary>Anahtarı elle yapıştır (önerilen: sistem kullanıcısı)</summary><p>İşletme ayarları → Kullanıcılar → Sistem kullanıcıları’nda ürettiğiniz <b>süresiz sistem kullanıcısı anahtarını</b> yapıştırın: ona atanan tüm sayfalar gelir, yeni sayfalar her gün kendiliğinden eklenir. Graph API Explorer’dan alınan <b>kullanıcı</b> ya da <b>sayfa</b> anahtarı da kabul edilir.</p>'
+            . ec_admin_form('ec_social_token', '<input name="token" type="password" autocomplete="off" class="large-text code" placeholder="EAA…">', 'Ekle', 'button') . '</details>';
     }
 
     // 3. Sayfalar
@@ -294,6 +299,11 @@ add_action('admin_post_ec_social_token', function () {
     // Önce kullanıcı anahtarı gibi dene (uzun ömürlüye çevrilebilir), olmazsa sayfa anahtarı say
     $r = ($s['app_id'] && $s['app_secret']) ? ec_fb_connect_user($tok) : new WP_Error('x', '');
     if (is_wp_error($r) || $r === 0) {
+        // Sistem kullanıcısı anahtarı (süresiz, uzun ömürlüye çevrilemez)
+        $sys = ec_fb_connect_system($tok);
+        if (!is_wp_error($sys) && $sys > 0) {
+            ec_admin_back('ec-social', "Sistem kullanıcısı bağlandı. $sys sayfa bulundu; yeni sayfaları aşağıda siteye ya da üyeye atayın.");
+        }
         $r2 = ec_fb_add_page_token($tok);
         ec_admin_back('ec-social', is_wp_error($r2) ? esc_html($r2->get_error_message()) : 'Sayfa eklendi.');
     }

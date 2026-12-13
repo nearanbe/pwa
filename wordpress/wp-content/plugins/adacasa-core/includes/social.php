@@ -25,12 +25,29 @@ function ec_social_settings(): array
         'app_id' => '', 'app_secret' => '', 'graph_ver' => 'v24.0', 'user_token' => '', 'user_name' => '', 'connected_at' => '',
         'site_auto' => 1, 'max_photos' => 10, 'fb_360' => 1,
         'tpl_tr' => '', 'tpl_en' => '', 'tpl_ru' => '',
-    ], (array) get_option('ec_social', []));
+    ], ec_social_app_raw());
+}
+
+/**
+ * Paylaşım uygulaması ayarları ayrı seçenekte (ec_social_app). Eskiden 'ec_social' içindeydi;
+ * ama sitenin sosyal medya bağlantıları da aynı seçeneğe yazıldığı için genel ayarlar kaydedilince
+ * uygulama no / gizli anahtar / bağlantı siliniyordu (1.46.0 düzeltmesi).
+ */
+function ec_social_app_raw(): array
+{
+    $v = get_option('ec_social_app', null);
+    if (is_array($v)) {
+        return $v;
+    }
+    $old = (array) get_option('ec_social', []);
+    $keep = array_diff_key($old, ec_social_networks());
+    update_option('ec_social_app', $keep, false);
+    return $keep;
 }
 
 function ec_social_save(array $s): void
 {
-    update_option('ec_social', $s, false);
+    update_option('ec_social_app', array_diff_key($s, ec_social_networks()), false);
 }
 
 /* ---------------- Şifreleme ---------------- */
@@ -163,6 +180,40 @@ function ec_fb_connect_user(string $userToken)
     ec_social_save($s);
     return ec_fb_sync_pages();
 }
+
+/**
+ * İşletme portfolyosundaki "sistem kullanıcısı" anahtarı: süresizdir, uzun ömürlüye çevrilmez.
+ * Sistem kullanıcısına atanan tüm sayfalar me/accounts ile gelir; portfolyoya yeni sayfa eklenip
+ * sistem kullanıcısına atanınca günlük eşitlemede listeye kendiliğinden düşer.
+ * @return int|WP_Error sayfa sayısı
+ */
+function ec_fb_connect_system(string $token)
+{
+    $me = ec_graph('GET', 'me', ['fields' => 'id,name', 'access_token' => $token]);
+    if (is_wp_error($me)) {
+        return $me;
+    }
+    $acc = ec_graph('GET', 'me/accounts', ['fields' => 'id', 'limit' => 1, 'access_token' => $token]);
+    if (is_wp_error($acc) || empty($acc['data'])) {
+        return new WP_Error('ec_fb', 'Bu anahtarla hiçbir sayfa görünmüyor. Sayfaları sistem kullanıcısına atadınız mı?');
+    }
+    $s = ec_social_settings();
+    $s['user_token'] = ec_encrypt($token);
+    $s['user_name'] = (string) $me['name'] . ' (sistem kullanıcısı)';
+    $s['connected_at'] = ec_now();
+    ec_social_save($s);
+    return ec_fb_sync_pages();
+}
+
+/** Günlük: bağlı hesabın sayfalarını yenile (yeni sayfa "atanmadı" olarak gelir, paylaşılmaz) */
+add_action('ec_daily', function () {
+    if (ec_social_settings()['user_token'] !== '') {
+        $r = ec_fb_sync_pages();
+        if (is_wp_error($r)) {
+            error_log('ec_fb_sync_pages: ' . $r->get_error_message());
+        }
+    }
+}, 45);
 
 /** Yöneticinin erişebildiği sayfaları (ve bağlı Instagram hesaplarını) çeker. @return int|WP_Error */
 function ec_fb_sync_pages()
