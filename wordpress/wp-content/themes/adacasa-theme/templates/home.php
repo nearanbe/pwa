@@ -36,7 +36,7 @@ ae_seo([
 $GLOBALS['ae_quicklinks'] = true;
 
 $featured = ec_listing_featured($lang, null, 8);
-$latest = ec_listing_search(['mode' => 'sale'], $lang, 1, 12)['items'];
+$latest = ec_listing_search(['sort' => 'latest'], $lang, 1, 12)['items']; // tüm türler (satılık, kiralık, günlük), en yeni yayın başta
 $agents = ec_agents_active(12);
 $projects = ec_projects($lang, 4);
 $idx = array_slice(ec_index_table('sale'), 0, 7);

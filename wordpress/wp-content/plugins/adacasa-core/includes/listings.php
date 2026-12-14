@@ -523,7 +523,7 @@ function ec_listing_get(int $id, string $lang, bool $only_public = true): ?array
 
 /**
  * Arama. Filtreler: mode, ptype, subtype, city, district, rooms, min, max (seçili para biriminde),
- * currency, ids (favoriler), sort (new|price_asc|price_desc), agent_id.
+ * currency, ids (favoriler), sort (new|latest|price_asc|price_desc), agent_id.
  */
 function ec_listing_search(array $f, string $lang, int $page = 1, int $per = 24, bool $with_mls = false): array
 {
@@ -611,6 +611,7 @@ function ec_listing_search(array $f, string $lang, int $page = 1, int $per = 24,
         'price_desc' => 'price_gbp DESC',
         'm2_asc' => '(area_m2 IS NULL OR area_m2 = 0), price_gbp / NULLIF(area_m2, 0) ASC',
         'area_desc' => 'area_m2 IS NULL, area_m2 DESC',
+        'latest' => 'published_at DESC, id DESC', // yalnız yayın tarihi (ana sayfa "Son eklenen ilanlar")
         default => '(featured_until IS NOT NULL AND featured_until > UTC_TIMESTAMP()) DESC, COALESCE(GREATEST(bumped_at, published_at), published_at) DESC, id DESC',
     };
     $w = implode(' AND ', $where);
