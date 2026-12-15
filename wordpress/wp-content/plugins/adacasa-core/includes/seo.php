@@ -159,7 +159,7 @@ if (class_exists('WP_Sitemaps_Provider')) {
                         $out[] = ['loc' => ec_url_section($p['mode'], $l, $p['city']), 'lastmod' => gmdate('c', strtotime($p['m'] . ' UTC'))];
                     }
                 }
-                foreach (['project', 'offices', 'index', 'faq', 'guide', 'pm'] as $s) {
+                foreach (array_diff(['project', 'offices', 'index', 'faq', 'guide', 'pm'], ec_index_live() ? [] : ['index']) as $s) { // endeks yalnız yayındayken
                     $out[] = ['loc' => ec_url_section($s, $l)];
                 }
                 if ($l !== EC_DEFAULT_LANG && function_exists('ec_blog_lang_has_posts') && ec_blog_lang_has_posts($l)) {
@@ -213,7 +213,7 @@ add_action('init', function () {
     $out = "# AdaCasa\n\n> AdaCasa (adacasa.com) is a multilingual real estate listing platform for North Cyprus (TRNC): homes for sale, long-term rentals, holiday rentals and new development projects in Kyrenia (Girne), Nicosia (Lefkoşa), Famagusta (Gazimağusa), Iskele, Güzelyurt and Lefke. Every listing is published in Turkish, English, Russian, German and Arabic.\n\n"
         . "Listings are posted by real estate agencies, developers and property owners. Each listing shows price (GBP/EUR/USD/TRY), title deed type (e.g. Turkish title, exchange title, allocation), size, rooms and location. Buyers can save searches, get price-drop alerts, request a video viewing and contact the advertiser directly by phone, WhatsApp or message. Listings are re-confirmed with the advertiser every 2 months; duplicate photos and texts are detected automatically.\n\n"
         . "## Main sections\n\n"
-        . '- [Property for sale](' . $u('sale') . ")\n- [Long-term rentals](" . $u('rent') . ")\n- [Holiday rentals](" . $u('daily') . ")\n- [New projects](" . $u('project') . ")\n- [Price index by city](" . $u('index') . ")\n- [Area guides](" . $u('area') . ")\n- [Buying guide for North Cyprus](" . $u('guide') . ")\n- [FAQ](" . $u('faq') . ")\n- [Agencies directory](" . $u('offices') . ")\n\n"
+        . '- [Property for sale](' . $u('sale') . ")\n- [Long-term rentals](" . $u('rent') . ")\n- [Holiday rentals](" . $u('daily') . ")\n- [New projects](" . $u('project') . ")\n" . (ec_index_live() ? "- [Price index by city](" . $u('index') . ")\n" : '') . "- [Area guides](" . $u('area') . ")\n- [Buying guide for North Cyprus](" . $u('guide') . ")\n- [FAQ](" . $u('faq') . ")\n- [Agencies directory](" . $u('offices') . ")\n\n"
         . "## By city\n\n" . implode("\n", $cities) . "\n\n"
         . "## For real estate agents\n\n- [How agencies list on AdaCasa](" . $u('agents') . ") — listings can be sent via a Telegram bot (photos + a few lines) and are translated into 5 languages automatically.\n- [Türkçe: Emlakçılar için](" . $u('agents', 'tr') . ")\n\n"
         . "## Other languages\n\n- [Türkçe](" . home_url('/tr/') . ")\n- [Русский](" . home_url('/ru/') . ")\n- [Deutsch](" . home_url('/de/') . ")\n- [العربية](" . home_url('/ar/') . ")\n\n"

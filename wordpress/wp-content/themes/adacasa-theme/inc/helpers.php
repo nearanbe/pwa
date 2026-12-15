@@ -388,13 +388,23 @@ add_action('wp_head', function () {
     if (!empty($s['description'])) {
         echo '<meta name="description" content="' . esc_attr(wp_trim_words($s['description'], 30, '…')) . "\">\n";
     }
+    if (!empty($s['noindex'])) {
+        echo '<meta name="robots" content="noindex, follow">' . "\n";
+    }
     if (!empty($s['canonical'])) {
         echo '<link rel="canonical" href="' . esc_url($s['canonical']) . "\">\n";
     }
-    foreach (($s['alternates'] ?? []) as $l => $u) {
+    // hreflang yalnız asıl (canonical) adreste: ?sehir=, ?tur= gibi ekli adresler asıl sayfaya işaret ettiği için
+    // dil listesini orada basmak "kendine işaret eden hreflang yok" uyarısı doğurur (1.36.0)
+    $here = strtok((string) ($_SERVER['REQUEST_URI'] ?? ''), '#');
+    $isCanon = empty($s['canonical']) || untrailingslashit((string) wp_parse_url($s['canonical'], PHP_URL_PATH)) . (wp_parse_url($s['canonical'], PHP_URL_QUERY) ? '?' . wp_parse_url($s['canonical'], PHP_URL_QUERY) : '') === untrailingslashit((string) strtok($here, '?')) . (strpos($here, '?') !== false ? '?' . substr($here, strpos($here, '?') + 1) : '');
+    if (!empty($s['noindex'])) {
+        $isCanon = false;
+    }
+    foreach ($isCanon ? ($s['alternates'] ?? []) : [] as $l => $u) {
         echo '<link rel="alternate" hreflang="' . esc_attr($l) . '" href="' . esc_url($u) . "\">\n";
     }
-    if (!empty($s['alternates']['tr'])) {
+    if ($isCanon && !empty($s['alternates']['tr'])) {
         echo '<link rel="alternate" hreflang="x-default" href="' . esc_url($s['alternates']['tr']) . "\">\n";
     }
     echo '<meta property="og:site_name" content="' . esc_attr(ae_brand()) . "\">\n";
@@ -503,7 +513,7 @@ function ae_nav_items(): array
         [ec_url_section('rent'), ae_t('rent'), $page === 'search' && $mode === 'rent'],
         [ec_url_section('daily'), ae_t('daily'), $page === 'search' && $mode === 'daily'],
         [ec_url_section('project'), ae_t('projects'), in_array($page, ['project', 'projectd'], true)],
-        [ec_url_section('index'), ae_t('price_index'), $page === 'index'],
+        ...(function_exists('ec_index_live') && ec_index_live() ? [[ec_url_section('index'), ae_t('price_index'), $page === 'index']] : []), // endeks yalnız yayındayken
         [ec_url_section('offices'), ae_t('firms'), in_array($page, ['offices', 'office'], true)],
         [ec_url_section('pm'), ae_t('pm_menu'), $page === 'pm'],
         [ae_blog_url(), ae_t('blog'), $isBlog && !$page],

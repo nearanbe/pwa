@@ -420,7 +420,8 @@ function ec_admin_settings(): void
         return '<a class="' . $cls . '" href="' . esc_url($u) . '"' . ($confirm ? ' onclick="return confirm(\'' . esc_js($confirm) . '\')"' : '') . '>' . esc_html($label) . '</a> ';
     };
     echo '<hr><h2>Araçlar</h2><p>' . $tool('rates', 'Kurları şimdi güncelle') . $tool('live', 'Gün içi kuru şimdi çek') . $tool('index', 'Fiyat endeksini şimdi hesapla') . $tool('webhook', 'Telegram webhook’unu kur') . $tool('aitest', 'Yapay zekâyı dene') . $tool('dupscan', 'Benzer ilanları şimdi tara') . '</p>';
-    echo '<p class="description">Fiyat endeksi her gün otomatik hesaplanır: yayındaki konut ilanlarının m² başına istenen fiyatlarının medyanı (şehir bazında, en az ' . EC_INDEX_MIN_N . ' ilan).</p>';
+    echo '<p class="description">Fiyat endeksi her gün otomatik hesaplanır: yayındaki gerçek konut ilanlarının m² başına istenen fiyatlarının medyanı (şehir bazında, en az ' . EC_INDEX_MIN_N . ' ilan).</p>';
+    echo ec_index_admin_box();
     echo '<h2>Demo verisi</h2>';
     if (ec_demo_active()) {
         echo '<p>Demo verisi <b>yüklü</b>. Canlıya çıkmadan önce silin. Düzenlediğiniz demo blog yazıları silinmez.</p><p>' . $tool('unseed', 'Demo verisini sil', 'button button-link-delete', 'Tüm demo ilan, proje, danışman ve demo blog yazıları silinsin mi?') . '</p>';

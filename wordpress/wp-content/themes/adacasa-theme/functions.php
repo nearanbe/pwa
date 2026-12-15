@@ -34,6 +34,7 @@ require_once __DIR__ . '/inc/i18n-pm.php';
 require_once __DIR__ . '/inc/i18n-mls.php';
 require_once __DIR__ . '/inc/i18n-asistan.php';
 require_once __DIR__ . '/inc/i18n-v25.php';
+require_once __DIR__ . '/inc/i18n-v36.php';
 require_once __DIR__ . '/inc/i18n-ref.php';
 require_once __DIR__ . '/inc/faq.php';
 require_once __DIR__ . '/inc/guide.php';
