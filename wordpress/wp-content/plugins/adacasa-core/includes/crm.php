@@ -24,7 +24,7 @@ function ec_crm_stages(): array
     ];
 }
 
-/** Panelden gelen yerel saat (Europe/Istanbul, "YYYY-MM-DDTHH:MM") → UTC */
+/** Panelden gelen yerel saat (site saat dilimi, KKTC Asia/Famagusta, "YYYY-MM-DDTHH:MM") → UTC */
 function ec_crm_local_to_utc(string $v): ?string
 {
     $v = trim($v);

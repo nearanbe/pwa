@@ -425,7 +425,7 @@ function ec_tg_hitap(array $agent): string
 /** Günün ilk işleminde kısa selam (saate göre); aynı gün bir daha gönderilmez */
 function ec_tg_daily_hello(string $chat, array $agent): void
 {
-    $tz = new DateTimeZone('Europe/Istanbul');
+    $tz = wp_timezone();
     $today = wp_date('Y-m-d', null, $tz);
     $key = 'ec_tg_selam_' . (int) $agent['id'];
     if (get_option($key) === $today) {
@@ -505,7 +505,7 @@ function ec_tg_link(string $chat, string $code, array $from): void
     if (function_exists('ec_tg_lang_on_link')) {
         ec_tg_lang_on_link($chat, (int) $a['id'], $from);
     }
-    update_option('ec_tg_selam_' . (int) $a['id'], wp_date('Y-m-d', null, new DateTimeZone('Europe/Istanbul')), false); // bugün tekrar selam yok
+    update_option('ec_tg_selam_' . (int) $a['id'], wp_date('Y-m-d', null, wp_timezone()), false); // bugün tekrar selam yok
     ec_tg_send($chat, "✅ Hesabınız bağlandı.\n\n" . ec_tg_welcome($ag) . "\n\n" . ec_tg_help($ag));
     ec_tg_send($chat, ec_tg_ilan_rehberi());
 }

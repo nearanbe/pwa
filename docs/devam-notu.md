@@ -25,6 +25,13 @@ Yeni oturumda **önce bu dosyayı oku**, sonra gerekirse `README.md`, `docs/kuru
 - Kullanıcı kararı: toplu dizin kaydı / ping / bağlantı şeması YOK. Bing ve Yandex Webmaster eklendi (kullanıcı). Basın bülteni taslağı `docs/pazarlama/basin-bulteni-takbis-2026-12-08.md` (TR+EN, gönderimi kullanıcı yapar).
 - Hatırlatma trig_01KgZjA5tmu3VqhnQYx3aheU: 05.01.2027 10:00 Binnur Hanım (BD Estate) — TAKBİS netleşince, baskısız takip.
 
+## 0. 15.12.2026 temizlik ve kapanışlar
+- adacasa-core 1.48.2: telegram.php günlük selamda sabit Europe/Istanbul → wp_timezone() (site zaten Asia/Famagusta); asistan yönergesine TAKBİS geçiş aksaması satırı (alıcıya ek süre + avukatla teyit, tarih/tahmin yok). TAKBİS C tamam.
+- Güvenlik: 5 sitede wp-content içindeki 551 `.yedek-*` kopyası silindi (internetten düz metin indirilebiliyordu). scratchpad dep.sh/dep2.sh artık yedeği web dışına yazar: /var/www/vhosts/<alan>/dep-yedek/<yol>.<zaman>. Web dışı eski yedekler (mc-yedek-*, ec-yedek-kocan, adv-yedek-20261126) silindi. Veritabanındaki *_yedek_* seçenekleri duruyor.
+- Plesk sunucu yedeği: yerelde yedek yok; Google Drive'a günlük artımlı (03:03 KKTC) başarılı, haftalık tam ~1 GB.
+- AdaVira WordPress 7.1.5 → 7.2 (diğer siteler zaten 7.2).
+- Yasal "son güncelleme" 2026-12-09 (Mülk Yönetimi maddesinden sonra) → ek değişiklik gerekmedi.
+
 ## 0a5. Güvenlik (08.12.2026)
 - Plesk MFA açıldı (kullanıcı; Android saat dilimi elle Lefkoşa, otomatik saat açık). Benim API erişimim etkilenmez.
 - Plesk Firewall eklentisi kuruldu ama KAPALI. API ile --apply onayı alınamadı (60 sn sonra geri alındı); --disable Docker iptables zincirlerini sildi, n8n durdu → sunucu yeniden başlatıldı, düzeldi. DİKKAT: Firewall açılırsa 'forward' politikası İZİN VER olmalı; uygulandıktan sonra n8n kontrol edilmeli. 08.12 akşam kullanıcı Plesk ekranından AÇTI: SSH 22, FTP 21, SFTP 8023 Deny; forward Allow; Sieve 4190 Allow (firma SSH'ye ihtiyacı olmadığını söyledi). Acil erişim: Plesk SSH Terminal. Tekrar açmak: aynı ekranda satır → Allow → uygula.
