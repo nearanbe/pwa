@@ -1025,5 +1025,91 @@ function ec_install_schema(): void
   PRIMARY KEY  (listing_id)
 ) $c;");
 
+    // 1.49 (db 33): günlük kiralık doğrudan rezervasyon (includes/stays.php)
+    $scf = ec_table('stay_cfg');
+    dbDelta("CREATE TABLE $scf (
+  listing_id bigint(20) unsigned NOT NULL,
+  enabled tinyint(1) NOT NULL DEFAULT 0,
+  unit_id bigint(20) unsigned DEFAULT NULL,
+  max_guests tinyint(3) unsigned DEFAULT NULL,
+  cleaning_fee decimal(10,2) DEFAULT NULL,
+  weekly_pct tinyint(3) unsigned DEFAULT NULL,
+  monthly_pct tinyint(3) unsigned DEFAULT NULL,
+  seasons text,
+  deposit_pct tinyint(3) unsigned NOT NULL DEFAULT 30,
+  pay_hours smallint(5) unsigned NOT NULL DEFAULT 48,
+  pay_info text,
+  policy varchar(10) NOT NULL DEFAULT 'moderate',
+  checkin_time varchar(5) DEFAULT NULL,
+  checkout_time varchar(5) DEFAULT NULL,
+  rules text,
+  updated_at datetime NOT NULL,
+  PRIMARY KEY  (listing_id)
+) $c;");
+    $sty = ec_table('stays');
+    dbDelta("CREATE TABLE $sty (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  ref varchar(16) NOT NULL,
+  listing_id bigint(20) unsigned NOT NULL,
+  unit_id bigint(20) unsigned DEFAULT NULL,
+  agent_id bigint(20) unsigned NOT NULL,
+  check_in date NOT NULL,
+  check_out date NOT NULL,
+  nights smallint(5) unsigned NOT NULL,
+  guests tinyint(3) unsigned NOT NULL DEFAULT 1,
+  guest_name varchar(120) NOT NULL,
+  guest_phone varchar(40) DEFAULT NULL,
+  guest_email varchar(190) DEFAULT NULL,
+  lang char(2) NOT NULL DEFAULT 'en',
+  message text,
+  currency char(3) NOT NULL DEFAULT 'GBP',
+  nightly_total decimal(12,2) NOT NULL DEFAULT 0,
+  cleaning decimal(12,2) NOT NULL DEFAULT 0,
+  discount decimal(12,2) NOT NULL DEFAULT 0,
+  total decimal(12,2) NOT NULL DEFAULT 0,
+  deposit decimal(12,2) NOT NULL DEFAULT 0,
+  paid decimal(12,2) NOT NULL DEFAULT 0,
+  refund decimal(12,2) DEFAULT NULL,
+  commission_pct decimal(5,2) NOT NULL DEFAULT 0,
+  commission decimal(12,2) NOT NULL DEFAULT 0,
+  pay_method varchar(12) NOT NULL DEFAULT 'transfer',
+  policy varchar(10) NOT NULL DEFAULT 'moderate',
+  status varchar(12) NOT NULL DEFAULT 'pending',
+  booking_id bigint(20) unsigned DEFAULT NULL,
+  token char(32) NOT NULL,
+  note varchar(500) DEFAULT NULL,
+  flags varchar(190) NOT NULL DEFAULT '',
+  ip_hash char(40) DEFAULT NULL,
+  created_at datetime NOT NULL,
+  decided_at datetime DEFAULT NULL,
+  paid_at datetime DEFAULT NULL,
+  cancelled_at datetime DEFAULT NULL,
+  cancelled_by varchar(8) DEFAULT NULL,
+  updated_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY ref (ref),
+  KEY listing_id (listing_id,status),
+  KEY agent_id (agent_id,status),
+  KEY status (status,check_in)
+) $c;");
+    $srv = ec_table('stay_reviews');
+    dbDelta("CREATE TABLE $srv (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  stay_id bigint(20) unsigned NOT NULL,
+  listing_id bigint(20) unsigned NOT NULL,
+  agent_id bigint(20) unsigned NOT NULL,
+  rating tinyint(1) unsigned NOT NULL,
+  text text,
+  lang char(2) NOT NULL DEFAULT 'en',
+  name varchar(60) NOT NULL,
+  status varchar(10) NOT NULL DEFAULT 'pending',
+  reply text,
+  created_at datetime NOT NULL,
+  decided_at datetime DEFAULT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY stay_id (stay_id),
+  KEY listing_id (listing_id,status)
+) $c;");
+
     update_option('ec_db_version', EC_DB_VERSION);
 }

@@ -187,6 +187,7 @@ echo ae_sticky_head(['logo' => $a['agent']['logo']['small'] ?? '', 'title' => $a
     </div>
     <div class="dprice">
       <div class="price big"><?php echo $priceHtml; ?></div>
+      <?php if (!empty($a['bookable'])) : ?><a class="btn stjump" href="#rezervasyon"><?php ae_e('sy_jump'); ?></a><?php endif; ?>
       <?php if (!empty($a['price_drop'])) : ?><div class="dropline"><span class="dbadge">🔻 <?php ae_e('ph_drop_badge'); ?></span> <s class="sub"><?php echo ae_money($a['price_drop']['from']); ?></s></div><?php endif; ?>
       <?php if ($a['currency'] !== ae_currency()) : ?><div class="sub"><?php ae_e('original_price'); ?>: <?php echo esc_html(AE_SYM[$a['currency']] . number_format($a['price'], 0, ',', '.')); ?></div><?php endif; ?>
       <?php if ($rl = ae_rate_line()) : ?><div class="sub rateline"><button type="button" class="linkbtn" data-conv="<?php echo esc_attr((string) $a['price_gbp']); ?>">⇄ <?php ae_e('conv_title'); ?></button> · <?php echo esc_html($rl); ?></div><?php endif; ?>
@@ -299,7 +300,7 @@ echo ae_sticky_head(['logo' => $a['agent']['logo']['small'] ?? '', 'title' => $a
       </section>
       <?php endif; ?>
 
-      <?php if ($a['mode'] === 'daily' && function_exists('ec_listing_has_calendar') && ec_listing_has_calendar((int) $a['id'])) :
+      <?php if ($a['mode'] === 'daily' && (!empty($a['bookable']) || (function_exists('ec_listing_has_calendar') && ec_listing_has_calendar((int) $a['id'])))) :
           $avBusy = [];
           foreach (ec_listing_busy((int) $a['id']) as $bk) {
               for ($dd = strtotime($bk[0] . ' 12:00'); $dd < strtotime($bk[1] . ' 12:00'); $dd += 86400) {
@@ -333,7 +334,7 @@ echo ae_sticky_head(['logo' => $a['agent']['logo']['small'] ?? '', 'title' => $a
               <?php for ($d = 1; $d <= $days; $d++) :
                   $ds = gmdate('Y-m-', $ms) . sprintf('%02d', $d);
                   $cls = $ds < $avToday ? 'past' : (isset($avBusy[$ds]) ? 'busy' : 'free'); ?>
-              <span class="<?php echo esc_attr($cls); ?>" title="<?php echo esc_attr($cls === 'busy' ? ae_t('av_busy') : ($cls === 'free' ? ae_t('av_free') : '')); ?>"><?php echo (int) $d; ?></span>
+              <span class="<?php echo esc_attr($cls); ?>" data-d="<?php echo esc_attr($ds); ?>" title="<?php echo esc_attr($cls === 'busy' ? ae_t('av_busy') : ($cls === 'free' ? ae_t('av_free') : '')); ?>"><?php echo (int) $d; ?></span>
               <?php endfor; ?>
             </div>
           </div>
@@ -343,6 +344,7 @@ echo ae_sticky_head(['logo' => $a['agent']['logo']['small'] ?? '', 'title' => $a
         <p class="sub"><?php ae_e('av_note'); ?></p>
       </section>
       <?php endif; ?>
+      <?php if ($a['mode'] === 'daily' && function_exists('ae_stay_reviews_html')) { echo ae_stay_reviews_html((int) $a['id']); } // phpcs:ignore ?>
 
       <?php if ($rentInfo) : ?>
       <section class="panel movein" id="tasinma">
@@ -469,6 +471,7 @@ echo ae_sticky_head(['logo' => $a['agent']['logo']['small'] ?? '', 'title' => $a
     <aside class="dside" id="iletisim">
       <div class="panel sticky">
         <div class="price big"><?php echo $priceHtml; ?></div>
+        <?php if (function_exists('ae_stay_box')) { echo ae_stay_box($a); } // phpcs:ignore ?>
         <?php echo ae_agent_card($agentRow, ['count' => $agentCount > 1 ? $agentCount : null]); ?>
         <div class="row">
           <button class="btn" type="button" id="telbtn" data-tel="<?php echo esc_attr($tel); ?>"><?php echo ae_icon('phone', 16); ?> <?php ae_e('show_phone'); ?></button>

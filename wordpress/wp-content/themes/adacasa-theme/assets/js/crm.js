@@ -801,7 +801,7 @@
       field(T.c_out, h('input', { name: 'out', type: 'date', value: b.out, disabled: ext })),
       field(T.c_price, h('input', { name: 'price', inputmode: 'decimal', value: b.price ? Math.round(b.price).toLocaleString('de-DE') : '' })),
       field(T.currency, select('currency', D.cur.map(function (c) { return [c, c]; }), b.currency)),
-      field(T.c_source, select('source', [['direct', T.c_direct], ['airbnb', 'Airbnb'], ['booking', 'Booking.com'], ['agent', T.c_agent], ['other', T.c_other]], b.source)),
+      field(T.c_source, select('source', [['direct', T.c_direct], ['adacasa', 'AdaCasa'], ['airbnb', 'Airbnb'], ['booking', 'Booking.com'], ['agent', T.c_agent], ['other', T.c_other]], b.source)),
       field(T.notes, h('input', { name: 'note', value: b.note || '' })),
       h('p', { class: 'formmsg wide', role: 'status' }),
       h('button', { class: 'btn wide', type: 'submit', text: T.save }),

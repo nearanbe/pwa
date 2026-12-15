@@ -392,7 +392,7 @@ function ec_booking_save(array $unit, array $in, ?array $row = null)
         'guest_phone' => mb_substr(preg_replace('/[^0-9+ ()-]/', '', (string) ($in['guest_phone'] ?? '')), 0, 40) ?: null,
         'check_in' => $ci, 'check_out' => $co, 'price' => $price ?: null,
         'currency' => in_array($in['currency'] ?? '', EC_CURRENCIES, true) ? $in['currency'] : 'GBP',
-        'source' => in_array($in['source'] ?? '', ['direct', 'airbnb', 'booking', 'agent', 'other'], true) ? $in['source'] : 'direct',
+        'source' => in_array($in['source'] ?? '', ['direct', 'adacasa', 'airbnb', 'booking', 'agent', 'other'], true) ? $in['source'] : 'direct',
         'note' => mb_substr(sanitize_text_field((string) ($in['note'] ?? '')), 0, 500) ?: null,
     ];
     if ($row) {

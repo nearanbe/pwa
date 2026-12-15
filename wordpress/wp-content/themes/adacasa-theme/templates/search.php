@@ -38,6 +38,14 @@ $f = [
     'sort' => in_array($g('sort'), ['new', 'price_asc', 'price_desc', 'm2_asc', 'area_desc'], true) ? $g('sort') : 'new',
     'agent_id' => (int) $g('agent'),
 ];
+if ($mode === 'daily') { // 1.37: online rezervasyon — tarih, kişi, yalnız rezervasyonlu
+    $sd = fn(string $k) => preg_match('/^\d{4}-\d{2}-\d{2}$/', $g($k)) && $g($k) >= wp_date('Y-m-d') ? $g($k) : '';
+    $f['din'] = $sd('giris');
+    $f['dout'] = $f['din'] && $sd('cikis') > $f['din'] ? $sd('cikis') : '';
+    $f['din'] = $f['dout'] ? $f['din'] : '';
+    $f['guests'] = min(30, max(0, (int) $g('kisi'))) ?: '';
+    $f['book'] = $g('rez') ? 1 : '';
+}
 if ($f['subtype'] && !isset($types[$f['ptype']]['sub'][$f['subtype']])) {
     $f['subtype'] = '';
 }
@@ -156,6 +164,17 @@ get_header();
           <select name="deed_type"><option value=""><?php ae_e('all'); ?></option><?php foreach (ec_deed_types() as $dk => $dn) : if ($dk === 'diger') { continue; } ?><option value="<?php echo esc_attr($dk); ?>" <?php selected($f['deed_type'], $dk); ?>><?php echo esc_html($dn[$lang]); ?></option><?php endforeach; ?></select>
         </details>
       <?php endif; ?>
+      <?php if ($mode === 'daily') : ?>
+      <details open><summary><?php ae_e('sy_s_dates'); ?></summary>
+        <div class="sf-stay">
+          <label><?php ae_e('sy_checkin'); ?><input type="date" name="giris" min="<?php echo esc_attr(wp_date('Y-m-d')); ?>" value="<?php echo esc_attr($f['din']); ?>"></label>
+          <label><?php ae_e('sy_checkout'); ?><input type="date" name="cikis" min="<?php echo esc_attr(wp_date('Y-m-d')); ?>" value="<?php echo esc_attr($f['dout']); ?>"></label>
+          <label class="wide"><?php ae_e('sy_guests'); ?><select name="kisi"><option value=""><?php ae_e('all'); ?></option><?php for ($gi = 1; $gi <= 12; $gi++) : ?><option value="<?php echo $gi; ?>" <?php selected((int) $f['guests'], $gi); ?>><?php echo $gi; ?></option><?php endfor; ?></select></label>
+          <label class="chip wide"><input type="checkbox" name="rez" value="1" <?php checked((bool) $f['book']); ?>> ⚡ <?php ae_e('sy_s_book'); ?></label>
+          <span class="sub wide"><?php ae_e('sy_s_note'); ?></span>
+        </div>
+      </details>
+      <?php endif; ?>
       <details <?php echo $f['furnished'] !== '' ? 'open' : ''; ?>><summary><?php ae_e('furnished'); ?></summary>
         <div class="sf-seg" role="radiogroup"><?php foreach (['' => ae_t('all'), '1' => ae_t('furnished_yes'), '0' => ae_t('furnished_no')] as $v => $n) : ?><label><input type="radio" name="furnished" value="<?php echo $v; ?>" <?php checked((string) $f['furnished'], (string) $v); ?>><span><?php echo esc_html($n); ?></span></label><?php endforeach; ?></div>
       </details>
@@ -185,7 +204,7 @@ get_header();
     <div class="stools">
       <button type="button" class="ghost sf-open" data-sf-open>☰ <?php ae_e('filters'); ?><?php if ($nFilters) : ?> <span class="count"><?php echo (int) $nFilters; ?></span><?php endif; ?></button>
       <b class="scount"><?php ae_e('listings_count', number_format_i18n($res['total'])); ?></b>
-      <?php $alUrl = remove_query_arg(['sayfa', 'gorunum'], esc_url_raw(home_url(wp_unslash($_SERVER['REQUEST_URI'] ?? '/')))); $alQ = array_diff_key($f, ['sort' => 1, 'agent_id' => 1]); ?>
+      <?php $alUrl = remove_query_arg(['sayfa', 'gorunum'], esc_url_raw(home_url(wp_unslash($_SERVER['REQUEST_URI'] ?? '/')))); $alQ = array_diff_key($f, ['sort' => 1, 'agent_id' => 1, 'din' => 1, 'dout' => 1, 'guests' => 1, 'book' => 1]); ?>
       <button type="button" class="ghost sm alertbtn" data-alert-search data-url="<?php echo esc_attr($alUrl); ?>" data-q="<?php echo esc_attr(wp_json_encode($alQ, JSON_UNESCAPED_UNICODE)); ?>" data-label="<?php echo esc_attr($heading); ?>" aria-pressed="false">🔔 <span class="allbl"><?php ae_e('al_search_btn'); ?></span></button>
       <form method="get" class="sortf">
         <?php foreach (array_diff_key($q, ['sort' => 1, 'sayfa' => 1]) as $k => $v) : foreach ((array) $v as $vv) : ?>
@@ -220,7 +239,11 @@ get_header();
       </div>
     <?php endif; ?>
     <div class="grid <?php echo $view === 'liste' ? 'list' : ''; ?> <?php echo $view === 'harita' ? 'compact' : ''; ?>">
-      <?php foreach ($res['items'] as $i => $a) {
+      <?php $stq = $mode === 'daily' ? array_filter(['giris' => $f['din'], 'cikis' => $f['dout'], 'kisi' => $f['guests']]) : [];
+      foreach ($res['items'] as $i => $a) {
+          if ($stq && !empty($a['bookable'])) {
+              $a['url'] = add_query_arg($stq, $a['url']) . '#rezervasyon';
+          }
           echo ae_card($a);
           if ($view !== 'harita' && ($i + 1) % 6 === 0) {
               echo ae_ad_card();
@@ -229,7 +252,7 @@ get_header();
       <?php if (!$res['items']) : ?><div class="empty"><?php ae_e('no_results'); ?> <a href="<?php echo esc_url(ec_url_section($mode)); ?>"><?php ae_e('sf_clear'); ?> →</a></div><?php endif; ?>
     </div>
     <?php if (!empty($_GET['ai'])) { // Emlak talebi yalnızca yapay zekâ aramasından sonra
-        get_template_part('templates/parts/request-form', null, ['filters' => ['mode' => $mode, 'city' => $city] + array_diff_key($f, ['sort' => 1, 'agent_id' => 1]), 'heading' => $heading, 'url' => $alUrl, 'empty' => !$res['items']]);
+        get_template_part('templates/parts/request-form', null, ['filters' => ['mode' => $mode, 'city' => $city] + array_diff_key($f, ['sort' => 1, 'agent_id' => 1, 'din' => 1, 'dout' => 1, 'guests' => 1, 'book' => 1]), 'heading' => $heading, 'url' => $alUrl, 'empty' => !$res['items']]);
     } ?>
 
     <?php if ($res['pages'] > 1) :

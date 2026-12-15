@@ -1,0 +1,62 @@
+/* Tema 1.37: günlük kiralık online rezervasyon (ilan sayfası kutusu, yorumlar, panel sekmesi) */
+.stbox{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;background:var(--soft)}
+.stbox h2{font-size:22px;margin:0 0 10px}
+.stbox{min-width:0;max-width:100%;box-sizing:border-box}
+.stdates{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 74px;gap:8px}
+.stdates label{min-width:0}
+.stdates input[type=date]{min-width:0;-webkit-appearance:none;appearance:none}
+.stdates label,.stmore label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+.stdates input,.stdates select,.stmore input,.stmore textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:15px;color:var(--text);background:var(--card)}
+.stmore{display:grid;gap:8px;margin:10px 0}
+.stmore .chk{flex-direction:row;align-items:flex-start;font-weight:400}
+.stquote{margin:10px 0}
+.sttable{width:100%;border-collapse:collapse;font-size:15px}
+.sttable td{padding:5px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.sttable td:last-child{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums;padding-inline-start:8px}
+.sttable tr.tot td{font-weight:700;font-size:17px;border-bottom:0}
+.sttable tr.sub td{border-bottom:0;color:var(--muted);font-size:13px}
+.stnopay{margin:8px 0 0}
+.stfacts{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:4px 12px}
+.stfacts li::before{content:"• ";color:var(--gold)}
+.stpol{margin-top:8px}.stpol summary{cursor:pointer}
+.stbox .bad{border-color:#d64545!important}
+.stjump{display:none}
+@media (max-width:899px){.stjump{display:flex;margin:8px 0}}
+#musaitlik .avg span[role=button]{cursor:pointer}
+#musaitlik .avg span.sel{background:var(--acc);color:var(--acc-t)}
+#musaitlik .avg span.selend{background:var(--acc);color:var(--acc-t);opacity:.7}
+/* yorumlar */
+.strv ul{list-style:none;padding:0;margin:0}
+.strv li{padding:12px 0;border-bottom:1px solid var(--line)}
+.strv li:last-child{border-bottom:0}
+.strv p{margin:6px 0 0}
+.strvr{padding-inline-start:12px;border-inline-start:3px solid var(--gold);color:var(--muted)}
+.ststars{color:#f5a524;letter-spacing:1px}.ststars .off{color:var(--line)}
+/* arama */
+/* panel */
+.sya{display:grid;gap:14px}
+.sya .sysum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sya .sysum div{background:var(--soft);border-radius:12px;padding:10px;text-align:center}
+.sya .sysum b{display:block;font-size:22px}
+.sya .syhow{background:var(--soft);border-radius:12px;padding:12px;font-size:14px;color:var(--muted);margin:0}
+.syreq{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);display:grid;gap:6px}
+.syreq.hl{outline:2px solid var(--gold)}
+.syreq h3{margin:0;font-family:inherit;font-size:16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.syreq .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.syreq .btn,.syreq .ghost{min-height:40px}
+.sychip{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--soft);color:var(--muted)}
+.sychip.pending{background:#fdf0dd;color:#a15c00}.sychip.approved{background:#e6f0fb;color:#1d5fa8}.sychip.confirmed,.sychip.completed{background:#e3f4ea;color:#16794a}.sychip.rejected,.sychip.expired,.sychip.cancelled{background:#fde8e6;color:#b42318}
+.sylist{border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.sylist>summary{padding:12px;cursor:pointer;display:flex;gap:10px;align-items:center;list-style:none}
+.sylist>summary::-webkit-details-marker{display:none}
+.sylist>summary img{width:56px;height:42px;object-fit:cover;border-radius:8px}
+.sylist .syform{padding:0 12px 12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.syform label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+.syform input,.syform select,.syform textarea{min-height:42px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;color:var(--text);background:var(--card);width:100%}
+.syform .wide{grid-column:1/-1}
+.syform .chk{flex-direction:row;align-items:center;font-size:15px;color:var(--text)}
+.syseas{display:grid;gap:6px}
+.syseas .srow{display:grid;grid-template-columns:1fr 1fr 90px 80px 36px;gap:6px;align-items:end}
+.sycopy{display:flex;gap:6px}.sycopy input{flex:1}
+.syrv{border-bottom:1px solid var(--line);padding:10px 0}
+@media (max-width:600px){.stdates{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.stdates label:last-child{grid-column:1/-1}.sylist .syform{grid-template-columns:1fr}.syseas .srow{grid-template-columns:1fr 1fr;}.sya .sysum b{font-size:18px}}

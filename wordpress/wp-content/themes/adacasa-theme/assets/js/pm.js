@@ -627,7 +627,7 @@
         field(T.b_lang, select('lang', langOpts(), b.lang || 'en')),
         field(T.b_guests, inp('guests', b.guests, 'number', { min: 0, max: 99 })),
         field(T.b_time, inp('time', b.time, 'time')),
-        field(T.b_source, select('source', ['direct', 'airbnb', 'booking', 'agent', 'other'].map(function (k) { return [k, T['src_' + k]]; }), b.source)),
+        field(T.b_source, select('source', ['direct', 'adacasa', 'airbnb', 'booking', 'agent', 'other'].map(function (k) { return [k, T['src_' + k]]; }), b.source)),
         field(T.b_price, inp('price', b.price, 'text', { inputmode: 'decimal' })),
         field('', select('currency', curOpts(), b.cur || 'GBP')),
         field(T.b_note, inp('note', b.note, 'text', { maxlength: 500 }), 'wide')
@@ -890,7 +890,7 @@
       tb.appendChild(row);
     });
     box.appendChild(h('div', { class: 'pm-calwrap' }, [h('table', { class: 'pm-cal' }, [h('thead', {}, [head]), tb])]));
-    box.appendChild(h('p', { class: 'pm-legend sub' }, ['direct', 'airbnb', 'booking', 'agent'].map(function (k) { return h('span', { class: 'bk s-' + k, text: T['src_' + k] }); })));
+    box.appendChild(h('p', { class: 'pm-legend sub' }, ['direct', 'adacasa', 'airbnb', 'booking', 'agent'].map(function (k) { return h('span', { class: 'bk s-' + k, text: T['src_' + k] }); })));
   }
 
   /* ---------- Kişiler ---------- */

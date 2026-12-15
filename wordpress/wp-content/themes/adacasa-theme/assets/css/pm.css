@@ -166,3 +166,5 @@ button.pm-tile:hover{border-color:var(--acc)}
 
 /* 1.37 logolu sayfalar */
 .pm-wl{margin-top:18px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.pm-wl .sub{margin:0}.pm-wl .warn{color:#b7791f}
+
+.bk.s-adacasa,.pm-cal td.bk.s-adacasa button{background:#b8862f}

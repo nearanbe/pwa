@@ -1057,6 +1057,10 @@ function ec_tg_handle_callback(array $q): void
         ec_mls_tg_callback($chat, $arg, $ack, $q);
         return;
     }
+    if ($act === 'sy' && function_exists('ec_stay_tg_callback')) {
+        ec_stay_tg_callback($chat, $arg, $ack, $q);
+        return;
+    }
     if ($act === 'pm' && function_exists('ec_pm_tg_callback')) {
         ec_pm_tg_callback($chat, $arg, $ack, $q);
         return;

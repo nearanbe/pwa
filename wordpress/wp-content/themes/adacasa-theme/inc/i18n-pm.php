@@ -290,6 +290,7 @@ function ae_pm_strings(): array
         'b_price' => ['Toplam ücret', 'Total price', 'Сумма', 'Gesamtpreis', 'السعر الإجمالي'],
         'b_source' => ['Kaynak', 'Source', 'Источник', 'Quelle', 'المصدر'],
         'src_direct' => ['Doğrudan', 'Direct', 'Напрямую', 'Direkt', 'مباشر'],
+        'src_adacasa' => ['AdaCasa rezervasyonu', 'AdaCasa booking', 'Бронь AdaCasa', 'AdaCasa-Buchung', 'حجز AdaCasa'],
         'src_airbnb' => ['Airbnb', 'Airbnb', 'Airbnb', 'Airbnb', 'Airbnb'],
         'src_booking' => ['Booking.com', 'Booking.com', 'Booking.com', 'Booking.com', 'Booking.com'],
         'src_agent' => ['Acente', 'Agent', 'Агент', 'Agentur', 'وكيل'],

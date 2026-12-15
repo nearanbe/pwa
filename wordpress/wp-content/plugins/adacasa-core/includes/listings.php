@@ -506,6 +506,13 @@ function ec_listings_present(array $rows, string $lang, bool $full = false): arr
         }
         $out[] = $item;
     }
+    // Günlük kiralık: online rezervasyona açık olanlar (kartta rozet, ilan sayfasında rezervasyon kutusu)
+    $daily = array_column(array_filter($out, fn($x) => $x['mode'] === 'daily' && $x['status'] === 'published'), 'id');
+    $book = $daily && function_exists('ec_stay_bookable_ids') ? array_flip(ec_stay_bookable_ids($daily)) : [];
+    foreach ($out as &$o) {
+        $o['bookable'] = isset($book[$o['id']]);
+    }
+    unset($o);
     return $out;
 }
 
@@ -585,6 +592,9 @@ function ec_listing_search(array $f, string $lang, int $page = 1, int $per = 24,
             $where[] = "$k = %s";
             $args[] = (string) $f[$k];
         }
+    }
+    if (function_exists('ec_stay_search_sql')) {
+        ec_stay_search_sql($f, $where, $args); // günlük kiralık: tarih, kişi, online rezervasyon
     }
     if (!empty($f['agent_id'])) {
         $where[] = 'agent_id = %d';
