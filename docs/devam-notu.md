@@ -295,3 +295,4 @@ mkdir -p /tmp/wpdev && cd /tmp/wpdev && composer require -q johnpbloch/wordpress
 - 16.12 AdaBook tanıtım blog yazısı (TR): yazı 365 /adabook-kktc-tatil-evi-online-rezervasyon/ (Kiralama Rehberi, kapak 364 Cloudflare), ~1150 kelime, rakip adı yok.
 - 16.12 AdaBook yazısı diğer dillerde, saatte bir zamanlı (WP future, kapak 364): 366 en 02:05 UTC, 367 ru 03:05, 368 de 04:05, 369 ar 05:05; kontrol hatırlatması trig_015BZvuTwB875pXLBNWoeK6J 05:20 UTC. Günlük yazı görevlerine dokunulmadı.
 - 16.12 AdaCasa dil grubu (core 1.49.4, tema 1.38.7): yazı metası `ec_post_group` (düzenleyicide 'Yazının dili' kutusunda 'Dil grubu'); aynı gruptaki yayınlanmış yazılar `ec_blog_siblings()` ile birbirine hreflang + dil düğmesi bağlantısı alır. 365–369 = 'adabook'. Grubu olmayan yazılarda dil düğmeleri eskisi gibi o dilin ana sayfasına gider.
+- 16.12 dil grupları: 'dijital-tapu' 266/270/274/278/282, 'takbis-kayit' 326/333/334/335/336 (adabook 365–369).
