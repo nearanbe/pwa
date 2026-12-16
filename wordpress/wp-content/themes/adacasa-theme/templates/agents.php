@@ -61,6 +61,18 @@ get_header();
     <?php foreach ($a['why'] as $wi => [$h, $t]) : ?><div class="agp-card"><h3><?php echo esc_html($p($h)); ?></h3><p><?php echo esc_html($p($t)); ?></p><?php if ($wi === 1 && defined('EC_EXT_STORE_URL')) : ?><p><a href="<?php echo esc_url(EC_EXT_STORE_URL); ?>" target="_blank" rel="noopener"><?php echo esc_html(['tr' => 'Chrome eklentisini yükle →', 'en' => 'Add the Chrome extension →', 'ru' => 'Установить расширение Chrome →', 'de' => 'Chrome-Erweiterung installieren →', 'ar' => 'تثبيت إضافة Chrome ←'][$lang] ?? 'Add the Chrome extension →'); ?></a></p><?php endif; ?></div><?php endforeach; ?>
   </div>
 
+  <?php // 1.38.5: AdaBook bölümü (metinler inc/i18n-adabook.php)
+  $abStart = function_exists('ec_current_agent') && ec_current_agent() ? add_query_arg('bolum', 'rezervasyon', ec_url_section('panel')) : ec_url_section('register'); ?>
+  <h2 class="sec" id="adabook">⚡ <?php ae_e('ab_ag_h'); ?></h2>
+  <div class="agp-promo abagents">
+    <p><?php ae_e('ab_ag_p'); ?></p>
+    <ul class="abag-list"><?php for ($i = 1; $i <= 5; $i++) : ?><li><?php ae_e('ab_ag_' . $i); ?></li><?php endfor; ?></ul>
+    <div class="agp-cta">
+      <a class="btn" href="<?php echo esc_url($abStart); ?>"><?php ae_e('ab_host_start'); ?></a>
+      <a class="ghost" href="<?php echo esc_url(ec_url_section('stay')); ?>"><?php ae_e('ab_home_more'); ?></a>
+    </div>
+  </div>
+
   <h2 class="sec"><?php echo esc_html($p($a['how_h'])); ?></h2>
   <ol class="gsteps">
     <?php foreach ($a['how'] as [$h, $t]) : ?><li><b><?php echo esc_html($p($h)); ?></b><span><?php echo esc_html($p($t)); ?></span></li><?php endforeach; ?>

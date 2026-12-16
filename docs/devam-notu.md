@@ -289,3 +289,5 @@ mkdir -p /tmp/wpdev && cd /tmp/wpdev && composer require -q johnpbloch/wordpress
 - 266 (dijital tapu TAKBİS) ilk paragraftan sonra "Güncel durum (11 Aralık 2026)" kutusu → 303'e bağlantı. Önceki içerik yedeği scratchpad tapu-aksama/p266-yedek.html.
 - Sistem düzelince ya da harç indirimi uzatılırsa: 266 kutusunu ve 303'ü güncelle ("Henüz netleşmeyenler", Son kontrol tarihi).
 - Bu yüzden 11.12'de TR günlük görev yazı yazmadı (bugün TR yazı var); "tapu kaydı sorgulama" sıradaki Sal/Cum/Paz gününe kaldı.
+
+- 16.12 Emlakçılar İçin sayfasına AdaBook bölümü (#adabook, 5 dil; tema 1.38.5, canlı).
