@@ -179,13 +179,13 @@
 .cb-cal td{cursor:pointer;position:relative}
 .cb-cal td.free:hover{background:var(--soft)}
 .cb-cal td.busy{background:var(--cb-blue);color:#fff}
-.cb-cal td.src-direct{background:var(--cb-blue)}.cb-cal td.src-airbnb{background:#e0565b}.cb-cal td.src-booking{background:#1f5fa8}.cb-cal td.src-other,.cb-cal td.src-agent{background:var(--cb-violet)}
+.cb-cal td.src-direct{background:var(--cb-blue)}.cb-cal td.src-airbnb,.cb-cal td.src-booking{background:var(--cb-violet)}.cb-cal td.src-other,.cb-cal td.src-agent{background:var(--cb-violet)}
 .cb-cal td.start{border-top-left-radius:10px;border-bottom-left-radius:10px;z-index:3}
 .cb-cal td span{position:absolute;left:4px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:11px;font-weight:600;z-index:2;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 .cb-cal td.co.free{background:linear-gradient(to right,color-mix(in srgb,var(--cb-blue) 25%,transparent) 30%,transparent 30%)}
 .cb-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
 .lg{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-start:6px}
-.lg.src-direct{background:var(--cb-blue)}.lg.src-airbnb{background:#e0565b}.lg.src-booking{background:#1f5fa8}.lg.src-other{background:var(--cb-violet)}
+.lg.src-direct{background:var(--cb-blue)}.lg.src-other{background:var(--cb-violet)}
 
 /* Bildirim balonu */
 .cb-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--acc);color:var(--acc-t);padding:10px 16px;border-radius:12px;z-index:100001;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:14px;max-width:calc(100vw - 32px);transition:opacity .4s}

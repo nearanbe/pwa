@@ -28,7 +28,7 @@ return [
         ['CRM Pro: kein Kunde geht verloren',
          'Jede Anfrage landet sofort auf Ihrem Handy und in Telegram und automatisch auf Ihrem Verkaufsboard. Das System erinnert Sie, wen Sie wann anrufen sollten; passt ein neues Inserat zum Wunsch eines Kunden, meldet es sich und bereitet die WhatsApp-Nachricht in der Sprache des Kunden vor. Kunden per Sprachnachricht in Telegram anlegen. (Premium)'],
         ['Miet- und Ferienvermietungsverwaltung',
-         'Das System verfolgt die Zahlungstermine der von Ihnen verwalteten Mietobjekte, meldet verspätete Mieten, bereitet Erinnerungen in der Sprache des Mieters vor und erstellt eine Jahresübersicht für den Eigentümer. Bei Ferienvermietung: Airbnb- und Booking-Kalender auf einem Bildschirm, mit Warnung vor Doppelbuchungen. (Premium)'],
+         'Das System verfolgt die Zahlungstermine der von Ihnen verwalteten Mietobjekte, meldet verspätete Mieten, bereitet Erinnerungen in der Sprache des Mieters vor und erstellt eine Jahresübersicht für den Eigentümer. Bei Ferienvermietung: Kalender anderer Buchungsportale auf einem Bildschirm, mit Warnung vor Doppelbuchungen. (Premium)'],
         ['Vertrauenswürdige, aktuelle Inserate',
          'Mit Grundbuchauszug oder Vollmacht erhalten Sie das Abzeichen „✔ Verifiziertes Inserat“. Eine monatliche Abfrage „Noch verfügbar?“ hält Ihre Inserate stets aktuell.'],
         ['Punkte für jedes Inserat',

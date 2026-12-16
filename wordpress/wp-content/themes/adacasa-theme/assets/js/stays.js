@@ -124,7 +124,7 @@
       h('label', null, [T.checkin, h('input', { type: 'time', name: 'checkin_time', value: c.checkin_time || '14:00' })]),
       h('label', null, [T.checkout, h('input', { type: 'time', name: 'checkout_time', value: c.checkout_time || '11:00' })]),
       h('label', { class: 'wide' }, [T.rules, h('textarea', { name: 'rules', rows: 3, value: c.rules || '' })]),
-      h('label', { class: 'wide' }, [T.ical_in, h('textarea', { name: 'ical_in', rows: 2, value: L.ical_in || '', placeholder: 'https://www.airbnb.com/calendar/ical/….ics' })]),
+      h('label', { class: 'wide' }, [T.ical_in, h('textarea', { name: 'ical_in', rows: 2, value: L.ical_in || '', placeholder: 'https://…/calendar.ics' })]),
       h('p', { class: 'sub wide', style: 'margin:0', text: T.ical_in_h }),
       L.ical_at ? h('p', { class: 'sub wide', style: 'margin:0', text: T.ical_at + ': ' + L.ical_at + (L.ical_err ? ' — ' + L.ical_err : '') }) : null,
       L.ical_out ? h('div', { class: 'wide' }, [h('span', { class: 'sub', text: T.ical_out }), copyBox(L.ical_out)]) : null,

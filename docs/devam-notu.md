@@ -291,3 +291,4 @@ mkdir -p /tmp/wpdev && cd /tmp/wpdev && composer require -q johnpbloch/wordpress
 - Bu yüzden 11.12'de TR günlük görev yazı yazmadı (bugün TR yazı var); "tapu kaydı sorgulama" sıradaki Sal/Cum/Paz gününe kaldı.
 
 - 16.12 Emlakçılar İçin sayfasına AdaBook bölümü (#adabook, 5 dil; tema 1.38.5, canlı).
+- 16.12 Rakip adları kaldırıldı (kullanıcı kararı: "Airbnb ve Booking ismini kullanma, diğer rezervasyon siteleri"): adacasa-core 1.49.3, tema 1.38.6. Tanıtım/SSS/yasal/paket metinleri, panel etiketleri (kaynak etiketi "Rezervasyon sitesi"/"Diğer takvim", iCal yardım metni genel), örnek iCal adresi, PDF'ler (Rehberi-v20, Agents-Guide-*-v10, CRM-Pro*-v2). Veri anahtarları (source airbnb/booking) kodda aynen duruyor.

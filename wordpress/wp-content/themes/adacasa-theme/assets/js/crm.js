@@ -750,19 +750,19 @@
           var b = u.bookings.filter(function (x) { return x.in <= ds && x.out > ds; })[0];
           var out = u.bookings.filter(function (x) { return x.out === ds; })[0];
           var td = h('td', { class: (b ? 'busy src-' + b.source + (b.in === ds ? ' start' : '') : 'free') + (out ? ' co' : '') + (ds === c.today ? ' today' : ''), title: b ? (b.guest_name || b.source) + ' · ' + dateTR(b.in) + '–' + dateTR(b.out) : dateTR(ds), tabindex: '0' });
-          if (b && (b.in === ds || d === 1)) td.appendChild(h('span', { text: (b.guest_name || ({ airbnb: 'Airbnb', booking: 'Booking', other: 'iCal' }[b.source] || '•')).slice(0, 10) }));
+          if (b && (b.in === ds || d === 1)) td.appendChild(h('span', { text: (b.guest_name || ({ airbnb: 'iCal', booking: 'iCal', other: 'iCal' }[b.source] || '•')).slice(0, 10) }));
           (function (b, ds, u) { var fn = function () { bookingForm(u, b, ds); }; td.addEventListener('click', fn); td.addEventListener('keydown', function (e) { if (e.key === 'Enter') fn(); }); })(b, ds, u);
           tr2.appendChild(td);
         }
         tb.appendChild(tr2);
       });
       main.appendChild(h('div', { class: 'cb-calw' }, [h('table', { class: 'cb-cal' }, [h('thead', {}, [h('tr', {}, head)]), tb])]));
-      main.appendChild(h('p', { class: 'cb-legend sub' }, [h('span', { class: 'lg src-direct' }), T.c_direct + ' ', h('span', { class: 'lg src-airbnb' }), 'Airbnb ', h('span', { class: 'lg src-booking' }), 'Booking.com ', h('span', { class: 'lg src-other' }), T.c_other + ' · ' + T.c_hint]));
+      main.appendChild(h('p', { class: 'cb-legend sub' }, [h('span', { class: 'lg src-direct' }), T.c_direct + ' ', h('span', { class: 'lg src-other' }), T.c_other + ' · ' + T.c_hint]));
       /* Bu ayın rezervasyonları listesi */
       var all = []; c.units.forEach(function (u) { u.bookings.forEach(function (b) { all.push([u, b]); }); });
       all.sort(function (a, b) { return a[1].in.localeCompare(b[1].in); });
       if (all.length) main.appendChild(h('section', { class: 'cb-card2' }, [h('h3', { text: T.c_list }), table([T.c_unit, T.c_guest, T.c_in, T.c_out, T.c_nights_s, T.c_price, ''], all.map(function (x) {
-        var u = x[0], b = x[1]; return [u.name, (b.guest_name || ({ airbnb: 'Airbnb', booking: 'Booking.com', other: 'iCal' }[b.source] || '')) + (b.guest_phone ? ' · ' + b.guest_phone : ''), dateTR(b.in), dateTR(b.out), b.nights, b.money, ''];
+        var u = x[0], b = x[1]; return [u.name, (b.guest_name || ({ airbnb: T.c_other, booking: T.c_other, other: T.c_other }[b.source] || '')) + (b.guest_phone ? ' · ' + b.guest_phone : ''), dateTR(b.in), dateTR(b.out), b.nights, b.money, ''];
       }))]));
     }, fail);
   }
@@ -772,7 +772,7 @@
     var f = h('form', { class: 'cb-form', novalidate: true }, [
       D.daily.length ? field(T.c_listing, select('listing_id', [['', '—']].concat(D.daily.map(function (r) { return [r.id, '#' + r.id + ' ' + r.title]; })), u.listing_id || ''), 'wide') : null,
       field(T.c_name + ' *', h('input', { name: 'name', value: u.name, placeholder: T.c_name_ph }), 'wide'),
-      field(T.c_ical_in, h('textarea', { name: 'ical_in', rows: 3, text: u.ical_in, placeholder: 'https://www.airbnb.com/calendar/ical/…' }), 'wide'),
+      field(T.c_ical_in, h('textarea', { name: 'ical_in', rows: 3, text: u.ical_in, placeholder: 'https://…/calendar.ics' }), 'wide'),
       h('p', { class: 'sub wide', text: T.c_ical_in_h }),
       u.ical_out ? h('div', { class: 'cb-f wide' }, [h('span', { text: T.c_ical_out }), h('div', { class: 'cb-row' }, [h('input', { value: u.ical_out, readonly: true, onclick: function (e) { e.target.select(); } }), h('button', { type: 'button', class: 'ghost sm', text: T.copy_text, onclick: function () { copy(u.ical_out); } })]), h('p', { class: 'sub', text: T.c_ical_out_h })]) : null,
       u.ical_at ? h('p', { class: 'sub wide', text: T.c_synced + ': ' + u.ical_at + (u.ical_err ? ' · ⚠️ ' + u.ical_err : '') }) : null,
@@ -801,7 +801,7 @@
       field(T.c_out, h('input', { name: 'out', type: 'date', value: b.out, disabled: ext })),
       field(T.c_price, h('input', { name: 'price', inputmode: 'decimal', value: b.price ? Math.round(b.price).toLocaleString('de-DE') : '' })),
       field(T.currency, select('currency', D.cur.map(function (c) { return [c, c]; }), b.currency)),
-      field(T.c_source, select('source', [['direct', T.c_direct], ['adacasa', 'AdaCasa'], ['airbnb', 'Airbnb'], ['booking', 'Booking.com'], ['agent', T.c_agent], ['other', T.c_other]], b.source)),
+      field(T.c_source, select('source', [['direct', T.c_direct], ['adacasa', 'AdaCasa'], ['agent', T.c_agent], ['other', T.c_other]].concat(b.source === 'airbnb' || b.source === 'booking' ? [[b.source, T.c_other + ' (iCal)']] : []), b.source)),
       field(T.notes, h('input', { name: 'note', value: b.note || '' })),
       h('p', { class: 'formmsg wide', role: 'status' }),
       h('button', { class: 'btn wide', type: 'submit', text: T.save }),

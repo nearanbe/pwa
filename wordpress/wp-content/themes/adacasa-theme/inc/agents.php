@@ -8,9 +8,9 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-const AE_AGENTS_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Emlakci-Rehberi-v19.pdf';
-const AE_AGENTS_PDF_EN = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Agents-Guide-EN-v9.pdf';
-const AE_CRM_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-CRM-Pro.pdf';
+const AE_AGENTS_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Emlakci-Rehberi-v20.pdf';
+const AE_AGENTS_PDF_EN = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Agents-Guide-EN-v10.pdf';
+const AE_CRM_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-CRM-Pro-v2.pdf';
 
 /** Emlakçı rehberi PDF'i: her dilin kendi dosyası ve düğme yazısı. */
 function ae_guide_pdf(string $lang): array
@@ -19,9 +19,9 @@ function ae_guide_pdf(string $lang): array
     $x = [
         'tr' => [AE_AGENTS_PDF, 'Rehberi indirin (PDF)'],
         'en' => [AE_AGENTS_PDF_EN, 'Download the guide (PDF)'],
-        'ru' => [$u . '-RU-v9.pdf', 'Скачать руководство (PDF)'],
-        'de' => [$u . '-DE-v9.pdf', 'Leitfaden herunterladen (PDF)'],
-        'ar' => [$u . '-AR-v9.pdf', 'تنزيل الدليل (PDF)'],
+        'ru' => [$u . '-RU-v10.pdf', 'Скачать руководство (PDF)'],
+        'de' => [$u . '-DE-v10.pdf', 'Leitfaden herunterladen (PDF)'],
+        'ar' => [$u . '-AR-v10.pdf', 'تنزيل الدليل (PDF)'],
     ];
     return $x[$lang] ?? $x['en'];
 }
@@ -46,10 +46,10 @@ function ae_crm_pdf(string $lang): array
     $u = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-CRM-Pro';
     $x = [
         'tr' => [AE_CRM_PDF, 'CRM Pro tanıtımı (PDF)'],
-        'en' => [$u . '-EN.pdf', 'CRM Pro overview (PDF)'],
-        'ru' => [$u . '-RU.pdf', 'Обзор CRM Pro (PDF)'],
-        'de' => [$u . '-DE.pdf', 'CRM Pro im Überblick (PDF)'],
-        'ar' => [$u . '-AR.pdf', 'نظرة على CRM Pro (PDF)'],
+        'en' => [$u . '-EN-v2.pdf', 'CRM Pro overview (PDF)'],
+        'ru' => [$u . '-RU-v2.pdf', 'Обзор CRM Pro (PDF)'],
+        'de' => [$u . '-DE-v2.pdf', 'CRM Pro im Überblick (PDF)'],
+        'ar' => [$u . '-AR-v2.pdf', 'نظرة على CRM Pro (PDF)'],
     ];
     return $x[$lang] ?? $x['en'];
 }
@@ -132,7 +132,7 @@ function ae_agents_base(): array
             [['tr' => 'CRM Pro: hiçbir müşteriyi kaçırmayın', 'en' => 'CRM Pro: never lose a client'],
              ['tr' => 'Her talep anında telefonunuza ve Telegram’ınıza gelir, otomatik olarak satış panonuza düşer. Kimi ne zaman arayacağınızı sistem hatırlatır; yeni bir ilan müşterinin aradığına uyduğunda size haber verir ve müşterinin dilinde WhatsApp mesajını hazırlar. Telegram’a sesli mesajla müşteri ekleyin. (Premium)', 'en' => 'Every enquiry reaches your phone and Telegram instantly and lands on your sales board. The system reminds you who to call and when; when a new listing matches what a client wants, it tells you and prepares the WhatsApp message in the client’s language. Add clients by voice message on Telegram. (Premium)']],
             [['tr' => 'Kira ve günlük kiralık takibi', 'en' => 'Rent and holiday-let tracking'],
-             ['tr' => 'Yönettiğiniz kiralıkların ödeme gününü sistem takip eder, geciken kirayı bildirir, kiracıya kendi dilinde hatırlatma hazırlar, ev sahibine yıllık özet çıkarır. Günlük kiralıklarda Airbnb ve Booking takvimleri tek ekranda; çifte rezervasyon uyarısı. (Premium)', 'en' => 'The system tracks payment days for the rentals you manage, flags late rent, prepares a reminder in the tenant’s language and a yearly summary for the owner. Holiday lets: Airbnb and Booking calendars on one screen, with double-booking warnings. (Premium)']],
+             ['tr' => 'Yönettiğiniz kiralıkların ödeme gününü sistem takip eder, geciken kirayı bildirir, kiracıya kendi dilinde hatırlatma hazırlar, ev sahibine yıllık özet çıkarır. Günlük kiralıklarda diğer rezervasyon sitelerinin takvimleri tek ekranda; çifte rezervasyon uyarısı. (Premium)', 'en' => 'The system tracks payment days for the rentals you manage, flags late rent, prepares a reminder in the tenant’s language and a yearly summary for the owner. Holiday lets: calendars from other booking sites on one screen, with double-booking warnings. (Premium)']],
             [['tr' => 'Güven veren, güncel ilan', 'en' => 'Trusted, up-to-date listings'],
              ['tr' => 'Tapu ya da yetki belgesiyle “✔ Doğrulanmış ilan” rozeti. Ayda bir “hâlâ satışta mı?” teyidiyle ilanlarınız hep güncel görünür.', 'en' => 'A “✔ Verified listing” badge with a title deed or mandate. A monthly “still available?” check keeps your listings current.']],
             [['tr' => 'İlan girdikçe puan kazanın', 'en' => 'Earn points as you list'],

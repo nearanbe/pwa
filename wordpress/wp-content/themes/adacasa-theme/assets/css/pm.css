@@ -144,9 +144,9 @@ button.pm-tile:hover{border-color:var(--acc)}
 .pm-cal td.free button:hover{background:var(--soft)}
 .pm-cal td.bk{padding:3px 2px}
 .pm-cal td.bk button{width:100%;height:30px;border:0;border-radius:8px;color:#fff;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 6px;background:inherit}
-.bk.s-direct{background:var(--pm-green,#2f9e5b)}.bk.s-airbnb{background:#e5484d}.bk.s-booking{background:#2763c4}.bk.s-agent{background:var(--pm-violet,#7a5cc7)}.bk.s-other{background:#6b7280}
+.bk.s-direct{background:var(--pm-green,#2f9e5b)}.bk.s-airbnb{background:#e5484d}.bk.s-booking{background:#e5484d}.bk.s-agent{background:var(--pm-violet,#7a5cc7)}.bk.s-other{background:#6b7280}
 .pm-cal td.bk{background:transparent}
-.pm-cal td.bk.s-direct button{background:var(--pm-green)}.pm-cal td.bk.s-airbnb button{background:#e5484d}.pm-cal td.bk.s-booking button{background:#2763c4}.pm-cal td.bk.s-agent button{background:var(--pm-violet)}.pm-cal td.bk.s-other button{background:#6b7280}
+.pm-cal td.bk.s-direct button{background:var(--pm-green)}.pm-cal td.bk.s-airbnb button{background:#e5484d}.pm-cal td.bk.s-booking button{background:#e5484d}.pm-cal td.bk.s-agent button{background:var(--pm-violet)}.pm-cal td.bk.s-other button{background:#6b7280}
 .pm-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-start:6px;vertical-align:middle;padding:0}
 .pm-legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .pm-legend .bk{color:#fff;border-radius:6px;padding:2px 8px;font-size:12px}
