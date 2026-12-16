@@ -5,7 +5,9 @@
  *   Diğer diller:    /{en|ru|de|ar}/blog/{slug}/
  *   Blog listesi:    /blog/ (tr) ve /{dil}/blog/ — yalnız o dildeki yazılar
  * REST: meta.ec_post_lang yazılabilir; /wp/v2/posts?ec_post_lang=en ile süzülür.
- * Yazılar birbirinin çevirisi değildir (her dilde ayrı anahtar kelimeyle ayrı yazı), bu yüzden yazılarda hreflang yok.
+ * Yazılar genelde birbirinin çevirisi değildir (her dilde ayrı anahtar kelimeyle ayrı yazı), bu yüzden hreflang yalnız
+ * aynı konuyu farklı dillerde anlatan yazılar 'ec_post_group' metasıyla (ör. "adabook") bağlandığında basılır;
+ * dil düğmeleri de o gruptaki kardeş yazıya gider (1.49.4).
  */
 
 if (!defined('ABSPATH')) {
@@ -52,6 +54,14 @@ add_action('init', function () {
         'show_in_rest' => ['schema' => ['enum' => array_merge([''], EC_LANGS)]],
         'auth_callback' => fn() => current_user_can('edit_posts'),
         'sanitize_callback' => fn($v) => in_array($v, EC_LANGS, true) ? $v : '',
+    ]);
+    register_post_meta('post', 'ec_post_group', [
+        'type' => 'string',
+        'single' => true,
+        'default' => '',
+        'show_in_rest' => true,
+        'auth_callback' => fn() => current_user_can('edit_posts'),
+        'sanitize_callback' => fn($v) => sanitize_title((string) $v),
     ]);
     $ls = implode('|', ec_blog_langs());
     $pfp = (int) get_option('page_for_posts');
@@ -191,6 +201,8 @@ add_action('add_meta_boxes_post', function () {
             echo '<option value="' . esc_attr($l) . '"' . selected($cur, $l, false) . '>' . esc_html($n) . '</option>';
         }
         echo '</select><p class="description">Türkçe yazılar /yazi-adi/, diğerleri /en/blog/yazi-adi/ gibi kendi dil adresinde yayınlanır.</p>';
+        echo '<p style="margin-top:10px"><label><strong>Dil grubu</strong><br><input type="text" name="ec_post_group_val" value="' . esc_attr((string) get_post_meta($post->ID, 'ec_post_group', true)) . '" style="width:100%" placeholder="ör. adabook"></label></p>'
+            . '<p class="description">Aynı konuyu başka dillerde anlatan yazılara aynı grup adını yazın; dil düğmeleri birbirine gider.</p>';
     }, 'post', 'side', 'high');
 });
 
@@ -202,7 +214,38 @@ add_action('save_post_post', function ($id) {
     if (in_array($l, EC_LANGS, true)) {
         update_post_meta($id, 'ec_post_lang', $l);
     }
+    if (isset($_POST['ec_post_group_val'])) {
+        $g = sanitize_title(wp_unslash($_POST['ec_post_group_val']));
+        $g === '' ? delete_post_meta($id, 'ec_post_group') : update_post_meta($id, 'ec_post_group', $g);
+    }
 });
+
+/**
+ * Aynı dil grubundaki yayınlanmış yazılar: [dil => adres]. Grup yoksa ya da tek yazıysa boş dizi.
+ * Her dilden bir yazı (en eski) alınır.
+ */
+function ec_blog_siblings($post = null): array
+{
+    $post = get_post($post);
+    if (!$post || $post->post_type !== 'post') {
+        return [];
+    }
+    $g = (string) get_post_meta($post->ID, 'ec_post_group', true);
+    if ($g === '') {
+        return [];
+    }
+    $ids = get_posts(['post_type' => 'post', 'post_status' => 'publish', 'numberposts' => 20, 'fields' => 'ids',
+        'orderby' => 'date', 'order' => 'ASC', 'meta_key' => 'ec_post_group', 'meta_value' => $g, 'suppress_filters' => true]);
+    $out = [];
+    foreach ($ids as $id) {
+        $l = ec_post_lang($id);
+        if (!isset($out[$l])) {
+            $out[$l] = get_permalink($id);
+        }
+    }
+    $out[ec_post_lang($post)] = get_permalink($post);
+    return count($out) > 1 ? $out : [];
+}
 
 /* ------------------------------------------------------------------ *
  * Arama motoru kalite kapısı: yayına çıkmadan önce denetim.

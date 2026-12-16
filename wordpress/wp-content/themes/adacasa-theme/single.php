@@ -9,6 +9,7 @@ ae_seo([
     'title' => get_the_title(),
     'description' => wp_strip_all_tags(get_the_excerpt()),
     'canonical' => get_permalink(),
+    'alternates' => function_exists('ec_blog_siblings') ? ec_blog_siblings() : [],
     'image' => get_the_post_thumbnail_url(null, 'large') ?: '',
     'jsonld' => [
         '@context' => 'https://schema.org',
