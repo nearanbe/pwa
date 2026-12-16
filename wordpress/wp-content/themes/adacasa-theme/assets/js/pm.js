@@ -433,6 +433,13 @@
   function listingBox(p, hint) {
     if (!p || !p.id || p.kind === 'own') return null;
     var linked = !!p.listing_id;
+    var ab = null; // 1.38.4: günlük kiralık mülk → AdaBook (online rezervasyon), takvim ortak
+    if (p.kind === 'daily') {
+      ab = linked
+        ? h('div', { class: 'pm-ab' }, [h('p', { class: 'sub', text: T['ab_' + (p.adabook || 'off')] || T.ab_off }),
+            h('p', { class: 'pm-acts' }, [h('a', { class: p.adabook === 'on' ? 'ghost sm' : 'btn sm gold', href: C.abUrl + '#l' + p.listing_id, text: '⚡ ' + (p.adabook === 'off' || !p.adabook ? T.ab_add : T.ab_manage) })])])
+        : h('p', { class: 'sub pm-ab', text: T.ab_need });
+    }
     return h('div', { class: 'pm-box pm-tolist' }, [
       h('b', { text: '🏷 ' + (linked ? tr('tl_linked', p.listing_id) : T.tl_title) }),
       h('p', { class: 'sub', text: linked ? T.tl_linked_hint : (hint ? T.tl_hint_empty : T.tl_hint) }),
@@ -442,7 +449,8 @@
           toast(r.existing ? T.tl_open : tr('tl_done', r.photos || 0));
           setTimeout(function () { location.href = r.edit; }, 700);
         }).catch(function (er) { busy(e.target, false); fail(er); });
-      }, linked ? 'ghost sm' : 'btn sm')])
+      }, linked ? 'ghost sm' : 'btn sm')]),
+      ab
     ]);
   }
 

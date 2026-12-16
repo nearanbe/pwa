@@ -55,6 +55,9 @@ add_filter('emlak_tema_strings_extra', function (array $s): array {
         // Ana sayfa Mülk Yönetimi bandı (1.38.2)
         'pm_home_p' => ['Ev sahipleri, yatırımcılar ve emlak ofisleri için: kira ve aidat takibi, günlük kiralık takvimi, temizlik ve tamir işleri tek ekranda. İlk %d mülk ücretsiz.', 'For owners, investors and agencies: rent and service-charge tracking, holiday-rental calendar, cleaning and repairs on one screen. Your first %d properties are free.', 'Для владельцев, инвесторов и агентств: учёт аренды и коммунальных платежей, календарь посуточной аренды, уборка и ремонт на одном экране. Первые %d объектов бесплатно.', 'Für Eigentümer, Investoren und Makler: Miete und Nebenkosten, Ferienkalender, Reinigung und Reparaturen auf einem Bildschirm. Die ersten %d Objekte sind kostenlos.', 'للملاك والمستثمرين والمكاتب العقارية: متابعة الإيجار ورسوم الخدمات وتقويم الإيجار اليومي والتنظيف والإصلاحات في شاشة واحدة. أول %d عقارات مجاناً.'],
         'pm_home_more' => ['Nasıl çalışır?', 'How does it work?', 'Как это работает?', 'So funktioniert es', 'كيف تعمل؟'],
+        'ab_add' => ['AdaBook’a ekle', 'Add to AdaBook', 'Добавить в AdaBook', 'Zu AdaBook hinzufügen', 'أضف إلى AdaBook'],
+        'ab_on_short' => ['AdaBook açık', 'AdaBook on', 'AdaBook включён', 'AdaBook aktiv', 'AdaBook مفعّل'],
+        'ab_set_short' => ['AdaBook: yayın bekliyor', 'AdaBook: not published', 'AdaBook: не опубликовано', 'AdaBook: nicht veröffentlicht', 'AdaBook: غير منشور'],
         'ab_latest' => ['AdaBook ile ayırtılabilen evler', 'Homes you can book with AdaBook', 'Дома, доступные через AdaBook', 'Mit AdaBook buchbare Unterkünfte', 'بيوت يمكن حجزها عبر AdaBook'],
     ]);
 });

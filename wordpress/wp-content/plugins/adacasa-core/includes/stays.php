@@ -123,7 +123,12 @@ function ec_stay_unit(array $row, bool $create = false): ?array
     global $wpdb;
     $U = ec_table('units');
     $cfg = ec_stay_cfg((int) $row['id']);
-    $u = $cfg['unit_id'] ? $wpdb->get_row($wpdb->prepare("SELECT * FROM $U WHERE id = %d", $cfg['unit_id']), ARRAY_A) : null;
+    // 1.49.2: ilan Mülk Yönetimi'ndeki bir mülke bağlıysa o mülkün takvimi kullanılır (tek takvim)
+    $pmu = (int) $wpdb->get_var($wpdb->prepare('SELECT unit_id FROM ' . ec_table('pm_props') . ' WHERE listing_id = %d AND unit_id IS NOT NULL AND unit_id > 0 ORDER BY id LIMIT 1', $row['id']));
+    $u = $pmu ? $wpdb->get_row($wpdb->prepare("SELECT * FROM $U WHERE id = %d", $pmu), ARRAY_A) : null;
+    if (!$u && $cfg['unit_id']) {
+        $u = $wpdb->get_row($wpdb->prepare("SELECT * FROM $U WHERE id = %d", $cfg['unit_id']), ARRAY_A);
+    }
     if (!$u) {
         $u = $wpdb->get_row($wpdb->prepare("SELECT * FROM $U WHERE listing_id = %d ORDER BY id LIMIT 1", $row['id']), ARRAY_A);
     }
@@ -133,6 +138,52 @@ function ec_stay_unit(array $row, bool $create = false): ?array
         $u = $wpdb->get_row($wpdb->prepare("SELECT * FROM $U WHERE id = %d", $wpdb->insert_id), ARRAY_A);
     }
     return $u ?: null;
+}
+
+/**
+ * 1.49.2: Mülk Yönetimi mülkü bir günlük kiralık ilana bağlanınca AdaBook ile aynı takvimi kullansın.
+ * AdaBook daha önce kendi birimini açtıysa o birimdeki rezervasyonlar mülkün birimine taşınır, boş kalan birim silinir.
+ */
+function ec_stay_relink(int $listing_id, int $unit_id): void
+{
+    global $wpdb;
+    if ($listing_id <= 0 || $unit_id <= 0) {
+        return;
+    }
+    $U = ec_table('units');
+    $wpdb->update($U, ['listing_id' => $listing_id], ['id' => $unit_id]);
+    $cfg = ec_stay_cfg($listing_id);
+    $old = (int) ($cfg['unit_id'] ?? 0);
+    if ($cfg['saved'] && $old !== $unit_id) {
+        if ($old) {
+            $ou = $wpdb->get_row($wpdb->prepare("SELECT * FROM $U WHERE id = %d", $old), ARRAY_A);
+            $wpdb->query($wpdb->prepare('UPDATE ' . ec_table('bookings') . ' SET unit_id = %d WHERE unit_id = %d', $unit_id, $old));
+            $wpdb->query($wpdb->prepare('UPDATE ' . ec_table('stays') . ' SET unit_id = %d WHERE unit_id = %d', $unit_id, $old));
+            $nu = $wpdb->get_row($wpdb->prepare("SELECT * FROM $U WHERE id = %d", $unit_id), ARRAY_A);
+            if ($ou && $nu && trim((string) $nu['ical_in']) === '' && trim((string) $ou['ical_in']) !== '') {
+                $wpdb->update($U, ['ical_in' => $ou['ical_in'], 'ical_at' => null], ['id' => $unit_id]);
+            }
+            $inPm = (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . ec_table('pm_props') . ' WHERE unit_id = %d', $old));
+            if (!$inPm) {
+                $wpdb->delete($U, ['id' => $old]);
+            }
+        }
+        $wpdb->update(ec_table('stay_cfg'), ['unit_id' => $unit_id], ['listing_id' => $listing_id]);
+        ec_stay_purge($listing_id);
+    }
+}
+
+/** 1.49.2: panellerdeki AdaBook durumu: on (ayırtılabilir), set (açık ama ilan yayında değil), off */
+function ec_stay_state(int $listing_id): string
+{
+    $row = ec_listing_row($listing_id);
+    if (!$row || $row['mode'] !== 'daily') {
+        return '';
+    }
+    if (ec_stay_bookable($row)) {
+        return 'on';
+    }
+    return ec_stay_cfg($listing_id)['enabled'] ? 'set' : 'off';
 }
 
 /** @return array|WP_Error kayıtlı ayar */

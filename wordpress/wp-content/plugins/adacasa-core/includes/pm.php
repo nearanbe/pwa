@@ -523,7 +523,8 @@ function ec_pm_dataset(array $agent, string $lang): array
         }
         $outProps[] = [
             'id' => $pid, 'code' => $p['code'], 'name' => $p['name'], 'group' => $p['group_name'], 'kind' => $p['kind'], 'city' => $p['city'],
-            'address' => $p['address'], 'listing_id' => $p['listing_id'] ? (int) $p['listing_id'] : null, 'owner_id' => $p['owner_id'] ? (int) $p['owner_id'] : null,
+            'address' => $p['address'], 'listing_id' => $p['listing_id'] ? (int) $p['listing_id'] : null,
+            'adabook' => $p['listing_id'] && $p['kind'] === 'daily' && function_exists('ec_stay_state') ? ec_stay_state((int) $p['listing_id']) : '', 'owner_id' => $p['owner_id'] ? (int) $p['owner_id'] : null,
             'fee_pct' => $p['fee_pct'] !== null ? (float) $p['fee_pct'] : null, 'aidat' => $p['aidat'] !== null ? (float) $p['aidat'] : null,
             'aidat_cur' => $p['aidat_cur'], 'aidat_payer' => $p['aidat_payer'], 'aidat_day' => (int) $p['aidat_day'], 'aidat_to' => $p['aidat_to'],
             'cleaner_id' => $p['cleaner_id'] ? (int) $p['cleaner_id'] : null, 'clean_status' => $p['clean_status'], 'checkin_time' => $p['checkin_time'],
@@ -804,6 +805,9 @@ function ec_pm_prop_unit(array $agent, array $p, ?string $ical = null): ?array
             $upd['ical_in'] = $urls ?: null;
         }
         $wpdb->update($U, $upd, ['id' => $uid]);
+    }
+    if ($p['listing_id'] && function_exists('ec_stay_relink')) {
+        ec_stay_relink((int) $p['listing_id'], $uid); // AdaBook ile tek takvim
     }
     $u = $wpdb->get_row($wpdb->prepare("SELECT * FROM $U WHERE id = %d", $uid), ARRAY_A);
     if ($urls && $u) {
@@ -1746,6 +1750,9 @@ function ec_pm_to_listing(array $agent, array $p)
         }
     }
     $wpdb->update(ec_table('pm_props'), ['listing_id' => $lid, 'updated_at' => ec_now()], ['id' => $p['id']]);
+    if (!empty($p['unit_id']) && function_exists('ec_stay_relink')) {
+        ec_stay_relink((int) $lid, (int) $p['unit_id']); // günlük kiralık mülk: ilan ve AdaBook aynı takvimi kullanır
+    }
     return ['id' => (int) $lid, 'existing' => false, 'photos' => $n, 'status' => 'draft'];
 }
 

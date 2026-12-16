@@ -189,10 +189,7 @@ function ae_ad(string $slot, string $extra_class = ''): string
             $cls = 'ad-img ad-g';
             break;
         case 'house':
-            // Resimsiz (yazı + CSS): reklam engelleyiciler ve önbellek kırık resim gösteremez, tema rengine ve 5 dile uyar
-            $inner = ae_ad_house_box((string) $r['href']);
-            $cls = 'ad-img ad-house';
-            break;
+            return ''; // 1.38.4: "Bu alana reklam verebilirsiniz" kutuları kaldırıldı (kullanıcı kararı); yalnız gerçek reklam gösterilir
         default:
             return '';
     }

@@ -168,3 +168,4 @@ button.pm-tile:hover{border-color:var(--acc)}
 .pm-wl{margin-top:18px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.pm-wl .sub{margin:0}.pm-wl .warn{color:#b7791f}
 
 .bk.s-adacasa,.pm-cal td.bk.s-adacasa button{background:#b8862f}
+.pm-ab{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line,#e3e6ee)}.pm-ab .sub{margin:0 0 6px}

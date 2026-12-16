@@ -211,6 +211,9 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
             <a class="ghost sm" href="<?php echo $url('ilan', ['id' => $a['id']]); ?>"><?php ae_e('act_edit'); ?></a>
             <?php if (function_exists('ec_la_state')) : ?><a class="ghost sm" href="<?php echo $url('asistan', ['ilan' => $a['id']]); ?>"><?php ae_e('la_edit'); ?></a><?php endif; ?>
             <a class="ghost sm" href="<?php echo esc_url($a['url']); ?>" target="_blank"><?php ae_e('act_view'); ?></a>
+            <?php if ($a['mode'] === 'daily' && $a['status'] !== 'sold' && function_exists('ec_stay_state')) : $abs = ec_stay_state((int) $a['id']); // 1.38.4 AdaBook kısayolu ?>
+              <a class="<?php echo $abs === 'off' ? 'btn sm gold' : 'ghost sm'; ?>" href="<?php echo esc_url($url('rezervasyon') . '#l' . (int) $a['id']); ?>">⚡ <?php ae_e($abs === 'off' ? 'ab_add' : ($abs === 'on' ? 'ab_on_short' : 'ab_set_short')); ?></a>
+            <?php endif; ?>
             <?php if ($a['status'] === 'published') : ?>
               <?php if ($canSocial) : ?><button class="ghost sm" data-share="<?php echo (int) $a['id']; ?>">📣 <?php ae_e('act_share'); ?></button><?php endif; ?>
               <?php if ($kinds) : $st = ec_promo_state($rowById[$a['id']] ?? []); ?>
