@@ -34,7 +34,7 @@ const T = {
   inc: ['Gelir', 'Income', 'Доход', 'Einnahmen', 'الدخل'],
   exp: ['Gider', 'Expenses', 'Расходы', 'Ausgaben', 'المصاريف'],
   net: ['Net', 'Net', 'Итого', 'Netto', 'الصافي'],
-  ot: ['İlk 5 mülk<br>ücretsiz', 'First 5 properties<br>free', 'Первые 5 объектов<br>бесплатно', 'Die ersten 5 Immobilien<br>kostenlos', 'أول 5 عقارات<br>مجانًا'],
+  ot: ['İlk 5 mülk<br>ücretsiz', 'First 5 properties<br>free', 'Первые 5 объектов<br>бесплатно', 'Erste 5 Immobilien<br>kostenlos', 'أول 5 عقارات<br>مجانًا'],
   os: ['İlan paketi gerekmez. Evlerinizi tek tek ekleyin ya da Excel listenizi yapıştırın.', 'No listing package needed. Add homes one by one or paste your Excel list.', 'Пакет объявлений не нужен. Добавляйте объекты по одному или вставьте список из Excel.', 'Kein Anzeigenpaket nötig. Immobilien einzeln anlegen oder Excel-Liste einfügen.', 'لا حاجة لباقة إعلانات. أضف عقاراتك واحدًا تلو الآخر أو الصق قائمة Excel.'],
   ob: ['Ücretsiz başla', 'Start free', 'Начать бесплатно', 'Kostenlos starten', 'ابدأ مجانًا'],
   ou: ['adacasa.com/tr/mulk-yonetimi', 'adacasa.com/en/property-management', 'adacasa.com/ru/upravlenie-nedvizhimostyu', 'adacasa.com/de/immobilienverwaltung', 'adacasa.com/ar/idarat-alaqarat'],
