@@ -141,6 +141,18 @@ $nFirm = (int) $wpdb->get_var("SELECT COUNT(*) FROM " . ec_table('agents') . " W
   </section>
   <?php if ($ab_homes) : ?><div class="grid"><?php foreach ($ab_homes as $a) { echo ae_card($a); } ?></div><?php endif; ?>
 
+  <?php // 1.38.2: Mülk Yönetimi bandı
+  $pm_free = function_exists('ec_pm_free') ? ec_pm_free() : 5;
+  $pm_start = function_exists('ec_current_agent') && ec_current_agent() ? add_query_arg('bolum', 'mulk', ec_url_section('panel')) : ec_url_section('register'); ?>
+  <section class="agp-promo pmhome" aria-labelledby="pmh">
+    <b id="pmh">🏠 <?php ae_e('pm_menu'); ?>: <?php ae_e('pm_lp_h1'); ?></b>
+    <p><?php ae_e('pm_home_p', $pm_free); ?></p>
+    <div class="agp-cta">
+      <a class="btn" href="<?php echo esc_url($pm_start); ?>"><?php ae_e('pm_start_free'); ?></a>
+      <a class="ghost" href="<?php echo esc_url(ec_url_section('pm')); ?>"><?php ae_e('pm_home_more'); ?></a>
+    </div>
+  </section>
+
   <?php if ($projects) : ?>
     <div class="sechead"><h2 class="sec"><?php ae_e('new_projects'); ?></h2><a href="<?php echo esc_url(ec_url_section('project')); ?>"><?php ae_e('see_all'); ?> →</a></div>
     <div class="grid"><?php foreach ($projects as $p) {
