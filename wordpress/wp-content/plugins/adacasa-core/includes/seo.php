@@ -159,7 +159,7 @@ if (class_exists('WP_Sitemaps_Provider')) {
                         $out[] = ['loc' => ec_url_section($p['mode'], $l, $p['city']), 'lastmod' => gmdate('c', strtotime($p['m'] . ' UTC'))];
                     }
                 }
-                foreach (array_diff(['project', 'offices', 'index', 'faq', 'guide', 'pm'], ec_index_live() ? [] : ['index']) as $s) { // endeks yalnız yayındayken
+                foreach (array_diff(['project', 'offices', 'index', 'faq', 'guide', 'pm', 'stay'], ec_index_live() ? [] : ['index']) as $s) { // endeks yalnız yayındayken
                     $out[] = ['loc' => ec_url_section($s, $l)];
                 }
                 if ($l !== EC_DEFAULT_LANG && function_exists('ec_blog_lang_has_posts') && ec_blog_lang_has_posts($l)) {

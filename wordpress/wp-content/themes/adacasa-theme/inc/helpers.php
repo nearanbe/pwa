@@ -517,6 +517,7 @@ function ae_nav_items(): array
         ...(function_exists('ec_index_live') && ec_index_live() ? [[ec_url_section('index'), ae_t('price_index'), $page === 'index']] : []), // endeks yalnız yayındayken
         [ec_url_section('offices'), ae_t('firms'), in_array($page, ['offices', 'office'], true)],
         [ec_url_section('pm'), ae_t('pm_menu'), $page === 'pm'],
+        [ec_url_section('stay'), 'AdaBook', $page === 'stay'],
         [ae_blog_url(), ae_t('blog'), $isBlog && !$page],
     ];
 }

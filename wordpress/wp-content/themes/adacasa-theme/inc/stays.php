@@ -10,9 +10,9 @@ if (!defined('ABSPATH')) {
 
 add_filter('emlak_tema_strings_extra', function (array $s): array {
     return array_merge($s, [
-        'sy_tab' => ['Rezervasyonlar', 'Bookings', 'Бронирования', 'Buchungen', 'الحجوزات'],
-        'sy_title' => ['Online rezervasyon', 'Book online', 'Онлайн-бронирование', 'Online buchen', 'احجز أونلاين'],
-        'sy_badge' => ['Online rezervasyon', 'Book online', 'Онлайн-бронь', 'Online buchbar', 'حجز أونلاين'],
+        'sy_tab' => ['AdaBook', 'AdaBook', 'AdaBook', 'AdaBook', 'AdaBook'],
+        'sy_title' => ['AdaBook ile rezervasyon', 'Book with AdaBook', 'Бронирование через AdaBook', 'Mit AdaBook buchen', 'احجز عبر AdaBook'],
+        'sy_badge' => ['AdaBook', 'AdaBook', 'AdaBook', 'AdaBook', 'AdaBook'],
         'sy_checkin' => ['Giriş', 'Check-in', 'Заезд', 'Anreise', 'الوصول'],
         'sy_checkout' => ['Çıkış', 'Check-out', 'Выезд', 'Abreise', 'المغادرة'],
         'sy_guests' => ['Kişi', 'Guests', 'Гости', 'Gäste', 'الضيوف'],
