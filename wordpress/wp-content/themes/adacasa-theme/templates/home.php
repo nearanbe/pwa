@@ -115,18 +115,9 @@ $nFirm = (int) $wpdb->get_var("SELECT COUNT(*) FROM " . ec_table('agents') . " W
     } ?></div>
   <?php endif; ?>
 
-  <?php echo ae_ad('top'); ?>
-
-  <div class="sechead"><h2 class="sec"><?php ae_e('latest'); ?></h2><a href="<?php echo esc_url(ec_url_section('sale')); ?>"><?php ae_e('see_all'); ?> →</a></div>
-  <div class="grid">
-    <?php foreach ($latest as $i => $a) {
-        echo ae_card($a);
-        if (($i + 1) % 6 === 0) {
-            echo ae_ad_card();
-        }
-    } ?>
-    <?php if (!$latest) : ?><div class="empty"><?php ae_e('no_results'); ?></div><?php endif; ?>
-  </div>
+  <?php // 1.38.3: ana sayfada "Bu alana reklam verebilirsiniz" kutuları yok; yalnız gerçek reklam (doğrudan/AdSense) çıkar. Üst reklam yerinde AdaBook, alttakinde Mülk Yönetimi bandı
+  $home_ad = fn(string $s): string => function_exists('ec_ad_resolve') && (ec_ad_resolve($s)['type'] ?? '') !== 'house' ? ae_ad($s) : '';
+  echo $home_ad('top'); ?>
 
   <?php // 1.38.1: AdaBook bandı — rezervasyona açık evler varsa en çok 4 kart
   $ab_homes = function_exists('ec_listing_search') ? (ec_listing_search(['mode' => 'daily', 'book' => 1, 'sort' => 'new', 'currency' => ae_currency()], $lang, 1, 4)['items'] ?? []) : [];
@@ -141,17 +132,17 @@ $nFirm = (int) $wpdb->get_var("SELECT COUNT(*) FROM " . ec_table('agents') . " W
   </section>
   <?php if ($ab_homes) : ?><div class="grid"><?php foreach ($ab_homes as $a) { echo ae_card($a); } ?></div><?php endif; ?>
 
-  <?php // 1.38.2: Mülk Yönetimi bandı
-  $pm_free = function_exists('ec_pm_free') ? ec_pm_free() : 5;
-  $pm_start = function_exists('ec_current_agent') && ec_current_agent() ? add_query_arg('bolum', 'mulk', ec_url_section('panel')) : ec_url_section('register'); ?>
-  <section class="agp-promo pmhome" aria-labelledby="pmh">
-    <b id="pmh">🏠 <?php ae_e('pm_menu'); ?>: <?php ae_e('pm_lp_h1'); ?></b>
-    <p><?php ae_e('pm_home_p', $pm_free); ?></p>
-    <div class="agp-cta">
-      <a class="btn" href="<?php echo esc_url($pm_start); ?>"><?php ae_e('pm_start_free'); ?></a>
-      <a class="ghost" href="<?php echo esc_url(ec_url_section('pm')); ?>"><?php ae_e('pm_home_more'); ?></a>
-    </div>
-  </section>
+  <div class="sechead"><h2 class="sec"><?php ae_e('latest'); ?></h2><a href="<?php echo esc_url(ec_url_section('sale')); ?>"><?php ae_e('see_all'); ?> →</a></div>
+  <div class="grid">
+    <?php foreach ($latest as $i => $a) {
+        echo ae_card($a);
+        if (($i + 1) % 6 === 0) {
+            $f = $home_ad('feed');
+            echo $f ? '<div class="card ad-feed">' . $f . '</div>' : '';
+        }
+    } ?>
+    <?php if (!$latest) : ?><div class="empty"><?php ae_e('no_results'); ?></div><?php endif; ?>
+  </div>
 
   <?php if ($projects) : ?>
     <div class="sechead"><h2 class="sec"><?php ae_e('new_projects'); ?></h2><a href="<?php echo esc_url(ec_url_section('project')); ?>"><?php ae_e('see_all'); ?> →</a></div>
@@ -173,7 +164,19 @@ $nFirm = (int) $wpdb->get_var("SELECT COUNT(*) FROM " . ec_table('agents') . " W
     </div>
   <?php endif; ?>
 
-  <?php echo ae_ad('mid'); ?>
+  <?php echo $home_ad('mid'); ?>
+
+  <?php // 1.38.2: Mülk Yönetimi bandı
+  $pm_free = function_exists('ec_pm_free') ? ec_pm_free() : 5;
+  $pm_start = function_exists('ec_current_agent') && ec_current_agent() ? add_query_arg('bolum', 'mulk', ec_url_section('panel')) : ec_url_section('register'); ?>
+  <section class="agp-promo pmhome" aria-labelledby="pmh">
+    <b id="pmh">🏠 <?php ae_e('pm_menu'); ?>: <?php ae_e('pm_lp_h1'); ?></b>
+    <p><?php ae_e('pm_home_p', $pm_free); ?></p>
+    <div class="agp-cta">
+      <a class="btn" href="<?php echo esc_url($pm_start); ?>"><?php ae_e('pm_start_free'); ?></a>
+      <a class="ghost" href="<?php echo esc_url(ec_url_section('pm')); ?>"><?php ae_e('pm_home_more'); ?></a>
+    </div>
+  </section>
 
   <?php if ($agents) : ?>
     <div class="sechead"><h2 class="sec"><?php ae_e('agents'); ?></h2><a href="<?php echo esc_url(ec_url_section('offices')); ?>"><?php ae_e('firms_all'); ?> →</a></div>
