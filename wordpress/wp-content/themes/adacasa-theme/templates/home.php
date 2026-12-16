@@ -128,6 +128,19 @@ $nFirm = (int) $wpdb->get_var("SELECT COUNT(*) FROM " . ec_table('agents') . " W
     <?php if (!$latest) : ?><div class="empty"><?php ae_e('no_results'); ?></div><?php endif; ?>
   </div>
 
+  <?php // 1.38.1: AdaBook bandı — rezervasyona açık evler varsa en çok 4 kart
+  $ab_homes = function_exists('ec_listing_search') ? (ec_listing_search(['mode' => 'daily', 'book' => 1, 'sort' => 'new', 'currency' => ae_currency()], $lang, 1, 4)['items'] ?? []) : [];
+  $ab_find = add_query_arg('rez', 1, ec_url_section('daily')); ?>
+  <section class="agp-promo abhome" aria-labelledby="abh">
+    <b id="abh">⚡ <?php ae_e('ab_h1'); ?></b>
+    <p><?php ae_e('ab_home_p'); ?></p>
+    <div class="agp-cta">
+      <a class="btn" href="<?php echo esc_url($ab_find); ?>"><?php ae_e('ab_find'); ?></a>
+      <a class="ghost" href="<?php echo esc_url(ec_url_section('stay')); ?>"><?php ae_e('ab_home_more'); ?></a>
+    </div>
+  </section>
+  <?php if ($ab_homes) : ?><div class="grid"><?php foreach ($ab_homes as $a) { echo ae_card($a); } ?></div><?php endif; ?>
+
   <?php if ($projects) : ?>
     <div class="sechead"><h2 class="sec"><?php ae_e('new_projects'); ?></h2><a href="<?php echo esc_url(ec_url_section('project')); ?>"><?php ae_e('see_all'); ?> →</a></div>
     <div class="grid"><?php foreach ($projects as $p) {
