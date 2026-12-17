@@ -165,8 +165,11 @@ function ec_tga_listing_list(string $chat, array $rows, string $title): void
 function ec_tga_command(string $chat, string $text): bool
 {
     global $wpdb;
-    if (!ec_tg_is_admin($chat) || $text === '' || $text[0] !== '/') {
+    if (!ec_tg_is_admin($chat) || $text === '') {
         return false;
+    }
+    if ($text[0] !== '/') { // yöneticinin düz yazısı: eklentiler kendi talimatını yakalayabilir
+        return (bool) apply_filters('ec_tga_text_extra', false, $chat, $text);
     }
     $cmd = strtolower(strtok($text, ' @') ?: '');
     $arg = trim((string) substr($text, strlen($cmd)));

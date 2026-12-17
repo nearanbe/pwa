@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AdaCasa tanıtım e-postaları
  * Description: Emlak ofislerine ve inşaat firmalarına firma adıyla kişisel tanıtım e-postası gönderir. Hafta içi (KKTC saati) 07:30'da günün listesi Telegram'a gider, 08:00'den itibaren 5 dakika arayla günde 10 e-posta. Kişi başı en çok bir ilk e-posta ve bir hatırlatma; tek tıkla "bir daha yazmayın" bağlantısı ve ret listesi.
- * Version: 1.7.0
+ * Version: 1.8.0
  *
  * Seçenekler:
  *   ec_tn_aktif      (bool)  gönderim açık mı
@@ -235,6 +235,146 @@ add_filter('ec_tga_command_extra', function ($done, string $chat, string $cmd, s
             return true;
     }
 }, 10, 4);
+
+/* ---------------- Telegram'dan düz yazı / sesli talimat ---------------- */
+
+/** Yönetici düz yazıyla (ya da sesle) tanıtım maili talimatı verirse yapay zekâ ile anlaşılıp uygulanır. */
+add_filter('ec_tga_text_extra', function ($done, string $chat, string $text) {
+    if ($done || !preg_match('/\b(mail|maili|mailler|e-?posta|tanıtım|gönderim|kuyru|ret listesi)/iu', $text)) {
+        return $done;
+    }
+    ec_tg_api('sendChatAction', ['chat_id' => $chat, 'action' => 'typing'], false);
+    ec_tg_defer(function () use ($chat, $text) {
+        ec_tn_talimat_isle($chat, $text);
+    });
+    return true;
+}, 10, 3);
+
+function ec_tn_talimat_isle(string $chat, string $text): void
+{
+    $plan = (array) get_option('ec_tn_plan', []);
+    $bugun = [];
+    foreach ((array) ($plan['liste'] ?? []) as $i => $k) {
+        $bugun[] = ($i + 1) . '. ' . $k['saat'] . ' ' . ($k['firma'] ?? '') . ' <' . $k['email'] . '> ' . $k['durum'];
+    }
+    $sistem = "Sen AdaCasa'nın emlak ofislerine giden tanıtım e-postası sisteminin asistanısın. Yöneticinin Türkçe talimatını işlemlere çevir.\n"
+        . "İşlemler: durdur (tüm gönderimi durdur), baslat (yeniden başlat), cikar (hedef: e-posta, @alanadi, bugünkü listedeki sıra numarası ya da firma adı; bir daha yazılmaz), "
+        . "gunluk (sayi: günde kaç mail, 1-30), ekle (firma, email, dil tr|en, grup emlak|insaat: kuyruğun başına yeni firma), "
+        . "bugunu_atla (bugün kalan gönderimleri yarına bırak), durum (durumu göster), not (bu sistemle yapılamayan ya da belirsiz istek: metni aynen hedefe yaz).\n"
+        . "Emin olmadığın şeyi uydurma; belirsizse not kullan. yanit: yöneticiye kısa, sade Türkçe özet.";
+    $sema = [
+        'type' => 'object', 'additionalProperties' => false, 'required' => ['islemler', 'yanit'],
+        'properties' => [
+            'yanit' => ['type' => 'string'],
+            'islemler' => ['type' => 'array', 'items' => [
+                'type' => 'object', 'additionalProperties' => false,
+                'required' => ['tur', 'hedef', 'sayi', 'firma', 'email', 'dil', 'grup'],
+                'properties' => [
+                    'tur' => ['type' => 'string', 'enum' => ['durdur', 'baslat', 'cikar', 'gunluk', 'ekle', 'bugunu_atla', 'durum', 'not']],
+                    'hedef' => ['type' => 'string'], 'sayi' => ['type' => 'integer'], 'firma' => ['type' => 'string'],
+                    'email' => ['type' => 'string'], 'dil' => ['type' => 'string'], 'grup' => ['type' => 'string'],
+                ],
+            ]],
+        ],
+    ];
+    $r = function_exists('ec_crm_ai_call')
+        ? ec_crm_ai_call($sistem, "Bugünkü liste:\n" . implode("\n", $bugun) . "\n\nTalimat: " . $text, $sema, 800)
+        : new WP_Error('yok', 'Yapay zekâ yok');
+    if (is_wp_error($r) || !is_array($r)) {
+        ec_tn_talimat_kaydet($text);
+        ec_tg_send($chat, "📝 Talimatınızı not aldım (yapay zekâ şu an yanıt vermedi). Kısa komutlar her zaman çalışır: /mail, /mailcikar 3, /maildurdur, /mailbaslat");
+        return;
+    }
+    $sonuc = [];
+    foreach ((array) ($r['islemler'] ?? []) as $is) {
+        $sonuc[] = ec_tn_islem_uygula($chat, (array) $is, $text);
+    }
+    $sonuc = array_filter($sonuc);
+    ec_tg_send($chat, '🤖 ' . esc_html((string) ($r['yanit'] ?? '')) . ($sonuc ? "\n\n" . implode("\n", $sonuc) : ''));
+}
+
+/** Yapay zekânın çıkardığı tek işlemi uygular; Telegram için kısa sonuç satırı döndürür. */
+function ec_tn_islem_uygula(string $chat, array $is, string $metin): string
+{
+    $plan = (array) get_option('ec_tn_plan', []);
+    switch ($is['tur'] ?? '') {
+        case 'durdur':
+            update_option('ec_tn_aktif', 0, false);
+            return '⏸ Gönderim durduruldu.';
+        case 'baslat':
+            update_option('ec_tn_aktif', 1, false);
+            return '▶️ Gönderim açık.';
+        case 'gunluk':
+            $n = max(1, min(30, (int) ($is['sayi'] ?? 0)));
+            update_option('ec_tn_gunluk', $n, false);
+            return "🔢 Günlük sayı: $n (yarınki listeden itibaren).";
+        case 'durum':
+            return '📧 ' . (get_option('ec_tn_aktif') ? 'AÇIK' : 'KAPALI') . ' · kuyruk ' . count((array) get_option('ec_tn_kuyruk', [])) . ' · ret ' . count((array) get_option('ec_tn_ret', []));
+        case 'cikar':
+            $h = strtolower(trim((string) ($is['hedef'] ?? '')));
+            $adresler = [];
+            if (ctype_digit($h) && isset($plan['liste'][(int) $h - 1])) {
+                $adresler[] = $plan['liste'][(int) $h - 1]['email'];
+            } elseif (str_contains($h, '@')) {
+                $adresler[] = $h;
+            } elseif (mb_strlen($h) >= 3) {
+                $hepsi = array_merge((array) ($plan['liste'] ?? []), (array) get_option('ec_tn_kuyruk', []));
+                foreach ($hepsi as $k) {
+                    if (str_contains(mb_strtolower((string) ($k['firma'] ?? '')), mb_strtolower($h))) {
+                        $adresler[] = strtolower($k['email']);
+                    }
+                }
+            }
+            $adresler = array_unique($adresler);
+            if (!$adresler) {
+                return '❓ "' . esc_html($h) . '" bulunamadı; /mailcikar e-posta ile yazabilirsiniz.';
+            }
+            foreach ($adresler as $a) {
+                ec_tn_ret_ekle($a);
+            }
+            return '🚫 Çıkarıldı (bir daha yazılmaz): ' . esc_html(implode(', ', $adresler));
+        case 'ekle':
+            $e = strtolower(trim((string) ($is['email'] ?? '')));
+            if (!is_email($e)) {
+                return '❓ Eklenecek firmanın e-postası anlaşılamadı.';
+            }
+            if (ec_tn_reddedildi($e) || isset(((array) get_option('ec_tn_gonderim', []))[$e])) {
+                return '⚠️ ' . esc_html($e) . ' daha önce yazılmış ya da ret listesinde; eklenmedi.';
+            }
+            $kuyruk = (array) get_option('ec_tn_kuyruk', []);
+            array_unshift($kuyruk, [
+                'email' => $e, 'firma' => sanitize_text_field((string) ($is['firma'] ?? '')) ?: $e,
+                'dil' => ($is['dil'] ?? '') === 'en' ? 'en' : 'tr', 'grup' => ($is['grup'] ?? '') === 'insaat' ? 'insaat' : 'emlak', 'tur' => 'ilk',
+            ]);
+            update_option('ec_tn_kuyruk', $kuyruk, false);
+            return '➕ Kuyruğun başına eklendi: ' . esc_html(($is['firma'] ?? '') . ' <' . $e . '>');
+        case 'bugunu_atla':
+            $geri = [];
+            foreach ((array) ($plan['liste'] ?? []) as $i => $k) {
+                if ($k['durum'] === 'bekliyor') {
+                    $plan['liste'][$i]['durum'] = 'yarına kaldı';
+                    unset($k['saat'], $k['durum']);
+                    $geri[] = $k;
+                }
+            }
+            if ($geri) {
+                update_option('ec_tn_kuyruk', array_merge($geri, (array) get_option('ec_tn_kuyruk', [])), false);
+                update_option('ec_tn_plan', $plan, false);
+            }
+            return '⏭ Bugün kalan ' . count($geri) . ' mail yarına bırakıldı.';
+        case 'not':
+            ec_tn_talimat_kaydet((string) ($is['hedef'] ?? '') ?: $metin);
+            return '📝 Not alındı; bu isteği sistem kendisi yapamıyor, Claude bir sonraki çalışmada uygulayacak.';
+    }
+    return '';
+}
+
+function ec_tn_talimat_kaydet(string $t): void
+{
+    $l = (array) get_option('ec_tn_talimat', []);
+    $l[] = ['zaman' => time(), 'metin' => mb_substr($t, 0, 1000), 'durum' => 'yeni'];
+    update_option('ec_tn_talimat', array_slice($l, -50), false);
+}
 
 /* ---------------- Ret listesi ve tek tıkla çıkış ---------------- */
 
