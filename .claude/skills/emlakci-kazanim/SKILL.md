@@ -15,7 +15,7 @@ Emlakçı rehberi (Aralık 2026, sürüm 4): `docs/rehber/rehber-a4.html` (A4, 8
 - Demo ilanlar gerçek gibi sunulmaz. "Deneme"/"(Тест)" ilanlarına ve demo ilanlara kullanıcı komutu olmadan dokunma.
 - Vaat yalnız: 12 ay ücretsiz (ilk 100 kurucu üye; vitrin/doping dahil değil), taahhüt/kart yok, ücretli plan olursa 30 gün önce bildirim. "Ömür boyu" vaat yok.
 - İlan aktarımı yalnız emlakçının yazılı izniyle; rakip siteden toplu kazıma yok.
-- Mesaj yalnız işletmenin herkese açık iş numarası/e-postasına; kişi başı 1 mesaj + en çok 1 hatırlatma; "istemezseniz bir daha yazmam" cümlesi. Mesajı göndermek kullanıcının işi; Claude taslak yazar.
+- Mesaj yalnız işletmenin herkese açık iş numarası/e-postasına; kişi başı 1 mesaj + en çok 1 hatırlatma; "bir daha yazmam" gibi küs çocuk tonu YOK (kullanıcı 17.12); kurumsal ve sıcak kapanış: "Şu an önceliğiniz değilse hiç sorun değil; ileride ne zaman isterseniz memnuniyetle yardımcı oluruz." E-postada altta tek tıkla çıkış bağlantısı. Mesajı göndermek kullanıcının işi; Claude taslak yazar.
 - Yayınlanan içerikte rakip adı yok; "evlek" firma adı olarak kullanılmaz (arazi ölçü birimi anlamında serbest).
 
 ## Ana mesaj (sırayla)
@@ -32,8 +32,8 @@ Emlakçı rehberi (Aralık 2026, sürüm 4): `docs/rehber/rehber-a4.html` (A4, 8
 - "Zaten 101evler'deyim" → "Bırakmanızı istemiyoruz; aynı ilan ek emek olmadan 5 dilde ve sosyal medyada da görünsün."
 
 ## Şablonlar
-WhatsApp (TR): Merhaba [Ad] Bey/Hanım, ben AdaCasa'dan [Ad]. KKTC'de 5 dilli yeni bir ilan sitesi kurduk. İlanınızı Telegram'dan 2 fotoğraf + 3 satırla gönderiyorsunuz; biz TR/EN/RU/DE/AR ilanı hazırlayıp Facebook ve Instagram'da da paylaşıyoruz. İlk 100 üyeye 12 ay ücretsiz, taahhüt yok. 15 dakikalık bir ziyaretle göstermemi ister misiniz? İlgilenmezseniz bir daha yazmam.
-WhatsApp (EN): Hi [Name], I'm [Name] from AdaCasa, a new 5-language property portal for North Cyprus. Send 2 photos + 3 lines via Telegram and we publish a full listing in TR/EN/RU/DE/AR and share it to Facebook & Instagram. Free for 12 months for our first 100 founding members, no contract. Could I show you in 15 minutes? If not interested, I won't message again.
+WhatsApp (TR): Merhaba [Ad] Bey/Hanım, ben AdaCasa'dan [Ad]. KKTC'de 5 dilli yeni bir ilan sitesi kurduk. İlanınızı Telegram'dan 2 fotoğraf + 3 satırla gönderiyorsunuz; biz TR/EN/RU/DE/AR ilanı hazırlayıp Facebook ve Instagram'da da paylaşıyoruz. İlk 100 üyeye 12 ay ücretsiz, taahhüt yok. 15 dakikalık bir ziyaretle göstermemi ister misiniz? Şu an uygun değilse hiç sorun değil, ileride de memnuniyetle yardımcı oluruz.
+WhatsApp (EN): Hi [Name], I'm [Name] from AdaCasa, a new 5-language property portal for North Cyprus. Send 2 photos + 3 lines via Telegram and we publish a full listing in TR/EN/RU/DE/AR and share it to Facebook & Instagram. Free for 12 months for our first 100 founding members, no contract. Could I show you in 15 minutes? If now isn't the right time, no problem at all; happy to help whenever it suits you.
 
 ## Ölçütler
 Aktif ofis, gerçek ilan, haftalık ilan yükleyen ofis oranı, ofis başı aylık talep (≥3), 30 günlük teyide yanıt (%80), kayıp (<%10).

@@ -1,15 +1,19 @@
 <?php
 /**
  * Plugin Name: AdaCasa tanıtım e-postaları
- * Description: Emlak ofislerine ve inşaat firmalarına tek tek, insan temposunda (hafta içi mesai, rastgele aralıklar, öğle arası ve kısa molalar) kibar tanıtım e-postası gönderir. Ret listesi tutulur, aynı adrese ikinci kez yazılmaz. Teslim (DSN) ve okundu bilgisi istenir; bildirimler bilgi@adacasa.com kutusuna gelir.
- * Version: 1.6.0
+ * Description: Emlak ofislerine ve inşaat firmalarına firma adıyla kişisel tanıtım e-postası gönderir. Hafta içi (KKTC saati) 07:30'da günün listesi Telegram'a gider, 08:00'den itibaren 5 dakika arayla günde 10 e-posta. Kişi başı en çok bir ilk e-posta ve bir hatırlatma; tek tıkla "bir daha yazmayın" bağlantısı ve ret listesi.
+ * Version: 1.7.0
  *
  * Seçenekler:
- *   ec_tn_aktif    (bool)  gönderim açık mı
- *   ec_tn_gunluk   (int)   isteğe bağlı günlük üst sınır (0 = yok, varsayılan)
- *   ec_tn_kuyruk   (array) [{email, firma, dil(tr|en), oncelik}]
- *   ec_tn_gonderim (array) email => [zaman, sonuç]
- *   ec_tn_ret      (array) email/alan adı => zaman (bir daha yazılmaz)
+ *   ec_tn_aktif      (bool)  gönderim açık mı
+ *   ec_tn_gunluk     (int)   günlük e-posta sayısı (varsayılan 10)
+ *   ec_tn_kuyruk     (array) [{email, firma, dil(tr|en), grup(emlak|insaat), tur(ilk|hatirlatma), kisi?}]
+ *   ec_tn_gonderim   (array) email => [zaman, sonuç, firma]   (ilk e-postalar)
+ *   ec_tn_hatirlatma (array) email => [zaman, sonuç, firma]   (hatırlatmalar)
+ *   ec_tn_ret        (array) email ya da @alan adı => zaman (bir daha yazılmaz)
+ *   ec_tn_plan       (array) ['gun' => Y-m-d, 'liste' => [kayıt + 'saat' + 'durum']]
+ *
+ * Telegram (yönetici): /mail · /mailcikar 3 | e-posta | @alanadi · /maildurdur · /mailbaslat
  */
 if (!defined('ABSPATH')) {
     exit;
@@ -17,52 +21,273 @@ if (!defined('ABSPATH')) {
 
 const EC_TN_GONDEREN = 'bilgi@adacasa.com';
 const EC_TN_AD = 'Umut Demir Özdemir · AdaCasa';
-const EC_TN_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Emlakci-Rehberi.pdf';
+const EC_TN_TZ = 'Asia/Famagusta';          // KKTC saati
+const EC_TN_LISTE_SAATI = '07:30';          // günün listesi Telegram'a
+const EC_TN_BASLA = '08:00';                // ilk e-posta
+const EC_TN_ARA_DK = 5;                     // e-postalar arası dakika
+const EC_TN_GUNLER = [1, 2, 3, 4, 5];       // Pazartesi–Cuma
+
+function ec_tn_tz(): DateTimeZone
+{
+    return new DateTimeZone(EC_TN_TZ);
+}
+
+/* ---------------- Zamanlama: 5 dakikada bir tik ---------------- */
+
+add_filter('cron_schedules', function ($s) {
+    $s['ec_tn_5dk'] = ['interval' => 300, 'display' => 'AdaCasa tanıtım (5 dk)'];
+    return $s;
+});
+add_action('init', function () {
+    if (!wp_next_scheduled('ec_tn_tik')) {
+        wp_schedule_event(time() + 60, 'ec_tn_5dk', 'ec_tn_tik');
+    }
+    if (wp_next_scheduled('ec_tn_gonder')) {
+        wp_clear_scheduled_hook('ec_tn_gonder'); // 1.6 düzeni
+    }
+});
+add_action('ec_tn_tik', 'ec_tn_tik');
+
+function ec_tn_tik(): string
+{
+    if (!get_option('ec_tn_aktif')) {
+        return 'kapalı';
+    }
+    $simdi = new DateTime('now', ec_tn_tz());
+    if (!in_array((int) $simdi->format('N'), EC_TN_GUNLER, true)) {
+        return 'gönderim günü değil';
+    }
+    $bugun = $simdi->format('Y-m-d');
+    $hm = $simdi->format('H:i');
+    $plan = (array) get_option('ec_tn_plan', []);
+    if (($plan['gun'] ?? '') !== $bugun) {
+        if ($hm < EC_TN_LISTE_SAATI || $hm > '12:00') {
+            return 'liste saati değil';
+        }
+        $plan = ec_tn_plan_kur($bugun);
+        ec_tn_plan_bildir($plan);
+        return 'plan kuruldu: ' . count($plan['liste']);
+    }
+    return ec_tn_sirada_gonder($plan, $simdi);
+}
+
+/** Kuyruktan günün listesini çıkarır, saatleri atar */
+function ec_tn_plan_kur(string $gun): array
+{
+    $n = max(1, (int) (get_option('ec_tn_gunluk') ?: 10));
+    $kuyruk = (array) get_option('ec_tn_kuyruk', []);
+    $liste = [];
+    $t = new DateTime($gun . ' ' . EC_TN_BASLA, ec_tn_tz());
+    while ($kuyruk && count($liste) < $n) {
+        $k = array_shift($kuyruk);
+        $k['email'] = strtolower(trim((string) ($k['email'] ?? '')));
+        if (!ec_tn_gonderilebilir($k)) {
+            continue;
+        }
+        $k['saat'] = $t->format('H:i');
+        $k['durum'] = 'bekliyor';
+        $liste[] = $k;
+        $t->modify('+' . EC_TN_ARA_DK . ' minutes');
+    }
+    update_option('ec_tn_kuyruk', $kuyruk, false);
+    $plan = ['gun' => $gun, 'liste' => $liste];
+    update_option('ec_tn_plan', $plan, false);
+    return $plan;
+}
+
+function ec_tn_gonderilebilir(array $k): bool
+{
+    $e = $k['email'] ?? '';
+    if (!is_email($e) || ec_tn_reddedildi($e)) {
+        return false;
+    }
+    $tur = $k['tur'] ?? 'ilk';
+    if ($tur === 'hatirlatma') {
+        $ilk = (array) get_option('ec_tn_gonderim', []);
+        $hat = (array) get_option('ec_tn_hatirlatma', []);
+        return isset($ilk[$e]) && !isset($hat[$e]) && $ilk[$e][0] < time() - 7 * DAY_IN_SECONDS;
+    }
+    return !isset(((array) get_option('ec_tn_gonderim', []))[$e]);
+}
+
+/** Saati gelmiş ilk bekleyen e-postayı gönderir (tik başına en çok bir tane) */
+function ec_tn_sirada_gonder(array $plan, DateTime $simdi): string
+{
+    $hm = $simdi->format('H:i');
+    $son = (int) get_option('ec_tn_son_gonderim', 0);
+    if ($son > time() - (EC_TN_ARA_DK * 60 - 30)) {
+        return 'ara bekleniyor';
+    }
+    foreach ($plan['liste'] as $i => $k) {
+        if ($k['durum'] !== 'bekliyor') {
+            continue;
+        }
+        if ($k['saat'] > $hm) {
+            return 'sıradaki ' . $k['saat'];
+        }
+        if (!ec_tn_gonderilebilir($k)) {
+            $plan['liste'][$i]['durum'] = 'atlandı';
+            update_option('ec_tn_plan', $plan, false);
+            continue;
+        }
+        $sonuc = ec_tn_gonder_bir($k);
+        $kayit = [time(), $sonuc === true ? 'ok' : $sonuc, $k['firma'] ?? ''];
+        $anahtar = ($k['tur'] ?? 'ilk') === 'hatirlatma' ? 'ec_tn_hatirlatma' : 'ec_tn_gonderim';
+        $g = (array) get_option($anahtar, []);
+        $g[$k['email']] = $kayit;
+        update_option($anahtar, $g, false);
+        update_option('ec_tn_son_gonderim', time(), false);
+        $plan['liste'][$i]['durum'] = $sonuc === true ? 'gönderildi ' . $simdi->format('H:i') : 'hata';
+        update_option('ec_tn_plan', $plan, false);
+        if ($sonuc !== true) {
+            ec_tn_tg("⚠️ Tanıtım maili gönderilemedi\n" . esc_html($k['firma'] ?? '') . ' · ' . esc_html($k['email']) . "\n" . esc_html((string) $sonuc));
+        }
+        if (!array_filter($plan['liste'], fn($x) => $x['durum'] === 'bekliyor')) {
+            ec_tn_gun_ozeti($plan);
+        }
+        return $k['email'] . ' → ' . ($sonuc === true ? 'gönderildi' : $sonuc);
+    }
+    return 'bugün bitti';
+}
+
+/* ---------------- Telegram ---------------- */
+
+function ec_tn_tg(string $txt): void
+{
+    if (function_exists('ec_tg_send') && function_exists('ec_tg_settings') && ($c = ec_tg_settings()['admin_chat'] ?? '')) {
+        $GLOBALS['ec_tg_no_translate'] = true;
+        ec_tg_send($c, $txt);
+        unset($GLOBALS['ec_tg_no_translate']);
+    }
+}
+
+function ec_tn_satir(int $no, array $k): string
+{
+    $tur = ($k['tur'] ?? 'ilk') === 'hatirlatma' ? 'hatırlatma' : 'ilk mail';
+    $grup = ($k['grup'] ?? 'emlak') === 'insaat' ? 'inşaat' : 'emlak';
+    return $no . '. ' . ($k['saat'] ?? '') . ' <b>' . esc_html($k['firma'] ?? '') . '</b>' . "\n    " . esc_html($k['email']) . ' · ' . $grup . ' · ' . $tur . ' · ' . strtoupper($k['dil'] ?? 'tr');
+}
+
+function ec_tn_plan_bildir(array $plan): void
+{
+    $kalan = count((array) get_option('ec_tn_kuyruk', []));
+    if (!$plan['liste']) {
+        ec_tn_tg("📧 Bugün gönderilecek tanıtım maili yok (kuyruk boş). Gönderim kapatıldı.");
+        update_option('ec_tn_aktif', 0, false);
+        return;
+    }
+    $s = [];
+    foreach ($plan['liste'] as $i => $k) {
+        $s[] = ec_tn_satir($i + 1, $k);
+    }
+    ec_tn_tg("📧 <b>Bugünkü tanıtım mailleri</b> (" . EC_TN_BASLA . "'den itibaren " . EC_TN_ARA_DK . " dk arayla)\n\n" . implode("\n", $s)
+        . "\n\nKuyrukta kalan: $kalan\nBirini çıkarmak için: <i>/mailcikar 3</i> (bir daha yazılmaz)\nHepsini durdur: <i>/maildurdur</i> · Durum: <i>/mail</i>");
+}
+
+function ec_tn_gun_ozeti(array $plan): void
+{
+    $ok = count(array_filter($plan['liste'], fn($k) => str_starts_with($k['durum'], 'gönderildi')));
+    $kalan = count((array) get_option('ec_tn_kuyruk', []));
+    ec_tn_tg("📧 Bugünkü tanıtım mailleri tamamlandı: $ok gönderildi. Kuyrukta $kalan kaldı.\nCevaplar " . EC_TN_GONDEREN . " kutusuna gelir; \"hayır\" diyen olursa <i>/mailcikar e-posta</i> yazın.");
+}
+
+add_filter('ec_tga_command_extra', function ($done, string $chat, string $cmd, string $arg) {
+    if ($done || !in_array($cmd, ['/mail', '/mailcikar', '/maildurdur', '/mailbaslat'], true)) {
+        return $done;
+    }
+    $plan = (array) get_option('ec_tn_plan', []);
+    switch ($cmd) {
+        case '/maildurdur':
+            update_option('ec_tn_aktif', 0, false);
+            ec_tg_send($chat, '⏸ Tanıtım mailleri durduruldu. Yeniden başlatmak için <i>/mailbaslat</i>');
+            return true;
+        case '/mailbaslat':
+            update_option('ec_tn_aktif', 1, false);
+            ec_tg_send($chat, '▶️ Tanıtım mailleri açık: hafta içi ' . EC_TN_LISTE_SAATI . "'da liste, " . EC_TN_BASLA . "'den itibaren gönderim.");
+            return true;
+        case '/mailcikar':
+            $a = strtolower(trim($arg));
+            if ($a === '') {
+                ec_tg_send($chat, 'Kullanım: <i>/mailcikar 3</i> (bugünkü listedeki sıra), <i>/mailcikar info@firma.com</i> ya da <i>/mailcikar @firma.com</i>');
+                return true;
+            }
+            if (ctype_digit($a) && ($plan['gun'] ?? '') && isset($plan['liste'][(int) $a - 1])) {
+                $a = $plan['liste'][(int) $a - 1]['email'];
+            }
+            if (!str_contains($a, '@')) {
+                ec_tg_send($chat, 'Bulunamadı. Sıra numarası, e-posta ya da @alanadi yazın.');
+                return true;
+            }
+            ec_tn_ret_ekle($a);
+            ec_tg_send($chat, '🚫 ' . esc_html($a) . ' ret listesine eklendi; bu adrese bir daha yazılmayacak.');
+            return true;
+        default:
+            $s = [];
+            foreach ((array) ($plan['liste'] ?? []) as $i => $k) {
+                $s[] = ec_tn_satir($i + 1, $k) . ' — ' . esc_html($k['durum']);
+            }
+            $ilk = count((array) get_option('ec_tn_gonderim', []));
+            $hat = count((array) get_option('ec_tn_hatirlatma', []));
+            ec_tg_send($chat, '📧 <b>Tanıtım mailleri</b> ' . (get_option('ec_tn_aktif') ? 'AÇIK' : 'KAPALI')
+                . "\nToplam ilk mail: $ilk · hatırlatma: $hat · ret: " . count((array) get_option('ec_tn_ret', []))
+                . ' · kuyrukta: ' . count((array) get_option('ec_tn_kuyruk', []))
+                . ($s ? "\n\n<b>" . esc_html($plan['gun']) . "</b>\n" . implode("\n", $s) : ''));
+            return true;
+    }
+}, 10, 4);
+
+/* ---------------- Ret listesi ve tek tıkla çıkış ---------------- */
+
+function ec_tn_reddedildi(string $email): bool
+{
+    $ret = (array) get_option('ec_tn_ret', []);
+    $email = strtolower($email);
+    $alan = substr((string) strrchr($email, '@'), 1);
+    return isset($ret[$email]) || isset($ret['@' . $alan]);
+}
+
+function ec_tn_ret_ekle(string $a): void
+{
+    $ret = (array) get_option('ec_tn_ret', []);
+    $ret[strtolower($a)] = time();
+    update_option('ec_tn_ret', $ret, false);
+}
+
+function ec_tn_cikis_adresi(string $email): string
+{
+    $e = rtrim(strtr(base64_encode(strtolower($email)), '+/', '-_'), '=');
+    return home_url('/?ec_tn_cik=' . $e . '&t=' . substr(hash_hmac('sha256', strtolower($email), wp_salt('auth') . 'ec_tn'), 0, 12));
+}
 
 add_action('init', function () {
-    if (wp_get_scheduled_event('ec_tn_gonder') && wp_get_schedule('ec_tn_gonder')) {
-        wp_clear_scheduled_hook('ec_tn_gonder'); // eski 20 dakikalık tekrarlı olay
+    if (empty($_GET['ec_tn_cik']) || empty($_GET['t'])) {
+        return;
     }
-    if (get_option('ec_tn_aktif') && !wp_next_scheduled('ec_tn_gonder')) {
-        wp_schedule_single_event(time() + 60, 'ec_tn_gonder');
+    $email = strtolower((string) base64_decode(strtr((string) $_GET['ec_tn_cik'], '-_', '+/')));
+    $ok = is_email($email) && hash_equals(substr(hash_hmac('sha256', $email, wp_salt('auth') . 'ec_tn'), 0, 12), (string) $_GET['t']);
+    nocache_headers();
+    header('X-Robots-Tag: noindex');
+    if ($ok && !ec_tn_reddedildi($email)) {
+        ec_tn_ret_ekle($email);
+        ec_tn_tg('🚫 Tanıtım maili: ' . esc_html($email) . ' "bir daha yazmayın" bağlantısına tıkladı; ret listesine eklendi.');
     }
-});
-add_action('ec_tn_gonder', function () {
-    $r = ec_tn_calis();
-    if (get_option('ec_tn_aktif')) {
-        wp_schedule_single_event(time() + ec_tn_sonraki($r), 'ec_tn_gonder');
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') { // List-Unsubscribe-Post (tek tıkla)
+        status_header(200);
+        exit;
     }
-});
+    status_header($ok ? 200 : 400);
+    header('Content-Type: text/html; charset=UTF-8');
+    echo '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>AdaCasa</title>'
+        . '<body style="font-family:Arial,sans-serif;max-width:560px;margin:60px auto;padding:0 16px;color:#1c2633;line-height:1.6">'
+        . ($ok ? '<h1 style="font-size:22px">Listeden çıkarıldınız</h1><p>Bu adrese bir daha tanıtım e-postası göndermeyeceğiz. Rahatsızlık için özür dileriz.</p><p lang="en"><i>You have been removed. We will not email this address again.</i></p>'
+            : '<h1 style="font-size:22px">Bağlantı geçersiz</h1><p>Lütfen ' . EC_TN_GONDEREN . ' adresine "hayır" yazın, sizi elle çıkaralım.</p>')
+        . '<p><a href="https://adacasa.com/">adacasa.com</a></p></body>';
+    exit;
+}, 1);
 
-/** Bir sonraki denemeye kadar beklenecek saniye: insan temposu */
-function ec_tn_sonraki(string $sonuc): int
-{
-    if (in_array($sonuc, ['mesai dışı', 'mola', 'günlük sınır'], true)) {
-        return wp_rand(240, 600);
-    }
-    $b = wp_rand(2 * 60, 5 * 60);             // iki mail arası 2–5 dakika
-    if (wp_rand(1, 100) <= 4) {
-        $b += wp_rand(4 * 60, 8 * 60);        // ara sıra kısa mola
-    }
-    return $b;
-}
+/* ---------------- Metinler ---------------- */
 
-/** Mesai: hafta içi; başlangıç ve bitiş her gün birkaç dakika oynar, öğle arası 12:35–13:40 civarı */
-function ec_tn_mesai(DateTime $s): string
-{
-    if ((int) $s->format('N') > 5) {
-        return 'mesai dışı';
-    }
-    $dk = (int) $s->format('G') * 60 + (int) $s->format('i');
-    $gun = (int) $s->format('z');
-    $sap = fn($n) => (crc32($gun . $n) % 21) - 10; // gün başına sabit ±10 dk
-    if ($dk < 9 * 60 + 15 + $sap('b') || $dk > 17 * 60 + 40 + $sap('s')) {
-        return 'mesai dışı';
-    }
-    return '';
-}
-
-/** Hitap: parantez içi açıklamaları atar ("Tricon (Noyan & Dörter)" → "Tricon"); kişi adı verildiyse "Aysel Hanım" */
+/** Hitap: parantez içi açıklamaları atar ("Tricon (Noyan & Dörter)" → "Tricon") */
 function ec_tn_hitap(array $k): string
 {
     if (!empty($k['kisi'])) {
@@ -76,99 +301,114 @@ function ec_tn_metin(array $k): array
 {
     $firma = ec_tn_hitap($k);
     $kisi = !empty($k['kisi']);
+    $insaat = ($k['grup'] ?? 'emlak') === 'insaat';
+    $hat = ($k['tur'] ?? 'ilk') === 'hatirlatma';
+    $cik = ec_tn_cikis_adresi($k['email']);
+
     if (($k['dil'] ?? 'tr') === 'en') {
-        $konu = 'AdaCasa: a 5-language property listing site for North Cyprus, Premium free for 12 months';
-        $govde = "Dear " . ($firma === '' ? 'Sir or Madam' : ($kisi ? $firma : "$firma team")) . ",\n\n"
-            . "My name is Umut Demir Özdemir, founder of AdaCasa (adacasa.com), a new property listing site for North Cyprus published in Turkish, English, Russian, German and Arabic.\n\n"
-            . "Why AdaCasa? We take over the tasks that cost estate agents the most time:\n"
-            . "- No more typing listings into forms at a computer. Send the photos on Telegram and write a few sentences or simply record a voice message; your listing is ready in five languages within minutes.\n"
-            . "- No more entering the same listing on every portal. Our browser extension transfers your listing to other well-known Cyprus property portals in one click: it fills in the form and uploads the photos; you still press \"publish\" yourself.\n"
-            . "- Price changes, removing photos or marking a property as sold are done on Telegram in one sentence; the listing updates in all five languages.\n"
-            . "- New clients come to you: buyers who can't find what they need leave a property request that goes to every registered agency at once.\n"
-            . "- Foreign buyers see your listing in their own language and currency, with an estimated total cost, so the enquiries you get are better prepared and more serious.\n\n"
-            . "Our site is now live; however, the listings you currently see are demo listings we published to showcase the system. Before we take on the first real listings, the views of experienced agents and agencies in the field are very valuable to us. Our prices are public and affordable: a single listing is £10, unlimited listings with the Standard package are £39 a month, and Premium (adding transfer to other portals and automatic Facebook/Instagram posting) is £59 a month. As a launch offer, our first 100 member agencies will use Premium free of charge for 12 months, with no contract and no card required; we will remind you 30 days before it ends, and if you don't continue your listings are not deleted.\n\n"
-            . "Our page for estate agents: https://adacasa.com/en/for-agents/\n"
-            . "Our short introduction guide (4-page PDF, in Turkish): " . EC_TN_PDF . "\n\n"
-            . "I would be very glad to pay you a short visit at a time convenient for you.\n\n"
-            . "Kind regards,\n"
-            . "Umut Demir Özdemir\n"
-            . "Founder, AdaCasa\n"
-            . "WhatsApp: +90 548 857 01 07 · Reach me here: https://wa.me/905488570107\n"
-            . "bilgi@adacasa.com · https://adacasa.com\n\n"
-            . "--\n"
-            . "We are sending this once to the contact address published on your company website. If you'd rather not hear from us again, simply reply \"no\" and we will remove you right away.";
-    } else {
-        $konu = 'AdaCasa: KKTC için 5 dilde yayın yapan emlak ilan sitesi, ilk 100 ofise 12 ay ücretsiz';
-        $govde = ($firma === '' ? 'Merhaba' : ($kisi ? "Merhaba $firma" : "Merhaba $firma ekibi")) . ",\n\n"
-            . "Ben Umut Demir Özdemir, AdaCasa'nın kurucusuyum. adacasa.com, Kuzey Kıbrıs için kurduğumuz; Türkçe, İngilizce, Rusça, Almanca ve Arapça yayın yapan bir emlak ilan sitesi.\n\n"
-            . "Neden AdaCasa? Emlakçının en çok vaktini alan işleri sizin yerinize yapıyoruz:\n"
-            . "- İlanı bilgisayar başında form form girmenize gerek yok. Telegram'dan fotoğrafları gönderip birkaç cümle yazmanız ya da sesli mesajla anlatmanız yeterli; ilanınız birkaç dakikada beş dilde hazır olur.\n"
-            . "- Aynı ilanı her siteye tek tek girmekle uğraşmazsınız. Tarayıcı eklentimiz ilanınızı Kıbrıs'ta bilinen diğer ilan sitelerine tek tıkla aktarır: formu doldurur, fotoğrafları yükler; \"Yayınla\"ya yine siz basarsınız.\n"
-            . "- Fiyat değişikliği, fotoğraf silme ya da \"satıldı\" bilgisi de Telegram'dan tek cümleyle yapılır; ilan beş dilde birlikte güncellenir.\n"
-            . "- Yeni müşteri size gelir: sitede aradığını bulamayan alıcının emlak talebi tüm kayıtlı ofislere aynı anda iletilir.\n"
-            . "- Yabancı alıcı ilanı kendi dilinde, kendi para biriminde ve yaklaşık toplam maliyetiyle görür; size daha hazırlıklı ve ciddi müşteri gelir.\n\n"
-            . "Sitemiz yayına girdi; ancak şu an gördüğünüz ilanlar, sistemi tanıtmak için yayına aldığımız demo ilanlardır. İlk gerçek ilanları almadan önce sahada deneyimli emlakçıların ve emlak ofislerinin görüşleri bizim için çok değerlidir. Fiyatlarımız açık ve uygun: tek ilan 10 sterlin, Standart paketle sınırsız ilan aylık 39 sterlin, diğer ilan sitelerine aktarım ve Facebook/Instagram paylaşımını da içeren Premium aylık 59 sterlin. Tanıtıma özel olarak ilk 100 üye ofisimiz Premium paketi 12 ay boyunca ücretsiz kullanacaktır; taahhüt yok, kart istenmez. Süre bitmeden 30 gün önce haber veririz; devam etmezseniz ilanlarınız silinmez.\n\n"
-            . "Emlakçılar için tanıtım sayfamız: https://adacasa.com/tr/emlakcilar-icin/\n"
-            . "Kısa tanıtım rehberimiz (4 sayfa PDF): " . EC_TN_PDF . "\n\n"
-            . "Uygun bir zamanınızda kısa bir ziyaret için gelmek beni çok memnun eder.\n\n"
-            . "Saygılarımla,\n"
-            . "Umut Demir Özdemir\n"
-            . "AdaCasa · Kurucu\n"
-            . "WhatsApp: +90 548 857 01 07 · Buradan ulaşabilirsiniz: https://wa.me/905488570107\n"
-            . "bilgi@adacasa.com · https://adacasa.com\n\n"
-            . "--\n"
-            . "Bu e-postayı firmanızın web sitesinde yayımlanan iletişim adresine bir kez gönderiyoruz. Bir daha yazmamızı istemezseniz \"hayır\" diye yanıtlamanız yeterli; adresinizi hemen listemizden çıkarırız.";
+        $selam = 'Dear ' . ($firma === '' ? 'Sir or Madam' : ($kisi ? $firma : "$firma team")) . ",\n\n";
+        $imza = "Kind regards,\nUmut Demir Özdemir\nFounder, AdaCasa\nWhatsApp: +90 548 857 01 07\n" . EC_TN_GONDEREN . " · https://adacasa.com\n\n--\n"
+            . "We sent this message to the contact address published on your company website. To stop receiving our introduction emails: $cik";
+        if ($hat) {
+            $konu = "$firma – a short follow-up about AdaCasa";
+            $govde = $selam
+                . "In early December I sent you a short introduction to AdaCasa; in case it got lost, here is a brief reminder.\n\n"
+                . "AdaCasa (adacasa.com) is a new property platform for North Cyprus in Turkish, English, Russian, German and Arabic. You send photos and a few lines (or a voice message) on Telegram; the listing is prepared in five languages and posted automatically to Facebook and Instagram.\n"
+                . ($insaat ? "For developers there are five-language project pages with a live unit/stock table, payment plan and construction updates; the first 10 projects get 3 months free.\n" : '')
+                . "Our first 100 founding members use the Premium package free for 12 months: no contract, no card.\n\n"
+                . "More: https://adacasa.com/en/for-agents/\n\n"
+                . "If you'd like a 15-minute demo, just reply or message me on WhatsApp. If now isn't the right time, that's completely fine; we'll be glad to help whenever it suits you.\n\n"
+                . $imza;
+            return [$konu, $govde];
+        }
+        $konu = $insaat ? "$firma – five-language project pages on AdaCasa (North Cyprus)" : "$firma – AdaCasa, a new five-language property platform for North Cyprus";
+        $govde = $selam
+            . "My name is Umut Demir Özdemir, founder of AdaCasa (adacasa.com), a property platform for North Cyprus published in Turkish, English, Russian, German and Arabic. In short:\n\n"
+            . ($insaat
+                ? "- Project page: each project gets its own five-language page with a live unit/stock table (paste from Excel), payment plan, construction updates, nearby places and developer details.\n"
+                . "- Foreign buyers read it in their own language and currency; their questions reach you summarised in Turkish, and buyer requests that match your projects are sent to you.\n"
+                . "- Listings for resale units are posted from Telegram (photos + a few lines or a voice note) and shared automatically to Facebook and Instagram.\n\n"
+                . "Prices are public: Project Standard £119/month, Project Premium £199/month (top placement). Launch offer: the first 10 projects get 3 months free, and the first 100 founding members (agencies, developers, consultants) use our Premium agency package free for 12 months. No contract, no card; we notify you 30 days before any paid period.\n\n"
+                : "- Listing in minutes: send photos and a few lines (or a voice message) on Telegram; the listing is ready in five languages. You can also use the web panel.\n"
+                . "- Reach: every listing is posted automatically to Facebook and Instagram, and our browser extension copies it to other portals in one click.\n"
+                . "- Clients: foreign buyers see your listing in their language and currency; their questions reach you summarised. Buyer requests are sent to member agencies.\n"
+                . "- Office tools: client follow-up (CRM), a shared listing pool between agencies, rent and property management, and commission-free online booking for holiday rentals (AdaBook).\n\n"
+                . "Prices are public: Basic £19, Standard £39, Premium £59 per month. Our first 100 founding agencies use Premium free for 12 months: no contract, no card; we notify you 30 days before it ends.\n\n")
+            . "To be transparent: the site is new and most listings you see today are sample listings that show how the system works. That is exactly why the views of the first agencies matter so much to us.\n\n"
+            . "For agents: https://adacasa.com/en/for-agents/\n"
+            . "Guide (PDF): https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Agents-Guide-EN-v10.pdf\n\n"
+            . "I'd be glad to show you in a 15-minute visit at a time that suits you.\n\n"
+            . $imza;
+        return [$konu, $govde];
     }
+
+    $selam = ($firma === '' ? 'Merhaba' : ($kisi ? "Merhaba $firma" : "Merhaba $firma ekibi")) . ",\n\n";
+    $imza = "Saygılarımla,\nUmut Demir Özdemir\nAdaCasa · Kurucu\nWhatsApp: +90 548 857 01 07\n" . EC_TN_GONDEREN . " · https://adacasa.com\n\n--\n"
+        . "Bu e-postayı firmanızın web sitesinde yayımlanan iletişim adresine gönderdik. Tanıtım e-postalarımızı almak istemezseniz: $cik";
+    if ($hat) {
+        $konu = "$firma – AdaCasa hakkında kısa bir hatırlatma";
+        $govde = $selam
+            . "Aralık başında AdaCasa'yı tanıtan kısa bir e-posta göndermiştim; gözden kaçmış olabilir diye kısaca hatırlatıyorum.\n\n"
+            . "AdaCasa (adacasa.com), Kuzey Kıbrıs için Türkçe, İngilizce, Rusça, Almanca ve Arapça yayın yapan yeni bir emlak platformu. Telegram'dan fotoğraf gönderip birkaç cümle yazmanız ya da sesli anlatmanız yeterli; ilan beş dilde hazırlanır, Facebook ve Instagram'da otomatik paylaşılır.\n"
+            . ($insaat ? "Projeleriniz için stok tablosu, ödeme planı ve inşaat günlüğü olan beş dilli proje sayfası açabilirsiniz; ilk 10 proje 3 ay ücretsiz.\n" : '')
+            . "İlk 100 kurucu üye Premium paketi 12 ay ücretsiz kullanıyor; taahhüt yok, kart istenmez.\n\n"
+            . "Kısa bilgi: https://adacasa.com/tr/emlakcilar-icin/\n\n"
+            . "15 dakikalık bir tanıtım isterseniz bu e-postayı yanıtlamanız ya da WhatsApp'tan yazmanız yeterli. Şu an önceliğiniz değilse hiç sorun değil; ileride ne zaman isterseniz memnuniyetle yardımcı oluruz.\n\n"
+            . $imza;
+        return [$konu, $govde];
+    }
+    $konu = $insaat ? "$firma – projeleriniz için 5 dilli proje sayfası: AdaCasa" : "$firma – KKTC'nin 5 dilli yeni emlak platformu: AdaCasa";
+    $govde = $selam
+        . "Ben Umut Demir Özdemir, AdaCasa'nın kurucusuyum. adacasa.com, Kuzey Kıbrıs için kurduğumuz ve Türkçe, İngilizce, Rusça, Almanca, Arapça yayın yapan bir emlak platformu. Kısaca:\n\n"
+        . ($insaat
+            ? "- Proje sayfası: her projeniz için beş dilde ayrı sayfa; canlı stok tablosu (Excel'den yapıştırılır), ödeme planı, inşaat günlüğü, yakın yerler ve firma bilgileri.\n"
+            . "- Yabancı alıcı projeyi kendi dilinde ve para biriminde görür; soruları size Türkçe özetle gelir, projenize uyan alıcı talepleri size iletilir.\n"
+            . "- Tekil daire ilanları Telegram'dan (fotoğraf + birkaç cümle ya da sesli mesaj) girilir, Facebook ve Instagram'da otomatik paylaşılır.\n\n"
+            . "Fiyatlar sitede açık: Proje Standart aylık £119, Proje Premium aylık £199 (ana sayfa ve liste başı). Lansmana özel ilk 10 proje 3 ay ücretsiz; ayrıca ilk 100 kurucu üye (ofis, inşaat firması, danışman) Premium üyelik paketini 12 ay ücretsiz kullanır. Taahhüt yok, kart istenmez; ücretli döneme geçmeden 30 gün önce haber veririz.\n\n"
+            : "- İlan girmek: Telegram'dan fotoğrafları gönderip birkaç cümle yazmanız ya da sesli anlatmanız yeterli; ilan birkaç dakikada beş dilde hazır olur. İsterseniz sitedeki panelden de girebilirsiniz.\n"
+            . "- Paylaşım: her ilan Facebook ve Instagram'da otomatik paylaşılır; tarayıcı eklentimiz aynı ilanı diğer ilan sitelerine tek tıkla aktarır.\n"
+            . "- Müşteri: yabancı alıcı ilanı kendi dilinde ve para biriminde görür, soruları size özetle gelir. Aradığını bulamayan alıcının talebi üye ofislere iletilir.\n"
+            . "- Ofis araçları: müşteri takibi (CRM), ofisler arası ortak ilan havuzu, kira ve mülk yönetimi, günlük kiralıklar için komisyonsuz online rezervasyon (AdaBook).\n\n"
+            . "Fiyatlar sitede açık: Basic aylık £19, Standart £39, Premium £59. İlk 100 kurucu ofis Premium paketi 12 ay ücretsiz kullanır; taahhüt yok, kart istenmez, süre bitmeden 30 gün önce haber veririz.\n\n")
+        . "Dürüst olayım: site yeni; şu an gördüğünüz ilanların çoğu sistemi tanıtmak için koyduğumuz örnek ilanlar. Bu yüzden ilk ofislerin görüşü bizim için çok değerli.\n\n"
+        . "Emlakçılar için: https://adacasa.com/tr/emlakcilar-icin/\n"
+        . "Emlakçı rehberi (PDF): https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Emlakci-Rehberi-v20.pdf\n\n"
+        . "Uygun bir zamanınızda 15 dakikalık kısa bir ziyaretle göstermek isterim.\n\n"
+        . $imza;
     return [$konu, $govde];
 }
 
-function ec_tn_reddedildi(string $email): bool
-{
-    $ret = (array) get_option('ec_tn_ret', []);
-    $email = strtolower($email);
-    $alan = substr(strrchr($email, '@'), 1);
-    return isset($ret[$email]) || isset($ret['@' . $alan]);
-}
-
-/** Tek e-posta gönderir; sonuç: true | hata metni */
-/** Düz metinden sade HTML: "Etiket: adres" satırları tıklanabilir yazıya, diğer adresler bağlantıya döner */
+/** Düz metinden sade HTML: adresler bağlantıya döner, çıkış bağlantısı kısa yazıyla */
 function ec_tn_html(string $metin): string
 {
     $h = esc_html($metin);
-    $etiketli = [
-        'Buradan ulaşabilirsiniz', 'Reach me here',
-        'Emlakçılar için tanıtım sayfamız', 'Our page for estate agents',
-        'Kısa tanıtım rehberimiz (4 sayfa PDF)', 'Our short introduction guide (4-page PDF, in Turkish)',
-    ];
-    foreach ($etiketli as $e) {
-        $ee = preg_quote(esc_html($e), '~');
-        $h = preg_replace('~' . $ee . ': (https://\S+)~u', '<a href="$1" style="color:#0a5c8f;font-weight:bold">' . esc_html($e) . '</a>', $h);
-    }
+    $h = preg_replace('~(To stop receiving our introduction emails|Tanıtım e-postalarımızı almak istemezseniz): (https://\S+)~u', '$1: <a href="$2" style="color:#6b7785">' . '&#8594;</a>', $h);
     $h = preg_replace('~(?<!href=")(https://[^\s<]+)~u', '<a href="$1" style="color:#0a5c8f">$1</a>', $h);
+    $h = preg_replace('~(&#8594;)</a>~u', 'tıklayın / click</a>', $h);
     return '<!doctype html><html><body style="margin:0;padding:16px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1c2633">'
         . '<div style="max-width:640px">' . nl2br($h) . '</div></body></html>';
 }
 
+/** Tek e-posta gönderir; sonuç: true | hata metni */
 function ec_tn_gonder_bir(array $k)
 {
     [$konu, $govde] = ec_tn_metin($k);
     $ayar = function ($m) use ($govde) {
-        $m->AltBody = $govde; // HTML göstermeyen programlar için düz metin
+        $m->AltBody = $govde;
         $m->Sender = EC_TN_GONDEREN; // zarf göndereni (SPF) alan adıyla aynı
         $m->CharSet = 'UTF-8';
-        // Teslim bildirimi (DSN): sunucunun sendmail programına -N ile istenir (şifresiz SMTP aktarımı kapalı)
-        if (is_executable('/usr/sbin/sendmail')) {
+        if (is_executable('/usr/sbin/sendmail')) { // teslim bildirimi (DSN)
             $m->isSendmail();
-            $m->Sendmail = '/usr/sbin/sendmail -N success,delay,failure';
+            $m->Sendmail = '/usr/sbin/sendmail -N failure,delay';
         }
-        $m->ConfirmReadingTo = EC_TN_GONDEREN; // okundu bilgisi isteği (alıcının programı sorar)
     };
     add_action('phpmailer_init', $ayar);
     $ok = wp_mail($k['email'], $konu, ec_tn_html($govde), [
         'From: ' . EC_TN_AD . ' <' . EC_TN_GONDEREN . '>',
         'Reply-To: ' . EC_TN_GONDEREN,
         'Content-Type: text/html; charset=UTF-8',
-        'List-Unsubscribe: <mailto:' . EC_TN_GONDEREN . '?subject=Listeden%20cikar>',
+        'List-Unsubscribe: <' . ec_tn_cikis_adresi($k['email']) . '>, <mailto:' . EC_TN_GONDEREN . '?subject=Listeden%20cikar>',
+        'List-Unsubscribe-Post: List-Unsubscribe=One-Click',
     ]);
     remove_action('phpmailer_init', $ayar);
     if ($ok) {
@@ -176,74 +416,4 @@ function ec_tn_gonder_bir(array $k)
     }
     global $phpmailer;
     return 'hata: ' . (is_object($phpmailer) ? $phpmailer->ErrorInfo : 'wp_mail false');
-}
-
-function ec_tn_calis(bool $zorla = false): string
-{
-    if (!$zorla) {
-        if (!get_option('ec_tn_aktif')) {
-            return 'kapalı';
-        }
-        $m = ec_tn_mesai(new DateTime('now', new DateTimeZone('Europe/Istanbul')));
-        if ($m !== '') {
-            return $m;
-        }
-    }
-    $gonderim = (array) get_option('ec_tn_gonderim', []);
-    $bugun = wp_date('Y-m-d', null, new DateTimeZone('Europe/Istanbul'));
-    $bugunku = count(array_filter($gonderim, fn($g) => wp_date('Y-m-d', $g[0], new DateTimeZone('Europe/Istanbul')) === $bugun));
-    $sinir = (int) get_option('ec_tn_gunluk', 0);
-    if ($sinir > 0 && $bugunku >= $sinir) {
-        return 'günlük sınır';
-    }
-    $kuyruk = (array) get_option('ec_tn_kuyruk', []);
-    while ($kuyruk) {
-        $k = array_shift($kuyruk);
-        $e = strtolower(trim((string) ($k['email'] ?? '')));
-        if (!is_email($e) || isset($gonderim[$e]) || ec_tn_reddedildi($e)) {
-            continue;
-        }
-        $k['email'] = $e;
-        $sonuc = ec_tn_gonder_bir($k);
-        $gonderim[$e] = [time(), $sonuc === true ? 'ok' : $sonuc, $k['firma'] ?? ''];
-        update_option('ec_tn_kuyruk', $kuyruk, false);
-        update_option('ec_tn_gonderim', $gonderim, false);
-        if (!$kuyruk) {
-            ec_tn_ozet($gonderim); // liste bitti: tek toplu bildirim, gönderim kapanır
-        }
-        return $e . ' → ' . ($sonuc === true ? 'gönderildi' : $sonuc);
-    }
-    update_option('ec_tn_kuyruk', [], false);
-    return 'kuyruk boş';
-}
-
-/** Her gönderimden sonra yöneticiye Telegram bildirimi (AdaCasa botu) */
-function ec_tn_bildir(array $k, $sonuc, int $kalan, int $toplam): void
-{
-    if (!function_exists('ec_tg_send') || !function_exists('ec_tg_settings')) {
-        return;
-    }
-    $chat = ec_tg_settings()['admin_chat'] ?? '';
-    if (!$chat) {
-        return;
-    }
-    $saat = wp_date('H:i', null, new DateTimeZone('Europe/Istanbul'));
-    $durum = $sonuc === true ? '✅ gönderildi' : '⚠️ ' . $sonuc;
-    ec_tg_send($chat, "📧 Tanıtım maili $saat\n" . esc_html($k['firma'] ?? '') . "\n" . esc_html($k['email']) . " · " . (($k['dil'] ?? 'tr') === 'en' ? 'İngilizce' : 'Türkçe') . "\n$durum\nToplam $toplam gönderim · kuyrukta $kalan");
-}
-
-/** Liste bitince yöneticiye tek toplu Telegram bildirimi; gönderim kapatılır */
-function ec_tn_ozet(array $gonderim): void
-{
-    update_option('ec_tn_aktif', 0, false);
-    if (!function_exists('ec_tg_send') || !function_exists('ec_tg_settings') || !($chat = ec_tg_settings()['admin_chat'] ?? '')) {
-        return;
-    }
-    $ok = count(array_filter($gonderim, fn($g) => ($g[1] ?? '') === 'ok'));
-    $hata = array_filter($gonderim, fn($g) => ($g[1] ?? '') !== 'ok');
-    $tz = new DateTimeZone('Europe/Istanbul');
-    $ilk = $gonderim ? wp_date('d.m H:i', min(array_column($gonderim, 0)), $tz) : '-';
-    $son = $gonderim ? wp_date('d.m H:i', max(array_column($gonderim, 0)), $tz) : '-';
-    $txt = "📧 <b>Tanıtım mailleri tamamlandı</b>\n$ilk – $son\n✅ Gönderilen: $ok\n" . ($hata ? '⚠️ Hata: ' . count($hata) . "\n" : '') . "Cevaplar bilgi@adacasa.com kutusuna gelir.";
-    ec_tg_send($chat, $txt);
 }
