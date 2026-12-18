@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AdaCasa tanıtım e-postaları
  * Description: Emlak ofislerine ve inşaat firmalarına firma adıyla kişisel tanıtım e-postası gönderir. Hafta içi (KKTC saati) 07:30'da günün listesi Telegram'a gider, 08:00'den itibaren 5 dakika arayla günde 10 e-posta. Kişi başı en çok bir ilk e-posta ve bir hatırlatma; tek tıkla "bir daha yazmayın" bağlantısı ve ret listesi.
- * Version: 1.10.0
+ * Version: 1.10.1
  *
  * Seçenekler:
  *   ec_tn_aktif      (bool)  gönderim açık mı
@@ -528,7 +528,7 @@ function ec_tn_metin(array $k): array
                 . "- Clients: foreign buyers see your listing in their language and currency; their questions reach you summarised. Buyer requests are sent to member agencies.\n"
                 . "- Office tools: client follow-up (CRM), a shared listing pool between agencies, rent and property management, and commission-free online booking for holiday rentals (AdaBook).\n\n"
                 . "Prices are public: Basic £19, Standard £39, Premium £59 per month. Our first 100 founding agencies use Premium free for 12 months: no contract, no card; we notify you 30 days before it ends.\n\n")
-            . "For our first 100 members, everything is free for one year. After that, we will do our best to support any friends who are not satisfied with the results, and of course members can end their membership at any time without any obligation to pay.\n\n"
+            . "For our first 100 members, everything is free for one year (showcase and featured placements excluded). After that, we will do our best to support any friends who are not satisfied with the results, and of course members can end their membership at any time without any obligation to pay.\n\n"
             . "Please take a look at the guides we prepared for you:\n"
             . "For agents: https://adacasa.com/en/for-agents/\n"
             . "Guide (PDF): https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Agents-Guide-EN-v10.pdf\n\n"
@@ -565,7 +565,7 @@ function ec_tn_metin(array $k): array
             . "- Müşteri: yabancı alıcı ilanı kendi dilinde ve para biriminde görür, soruları size özetle gelir. Aradığını bulamayan alıcının talebi üye ofislere iletilir.\n"
             . "- Ofis araçları: müşteri takibi (CRM), ofisler arası ortak ilan havuzu, kira ve mülk yönetimi, günlük kiralıklar için komisyonsuz online rezervasyon (AdaBook).\n\n"
             . "Fiyatlar sitede açık: Basic aylık £19, Standart £39, Premium £59. İlk 100 kurucu ofis Premium paketi 12 ay ücretsiz kullanır; taahhüt yok, kart istenmez, süre bitmeden 30 gün önce haber veririz.\n\n")
-        . "İlk 100 üyemize 1 yıl tüm kullanım ücretsizdir ve sonrasında geri dönüşlerden memnun kalmayan dostlarımız için elimizden gelen desteği vereceğiz ancak tabi ki dileyen üyelerimiz hiçbir ücret ödeme zorunluluğu olmadan üyeliklerini sonlandırabileceklerdir.\n\n"
+        . "İlk 100 üyemize 1 yıl tüm kullanım (vitrin ve öne çıkarma hariç) ücretsizdir ve sonrasında geri dönüşlerden memnun kalmayan dostlarımız için elimizden gelen desteği vereceğiz ancak tabi ki dileyen üyelerimiz hiçbir ücret ödeme zorunluluğu olmadan üyeliklerini sonlandırabileceklerdir.\n\n"
         . "Lütfen sizler için hazırladığımız rehberlerimize göz atın,\n"
         . "Emlakçılar için: https://adacasa.com/tr/emlakcilar-icin/\n"
         . "Emlakçı rehberi (PDF): https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Emlakci-Rehberi-v20.pdf\n\n"
