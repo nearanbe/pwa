@@ -86,6 +86,12 @@
 .eca-tz-x svg{width:16px;height:16px}
 .eca-tz-x:hover{background:var(--eca-soft);color:var(--eca-text)}
 .eca-tz-b{display:flex;gap:8px;flex-wrap:wrap}
+.eca-tz-3 .eca-tz-b{display:grid;grid-template-columns:1fr 1fr}
+.eca-tz-3 .eca-tz-p{grid-column:1/-1}
+.eca-tz p b{font-size:15px}
+.eca-tz-ver{display:flex;align-items:center;justify-content:center;border-radius:10px;padding:9px 12px;font:600 13.5px/1.1 Inter,system-ui,sans-serif;background:var(--eca-gold);color:#fff!important;text-decoration:none}
+.eca-tz-ver:hover{filter:brightness(1.06)}
+.eca-tz-b button,.eca-tz-ver{text-align:center;}
 .eca-tz-b button{border:0;border-radius:10px;padding:9px 12px;font:600 13.5px/1.1 Inter,system-ui,sans-serif;cursor:pointer}
 .eca-tz-go{background:var(--eca-navy);color:#fff}
 .eca-tz-p{background:var(--eca-soft);color:var(--eca-text);border:1px solid var(--eca-line)!important}

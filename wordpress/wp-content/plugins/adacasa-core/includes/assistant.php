@@ -554,7 +554,8 @@ add_action('wp_enqueue_scripts', function () {
         'privacy' => function_exists('ec_url_legal') ? ec_url_legal('privacy', in_array($lang, ['tr', 'en', 'ru', 'de', 'ar'], true) ? $lang : 'en') : '',
         'turnstile' => $ts,
         'listing' => $page === 'listing' ? (int) get_query_var('ec_id') : 0,
-        'audio' => is_file(EC_DIR . '/assets/ses/asistan-tanitim-' . $lang . '.mp3') ? plugins_url('assets/ses/asistan-tanitim-' . $lang . '.mp3', EC_FILE) . '?v=1' : '',
+        'audio' => is_file(EC_DIR . '/assets/ses/asistan-tanitim-' . $lang . '.mp3') ? plugins_url('assets/ses/asistan-tanitim-' . $lang . '.mp3', EC_FILE) . '?v=2' : '',
+        'add' => function_exists('ec_url_section') ? (ec_current_agent() ? add_query_arg('bolum', 'ilan', ec_url_section('panel', $lang)) : ec_url_section('add', $lang)) : '',
     ]);
 });
 

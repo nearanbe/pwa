@@ -308,11 +308,11 @@
 
   /* 1.50.0 görünürlük: tanıtım kartı (sesli tanıtım), dikkat animasyonu, ilan sayfası düğmesi, data-eca-open */
   var Z = {
-    tr: { s: 'Asistan', q: 'Ev mi arıyorsunuz? Ne aradığınızı yazın, uygun ilanları hemen göstereyim.', qL: 'Bu ilanla ilgili sorunuz mu var? Masraflar, tapu, görüntüleme… hemen yanıtlayayım.', go: 'Sohbeti başlat', play: 'Tanıtımı dinle', stop: 'Durdur', ask: 'Bu ilan hakkında asistana sorun', x: 'Kapat' },
-    en: { s: 'Assistant', q: 'Looking for a home? Tell me what you need and I\'ll show matching listings right away.', qL: 'Questions about this property? Costs, title deed, viewing… ask me now.', go: 'Start chat', play: 'Listen to intro', stop: 'Stop', ask: 'Ask the assistant about this property', x: 'Close' },
-    ru: { s: 'Ассистент', q: 'Ищете жильё? Напишите, что нужно, и я сразу покажу подходящие объявления.', qL: 'Есть вопросы об этом объекте? Расходы, титул, просмотр… спросите меня.', go: 'Начать чат', play: 'Послушать', stop: 'Стоп', ask: 'Спросить ассистента об этом объекте', x: 'Закрыть' },
-    de: { s: 'Assistent', q: 'Auf Immobiliensuche? Schreiben Sie, was Sie suchen – ich zeige Ihnen sofort passende Angebote.', qL: 'Fragen zu diesem Objekt? Kosten, Grundbuch, Besichtigung… fragen Sie mich.', go: 'Chat starten', play: 'Vorstellung anhören', stop: 'Stopp', ask: 'Den Assistenten zu diesem Objekt fragen', x: 'Schließen' },
-    ar: { s: 'المساعد', q: 'تبحث عن عقار؟ اكتب ما تريد وسأعرض لك الإعلانات المناسبة فوراً.', qL: 'لديك سؤال عن هذا العقار؟ التكاليف، السند، المعاينة… اسألني الآن.', go: 'ابدأ المحادثة', play: 'استمع إلى التعريف', stop: 'إيقاف', ask: 'اسأل المساعد عن هذا العقار', x: 'إغلاق' }
+    tr: { s: 'Asistan', w: "AdaCasa.com'a hoş geldiniz!", q: 'Merhaba, ben AdaCasa Asistan. Size nasıl yardımcı olabilirim?', play: 'Sesli mesaj', stop: 'Durdur', ara: 'İlan ara', ver: 'İlan ver', ask: 'Bu ilan hakkında asistana sorun', x: 'Kapat' },
+    en: { s: 'Assistant', w: 'Welcome to AdaCasa.com!', q: "Hello, I'm the AdaCasa Assistant. How can I help you?", play: 'Voice message', stop: 'Stop', ara: 'Find a property', ver: 'List a property', ask: 'Ask the assistant about this property', x: 'Close' },
+    ru: { s: 'Ассистент', w: 'Добро пожаловать на AdaCasa.com!', q: 'Здравствуйте, я ассистент AdaCasa. Чем могу помочь?', play: 'Голосовое сообщение', stop: 'Стоп', ara: 'Найти объявление', ver: 'Подать объявление', ask: 'Спросить ассистента об этом объекте', x: 'Закрыть' },
+    de: { s: 'Assistent', w: 'Willkommen bei AdaCasa.com!', q: 'Hallo, ich bin der AdaCasa Assistent. Wie kann ich Ihnen helfen?', play: 'Sprachnachricht', stop: 'Stopp', ara: 'Immobilie suchen', ver: 'Inserat aufgeben', ask: 'Den Assistenten zu diesem Objekt fragen', x: 'Schließen' },
+    ar: { s: 'المساعد', w: 'أهلاً بك في AdaCasa.com!', q: 'مرحباً، أنا مساعد أداكاسا. كيف يمكنني مساعدتك؟', play: 'رسالة صوتية', stop: 'إيقاف', ara: 'ابحث عن عقار', ver: 'أضف إعلاناً', ask: 'اسأل المساعد عن هذا العقار', x: 'إغلاق' }
   };
   var z = Z[L] || Z.tr;
   btn.insertBefore(h('span', 'eca-lbs', esc(z.s)), btn.querySelector('.eca-dot'));
@@ -334,11 +334,12 @@
       sessionStorage.setItem('ec_asistan_tz', '1');
     } catch (e) {}
     tz = h('div', 'eca-tz');
-    tz.setAttribute('role', 'status');
+    tz.setAttribute('role', 'status'); if (C.audio && C.add) tz.className += ' eca-tz-3';
     tz.innerHTML = '<button type="button" class="eca-tz-x" aria-label="' + esc(z.x) + '">' + I.x + '</button>' +
-      '<p>' + esc(C.listing ? z.qL : z.q) + '</p><div class="eca-tz-b">' +
-      '<button type="button" class="eca-tz-go">' + esc(z.go) + '</button>' +
-      (C.audio ? '<button type="button" class="eca-tz-p"><span aria-hidden="true">🔊</span> <span>' + esc(z.play) + '</span></button>' : '') + '</div>';
+      '<p><b>' + esc(z.w) + '</b><br>' + esc(z.q) + '</p><div class="eca-tz-b">' +
+      (C.audio ? '<button type="button" class="eca-tz-p"><span aria-hidden="true">🔊</span> <span>' + esc(z.play) + '</span></button>' : '') +
+      (C.add ? '<a class="eca-tz-ver" href="' + esc(C.add) + '">' + esc(z.ver) + '</a>' : '') +
+      '<button type="button" class="eca-tz-go">' + esc(z.ara) + '</button></div>';
     root.insertBefore(tz, panel);
     tz.querySelector('.eca-tz-x').onclick = function () { hideTz(true); };
     tz.querySelector('.eca-tz-go').onclick = function () { openWith(''); };
