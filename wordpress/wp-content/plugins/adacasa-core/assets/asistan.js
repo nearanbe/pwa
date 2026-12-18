@@ -184,7 +184,7 @@
     if (!C.turnstile) return;
     function go() { try { el._tw = window.turnstile.render(el, { sitekey: C.turnstile, language: L }); } catch (e) {} }
     if (window.turnstile && window.turnstile.render) return go();
-    if (!tsLoaded) {
+    if (!tsLoaded && !document.querySelector('script[src*="turnstile/v0"]')) {
       tsLoaded = true;
       var s = document.createElement('script');
       s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async = true;

@@ -12,7 +12,7 @@
   function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2200); }
 
   /* ---- Para birimi ---- */
-  function fmt2(gbp, cur) { var v = gbp * (AE.rates[cur] || 1); return (AE.sym[cur] || '') + v.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function fmt2(gbp, cur) { var v = gbp * (AE.rates[cur] || 1), d = v >= 1000 ? 0 : 2; return (AE.sym[cur] || '') + v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }); }
   function fmt(gbp, cur) { var v = gbp * (AE.rates[cur] || 1); return (AE.sym[cur] || '') + Math.round(v).toLocaleString('de-DE'); }
   var cur = $('#cur');
   if (cur) cur.addEventListener('change', function () {
@@ -119,10 +119,13 @@
   if (hero) slider($('#slides'), { slide: '.slide', dots: '.sdots button', auto: 6000, host: hero });
   var gal = $('#gallery');
   if (gal) {
-    var thumbs = $$('#thumbs button');
+    var thumbs = $$('#thumbs button'), gs = $$('.gslide', gal);
+    var gload = function (k) { [k, k + 1].forEach(function (j) { var im = gs[(j + gs.length) % gs.length]; im = im && $('img[data-src]', im); if (im) { im.src = im.dataset.src; delete im.dataset.src; } }); };
+    if (document.readyState === 'complete') setTimeout(function () { gload(0); }, 1500); else window.addEventListener('load', function () { setTimeout(function () { gload(0); }, 1500); });
     var g = slider(gal, {
       slide: '.gslide', keys: true,
       onChange: function (k) {
+        if (k) gload(k);
         var c = $('.gi', gal); if (c) c.textContent = k + 1;
         thumbs.forEach(function (t, j) { t.classList.toggle('on', j === k); });
         if (thumbs[k]) thumbs[k].scrollIntoView({ block: 'nearest', inline: 'nearest' });

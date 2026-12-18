@@ -48,7 +48,8 @@ function ae_second_currency(?string $cur = null): string
 /** "1.234.567,89" biçiminde (kuruşlu) */
 function ae_format_money2(float $gbp, string $cur): string
 {
-    return AE_SYM[$cur] . number_format($gbp * (ec_rates()[$cur] ?? 1), 2, ',', '.');
+    $v = $gbp * (ec_rates()[$cur] ?? 1);
+    return AE_SYM[$cur] . number_format($v, $v >= 1000 ? 0 : 2, ',', '.'); // 1.39: büyük tutarda kuruş gösterilmez (₺10.825.254)
 }
 
 /** Ana fiyat + ek + parantez içinde ikinci para birimi: £1.800 / ay (₺119.038,39) */
@@ -87,6 +88,12 @@ function ae_social_icons(array $links, string $class = 'socials'): string
     return $h ? '<div class="' . esc_attr($class) . '">' . $h . '</div>' : '';
 }
 
+/** Arapça (sağdan sola) sayfada "2+1" gibi değerler ters ("1+2") görünmesin: soldan sağa yalıtım (1.39) */
+function ae_ltr(string $v): string
+{
+    return $v !== '' && function_exists('ec_lang') && ec_lang() === 'ar' ? "\u{2066}" . $v . "\u{2069}" : $v;
+}
+
 /** Turnstile kutusu (anahtar girilmişse) */
 function ae_turnstile(): string
 {
@@ -94,8 +101,24 @@ function ae_turnstile(): string
     if (!$k['site']) {
         return '';
     }
-    wp_enqueue_script('cf-turnstile', 'https://challenges.cloudflare.com/turnstile/v0/api.js', [], null, ['strategy' => 'async']);
-    return '<div class="cf-turnstile" data-sitekey="' . esc_attr($k['site']) . '" data-language="' . esc_attr(ec_lang()) . '"></div>';
+    // 1.39: Turnstile sayfa açılışında yüklenmez (~2,9 MB, ilan sayfasında LCP'yi geciktiriyordu); form görünür
+    // alana yaklaşınca ya da forma dokunulunca bir kez yüklenip her kutu ayrı ayrı çizilir.
+    if (empty($GLOBALS['ae_ts_js'])) {
+        $GLOBALS['ae_ts_js'] = true;
+        add_action('wp_footer', 'ae_turnstile_js', 30);
+    }
+    return '<div class="ae-ts" data-sitekey="' . esc_attr($k['site']) . '" data-language="' . esc_attr(ec_lang()) . '"></div>';
+}
+
+function ae_turnstile_js(): void
+{
+    ?>
+<script>(function(){var q=[],st=0;function draw(){while(q.length){var el=q.shift();if(el.dataset.done)continue;el.dataset.done=1;try{turnstile.render(el,{sitekey:el.dataset.sitekey,language:el.dataset.language});}catch(e){}}}
+function need(el){if(el.dataset.done||el.dataset.q)return;el.dataset.q=1;q.push(el);if(window.turnstile&&turnstile.render)return draw();if(st)return;st=1;window.aeTsReady=draw;var s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=aeTsReady';s.async=true;document.head.appendChild(s);}
+var els=[].slice.call(document.querySelectorAll('.ae-ts'));els.forEach(function(el){var f=el.closest('form')||el.parentNode;['focusin','pointerdown'].forEach(function(ev){f.addEventListener(ev,function(){need(el);},{once:true});});});
+function obs(){if(!('IntersectionObserver'in window))return;var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);need(e.target);}});},{rootMargin:'300px'});els.forEach(function(el){io.observe(el.closest('form')||el);});}
+if(document.readyState==='complete')setTimeout(obs,2500);else addEventListener('load',function(){setTimeout(obs,2500);});})();</script>
+<?php
 }
 
 /** Form hata mesajı */
@@ -127,13 +150,13 @@ function ae_card(array $a): string
 {
     $fav = in_array($a['id'], ae_favs(), true);
     $img = $a['cover']
-        ? '<img src="' . esc_url($a['cover']['small']) . '" alt="' . esc_attr($a['title']) . '" loading="lazy" decoding="async" width="640" height="400">'
+        ? '<img src="' . esc_url($a['cover']['small']) . '" alt="' . esc_attr($a['title']) . '" ' . (!empty($GLOBALS['ae_eager_cards']) && $GLOBALS['ae_eager_cards']-- > 0 ? 'fetchpriority="high"' : 'loading="lazy"') . ' decoding="async" width="640" height="400">'
         : AE_ICON;
     // Simgeli bilgi satırı: oda · banyo · m² (101evler kartlarındaki gibi)
     $specs = array_filter([
-        $a['rooms'] ? ['bed', $a['rooms'], ae_t('bedrooms')] : null,
+        $a['rooms'] ? ['bed', ae_ltr((string) $a['rooms']), ae_t('bedrooms')] : null,
         $a['baths'] ? ['bath', (string) $a['baths'], ae_t('baths')] : null,
-        $a['area_m2'] ? ['area', $a['area_m2'] . ' m²', ae_t('area')] : null,
+        $a['area_m2'] ? ['area', ae_ltr($a['area_m2'] . ' m²'), ae_t('area')] : null,
     ]);
     ob_start(); ?>
 <article class="card<?php echo $a['featured'] ? ' fcard' : ''; ?>">
@@ -327,7 +350,7 @@ function ae_search_box(array $s = []): void
       <select id="f-rooms" name="rooms">
         <option value=""><?php ae_e('rooms'); ?></option>
         <?php foreach (ec_room_options() as $r) : ?>
-          <option <?php selected($s['rooms'] ?? '', $r); ?>><?php echo esc_html($r); ?></option>
+          <option <?php selected($s['rooms'] ?? '', $r); ?>><?php echo esc_html(ae_ltr($r)); ?></option>
         <?php endforeach; ?>
       </select>
       <label class="vh" for="f-deed"><?php ae_e('deed_filter'); ?></label>
@@ -410,8 +433,23 @@ add_action('wp_head', function () {
     if (!empty($s['canonical'])) {
         echo '<meta property="og:url" content="' . esc_url($s['canonical']) . "\">\n";
     }
+    // 1.39: paylaşım önizlemesi için açıklama, dil, yazı türü (blog = article + tarih)
+    if (!empty($s['description'])) {
+        echo '<meta property="og:description" content="' . esc_attr(wp_trim_words($s['description'], 30, '…')) . "\">\n";
+    }
+    $ogl = ['tr' => 'tr_TR', 'en' => 'en_GB', 'ru' => 'ru_RU', 'de' => 'de_DE', 'ar' => 'ar_AR'];
+    $cur = function_exists('ec_lang') ? ec_lang() : 'tr';
+    echo '<meta property="og:locale" content="' . esc_attr($ogl[$cur] ?? 'tr_TR') . "\">\n";
     echo '<meta property="og:image" content="' . esc_url(!empty($s['image']) ? $s['image'] : get_theme_file_uri('assets/img/og-default.jpg')) . "\">\n";
-    echo '<meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">' . "\n";
+    if (empty($s['image'])) {
+        echo '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' . "\n";
+    }
+    if (!empty($s['article'])) {
+        echo '<meta property="og:type" content="article"><meta property="article:published_time" content="' . esc_attr($s['article']['published']) . '"><meta property="article:modified_time" content="' . esc_attr($s['article']['modified']) . "\">\n";
+    } else {
+        echo '<meta property="og:type" content="website">';
+    }
+    echo '<meta name="twitter:card" content="summary_large_image">' . "\n";
     if (!empty($s['jsonld'])) {
         echo '<script type="application/ld+json">' . wp_json_encode($s['jsonld'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "</script>\n";
     }
@@ -421,7 +459,32 @@ add_action('wp_head', function () {
 function ae_org_ld(): array
 {
     $logo = has_site_icon() ? get_site_icon_url(512) : get_theme_file_uri('assets/img/icon-512.png');
-    return ['@type' => 'Organization', '@id' => home_url('/#org'), 'name' => ae_brand(), 'url' => home_url('/'), 'logo' => $logo];
+    // 1.39: kurum bilgileri (Emlak → Ayarlar → Şirket) ve sosyal hesaplar: Google bilgi paneli ve yapay zekâ aramaları için
+    $c = function_exists('ec_company') ? ec_company() : [];
+    $same = array_values(array_filter((array) get_option('ec_social', []), fn($u, $k) => $k !== 'whatsapp' && is_string($u) && preg_match('~^https?://~', $u), ARRAY_FILTER_USE_BOTH));
+    $tel = !empty($c['phone']) ? ae_tel_intl((string) $c['phone']) : '';
+    return array_filter([
+        '@type' => 'Organization', '@id' => home_url('/#org'), 'name' => ae_brand(), 'url' => home_url('/'), 'logo' => $logo,
+        'email' => $c['email'] ?? '' ?: null,
+        'telephone' => $tel ?: null,
+        'address' => !empty($c['address']) ? ['@type' => 'PostalAddress', 'streetAddress' => (string) $c['address'], 'addressCountry' => 'CY'] : null,
+        'contactPoint' => ($tel || !empty($c['email'])) ? array_filter(['@type' => 'ContactPoint', 'contactType' => 'customer service', 'telephone' => $tel ?: null, 'email' => $c['email'] ?? '' ?: null, 'availableLanguage' => ['Turkish', 'English', 'Russian', 'German', 'Arabic']]) : null,
+        'sameAs' => $same ?: null,
+    ]);
+}
+
+/** Telefonu uluslararası biçime çevirir: 05488570107 / 5488570107 → +905488570107 (KKTC/TR); + ile başlayan dokunulmaz */
+function ae_tel_intl(string $t): string
+{
+    $d = preg_replace('/[^\d+]/', '', $t);
+    if ($d === '' || $d[0] === '+') {
+        return $d;
+    }
+    if (strpos($d, '00') === 0) {
+        return '+' . substr($d, 2);
+    }
+    $d = ltrim($d, '0');
+    return strlen($d) === 10 ? '+90' . $d : ($d ? '+' . $d : '');
 }
 
 /** SEO: içerik haritası (BreadcrumbList); $items = [[ad, adres], ...] */

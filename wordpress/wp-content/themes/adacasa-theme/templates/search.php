@@ -64,18 +64,23 @@ foreach (EC_LANGS as $l) {
 $filtered = array_filter(array_diff_key($f, array_flip(['mode', 'city', 'ptype', 'subtype', 'district', 'currency', 'sort'])));
 // SEO başlığı (uzun kuyruk): "Girne Satılık Ev, Daire ve Villa İlanları"
 $seoPlace = trim(($city ? ec_city_name($city, $lang) : ae_t('seo_place_all')) . ($f['district'] ? ' ' . $f['district'] : ''));
-$seoTitle = ae_t('seo_search_title', $seoPlace, ae_t($mode), $what ?: ae_t('seo_what_' . $mode));
+$seoTitle = ae_t('seo_title_' . (in_array($mode, ['sale', 'rent', 'daily'], true) ? $mode : 'sale'), $seoPlace, $what ?: ae_t('seo_what_' . $mode));
 $crumbs = [[ae_t('home'), ec_url_home()], [ae_t($mode), ec_url_section($mode)]];
 if ($city) {
     $crumbs[] = [ec_city_name($city, $lang), ec_url_section($mode, $lang, $city)];
 }
+// 1.39: yapısal listeye yalnız gerçek ilanlar (örnek/deneme ilanları ziyaretçi görür, arama motoruna bildirilmez)
+$realIds = function_exists('ec_seo_real_listing_ids') ? ec_seo_real_listing_ids(array_column($res['items'], 'id')) : array_column($res['items'], 'id');
 $ldItems = [];
-foreach (array_slice($res['items'], 0, 24) as $i => $it) {
+foreach (array_slice(array_values(array_filter($res['items'], fn($it) => in_array((int) $it['id'], $realIds, true))), 0, 24) as $i => $it) {
     $ldItems[] = ['@type' => 'ListItem', 'position' => $i + 1, 'url' => $it['url'], 'name' => $it['title']];
 }
 // 1.35: kiralık şehir rehberi (yalnız TR, süzgeçsiz şehir sayfasının ilk sayfası)
 $rentGuide = ($lang === 'tr' && $mode === 'rent' && $city && !$f['district'] && !$f['ptype'] && !$filtered && $pg === 1 && $view === 'izgara' && function_exists('ae_rent_guide')) ? ae_rent_guide($city) : null;
+// Dizine kapalı: süzgeçli/harita/liste görünümü, boş sonuç ve şehir/tür sayfasında gerçek ilan yoksa (ince içerik)
+$noindex = $filtered || $view !== 'izgara' || !$res['total'] || (($city || $keep) && !$realIds);
 ae_seo([
+    'noindex' => $noindex,
     'title' => $seoTitle,
     'description' => ae_t('seo_search_desc', $seoTitle, number_format_i18n($res['total'])),
     'canonical' => $alts[$lang],
@@ -90,10 +95,8 @@ ae_seo([
         ])),
     ],
 ]);
-if ($filtered || $view !== 'izgara' || !$res['total']) { // boş sonuç sayfası da dizine girmesin
-    add_action('wp_head', fn() => print('<meta name="robots" content="noindex, follow">' . "\n")); // filtre kombinasyonları dizine girmesin
-}
 $GLOBALS['ae_quicklinks'] = true;
+$GLOBALS['ae_eager_cards'] = $view === 'harita' ? 0 : 2; // 1.39: ilk iki kartın görseli LCP — tembel yüklenmesin
 // Linklerde taşınan filtreler (mode ve city adresin içinde)
 $q = [];
 foreach ($f as $k => $v) {
@@ -153,7 +156,7 @@ get_header();
           <select name="currency" class="sf-cur" aria-label="<?php ae_e('currency'); ?>"><?php foreach (EC_CURRENCIES as $c) : ?><option value="<?php echo $c; ?>" <?php selected($f['currency'], $c); ?>><?php echo esc_html(AE_SYM[$c]); ?></option><?php endforeach; ?></select></div>
       </details>
       <details open><summary><?php ae_e('rooms'); ?></summary>
-        <div class="sf-chips"><?php foreach (ec_room_options() as $r) : ?><label class="chip"><input type="checkbox" name="rooms[]" value="<?php echo esc_attr($r); ?>" <?php checked(in_array($r, $f['rooms'], true)); ?>> <?php echo esc_html($r); ?></label><?php endforeach; ?></div>
+        <div class="sf-chips"><?php foreach (ec_room_options() as $r) : ?><label class="chip"><input type="checkbox" name="rooms[]" value="<?php echo esc_attr($r); ?>" <?php checked(in_array($r, $f['rooms'], true)); ?>> <?php echo esc_html(ae_ltr($r)); ?></label><?php endforeach; ?></div>
       </details>
       <details <?php echo $f['baths'] || $f['amin'] || $f['amax'] ? 'open' : ''; ?>><summary><?php ae_e('sf_size'); ?></summary>
         <div class="sf-row"><input name="amin" inputmode="numeric" placeholder="m² min" value="<?php echo esc_attr($f['amin']); ?>"><input name="amax" inputmode="numeric" placeholder="m² max" value="<?php echo esc_attr($f['amax']); ?>"></div>

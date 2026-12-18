@@ -10,7 +10,10 @@ if (is_home() && !is_paged() && function_exists('ec_blog_url')) {
         $alts[$l] = ec_blog_url($l);
     }
 }
-ae_seo(array_filter(['title' => $title, 'description' => ae_t('blog_sub'), 'canonical' => is_home() ? ae_blog_url() : '', 'alternates' => $alts]));
+// 1.39: sayfa 2+ kendi adresine canonical; kategori/etiket/tarih arşivleri ince içerik → dizine kapalı
+$paged = max(1, (int) get_query_var('paged'));
+$canon = is_home() ? ($paged > 1 ? trailingslashit(ae_blog_url()) . 'page/' . $paged . '/' : ae_blog_url()) : (string) get_pagenum_link($paged);
+ae_seo(array_filter(['noindex' => !is_home(), 'title' => $title . ($paged > 1 ? ' – ' . $paged : ''), 'description' => ae_t('blog_sub'), 'canonical' => $canon, 'alternates' => $alts]));
 get_header();
 ?>
 <div class="pagehead"><div class="in"><h1><?php echo esc_html($title); ?></h1><?php if (is_home()) : ?><p><?php ae_e('blog_sub'); ?></p><?php endif; ?></div></div>
@@ -21,7 +24,7 @@ get_header();
         <article <?php post_class('card post'); ?>>
           <a class="cardlink" href="<?php the_permalink(); ?>" aria-label="<?php the_title_attribute(); ?>"></a>
           <div class="img"><?php if (has_post_thumbnail()) {
-              the_post_thumbnail('medium_large', ['loading' => 'lazy']);
+              the_post_thumbnail('medium_large', ['loading' => 'lazy', 'alt' => get_the_title()]);
           } else {
               echo AE_ICON;
           } ?></div>

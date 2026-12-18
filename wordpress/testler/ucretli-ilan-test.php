@@ -109,6 +109,9 @@ try {
 
     // Kurucu: kontenjan açıkken yeni ofis yayın deneyince kurucu olur
     update_option('ec_kurucu', array_fill_keys(range(900001, 900050), ec_now()), false);
+    $haric_eski = get_option('ec_kurucu_haric', []);
+    $aday = array_map('intval', $wpdb->get_col('SELECT id FROM ' . ec_table('agents') . " WHERE status = 'active' AND kind IN ('ofis','insaat','danisman')"));
+    update_option('ec_kurucu_haric', array_merge((array) $haric_eski, $aday), false); // yerel veritabanındaki eski deneme ofisleri sırayı almasın
     delete_transient('ec_kurucu_kilit');
     $D = $mk('ofis', 'Test Kurucu Ofis');
     $made[] = $D;
@@ -128,6 +131,7 @@ try {
     do_action('ec_daily');
     $t('kurucu 30 gün uyarısı işaretlendi', isset(get_option('ec_kurucu_uyari', [])[$sid]));
 
+    update_option('ec_kurucu_haric', $haric_eski, false);
     // Ücretli model kapatılırsa her şey eski gibi
     update_option('ec_ucretli_ilan', 0);
     $idE2 = $listing($E);

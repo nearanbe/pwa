@@ -277,6 +277,21 @@ add_action('template_redirect', function () {
     }
 });
 
+/** 1.53: /tr, /en/for-sale gibi sonunda "/" olmayan adresler kalıcı olarak "/" ile biten asıl adrese (çift adres olmasın) */
+add_action('template_redirect', function () {
+    if (!ec_page() || !in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
+        return;
+    }
+    $uri = (string) ($_SERVER['REQUEST_URI'] ?? '');
+    $path = (string) strtok($uri, '?');
+    if ($path === '' || substr($path, -1) === '/' || strpos((string) basename($path), '.') !== false) {
+        return;
+    }
+    $q = strpos($uri, '?') !== false ? substr($uri, strpos($uri, '?')) : '';
+    wp_safe_redirect(home_url($path . '/') . $q, 301);
+    exit;
+}, 0);
+
 /** Bizim sayfalarımızda WordPress'in kendi 404/canonical davranışını kapat */
 add_filter('redirect_canonical', function ($url) {
     return ec_page() ? false : $url;

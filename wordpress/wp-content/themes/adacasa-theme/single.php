@@ -11,6 +11,7 @@ ae_seo([
     'canonical' => get_permalink(),
     'alternates' => function_exists('ec_blog_siblings') ? ec_blog_siblings() : [],
     'image' => get_the_post_thumbnail_url(null, 'large') ?: '',
+    'article' => ['published' => get_the_date('c'), 'modified' => get_the_modified_date('c')],
     'jsonld' => [
         '@context' => 'https://schema.org',
         '@graph' => [
@@ -41,14 +42,14 @@ get_header();
   <article <?php post_class('panel prose'); ?>>
     <h1><?php the_title(); ?></h1>
     <div class="sub"><?php echo esc_html(ae_date((int) get_post_timestamp())); ?></div>
-    <?php if (has_post_thumbnail()) : ?><figure class="hero-img"><?php the_post_thumbnail('large', ['sizes' => '(max-width: 860px) 100vw, 860px']); ?></figure><?php endif; ?>
+    <?php if (has_post_thumbnail()) : ?><figure class="hero-img"><?php the_post_thumbnail('large', ['sizes' => '(max-width: 860px) 100vw, 860px', 'alt' => get_the_title(), 'fetchpriority' => 'high']); ?></figure><?php endif; ?>
     <div class="entry"><?php the_content(); ?></div>
   </article>
   <?php if ($recent) : ?>
     <div class="sechead"><h2 class="sec"><?php ae_e('from_blog'); ?></h2><a href="<?php echo esc_url(ae_blog_url()); ?>"><?php ae_e('all_posts'); ?> →</a></div>
     <div class="grid posts"><?php foreach ($recent as $r) : ?>
       <article class="card post"><a class="cardlink" href="<?php echo esc_url(get_permalink($r)); ?>" aria-label="<?php echo esc_attr(get_the_title($r)); ?>"></a>
-        <div class="img"><?php echo get_the_post_thumbnail($r, 'medium_large', ['loading' => 'lazy']) ?: AE_ICON; ?></div>
+        <div class="img"><?php echo get_the_post_thumbnail($r, 'medium_large', ['loading' => 'lazy', 'alt' => get_the_title($r)]) ?: AE_ICON; ?></div>
         <div class="body"><div class="sub"><?php echo esc_html(ae_date((int) get_post_timestamp($r))); ?></div><h3 class="ttl"><?php echo esc_html(get_the_title($r)); ?></h3></div>
       </article>
     <?php endforeach; ?></div>

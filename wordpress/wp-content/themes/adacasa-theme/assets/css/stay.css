@@ -55,6 +55,7 @@
 .syform input,.syform select,.syform textarea{min-height:42px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;color:var(--text);background:var(--card);width:100%}
 .syform .wide{grid-column:1/-1}
 .syform .chk{flex-direction:row;align-items:center;font-size:15px;color:var(--text)}
+.syform .chk input{width:22px;height:22px;min-height:0;padding:0;flex:none;margin:0;accent-color:var(--navy,#0f2a4a)}
 .syseas{display:grid;gap:6px}
 .syseas .srow{display:grid;grid-template-columns:1fr 1fr 90px 80px 36px;gap:6px;align-items:end}
 .sycopy{display:flex;gap:6px}.sycopy input{flex:1}

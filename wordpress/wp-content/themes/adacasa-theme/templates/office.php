@@ -27,7 +27,7 @@ ae_seo([
         '@type' => 'RealEstateAgent',
         'name' => $o['name'],
         'url' => $alts[$lang],
-        'telephone' => $o['phone'],
+        'telephone' => $o['phone'] ? ae_tel_intl((string) $o['phone']) : null,
         'image' => $o['logo']['large'] ?? null,
         'address' => $o['city'] ? ['@type' => 'PostalAddress', 'addressLocality' => ec_city_name($o['city'], $lang), 'addressCountry' => 'CY'] : null,
         'sameAs' => array_values($o['socials']) ?: null,

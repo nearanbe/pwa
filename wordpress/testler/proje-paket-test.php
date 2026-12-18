@@ -81,6 +81,9 @@ try {
 
     // Kurucu hediyesi: ilk proje 3 ay
     update_option('ec_kurucu', array_fill_keys(range(900001, 900050), ec_now()), false);
+    global $wpdb;
+    $haricEski = get_option('ec_kurucu_haric', []);
+    update_option('ec_kurucu_haric', array_merge((array) $haricEski, array_map('intval', $wpdb->get_col('SELECT id FROM ' . ec_table('agents') . " WHERE status = 'active' AND kind IN ('ofis','insaat','danisman')"))), false); // yerel eski deneme ofisleri sırayı almasın
     delete_transient('ec_kurucu_kilit');
     $B = $mk('insaat', 'Test Kurucu İnşaat');
     $made[] = $B;
@@ -132,6 +135,9 @@ try {
         $wpdb->delete(ec_table('agents'), ['id' => $aid]);
     }
     update_option('ec_kurucu', $kurucuBackup, false);
+    if (isset($haricEski)) {
+        update_option('ec_kurucu_haric', $haricEski, false);
+    }
     update_option('ec_kurucu_proje', $giftBackup, false);
     update_option('ec_pkg_paused_p', $pausedBackup, false);
 }

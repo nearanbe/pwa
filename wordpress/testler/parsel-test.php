@@ -5,7 +5,7 @@ function tt($c,$m){ global $T_OK,$T_BAD; if($c){$T_OK++;} else {$T_BAD++; echo "
 do_action('admin_init');
 $PC=ec_table('parcels'); $A=ec_table('agents'); $now=ec_now();
 tt($wpdb->get_var("SHOW TABLES LIKE '$PC'")===$PC, 'tablo var');
-tt(get_option('ec_db_version')==='32', 'db 32');
+tt((int) get_option('ec_db_version') >= 32, 'db 32+');
 
 // temizleme
 $c=ec_parcel_clean(['village'=>' <b>Alsancak</b> ','sheet'=>'XII/7','block'=>'12','parcel'=>"345;DROP",'x'=>'y']);

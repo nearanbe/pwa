@@ -28,15 +28,29 @@ ae_seo([
             isset(ec_cities()[$a['city']]) ? [$a['city_name'], ec_url_section($a['mode'], $lang, $a['city'])] : null,
             [$a['title'], $a['url']],
         ]))),
-        [
+        array_filter([
         '@type' => 'RealEstateListing',
         'name' => $a['title'],
+        'description' => $a['description'] ? wp_trim_words(wp_strip_all_tags($a['description']), 60, '…') : null,
         'url' => $a['url'],
-        'image' => array_map(fn($p) => $p['large'], $a['photos']),
+        'image' => array_map(fn($p) => $p['large'], $a['photos']) ?: (!empty($a['cover']['large']) ? [$a['cover']['large']] : null),
         'datePosted' => $a['published_at'] ? gmdate('c', strtotime($a['published_at'] . ' UTC')) : null,
-        'offers' => ['@type' => 'Offer', 'price' => $a['price'], 'priceCurrency' => $a['currency']],
+        // 1.39: kiralıkta birim (ay/gece) ve "kiraya verme" işlevi; satılıkta "satış"
+        'offers' => array_filter([
+            '@type' => 'Offer', 'price' => $a['price'], 'priceCurrency' => $a['currency'],
+            'businessFunction' => 'http://purl.org/goodrelations/v1#' . ($a['mode'] === 'sale' ? 'Sell' : 'LeaseOut'),
+            'priceSpecification' => $a['mode'] === 'sale' ? null : ['@type' => 'UnitPriceSpecification', 'price' => $a['price'], 'priceCurrency' => $a['currency'], 'unitCode' => $a['mode'] === 'daily' ? 'DAY' : 'MON'],
+            'availability' => 'https://schema.org/InStock',
+        ]),
+        'about' => $a['ptype'] === 'arsa' ? array_filter(['@type' => 'Landform', 'name' => $a['subtype_name'] ?: $a['ptype_name']]) : array_filter([
+            '@type' => in_array($a['subtype'], ['daire', 'rezidans', 'penthouse', 'studyo'], true) ? 'Apartment' : (in_array($a['subtype'], ['villa', 'mustakil', 'ikiz', 'bungalow'], true) ? 'House' : 'Accommodation'),
+            'floorSize' => $a['area_m2'] ? ['@type' => 'QuantitativeValue', 'value' => (float) $a['area_m2'], 'unitCode' => 'MTK'] : null,
+            'numberOfRooms' => preg_match('/^(\d+)\+(\d+)/', (string) $a['rooms'], $rm) ? (int) $rm[1] + (int) $rm[2] : null,
+            'numberOfBedrooms' => isset($rm[1]) ? (int) $rm[1] : null,
+            'numberOfBathroomsTotal' => $a['baths'] ? (int) $a['baths'] : null,
+        ]),
         'address' => ['@type' => 'PostalAddress', 'addressLocality' => $loc, 'addressCountry' => 'CY'],
-        ],
+        ]),
     ]],
 ]);
 $ag = $a['agent'];
@@ -79,9 +93,9 @@ $details = [
         [ae_t('ref'), '#' . $a['id']],
         [ae_t('listing_type'), ae_t($a['mode'])],
         [ae_t('property_type'), $a['subtype_name']],
-        [ae_t('bedrooms'), $a['rooms']],
+        [ae_t('bedrooms'), $a['rooms'] ? ae_ltr((string) $a['rooms']) : null],
         [ae_t('baths'), $a['baths']],
-        [ae_t('area'), $a['area_m2'] ? $a['area_m2'] . ' m²' : null],
+        [ae_t('area'), $a['area_m2'] ? ae_ltr($a['area_m2'] . ' m²') : null],
         [ae_t('ld_zoning'), !empty($a['zoning_ratio']) ? '%' . rtrim(rtrim(number_format((float) $a['zoning_ratio'], 1, ',', ''), '0'), ',') : null],
         [ae_t('ld_floors'), !empty($a['floor_permit']) ? ae_t('ld_floors_n', (int) $a['floor_permit']) : null],
         [ae_t('ms_title'), $a['mode'] === 'daily' && !empty($a['min_nights']) ? ec_i18n_pick(ec_min_stay_options()[$a['min_nights']], $lang) : null],
@@ -201,7 +215,7 @@ echo ae_sticky_head(['logo' => $a['agent']['logo']['small'] ?? '', 'title' => $a
           <div class="gtrack">
             <?php foreach ($a['photos'] as $i => $p) : ?>
               <figure class="gslide<?php echo $i === 0 ? ' on' : ''; ?>" role="group" aria-roledescription="slide" aria-label="<?php echo esc_attr(ae_t('gallery', $i + 1, $n)); ?>">
-                <img src="<?php echo esc_url($p['large']); ?>" alt="<?php echo esc_attr($a['title'] . ' – ' . ($i + 1)); ?>" loading="<?php echo $i === 0 ? 'eager' : 'lazy'; ?>" <?php echo $i === 0 ? 'fetchpriority="high"' : ''; ?> decoding="async" <?php if ($p['width']) : ?>width="<?php echo (int) $p['width']; ?>" height="<?php echo (int) $p['height']; ?>"<?php endif; ?>>
+                <img <?php echo $i === 0 ? 'src' : 'data-src'; /* 1.39: üst üste duran slaytların hepsi açılışta inmesin; JS sırası gelince yükler */ ?>="<?php echo esc_url($p['large']); ?>" alt="<?php echo esc_attr($a['title'] . ' – ' . ($i + 1)); ?>" loading="<?php echo $i === 0 ? 'eager' : 'lazy'; ?>" <?php echo $i === 0 ? 'fetchpriority="high"' : ''; ?> decoding="async" <?php if ($p['width']) : ?>width="<?php echo (int) $p['width']; ?>" height="<?php echo (int) $p['height']; ?>"<?php endif; ?>>
                 <?php if (!empty($p['staged'])) : ?><figcaption class="stagecap">🛋 <?php ae_e('staged_cap'); ?></figcaption><?php endif; ?>
               </figure>
             <?php endforeach; ?>
@@ -237,9 +251,9 @@ echo ae_sticky_head(['logo' => $a['agent']['logo']['small'] ?? '', 'title' => $a
       <section class="panel" id="ozet">
         <?php echo ae_info_strip([
             ['home', ae_t('property_type'), $a['subtype_name']],
-            ['bed', ae_t('bedrooms'), $a['rooms']],
+            ['bed', ae_t('bedrooms'), $a['rooms'] ? ae_ltr((string) $a['rooms']) : null],
             ['bath', ae_t('baths'), $a['baths']],
-            ['area', ae_t('area'), $a['area_m2'] ? $a['area_m2'] . ' m²' : null],
+            ['area', ae_t('area'), $a['area_m2'] ? ae_ltr($a['area_m2'] . ' m²') : null],
             ['deed', ae_t('deed'), $a['deed_name'] ? $a['deed_name'] : ($a['mode'] === 'sale' ? ae_t('deed_unknown') : null)],
         ]); ?>
         <h2><?php ae_e('description'); ?></h2>

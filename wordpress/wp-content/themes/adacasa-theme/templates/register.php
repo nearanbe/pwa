@@ -13,7 +13,7 @@ $alts = [];
 foreach (EC_LANGS as $l) {
     $alts[$l] = ec_url_section('register', $l);
 }
-ae_seo(['title' => ae_t('register_title'), 'description' => ae_t('register_sub'), 'canonical' => $alts[$lang], 'alternates' => $alts]);
+ae_seo(['noindex' => true, 'title' => ae_t('register_title'), 'description' => ae_t('register_sub'), 'canonical' => $alts[$lang], 'alternates' => $alts]);
 $sgTok = (string) ($old['sosyal_kayit'] ?? ($_GET['sosyal_kayit'] ?? ''));
 $sg = $sgTok !== '' && function_exists('ec_sl_pending') ? ec_sl_pending($sgTok) : null;
 if ($sg && empty($old['name'])) {

@@ -94,7 +94,7 @@ $nFirm = (int) $wpdb->get_var("SELECT COUNT(*) FROM " . ec_table('agents') . " W
   foreach ((array) get_option('ec_city_photos', []) as $ck => $v) {
       if (is_int($v) || ctype_digit((string) $v)) {
           $cap = (string) wp_get_attachment_caption((int) $v);
-          if (preg_match('~^Foto:\s*(.+?)\s*·\s*(.+?)\s*·.*?\((https?://[^)\s]+)\)~u', $cap, $m)) {
+          if (preg_match('~^Foto:\s*(.+?)\s*·\s*(.+?)\s*·.*?\((https?://\S+)\)\s*$~u', $cap, $m)) {
               $credits[] = '<a href="' . esc_url($m[3]) . '" rel="noopener" target="_blank">' . esc_html(ec_city_name($ck, $lang)) . '</a>: ' . esc_html($m[1] . ', ' . $m[2]);
           }
       }
@@ -196,7 +196,7 @@ $nFirm = (int) $wpdb->get_var("SELECT COUNT(*) FROM " . ec_table('agents') . " W
     <div class="sechead"><h2 class="sec"><?php ae_e('from_blog'); ?></h2><a href="<?php echo esc_url(ae_blog_url()); ?>"><?php ae_e('all_posts'); ?> →</a></div>
     <div class="grid posts"><?php foreach ($posts as $r) : ?>
       <article class="card post"><a class="cardlink" href="<?php echo esc_url(get_permalink($r)); ?>" aria-label="<?php echo esc_attr(get_the_title($r)); ?>"></a>
-        <div class="img"><?php echo get_the_post_thumbnail($r, 'medium_large', ['loading' => 'lazy']) ?: AE_ICON; ?></div>
+        <div class="img"><?php echo get_the_post_thumbnail($r, 'medium_large', ['loading' => 'lazy', 'alt' => get_the_title($r)]) ?: AE_ICON; ?></div>
         <div class="body"><div class="sub"><?php echo esc_html(ae_date((int) get_post_timestamp($r))); ?></div><h3 class="ttl"><?php echo esc_html(get_the_title($r)); ?></h3><p class="sub"><?php echo esc_html(get_the_excerpt($r)); ?></p></div>
       </article>
     <?php endforeach; ?></div>

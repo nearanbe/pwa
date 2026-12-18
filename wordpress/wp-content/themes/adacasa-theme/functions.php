@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('AE_VER', '1.38.7');
+define('AE_VER', '1.39.1');
 
 if (!function_exists('ec_table')) {
     // Eklenti kapalıysa: hiçbir eklenti fonksiyonu TANIMLANMAZ (aksi halde eklenti etkinleştirilirken
@@ -157,7 +157,10 @@ add_filter('template_include', function ($tpl) {
 
 /** En çok kullanılan iki yazı tipini önceden yükle (ilk görüntü daha hızlı) */
 add_action('wp_head', function () {
-    foreach (['inter-latin-400-normal.woff2', 'cormorant-garamond-latin-600-normal.woff2'] as $f) {
+    // 1.39: dilin özel harfleri (ş ğ ı / ä ö / кириллица) ayrı dosyada; o dosya da önden gelsin ki yazı sonradan değişip sayfa kaymasın
+    $l = function_exists('ec_lang') ? ec_lang() : 'tr';
+    $extra = ['tr' => ['inter-latin-ext-400-normal.woff2', 'cormorant-garamond-latin-ext-600-normal.woff2'], 'de' => [], 'ru' => ['inter-cyrillic-400-normal.woff2', 'cormorant-garamond-cyrillic-600-normal.woff2']][$l] ?? [];
+    foreach (array_merge(['inter-latin-400-normal.woff2', 'cormorant-garamond-latin-600-normal.woff2'], $extra) as $f) {
         echo '<link rel="preload" href="' . esc_url(wp_make_link_relative(get_theme_file_uri('assets/fonts/' . $f))) . '" as="font" type="font/woff2" crossorigin>' . "\n";
     }
     // Yazı tipi tanımları sayfaya gömülü (ayrı CSS isteği yok). Adresler köke göre: ofis alt alan adlarında (ad.adacasa.com) yazı tipleri aynı kaynaktan gelir, CORS engeli olmaz.

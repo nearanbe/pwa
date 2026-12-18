@@ -8,7 +8,7 @@ $alts = [];
 foreach (EC_LANGS as $l) {
     $alts[$l] = ec_url_section('favs', $l);
 }
-ae_seo(['title' => ae_t('favourites'), 'canonical' => $alts[$lang], 'alternates' => $alts]);
+ae_seo(['noindex' => true, 'title' => ae_t('favourites'), 'canonical' => $alts[$lang], 'alternates' => $alts]);
 $ids = ae_favs();
 $items = $ids ? ec_listing_search(['ids' => $ids], $lang, 1, 60)['items'] : [];
 get_header();

@@ -162,7 +162,7 @@ try {
     $t('geçici dosyalar silindi', !glob($tmpDir($A['id']) . '/*.jpg') && $s['tmp'] === []);
     $t('kartta tapu eksik görünüyor', in_array('tapu türü', $card['missing'], true), $card['missing']);
     $t('aidat sorusu açık', $s['fee_ask'] === true);
-    $t('sohbet: hazır mesajı', $logHas($s, 'taslağınız hazır'));
+    $t('sohbet: anladığım ilan + onay sorusu', $logHas($s, 'Anladığım ilan') && $logHas($s, 'Onaylıyor musunuz'));
     $t('bekleme satırı (⏳) temizlendi', !array_filter($s['log'], fn($l) => ($l['k'] ?? '') === 'wait'));
 
     $r = $call('POST', '/publish');
