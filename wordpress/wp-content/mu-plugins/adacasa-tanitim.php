@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AdaCasa tanıtım e-postaları
  * Description: Emlak ofislerine ve inşaat firmalarına firma adıyla kişisel tanıtım e-postası gönderir. Hafta içi (KKTC saati) 07:30'da günün listesi Telegram'a gider, 08:00'den itibaren 5 dakika arayla günde 10 e-posta. Kişi başı en çok bir ilk e-posta ve bir hatırlatma; tek tıkla "bir daha yazmayın" bağlantısı ve ret listesi.
- * Version: 1.8.0
+ * Version: 1.9.0
  *
  * Seçenekler:
  *   ec_tn_aktif      (bool)  gönderim açık mı
@@ -26,6 +26,7 @@ const EC_TN_LISTE_SAATI = '07:30';          // günün listesi Telegram'a
 const EC_TN_BASLA = '08:00';                // ilk e-posta
 const EC_TN_ARA_DK = 5;                     // e-postalar arası dakika
 const EC_TN_GUNLER = [1, 2, 3, 4, 5];       // Pazartesi–Cuma
+const EC_TN_AKSAM = '18:00';                // akşam özeti (Telegram) + örnek mail
 
 function ec_tn_tz(): DateTimeZone
 {
@@ -60,6 +61,11 @@ function ec_tn_tik(): string
     $bugun = $simdi->format('Y-m-d');
     $hm = $simdi->format('H:i');
     $plan = (array) get_option('ec_tn_plan', []);
+    if ($hm >= EC_TN_AKSAM && ($plan['gun'] ?? '') === $bugun && get_option('ec_tn_aksam_son') !== $bugun) {
+        update_option('ec_tn_aksam_son', $bugun, false);
+        ec_tn_aksam_ozeti($plan);
+        return 'akşam özeti';
+    }
     if (($plan['gun'] ?? '') !== $bugun) {
         if ($hm < EC_TN_LISTE_SAATI || $hm > '12:00') {
             return 'liste saati değil';
@@ -189,6 +195,54 @@ function ec_tn_gun_ozeti(array $plan): void
     $ok = count(array_filter($plan['liste'], fn($k) => str_starts_with($k['durum'], 'gönderildi')));
     $kalan = count((array) get_option('ec_tn_kuyruk', []));
     ec_tn_tg("📧 Bugünkü tanıtım mailleri tamamlandı: $ok gönderildi. Kuyrukta $kalan kaldı.\nCevaplar " . EC_TN_GONDEREN . " kutusuna gelir; \"hayır\" diyen olursa <i>/mailcikar e-posta</i> yazın.");
+}
+
+/** Akşam: günün gönderimlerinin Telegram özeti + bir örneğin yöneticinin adresine kopyası */
+function ec_tn_aksam_ozeti(array $plan): void
+{
+    $liste = (array) ($plan['liste'] ?? []);
+    $ok = $digerleri = [];
+    foreach ($liste as $i => $k) {
+        $satir = ec_tn_satir($i + 1, $k) . ' — ' . esc_html($k['durum']);
+        if (str_starts_with($k['durum'], 'gönderildi')) {
+            $ok[] = $satir;
+        } else {
+            $digerleri[] = $satir;
+        }
+    }
+    $ilk = count(array_filter($liste, fn($k) => str_starts_with($k['durum'], 'gönderildi') && ($k['tur'] ?? 'ilk') !== 'hatirlatma'));
+    $gun = $plan['gun'] ?? '';
+    $ret = array_filter((array) get_option('ec_tn_ret', []), fn($t) => is_numeric($t) && wp_date('Y-m-d', (int) $t, ec_tn_tz()) === $gun);
+    $ornek = ec_tn_ornek_gonder($liste);
+    ec_tn_tg('🌙 <b>Bugünkü tanıtım mailleri — özet</b> (' . esc_html($gun) . ")\n"
+        . count($ok) . ' gönderildi (' . $ilk . ' ilk mail, ' . (count($ok) - $ilk) . " hatırlatma)\n\n"
+        . ($ok ? implode("\n", $ok) : 'Bugün gönderim olmadı.')
+        . ($digerleri ? "\n\n<b>Gönderilmeyenler</b>\n" . implode("\n", $digerleri) : '')
+        . ($ret ? "\n\n🚫 Bugün listeden çıkan: " . esc_html(implode(', ', array_keys($ret))) : '')
+        . "\n\nKuyrukta kalan: " . count((array) get_option('ec_tn_kuyruk', []))
+        . ($ornek ? "\n📨 Bir örneği " . esc_html($ornek) . ' adresine gönderildi.' : '')
+        . "\nCevaplar " . EC_TN_GONDEREN . ' kutusuna gelir.');
+}
+
+/** Günün ilk gönderilen mailinin aynısını (konu başında [Örnek]) yöneticiye yollar; gönderim kaydına yazılmaz. */
+function ec_tn_ornek_gonder(array $liste, string $adres = ''): string
+{
+    $adres = $adres ?: (string) get_option('ec_tn_ornek_adres', '');
+    if (!is_email($adres)) {
+        return '';
+    }
+    foreach ($liste as $k) {
+        if (!str_starts_with((string) ($k['durum'] ?? ''), 'gönderildi')) {
+            continue;
+        }
+        $filtre = fn($a) => array_merge($a, ['subject' => '[Örnek · ' . ($k['firma'] ?? '') . '] ' . $a['subject']]);
+        add_filter('wp_mail', $filtre);
+        $k['email'] = $adres; // çıkış bağlantısı firmaya değil örnek adrese bağlansın
+        $s = ec_tn_gonder_bir($k);
+        remove_filter('wp_mail', $filtre);
+        return $s === true ? $adres : '';
+    }
+    return '';
 }
 
 add_filter('ec_tga_command_extra', function ($done, string $chat, string $cmd, string $arg) {
