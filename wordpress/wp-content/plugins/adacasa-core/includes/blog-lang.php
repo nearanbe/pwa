@@ -404,6 +404,26 @@ function ec_indexnow_ping(array $urls): void
     update_option('ec_indexnow_last', ['t' => gmdate('c'), 'urls' => $urls, 'code' => is_wp_error($r) ? $r->get_error_message() : wp_remote_retrieve_response_code($r)], false);
 }
 
+/** Yeni yayınlanan ilan: 3 dk sonra (otomatik çeviri bittikten sonra) 5 dildeki adresi IndexNow'a (Bing, Yandex…) */
+add_action('ec_listing_published', function (int $id) {
+    if (!wp_next_scheduled('ec_indexnow_listing', [$id])) {
+        wp_schedule_single_event(time() + 180, 'ec_indexnow_listing', [$id]);
+    }
+});
+add_action('ec_indexnow_listing', function (int $id) {
+    $r = function_exists('ec_listing_row') ? ec_listing_row($id) : null;
+    if (!$r || ($r['source'] ?? '') === 'demo' || $r['status'] !== 'published') {
+        return;
+    }
+    $urls = [];
+    foreach (EC_LANGS as $l) {
+        if ($x = ec_listing_get($id, $l)) {
+            $urls[] = $x['url'];
+        }
+    }
+    ec_indexnow_ping($urls);
+});
+
 /* ------------------------------------------------------------------ *
  * Boş dil blog listesi indekslenmesin (ince sayfa); dolunca kendiliğinden açılır
  * ------------------------------------------------------------------ */
