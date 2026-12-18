@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AdaCasa tanıtım e-postaları
  * Description: Emlak ofislerine ve inşaat firmalarına firma adıyla kişisel tanıtım e-postası gönderir. Hafta içi (KKTC saati) 07:30'da günün listesi Telegram'a gider, 08:00'den itibaren 5 dakika arayla günde 10 e-posta. Kişi başı en çok bir ilk e-posta ve bir hatırlatma; tek tıkla "bir daha yazmayın" bağlantısı ve ret listesi.
- * Version: 1.9.0
+ * Version: 1.10.0
  *
  * Seçenekler:
  *   ec_tn_aktif      (bool)  gönderim açık mı
@@ -517,7 +517,7 @@ function ec_tn_metin(array $k): array
         }
         $konu = $insaat ? "$firma – five-language project pages on AdaCasa (North Cyprus)" : "$firma – AdaCasa, a new five-language property platform for North Cyprus";
         $govde = $selam
-            . "My name is Umut Demir Özdemir, founder of AdaCasa (adacasa.com), a property platform for North Cyprus published in Turkish, English, Russian, German and Arabic. In short:\n\n"
+            . "AdaCasa is an AI-powered, full-featured property platform we built for North Cyprus, published in Turkish, English, Russian, German and Arabic, and designed to greatly reduce the work of adding listings. In short:\n\n"
             . ($insaat
                 ? "- Project page: each project gets its own five-language page with a live unit/stock table (paste from Excel), payment plan, construction updates, nearby places and developer details.\n"
                 . "- Foreign buyers read it in their own language and currency; their questions reach you summarised in Turkish, and buyer requests that match your projects are sent to you.\n"
@@ -528,7 +528,8 @@ function ec_tn_metin(array $k): array
                 . "- Clients: foreign buyers see your listing in their language and currency; their questions reach you summarised. Buyer requests are sent to member agencies.\n"
                 . "- Office tools: client follow-up (CRM), a shared listing pool between agencies, rent and property management, and commission-free online booking for holiday rentals (AdaBook).\n\n"
                 . "Prices are public: Basic £19, Standard £39, Premium £59 per month. Our first 100 founding agencies use Premium free for 12 months: no contract, no card; we notify you 30 days before it ends.\n\n")
-            . "To be transparent: the site is new and most listings you see today are sample listings that show how the system works. That is exactly why the views of the first agencies matter so much to us.\n\n"
+            . "For our first 100 members, everything is free for one year. After that, we will do our best to support any friends who are not satisfied with the results, and of course members can end their membership at any time without any obligation to pay.\n\n"
+            . "Please take a look at the guides we prepared for you:\n"
             . "For agents: https://adacasa.com/en/for-agents/\n"
             . "Guide (PDF): https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Agents-Guide-EN-v10.pdf\n\n"
             . "I'd be glad to show you in a 15-minute visit at a time that suits you.\n\n"
@@ -553,7 +554,7 @@ function ec_tn_metin(array $k): array
     }
     $konu = $insaat ? "$firma – projeleriniz için 5 dilli proje sayfası: AdaCasa" : "$firma – KKTC'nin 5 dilli yeni emlak platformu: AdaCasa";
     $govde = $selam
-        . "Ben Umut Demir Özdemir, AdaCasa'nın kurucusuyum. adacasa.com, Kuzey Kıbrıs için kurduğumuz ve Türkçe, İngilizce, Rusça, Almanca, Arapça yayın yapan bir emlak platformu. Kısaca:\n\n"
+        . "AdaCasa, Kuzey Kıbrıs için kurduğumuz ve Türkçe, İngilizce, Rusça, Almanca, Arapça yayın yapan, ilan ekleme yükünüzü ciddi oranda düşürecek yapay zeka destekli tam anlamıyla ve her yönüyle bir emlak platformu. Kısaca:\n\n"
         . ($insaat
             ? "- Proje sayfası: her projeniz için beş dilde ayrı sayfa; canlı stok tablosu (Excel'den yapıştırılır), ödeme planı, inşaat günlüğü, yakın yerler ve firma bilgileri.\n"
             . "- Yabancı alıcı projeyi kendi dilinde ve para biriminde görür; soruları size Türkçe özetle gelir, projenize uyan alıcı talepleri size iletilir.\n"
@@ -564,7 +565,8 @@ function ec_tn_metin(array $k): array
             . "- Müşteri: yabancı alıcı ilanı kendi dilinde ve para biriminde görür, soruları size özetle gelir. Aradığını bulamayan alıcının talebi üye ofislere iletilir.\n"
             . "- Ofis araçları: müşteri takibi (CRM), ofisler arası ortak ilan havuzu, kira ve mülk yönetimi, günlük kiralıklar için komisyonsuz online rezervasyon (AdaBook).\n\n"
             . "Fiyatlar sitede açık: Basic aylık £19, Standart £39, Premium £59. İlk 100 kurucu ofis Premium paketi 12 ay ücretsiz kullanır; taahhüt yok, kart istenmez, süre bitmeden 30 gün önce haber veririz.\n\n")
-        . "Dürüst olayım: site yeni; şu an gördüğünüz ilanların çoğu sistemi tanıtmak için koyduğumuz örnek ilanlar. Bu yüzden ilk ofislerin görüşü bizim için çok değerli.\n\n"
+        . "İlk 100 üyemize 1 yıl tüm kullanım ücretsizdir ve sonrasında geri dönüşlerden memnun kalmayan dostlarımız için elimizden gelen desteği vereceğiz ancak tabi ki dileyen üyelerimiz hiçbir ücret ödeme zorunluluğu olmadan üyeliklerini sonlandırabileceklerdir.\n\n"
+        . "Lütfen sizler için hazırladığımız rehberlerimize göz atın,\n"
         . "Emlakçılar için: https://adacasa.com/tr/emlakcilar-icin/\n"
         . "Emlakçı rehberi (PDF): https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Emlakci-Rehberi-v20.pdf\n\n"
         . "Uygun bir zamanınızda 15 dakikalık kısa bir ziyaretle göstermek isterim.\n\n"
