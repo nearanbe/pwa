@@ -501,6 +501,34 @@ add_action('rest_api_init', function () {
             return is_wp_error($out) ? $out : rest_ensure_response($out);
         },
     ]);
+    // 1.51.0 sesli mesaj: tarayıcı kısa ses kaydını gönderir → Cloudflare Whisper ile yazıya çevrilir (ses saklanmaz)
+    register_rest_route(EC_NS, '/assistant/voice', [
+        'methods' => 'POST',
+        'permission_callback' => '__return_true',
+        'callback' => function (WP_REST_Request $r) {
+            $lang = in_array($r->get_param('lang'), EC_LANGS, true) ? $r->get_param('lang') : 'tr';
+            if (!ec_asistan_acik() || !function_exists('ec_voice_transcribe')) {
+                return new WP_Error('ec_voice_off', ec_voice_msg('off', $lang), ['status' => 503]);
+            }
+            $audio = (string) $r->get_body();
+            if (strlen($audio) > EC_VOICE_MAX_BYTES) {
+                return new WP_Error('ec_voice_size', ec_voice_msg('size', $lang), ['status' => 413]);
+            }
+            if (strlen($audio) < 1500) {
+                return new WP_Error('ec_voice_empty', ec_voice_msg('empty', $lang), ['status' => 422]);
+            }
+            if (ec_rate_limited('asistan_ses', 20, HOUR_IN_SECONDS)) {
+                return new WP_Error('ec_too_many', ec_voice_msg('many', $lang), ['status' => 429]);
+            }
+            $text = ec_voice_transcribe($audio, $lang, 600, false);
+            unset($audio);
+            if (is_wp_error($text)) {
+                return $text;
+            }
+            ec_asistan_sayac('ses');
+            return rest_ensure_response(['text' => $text]);
+        },
+    ]);
     // Tarayıcı yanıt alamadığında (ağ hatası, sunucu hatası, bozuk yanıt) haber verir; sunucuda PHP hatası olsa da çalışır
     register_rest_route(EC_NS, '/assistant/report', [
         'methods' => 'POST',

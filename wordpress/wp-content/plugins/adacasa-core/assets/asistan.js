@@ -101,6 +101,8 @@
     return out.replace(/\n/g, '<br>');
   }
   var I = {
+    mic: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+    stop: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
     chat: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',
     x: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     send: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
@@ -230,6 +232,7 @@
   function render() {
     log.innerHTML = '';
     addMsg('assistant', C.listing ? t.hiL : t.hi);
+    if (C.audio) log.appendChild(playBtn('eca-lis', z.lis, 'panel'));
     st.msgs.forEach(function (m) { addMsg(m.role, m.content); if (m.cards) addCards(m.cards); });
     if (!st.msgs.length) addChips();
     scroll(); upd();
@@ -308,16 +311,32 @@
 
   /* 1.50.0 görünürlük: tanıtım kartı (sesli tanıtım), dikkat animasyonu, ilan sayfası düğmesi, data-eca-open */
   var Z = {
-    tr: { s: 'Asistan', w: "AdaCasa.com'a hoş geldiniz!", q: 'Merhaba, ben AdaCasa Asistan. Size nasıl yardımcı olabilirim?', play: 'Sesli mesaj', stop: 'Durdur', ara: 'İlan ara', ver: 'İlan ver', ask: 'Bu ilan hakkında asistana sorun', x: 'Kapat' },
-    en: { s: 'Assistant', w: 'Welcome to AdaCasa.com!', q: "Hello, I'm the AdaCasa Assistant. How can I help you?", play: 'Voice message', stop: 'Stop', ara: 'Find a property', ver: 'List a property', ask: 'Ask the assistant about this property', x: 'Close' },
-    ru: { s: 'Ассистент', w: 'Добро пожаловать на AdaCasa.com!', q: 'Здравствуйте, я ассистент AdaCasa. Чем могу помочь?', play: 'Голосовое сообщение', stop: 'Стоп', ara: 'Найти объявление', ver: 'Подать объявление', ask: 'Спросить ассистента об этом объекте', x: 'Закрыть' },
-    de: { s: 'Assistent', w: 'Willkommen bei AdaCasa.com!', q: 'Hallo, ich bin der AdaCasa Assistent. Wie kann ich Ihnen helfen?', play: 'Sprachnachricht', stop: 'Stopp', ara: 'Immobilie suchen', ver: 'Inserat aufgeben', ask: 'Den Assistenten zu diesem Objekt fragen', x: 'Schließen' },
-    ar: { s: 'المساعد', w: 'أهلاً بك في AdaCasa.com!', q: 'مرحباً، أنا مساعد أداكاسا. كيف يمكنني مساعدتك؟', play: 'رسالة صوتية', stop: 'إيقاف', ara: 'ابحث عن عقار', ver: 'أضف إعلاناً', ask: 'اسأل المساعد عن هذا العقار', x: 'إغلاق' }
+    tr: { s: 'Asistan', lis: 'Sesli mesajı dinle', mic: 'Sesli mesaj gönder', micS: 'Kaydı bitir ve gönder', micW: 'Sesiniz yazıya çevriliyor…', micNo: 'Mikrofon izni verilmedi. Tarayıcı ayarlarından izin verip tekrar deneyin ya da yazın.',  w: "AdaCasa.com'a hoş geldiniz!", q: 'Merhaba, ben AdaCasa Asistan. Size nasıl yardımcı olabilirim?', play: 'Sesli mesaj', stop: 'Durdur', ara: 'İlan ara', ver: 'İlan ver', ask: 'Bu ilan hakkında asistana sorun', x: 'Kapat' },
+    en: { s: 'Assistant', lis: 'Listen to voice message', mic: 'Send a voice message', micS: 'Stop and send', micW: 'Transcribing your voice…', micNo: 'Microphone access was not allowed. Allow it in your browser settings and try again, or type.',  w: 'Welcome to AdaCasa.com!', q: "Hello, I'm the AdaCasa Assistant. How can I help you?", play: 'Voice message', stop: 'Stop', ara: 'Find a property', ver: 'List a property', ask: 'Ask the assistant about this property', x: 'Close' },
+    ru: { s: 'Ассистент', lis: 'Прослушать голосовое сообщение', mic: 'Отправить голосовое сообщение', micS: 'Остановить и отправить', micW: 'Распознаём вашу речь…', micNo: 'Доступ к микрофону не разрешён. Разрешите его в настройках браузера или напишите текстом.',  w: 'Добро пожаловать на AdaCasa.com!', q: 'Здравствуйте, я ассистент AdaCasa. Чем могу помочь?', play: 'Голосовое сообщение', stop: 'Стоп', ara: 'Найти объявление', ver: 'Подать объявление', ask: 'Спросить ассистента об этом объекте', x: 'Закрыть' },
+    de: { s: 'Assistent', lis: 'Sprachnachricht anhören', mic: 'Sprachnachricht senden', micS: 'Beenden und senden', micW: 'Ihre Sprache wird erkannt…', micNo: 'Kein Mikrofonzugriff. Bitte in den Browsereinstellungen erlauben oder tippen.',  w: 'Willkommen bei AdaCasa.com!', q: 'Hallo, ich bin der AdaCasa Assistent. Wie kann ich Ihnen helfen?', play: 'Sprachnachricht', stop: 'Stopp', ara: 'Immobilie suchen', ver: 'Inserat aufgeben', ask: 'Den Assistenten zu diesem Objekt fragen', x: 'Schließen' },
+    ar: { s: 'المساعد', lis: 'استمع إلى الرسالة الصوتية', mic: 'أرسل رسالة صوتية', micS: 'إيقاف وإرسال', micW: 'جارٍ تحويل صوتك إلى نص…', micNo: 'لم يُسمح بالوصول إلى الميكروفون. اسمح به من إعدادات المتصفح أو اكتب رسالتك.',  w: 'أهلاً بك في AdaCasa.com!', q: 'مرحباً، أنا مساعد أداكاسا. كيف يمكنني مساعدتك؟', play: 'رسالة صوتية', stop: 'إيقاف', ara: 'ابحث عن عقار', ver: 'أضف إعلاناً', ask: 'اسأل المساعد عن هذا العقار', x: 'إغلاق' }
   };
   var z = Z[L] || Z.tr;
   btn.insertBefore(h('span', 'eca-lbs', esc(z.s)), btn.querySelector('.eca-dot'));
   var au = null, tz = null;
-  function stopAu() { if (au) { au.pause(); au.currentTime = 0; } var p = tz && tz.querySelector('.eca-tz-p'); if (p) { p.classList.remove('on'); p.lastChild.textContent = z.play; } }
+  var auFrom = '';
+  function stopAu() {
+    if (au) { au.pause(); au.currentTime = 0; }
+    [].forEach.call(root.querySelectorAll('.eca-play.on'), function (b) { b.classList.remove('on'); b.lastChild.textContent = b.getAttribute('data-l'); });
+  }
+  /* Sesli karşılamayı çal/durdur; karttan başlatıldıysa bitince sohbet açılır */
+  function playIntro(b, from) {
+    if (!C.audio) return;
+    if (!au) { au = new Audio(C.audio); au.preload = 'auto'; au.onended = function () { var f = auFrom; stopAu(); if (f === 'tz') openWith(''); else ta.focus(); }; }
+    if (!au.paused) return stopAu();
+    auFrom = from;
+    au.play().then(function () { b.classList.add('on'); b.lastChild.textContent = z.stop; }).catch(function () {});
+  }
+  function playBtn(cls, label, from) {
+    var b = h('button', cls + ' eca-play', '<span aria-hidden="true">🔊</span> <span>' + esc(label) + '</span>'); b.type = 'button';
+    b.setAttribute('data-l', label); b.onclick = function () { playIntro(b, from); }; return b;
+  }
   function hideTz(mark) {
     if (!tz) return; stopAu(); tz.remove(); tz = null;
     if (mark) { try { localStorage.setItem('ec_asistan_tz_x', String(Date.now())); } catch (e) {} }
@@ -337,18 +356,14 @@
     tz.setAttribute('role', 'status'); if (C.audio && C.add) tz.className += ' eca-tz-3';
     tz.innerHTML = '<button type="button" class="eca-tz-x" aria-label="' + esc(z.x) + '">' + I.x + '</button>' +
       '<p><b>' + esc(z.w) + '</b><br>' + esc(z.q) + '</p><div class="eca-tz-b">' +
-      (C.audio ? '<button type="button" class="eca-tz-p"><span aria-hidden="true">🔊</span> <span>' + esc(z.play) + '</span></button>' : '') +
+      (C.audio ? '<button type="button" class="eca-tz-p eca-play" data-l="' + esc(z.play) + '"><span aria-hidden="true">🔊</span> <span>' + esc(z.play) + '</span></button>' : '') +
       (C.add ? '<a class="eca-tz-ver" href="' + esc(C.add) + '">' + esc(z.ver) + '</a>' : '') +
       '<button type="button" class="eca-tz-go">' + esc(z.ara) + '</button></div>';
     root.insertBefore(tz, panel);
     tz.querySelector('.eca-tz-x').onclick = function () { hideTz(true); };
     tz.querySelector('.eca-tz-go').onclick = function () { openWith(''); };
     var p = tz.querySelector('.eca-tz-p');
-    if (p) p.onclick = function () {
-      if (!au) { au = new Audio(C.audio); au.preload = 'auto'; au.onended = function () { stopAu(); openWith(''); }; /* sesli karşılama bitince sohbet açılır */ }
-      if (!au.paused) return stopAu();
-      au.play().then(function () { p.classList.add('on'); p.lastChild.textContent = z.stop; }).catch(function () {});
-    };
+    if (p) p.onclick = function () { playIntro(p, 'tz'); };
     setTimeout(function () { if (tz && (!au || au.paused)) hideTz(false); }, 30000);
   }
   var bo = btn.onclick; btn.onclick = function () { hideTz(false); bo(); };
@@ -369,5 +384,51 @@
     if (!a) return; e.preventDefault(); openWith(a.getAttribute('data-eca-q') || '');
   });
   window.ecAsistanAc = openWith;
+
+  /* 1.51.0 sesli mesaj: kayıt → /assistant/voice (Whisper) → yazı olarak gönderilir; ses saklanmaz */
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder) {
+    var MIME = '';
+    if (MediaRecorder.isTypeSupported) ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].some(function (m) { if (MediaRecorder.isTypeSupported(m)) { MIME = m; return true; } return false; });
+    var mb = h('button', 'eca-mic', I.mic); mb.type = 'button'; mb.title = z.mic; mb.setAttribute('aria-label', z.mic);
+    inw.insertBefore(mb, sb);
+    var mr = null, chunks = [], tmr = null, mst = null;
+    var micState = function (k) {
+      mb.className = 'eca-mic' + (k ? ' ' + k : ''); mb.innerHTML = k === 'rec' ? I.stop : I.mic;
+      mb.title = k === 'rec' ? z.micS : z.mic; mb.setAttribute('aria-label', mb.title); mb.disabled = k === 'wait';
+      ta.disabled = !!k; ta.placeholder = k === 'wait' ? z.micW : (k === 'rec' ? '● 0:00 · ' + z.micS : t.ph);
+    };
+    var upload = function (blob) {
+      if (blob.size < 1500) { micState(''); return; }
+      micState('wait');
+      fetch(C.api + '/voice?lang=' + encodeURIComponent(L), { method: 'POST', headers: { 'Content-Type': blob.type || 'application/octet-stream' }, body: blob, credentials: 'same-origin' })
+        .then(readJ).then(function (r) {
+          micState('');
+          if (r.ok && r.j.text) send(r.j.text);
+          else { addMsg('assistant', (r.j && r.j.message) || t.busy, 'err'); scroll(); }
+        })
+        .catch(function () { micState(''); addMsg('assistant', t.busy, 'err'); scroll(); });
+    };
+    mb.onclick = function () {
+      if (mr && mr.state === 'recording') { mr.stop(); return; }
+      if (busy) return;
+      stopAu();
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        mst = stream; chunks = [];
+        try { mr = MIME ? new MediaRecorder(stream, { mimeType: MIME }) : new MediaRecorder(stream); } catch (e) { mr = new MediaRecorder(stream); }
+        mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+        mr.onstop = function () {
+          clearInterval(tmr); mst.getTracks().forEach(function (x) { x.stop(); });
+          upload(new Blob(chunks, { type: mr.mimeType || MIME || 'audio/webm' }));
+        };
+        mr.start(); micState('rec');
+        var t0 = Date.now();
+        tmr = setInterval(function () {
+          var sec = Math.floor((Date.now() - t0) / 1000);
+          ta.placeholder = '● ' + Math.floor(sec / 60) + ':' + ('0' + sec % 60).slice(-2) + ' · ' + z.micS;
+          if (sec >= 60 && mr.state === 'recording') mr.stop();
+        }, 500);
+      }).catch(function () { addMsg('assistant', z.micNo, 'err'); scroll(); });
+    };
+  }
   if (st.open && window.matchMedia('(min-width: 561px)').matches) open(true);
 })();

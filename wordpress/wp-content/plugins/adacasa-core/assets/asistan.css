@@ -111,3 +111,14 @@
 @media (max-width:560px){[dir="rtl"] .eca-tz{left:12px;right:12px}}
 .eca.open .eca-tz{display:none}
 @media (prefers-reduced-motion:reduce){.eca-btn.eca-pulse::after,.eca-tz{animation:none}}
+
+/* 1.51.0 sesli mesaj: dinle düğmesi + mikrofon */
+.eca-lis{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin-top:-4px;border:1px solid var(--eca-line);background:var(--eca-card);color:var(--eca-text);border-radius:999px;padding:7px 13px;font:600 13px/1.2 Inter,system-ui,sans-serif;cursor:pointer}
+.eca-lis:hover{border-color:var(--eca-blue)}
+.eca-lis.on{background:var(--eca-gold);border-color:var(--eca-gold);color:#fff}
+.eca-in .eca-mic{background:var(--eca-soft);color:var(--eca-text);border:1px solid var(--eca-line)}
+.eca-in .eca-mic:hover{border-color:var(--eca-blue)}
+.eca-in .eca-mic.rec{background:#d93a2b;color:#fff;border-color:#d93a2b;animation:ecaR 1.2s ease-in-out infinite}
+.eca-in .eca-mic.wait{opacity:.6;cursor:wait}
+@keyframes ecaR{50%{box-shadow:0 0 0 6px rgba(217,58,43,.18)}}
+@media (prefers-reduced-motion:reduce){.eca-in .eca-mic.rec{animation:none}}
