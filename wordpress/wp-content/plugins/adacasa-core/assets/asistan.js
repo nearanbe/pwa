@@ -400,7 +400,7 @@
   function sesTemiz(x) {
     return String(x || '').replace(/https?:\/\/\S+/g, '').replace(/\*\*/g, '').replace(/[:;]\s*\n/g, '.\n')
       .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/gu, '').replace(/^[\s•\-–#>]+/gm, '')
-      .replace(/\s*\n+\s*/g, '. ').replace(/([.!?])\s*\.+/g, '$1').replace(/\s{2,}/g, ' ').trim();
+      .replace(/\s*·\s*/g, ', ').replace(/\s*\n+\s*/g, '. ').replace(/([.!?])\s*\.+/g, '$1').replace(/\s{2,}/g, ' ').trim();
   }
   function sesOzet(reply, cards) {
     var c = sesTemiz(reply);
@@ -445,7 +445,7 @@
     busy = true; sb.disabled = true; upd(); rmLaChips();
     if (!shownUser) { st.msgs.push({ role: 'user', content: text }); save(); addMsg('user', text); ta.value = ''; grow(); }
     var typing = h('div', 'eca-typing', '<i></i><i></i><i></i>'); log.appendChild(typing); scroll();
-    var shown = 0, tries = 0;
+    var seen = {}, tries = 0;
     function done() { typing.remove(); busy = false; sb.disabled = false; scroll(); upd(); }
     function fail(r) {
       addMsg('assistant', (r && r.j && r.j.message) || z.laErr, 'err');
@@ -457,11 +457,12 @@
       var lu = -1; lg.forEach(function (l, k) { if (l.r === 'u') { lu = k; if (String(l.t).trim() === String(text).trim()) i = k; } });
       if (i < 0) i = lu;
       var nw = i < 0 ? [] : lg.slice(i + 1).filter(function (l) { return l.r === 'a'; });
-      nw.slice(shown).forEach(function (l) {
-        if (/^⏳/.test(l.t)) return;
+      nw.forEach(function (l) {
+        var key = (l.at || '') + '|' + l.t;
+        if (seen[key] || /^⏳/.test(l.t)) return;
+        seen[key] = 1;
         addMsg('assistant', l.t, l.k === 'err' ? 'err' : ''); pushA(l.t); speak(sesTemiz(l.t));
       });
-      shown = nw.length;
       if (S.state === 'processing' && ++tries < 120) {
         setTimeout(function () {
           fetch(C.la + '?lang=' + encodeURIComponent(L), { headers: hdr(), credentials: 'same-origin' }).then(readJ)

@@ -579,7 +579,7 @@ function ec_la_run_job(int $id, array $job): void
     if ($first && $row && in_array($row['mode'], ['sale', 'rent'], true) && $row['ptype'] !== 'arsa' && empty($row['fee_type'])) {
         $data['fee_ask'] = 1;
     }
-    ec_la_log($data, 'a', ec_la_t($first ? 'understood' : 'understood2', $lang, ec_la_anladigim((int) $lid, $lang)), 'card');
+    ec_la_log($data, 'a', str_replace('\\n', "\n", ec_la_t($first ? 'understood' : 'understood2', $lang, ec_la_anladigim((int) $lid, $lang))), 'card');
     ec_la_job_save($id, ['state' => 'preview', 'listing_id' => (int) $lid, 'data' => $data, 'texts' => $texts, 'error' => null]);
     ec_la_sync_tmp($id);
 }
@@ -637,7 +637,8 @@ function ec_la_anladigim(int $lid, string $lang): string
     }
     $l = ['• ' . $c['title'], '• ' . $c['line'], '• ' . $c['price']];
     if ($c['facts']) {
-        $l[] = '• ' . implode(' · ', $c['facts']);
+        $esyali = ['tr' => '🛋 Eşyalı', 'en' => '🛋 Furnished', 'ru' => '🛋 С мебелью', 'de' => '🛋 Möbliert', 'ar' => '🛋 مفروش'][$lang] ?? '🛋 Eşyalı';
+        $l[] = '• ' . implode(' · ', array_map(fn($f) => $f === '🛋' ? $esyali : $f, $c['facts']));
     }
     if ($c['features']) {
         $l[] = '• ' . implode(', ', array_slice($c['features'], 0, 8));
