@@ -31,6 +31,8 @@ function ec_la_t(string $k, string $lang, ...$args): string
         'preparing' => ['⏳ İlanınızı hazırlıyorum: bilgileri çıkarıp 5 dile çeviriyorum…', '⏳ Preparing your listing: extracting the details and translating into 5 languages…', '⏳ Готовлю объявление: извлекаю данные и перевожу на 5 языков…', '⏳ Ich erstelle Ihr Inserat: Angaben auslesen und in 5 Sprachen übersetzen…', '⏳ أجهّز إعلانك: أستخرج التفاصيل وأترجمها إلى 5 لغات…'],
         'applying' => ['⏳ Düzeltmeyi uyguluyorum…', '⏳ Applying your change…', '⏳ Вношу изменение…', '⏳ Änderung wird übernommen…', '⏳ أطبّق التعديل…'],
         'ready' => ['✅ İlan taslağınız hazır. Aşağıdan kontrol edin. Değiştirmek istediğinizi yazmanız yeterli (ör. "fiyat 280.000 sterlin", "havuz da var"). Her şey doğruysa Yayınla\'ya basın.', '✅ Your draft is ready. Please check it below. To change anything just write it (e.g. "price 280,000 pounds", "it also has a pool"). If everything is right, press Publish.', '✅ Черновик готов. Проверьте ниже. Чтобы изменить, просто напишите (например, «цена 280 000 фунтов», «есть бассейн»). Если всё верно, нажмите «Опубликовать».', '✅ Ihr Entwurf ist fertig. Bitte unten prüfen. Für Änderungen einfach schreiben (z. B. „Preis 280.000 Pfund", „Pool vorhanden"). Wenn alles stimmt, auf Veröffentlichen tippen.', '✅ مسودتك جاهزة. راجعها أدناه. لتغيير أي شيء اكتبه فقط (مثل "السعر 280,000 جنيه"، "يوجد مسبح"). إذا كان كل شيء صحيحًا اضغط نشر.'],
+        'understood' => ['📋 Anladığım ilan:\n%1\n\nOnaylıyor musunuz? Eksik ya da yanlış bilgi varsa düzeltmeyi yazmanız ya da söylemeniz yeterli (ör. "fiyat 750 sterlin"). Her şey doğruysa "Onaylıyorum" deyin, ilanı yayınlayayım.', '📋 Here is what I understood:\n%1\n\nDo you confirm? If anything is missing or wrong, just write or say the correction (e.g. "price 750 pounds"). If everything is right, say "I confirm" and I will publish it.', '📋 Вот что я понял:\n%1\n\nПодтверждаете? Если чего-то не хватает или есть ошибка, просто напишите или скажите исправление (например, «цена 750 фунтов»). Если всё верно, скажите «Подтверждаю», и я опубликую объявление.', '📋 So habe ich es verstanden:\n%1\n\nBestätigen Sie? Falls etwas fehlt oder falsch ist, schreiben oder sagen Sie einfach die Korrektur (z. B. „Preis 750 Pfund"). Wenn alles stimmt, sagen Sie „Ich bestätige", dann veröffentliche ich das Inserat.', '📋 هذا ما فهمته:\n%1\n\nهل توافق؟ إذا كانت هناك معلومة ناقصة أو خاطئة فاكتب التصحيح أو قله فقط (مثل "السعر 750 جنيه"). إذا كان كل شيء صحيحًا فقل "أوافق" وسأنشر الإعلان.'],
+        'understood2' => ['📋 Güncel hâli:\n%1\n\nOnaylıyor musunuz? Başka düzeltme varsa yazmanız yeterli; doğruysa "Onaylıyorum" deyin.', '📋 Updated version:\n%1\n\nDo you confirm? If there is another correction just write it; if it is right, say "I confirm".', '📋 Обновлённый вариант:\n%1\n\nПодтверждаете? Если есть ещё исправление, напишите; если всё верно, скажите «Подтверждаю».', '📋 Aktuelle Fassung:\n%1\n\nBestätigen Sie? Bei weiteren Korrekturen einfach schreiben; wenn alles stimmt, sagen Sie „Ich bestätige".', '📋 النسخة المحدثة:\n%1\n\nهل توافق؟ إن كان هناك تصحيح آخر فاكتبه؛ وإن كان صحيحًا فقل "أوافق".'],
         'updated' => ['✅ Güncelledim. Kontrol edin; başka değişiklik yoksa Yayınla\'ya basın.', '✅ Updated. Please check; if nothing else changes, press Publish.', '✅ Обновлено. Проверьте; если больше изменений нет, нажмите «Опубликовать».', '✅ Aktualisiert. Bitte prüfen; wenn sonst nichts zu ändern ist, auf Veröffentlichen tippen.', '✅ تم التحديث. راجعه؛ إن لم يكن هناك تغيير آخر اضغط نشر.'],
         'missing' => ['🤔 Şu bilgileri bulamadım: %1. Lütfen yazın, ilanı tamamlayayım.', '🤔 I could not find: %1. Please write them and I will complete the listing.', '🤔 Не нашёл: %1. Напишите, пожалуйста, и я завершу объявление.', '🤔 Diese Angaben fehlen: %1. Bitte schreiben Sie sie, dann vervollständige ich das Inserat.', '🤔 لم أجد: %1. اكتبها من فضلك لأكمل الإعلان.'],
         'still_missing' => ['🤔 Hâlâ eksik: %1.', '🤔 Still missing: %1.', '🤔 Всё ещё не хватает: %1.', '🤔 Es fehlt noch: %1.', '🤔 ما زال ناقصًا: %1.'],
@@ -577,7 +579,7 @@ function ec_la_run_job(int $id, array $job): void
     if ($first && $row && in_array($row['mode'], ['sale', 'rent'], true) && $row['ptype'] !== 'arsa' && empty($row['fee_type'])) {
         $data['fee_ask'] = 1;
     }
-    ec_la_log($data, 'a', ec_la_t($first ? 'ready' : 'updated', $lang), 'card');
+    ec_la_log($data, 'a', ec_la_t($first ? 'understood' : 'understood2', $lang, ec_la_anladigim((int) $lid, $lang)), 'card');
     ec_la_job_save($id, ['state' => 'preview', 'listing_id' => (int) $lid, 'data' => $data, 'texts' => $texts, 'error' => null]);
     ec_la_sync_tmp($id);
 }
@@ -624,6 +626,29 @@ function ec_la_cancel(array $d): void
     ec_la_tmp_delete($d);
     $data['tmp'] = [];
     ec_tg_draft_save((int) $d['id'], ['state' => 'cancelled', 'data' => $data]);
+}
+
+/** "Anladığım ilan" özeti: Telegram'daki gibi ilanın anlaşılan bilgileri, onaydan önce sohbette tekrar edilir */
+function ec_la_anladigim(int $lid, string $lang): string
+{
+    $c = ec_la_card($lid, $lang);
+    if (!$c) {
+        return '';
+    }
+    $l = ['• ' . $c['title'], '• ' . $c['line'], '• ' . $c['price']];
+    if ($c['facts']) {
+        $l[] = '• ' . implode(' · ', $c['facts']);
+    }
+    if ($c['features']) {
+        $l[] = '• ' . implode(', ', array_slice($c['features'], 0, 8));
+    }
+    return implode("\n", $l);
+}
+
+/** "Onaylıyorum / evet / yayınla" gibi kısa onay cevabı mı? */
+function ec_la_onay_mi(string $text): bool
+{
+    return (bool) preg_match('/^\s*(evet|onayl[ıi]yorum|onayla|onay|tamam|do[gğ]ru|yay[ıi]nla|evet yay[ıi]nla|yes|ok|okay|i confirm|confirm|publish|да|подтверждаю|подтвердить|опубликовать|опубликуй|ja|ich bestätige|bestätigen|veröffentlichen|نعم|أوافق|موافق|انشر)\s*[.!]*\s*$/iu', $text);
 }
 
 /** Taslağı yayına gönderir */
@@ -802,7 +827,7 @@ add_action('rest_api_init', function () {
             return new WP_Error('ec_la_busy', ec_la_t('busy', $l), ['status' => 409]);
         }
         // "Yayınla" yazıldıysa düğme gibi davran (yeni ilan önizlemesinde; yapay zekâ harcanmaz)
-        if ($d && empty(ec_tg_j($d['data'])['existing']) && $d['listing_id'] && preg_match('/^\s*(yay[ıi]nla|publish|опубликовать|опубликуй|veröffentlichen|انشر)\s*[.!]*\s*$/iu', $text)) {
+        if ($d && empty(ec_tg_j($d['data'])['existing']) && $d['listing_id'] && ec_la_onay_mi($text)) {
             $data = ec_tg_j($d['data']);
             ec_la_log($data, 'u', $text);
             ec_tg_draft_save((int) $d['id'], ['data' => $data]);

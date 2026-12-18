@@ -98,12 +98,22 @@ function ec_asistan_sayfa($p): string
 
 /* ------------------------------------------------------------------ araçlar */
 
-function ec_asistan_araclar(): array
+/** Sohbeti yazan giriş yapmış, ilan verebilen bir üye mi? (REST'te X-WP-Nonce ile) */
+function ec_asistan_uye(): ?array
+{
+    if (!is_user_logged_in() || !function_exists('ec_current_agent') || !function_exists('ec_la_state')) {
+        return null;
+    }
+    $a = ec_current_agent();
+    return ($a && !empty($a['email_verified']) && in_array($a['status'], ['active', 'pending'], true)) ? $a : null;
+}
+
+function ec_asistan_araclar(bool $uye = false): array
 {
     $s = ec_ai_search_schema();
     $s['properties']['sort'] = ['type' => 'string', 'enum' => ['new', 'price_asc', 'price_desc']];
     $s['required'] = ['mode'];
-    return [
+    $t = [
         [
             'name' => 'search_listings',
             'description' => 'Search published listings on the site. Use whenever the visitor describes a property they want. Returns up to 5 listings plus the total count and a link to all results. Never describe listings you did not get from this tool.',
@@ -145,6 +155,14 @@ function ec_asistan_araclar(): array
             ],
         ],
     ];
+    if ($uye) {
+        $t[] = [
+            'name' => 'start_listing',
+            'description' => 'The person chatting is a logged-in AdaCasa member (agent or owner). Call this when they want to ADD a NEW listing and have described the property (e.g. "Girne 2+1 kiralık daire 700 sterlin"). Pass their full description in their own words, adding nothing. The listing assistant will prepare a draft, repeat what it understood and ask them to confirm before publishing. If they only say they want to add a listing without any details, do not call it; ask them in one sentence to describe it (sale/rent, type, city, rooms, price) by typing or with the microphone.',
+            'input_schema' => ['type' => 'object', 'properties' => ['description' => ['type' => 'string']], 'required' => ['description']],
+        ];
+    }
+    return $t;
 }
 
 /** Kısa ilan kartı (sohbet balonunda gösterilir) */
@@ -363,7 +381,12 @@ function ec_asistan_sohbet(array $messages, string $lang, int $listing_id = 0, s
         ['type' => 'text', 'text' => ec_asistan_yonerge($lang), 'cache_control' => ['type' => 'ephemeral']],
         ['type' => 'text', 'text' => 'Today: ' . wp_date('Y-m-d') . '.' . $sayfa],
     ];
-    $tools = ec_asistan_araclar();
+    $uye = ec_asistan_uye();
+    $tools = ec_asistan_araclar((bool) $uye);
+    if ($uye) {
+        $system[1]['text'] .= "\nThe person chatting is a logged-in AdaCasa member who can add listings. If they want to add a new listing, do not offer the agent contact form: use start_listing once they have described the property.";
+    }
+    $ilan = null;
     $cards = [];
     $form = null;
     $reply = '';
@@ -398,6 +421,8 @@ function ec_asistan_sohbet(array $messages, string $lang, int $listing_id = 0, s
         foreach ($content as $b) {
             if (($b['type'] ?? '') === 'text') {
                 $text .= $b['text'];
+            } elseif (($b['type'] ?? '') === 'tool_use' && $b['name'] === 'start_listing' && $uye) {
+                $ilan = trim((string) ($b['input']['description'] ?? ''));
             } elseif (($b['type'] ?? '') === 'tool_use') {
                 [$out, $k] = ec_asistan_arac_calistir((string) $b['name'], (array) ($b['input'] ?? []), $lang, $form, $ctx);
                 if ($k) {
@@ -405,6 +430,10 @@ function ec_asistan_sohbet(array $messages, string $lang, int $listing_id = 0, s
                 }
                 $results[] = ['type' => 'tool_result', 'tool_use_id' => $b['id'], 'content' => $out];
             }
+        }
+        if ($ilan !== null && $ilan !== '') { // ilan hazırlama İlan Asistanı'na devredilir (tarayıcı gönderir)
+            $reply = ec_la_t('preparing', $lang);
+            break;
         }
         if (($j['stop_reason'] ?? '') !== 'tool_use' || !$results) {
             $reply = trim($text);
@@ -426,7 +455,7 @@ function ec_asistan_sohbet(array $messages, string $lang, int $listing_id = 0, s
         $reply = '…';
     }
     $reply = str_ireplace(['Koçanı', 'koçanı'], ['Koçan', 'koçan'], $reply);
-    return ['reply' => $reply, 'cards' => array_slice($cards, 0, 5), 'form' => $form];
+    return ['reply' => $reply, 'cards' => array_slice($cards, 0, 5), 'form' => $form, 'listing' => $ilan ?: null];
 }
 
 /* ------------------------------------------------------------------ iletişim formu */
@@ -583,6 +612,10 @@ add_action('wp_enqueue_scripts', function () {
         'turnstile' => $ts,
         'listing' => $page === 'listing' ? (int) get_query_var('ec_id') : 0,
         'audio' => is_file(EC_DIR . '/assets/ses/asistan-tanitim-' . $lang . '.mp3') ? plugins_url('assets/ses/asistan-tanitim-' . $lang . '.mp3', EC_FILE) . '?v=3' : '',
+        'nonce' => is_user_logged_in() ? wp_create_nonce('wp_rest') : '',
+        'uye' => ec_asistan_uye() ? 1 : 0,
+        'la' => rest_url(EC_NS . '/me/assistant'),
+        'laPanel' => function_exists('ec_url_section') ? add_query_arg('bolum', 'asistan', ec_url_section('panel', $lang)) : '',
         'add' => function_exists('ec_url_section') ? (ec_current_agent() ? add_query_arg('bolum', 'ilan', ec_url_section('panel', $lang)) : ec_url_section('add', $lang)) : '',
     ]);
 });
