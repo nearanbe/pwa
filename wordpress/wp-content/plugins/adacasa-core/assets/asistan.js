@@ -345,7 +345,7 @@
     tz.querySelector('.eca-tz-go').onclick = function () { openWith(''); };
     var p = tz.querySelector('.eca-tz-p');
     if (p) p.onclick = function () {
-      if (!au) { au = new Audio(C.audio); au.preload = 'auto'; au.onended = stopAu; }
+      if (!au) { au = new Audio(C.audio); au.preload = 'auto'; au.onended = function () { stopAu(); openWith(''); }; /* sesli karşılama bitince sohbet açılır */ }
       if (!au.paused) return stopAu();
       au.play().then(function () { p.classList.add('on'); p.lastChild.textContent = z.stop; }).catch(function () {});
     };
