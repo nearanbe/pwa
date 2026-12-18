@@ -1,4 +1,4 @@
-/* AdaCasa müşteri asistanı (adacasa-core 1.18.3: geri al düğmesi, sorunlarda yöneticiye bildirim). Sohbet yalnız bu sekmede (sessionStorage) tutulur. */
+/* AdaCasa müşteri asistanı (adacasa-core 1.50.0: tanıtım kartı + sesli tanıtım; 1.18.3: geri al düğmesi, sorunlarda yöneticiye bildirim). Sohbet yalnız bu sekmede (sessionStorage) tutulur. */
 (function () {
   'use strict';
   var C = window.EC_ASISTAN;
@@ -305,5 +305,68 @@
   ta.addEventListener('input', grow);
   ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(ta.value); } });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && st.open) open(false); });
+
+  /* 1.50.0 görünürlük: tanıtım kartı (sesli tanıtım), dikkat animasyonu, ilan sayfası düğmesi, data-eca-open */
+  var Z = {
+    tr: { s: 'Asistan', q: 'Ev mi arıyorsunuz? Ne aradığınızı yazın, uygun ilanları hemen göstereyim.', qL: 'Bu ilanla ilgili sorunuz mu var? Masraflar, tapu, görüntüleme… hemen yanıtlayayım.', go: 'Sohbeti başlat', play: 'Tanıtımı dinle', stop: 'Durdur', ask: 'Bu ilan hakkında asistana sorun', x: 'Kapat' },
+    en: { s: 'Assistant', q: 'Looking for a home? Tell me what you need and I\'ll show matching listings right away.', qL: 'Questions about this property? Costs, title deed, viewing… ask me now.', go: 'Start chat', play: 'Listen to intro', stop: 'Stop', ask: 'Ask the assistant about this property', x: 'Close' },
+    ru: { s: 'Ассистент', q: 'Ищете жильё? Напишите, что нужно, и я сразу покажу подходящие объявления.', qL: 'Есть вопросы об этом объекте? Расходы, титул, просмотр… спросите меня.', go: 'Начать чат', play: 'Послушать', stop: 'Стоп', ask: 'Спросить ассистента об этом объекте', x: 'Закрыть' },
+    de: { s: 'Assistent', q: 'Auf Immobiliensuche? Schreiben Sie, was Sie suchen – ich zeige Ihnen sofort passende Angebote.', qL: 'Fragen zu diesem Objekt? Kosten, Grundbuch, Besichtigung… fragen Sie mich.', go: 'Chat starten', play: 'Vorstellung anhören', stop: 'Stopp', ask: 'Den Assistenten zu diesem Objekt fragen', x: 'Schließen' },
+    ar: { s: 'المساعد', q: 'تبحث عن عقار؟ اكتب ما تريد وسأعرض لك الإعلانات المناسبة فوراً.', qL: 'لديك سؤال عن هذا العقار؟ التكاليف، السند، المعاينة… اسألني الآن.', go: 'ابدأ المحادثة', play: 'استمع إلى التعريف', stop: 'إيقاف', ask: 'اسأل المساعد عن هذا العقار', x: 'إغلاق' }
+  };
+  var z = Z[L] || Z.tr;
+  btn.insertBefore(h('span', 'eca-lbs', esc(z.s)), btn.querySelector('.eca-dot'));
+  var au = null, tz = null;
+  function stopAu() { if (au) { au.pause(); au.currentTime = 0; } var p = tz && tz.querySelector('.eca-tz-p'); if (p) { p.classList.remove('on'); p.lastChild.textContent = z.play; } }
+  function hideTz(mark) {
+    if (!tz) return; stopAu(); tz.remove(); tz = null;
+    if (mark) { try { localStorage.setItem('ec_asistan_tz_x', String(Date.now())); } catch (e) {} }
+  }
+  function openWith(q) { hideTz(false); open(true); if (q) send(q, true); }
+  function showTz() {
+    if (st.open || tz || root.classList.contains('open')) return;
+    var cb = document.getElementById('cconsent');
+    if (vis(cb) && innerWidth <= 560) { setTimeout(showTz, 2500); return; } // telefonda çerez seçimi bekleniyor
+    try {
+      if (sessionStorage.getItem('ec_asistan_tz')) return;
+      var x = +localStorage.getItem('ec_asistan_tz_x') || 0;
+      if (Date.now() - x < 3 * 864e5) return; // kapatıldıysa 3 gün gösterme
+      sessionStorage.setItem('ec_asistan_tz', '1');
+    } catch (e) {}
+    tz = h('div', 'eca-tz');
+    tz.setAttribute('role', 'status');
+    tz.innerHTML = '<button type="button" class="eca-tz-x" aria-label="' + esc(z.x) + '">' + I.x + '</button>' +
+      '<p>' + esc(C.listing ? z.qL : z.q) + '</p><div class="eca-tz-b">' +
+      '<button type="button" class="eca-tz-go">' + esc(z.go) + '</button>' +
+      (C.audio ? '<button type="button" class="eca-tz-p"><span aria-hidden="true">🔊</span> <span>' + esc(z.play) + '</span></button>' : '') + '</div>';
+    root.insertBefore(tz, panel);
+    tz.querySelector('.eca-tz-x').onclick = function () { hideTz(true); };
+    tz.querySelector('.eca-tz-go').onclick = function () { openWith(''); };
+    var p = tz.querySelector('.eca-tz-p');
+    if (p) p.onclick = function () {
+      if (!au) { au = new Audio(C.audio); au.preload = 'auto'; au.onended = stopAu; }
+      if (!au.paused) return stopAu();
+      au.play().then(function () { p.classList.add('on'); p.lastChild.textContent = z.stop; }).catch(function () {});
+    };
+    setTimeout(function () { if (tz && (!au || au.paused)) hideTz(false); }, 30000);
+  }
+  var bo = btn.onclick; btn.onclick = function () { hideTz(false); bo(); };
+  if (!st.open) {
+    setTimeout(function () { btn.classList.add('eca-pulse'); }, 2500);
+    setTimeout(showTz, C.listing ? 9000 : 6000);
+  }
+  // İlan sayfasında iletişim kutusuna düğme
+  var side = C.listing && document.querySelector('#iletisim .panel');
+  if (side) {
+    var ab = h('button', 'eca-ask', I.chat + '<span>' + esc(z.ask) + '</span>'); ab.type = 'button';
+    ab.onclick = function () { openWith(''); };
+    side.appendChild(ab);
+  }
+  // Sitenin her yerinden açma: <a data-eca-open data-eca-q="...">
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-eca-open]');
+    if (!a) return; e.preventDefault(); openWith(a.getAttribute('data-eca-q') || '');
+  });
+  window.ecAsistanAc = openWith;
   if (st.open && window.matchMedia('(min-width: 561px)').matches) open(true);
 })();

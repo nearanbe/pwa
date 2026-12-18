@@ -554,6 +554,7 @@ add_action('wp_enqueue_scripts', function () {
         'privacy' => function_exists('ec_url_legal') ? ec_url_legal('privacy', in_array($lang, ['tr', 'en', 'ru', 'de', 'ar'], true) ? $lang : 'en') : '',
         'turnstile' => $ts,
         'listing' => $page === 'listing' ? (int) get_query_var('ec_id') : 0,
+        'audio' => is_file(EC_DIR . '/assets/ses/asistan-tanitim-' . $lang . '.mp3') ? plugins_url('assets/ses/asistan-tanitim-' . $lang . '.mp3', EC_FILE) . '?v=1' : '',
     ]);
 });
 

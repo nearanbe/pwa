@@ -74,3 +74,34 @@
 .eca-undo svg{width:15px;height:15px}
 .eca-undo:hover{color:var(--eca-text);border-color:var(--eca-blue)}
 [dir="rtl"] .eca-undo svg{transform:scaleX(-1)}
+
+/* 1.50.0 görünürlük: tanıtım kartı, dikkat halkası, telefonda kısa etiket, ilan sayfası düğmesi */
+.eca-btn .eca-lbs{display:none}
+.eca-btn.eca-pulse::after{content:"";position:absolute;inset:-4px;border-radius:999px;border:2px solid var(--eca-gold);opacity:0;animation:ecaP 1.8s ease-out 3;pointer-events:none}
+@keyframes ecaP{0%{opacity:.85;transform:scale(1)}100%{opacity:0;transform:scale(1.22)}}
+.eca-tz{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom,0px) + var(--eca-up,0px));z-index:45;width:290px;max-width:calc(100vw - 32px);background:var(--eca-card);color:var(--eca-text);border:1px solid var(--eca-line);border-radius:16px;padding:14px 14px 12px;box-shadow:0 16px 40px rgba(4,10,24,.24);animation:ecaIn .25s ease}
+.eca-tz::after{content:"";position:absolute;right:30px;bottom:-7px;width:12px;height:12px;background:inherit;border-right:1px solid var(--eca-line);border-bottom:1px solid var(--eca-line);transform:rotate(45deg)}
+.eca-tz p{margin:0 22px 10px 0;font-size:14px;line-height:1.45}
+.eca-tz-x{position:absolute;top:6px;right:6px;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--eca-muted);display:grid;place-items:center;cursor:pointer}
+.eca-tz-x svg{width:16px;height:16px}
+.eca-tz-x:hover{background:var(--eca-soft);color:var(--eca-text)}
+.eca-tz-b{display:flex;gap:8px;flex-wrap:wrap}
+.eca-tz-b button{border:0;border-radius:10px;padding:9px 12px;font:600 13.5px/1.1 Inter,system-ui,sans-serif;cursor:pointer}
+.eca-tz-go{background:var(--eca-navy);color:#fff}
+.eca-tz-p{background:var(--eca-soft);color:var(--eca-text);border:1px solid var(--eca-line)!important}
+.eca-tz-p.on{background:var(--eca-gold);color:#fff;border-color:var(--eca-gold)!important}
+.eca-ask{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;border:1px solid var(--eca-line,#dde5ef);border-radius:12px;padding:11px 12px;background:var(--soft,#eef3f9);color:var(--text,#14284b);font:600 14px/1.2 Inter,system-ui,sans-serif;cursor:pointer}
+.eca-ask:hover{border-color:#4a8fc7}
+.eca-ask svg{flex:none;color:#b8893f}
+@media (max-width:560px){
+  .eca-btn .eca-lbs{display:inline}
+  .eca-btn{padding:12px 15px 12px 13px}
+  .eca-tz{right:12px;left:12px;width:auto;max-width:none;bottom:calc(76px + env(safe-area-inset-bottom,0px) + var(--eca-up,0px))}
+}
+[dir="rtl"] .eca-tz{right:auto;left:16px}
+[dir="rtl"] .eca-tz::after{right:auto;left:30px}
+[dir="rtl"] .eca-tz p{margin:0 0 10px 22px}
+[dir="rtl"] .eca-tz-x{right:auto;left:6px}
+@media (max-width:560px){[dir="rtl"] .eca-tz{left:12px;right:12px}}
+.eca.open .eca-tz{display:none}
+@media (prefers-reduced-motion:reduce){.eca-btn.eca-pulse::after,.eca-tz{animation:none}}
