@@ -9,7 +9,65 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-const EC_LANGS = ['tr', 'en', 'ru'];
+const EC_LANGS = ['tr', 'en', 'ru', 'de', 'ar'];
+/** Metinleri elle yazılmış diller; de/ar çevirisi includes/i18n-de-ar.php sözlüğünden (İngilizce metne göre) gelir */
+const EC_LANGS_BASE = ['tr', 'en', 'ru'];
+
+/** İngilizce metin → [de, ar] sözlüğü */
+function ec_i18n_map(): array
+{
+    static $m = null;
+    if ($m === null) {
+        $f = __DIR__ . '/i18n-de-ar.php';
+        $m = is_file($f) ? (array) include $f : [];
+    }
+    return $m;
+}
+
+/** İngilizce kaynaktan de/ar çevirisi (yoksa İngilizce) */
+function ec_i18n_x(string $en, string $lang): string
+{
+    $i = ['de' => 0, 'ar' => 1][$lang] ?? null;
+    if ($i === null) {
+        return $en;
+    }
+    $t = ec_i18n_map()[$en][$i] ?? '';
+    return $t !== '' ? $t : $en;
+}
+
+/** ['tr'=>,'en'=>,'ru'=>] biçimindeki her diziye de/ar ekler (iç içe) */
+function ec_i18n_fill(array $a): array
+{
+    if (isset($a['tr'], $a['en'], $a['ru']) && is_string($a['en'])) {
+        $a['de'] = $a['de'] ?? ec_i18n_x($a['en'], 'de');
+        $a['ar'] = $a['ar'] ?? ec_i18n_x($a['en'], 'ar');
+    }
+    foreach ($a as $k => $v) {
+        if (is_array($v)) {
+            $a[$k] = ec_i18n_fill($v);
+        }
+    }
+    return $a;
+}
+
+/** Bir metin dizisinden dile göre seçer: ['tr'=>..] ya da [tr, en, ru, (de), (ar)] */
+function ec_i18n_pick(array $s, string $lang): string
+{
+    if (isset($s[$lang]) && is_string($s[$lang])) {
+        return $s[$lang];
+    }
+    $pos = ['tr' => 0, 'en' => 1, 'ru' => 2, 'de' => 3, 'ar' => 4][$lang] ?? 0;
+    if (isset($s[$pos]) && is_string($s[$pos])) {
+        return $s[$pos];
+    }
+    $en = $s['en'] ?? $s[1] ?? $s['tr'] ?? $s[0] ?? '';
+    return in_array($lang, ['de', 'ar'], true) ? ec_i18n_x((string) $en, $lang) : (string) $en;
+}
+
+function ec_is_rtl(string $lang): bool
+{
+    return $lang === 'ar';
+}
 const EC_DEFAULT_LANG = 'tr';
 const EC_CURRENCIES = ['GBP', 'EUR', 'USD', 'TRY'];
 
@@ -17,24 +75,31 @@ const EC_CURRENCIES = ['GBP', 'EUR', 'USD', 'TRY'];
 function ec_sections(): array
 {
     return [
-        'listing' => ['tr' => 'ilan', 'en' => 'property', 'ru' => 'property'],
-        'sale'    => ['tr' => 'satilik', 'en' => 'for-sale', 'ru' => 'prodazha'],
-        'rent'    => ['tr' => 'kiralik', 'en' => 'for-rent', 'ru' => 'arenda'],
-        'daily'   => ['tr' => 'gunluk-kiralik', 'en' => 'holiday-rentals', 'ru' => 'posutochno'],
-        'project' => ['tr' => 'projeler', 'en' => 'projects', 'ru' => 'proekty'],
-        'add'     => ['tr' => 'ilan-ver', 'en' => 'list-property', 'ru' => 'razmestit'],
-        'favs'    => ['tr' => 'favoriler', 'en' => 'favourites', 'ru' => 'izbrannoe'],
-        'projectd' => ['tr' => 'proje', 'en' => 'project', 'ru' => 'proekt'],
-        'index'   => ['tr' => 'fiyat-endeksi', 'en' => 'price-index', 'ru' => 'indeks-tsen'],
-        'login'   => ['tr' => 'giris', 'en' => 'login', 'ru' => 'vhod'],
-        'register' => ['tr' => 'kayit', 'en' => 'register', 'ru' => 'registratsiya'],
-        'verify'  => ['tr' => 'dogrula', 'en' => 'verify', 'ru' => 'podtverzhdenie'],
-        'panel'   => ['tr' => 'panelim', 'en' => 'my-account', 'ru' => 'kabinet'],
-        'review'  => ['tr' => 'onay', 'en' => 'review', 'ru' => 'moderatsiya'],
-        'office'  => ['tr' => 'ofis', 'en' => 'agent', 'ru' => 'agent'],
-        'offices' => ['tr' => 'firmalar', 'en' => 'agencies', 'ru' => 'agentstva'],
-        'faq'     => ['tr' => 'sss', 'en' => 'faq', 'ru' => 'voprosy'],
-        'legal'   => ['tr' => 'yasal', 'en' => 'legal', 'ru' => 'pravo'],
+        'listing' => ['tr' => 'ilan', 'en' => 'property', 'ru' => 'property', 'de' => 'immobilie', 'ar' => 'aqar'],
+        'sale'    => ['tr' => 'satilik', 'en' => 'for-sale', 'ru' => 'prodazha', 'de' => 'kaufen', 'ar' => 'lilbay'],
+        'rent'    => ['tr' => 'kiralik', 'en' => 'for-rent', 'ru' => 'arenda', 'de' => 'mieten', 'ar' => 'lilijar'],
+        'daily'   => ['tr' => 'gunluk-kiralik', 'en' => 'holiday-rentals', 'ru' => 'posutochno', 'de' => 'ferienwohnungen', 'ar' => 'ijar-yawmi'],
+        'project' => ['tr' => 'projeler', 'en' => 'projects', 'ru' => 'proekty', 'de' => 'projekte', 'ar' => 'mashari'],
+        'add'     => ['tr' => 'ilan-ver', 'en' => 'list-property', 'ru' => 'razmestit', 'de' => 'inserieren', 'ar' => 'adif-ilan'],
+        'favs'    => ['tr' => 'favoriler', 'en' => 'favourites', 'ru' => 'izbrannoe', 'de' => 'favoriten', 'ar' => 'mufaddala'],
+        'projectd' => ['tr' => 'proje', 'en' => 'project', 'ru' => 'proekt', 'de' => 'projekt', 'ar' => 'mashru'],
+        'index'   => ['tr' => 'fiyat-endeksi', 'en' => 'price-index', 'ru' => 'indeks-tsen', 'de' => 'preisindex', 'ar' => 'muashir-alasaar'],
+        'login'   => ['tr' => 'giris', 'en' => 'login', 'ru' => 'vhod', 'de' => 'anmelden', 'ar' => 'dukhul'],
+        'register' => ['tr' => 'kayit', 'en' => 'register', 'ru' => 'registratsiya', 'de' => 'registrieren', 'ar' => 'tasjil'],
+        'verify'  => ['tr' => 'dogrula', 'en' => 'verify', 'ru' => 'podtverzhdenie', 'de' => 'bestaetigen', 'ar' => 'taakid'],
+        'panel'   => ['tr' => 'panelim', 'en' => 'my-account', 'ru' => 'kabinet', 'de' => 'mein-konto', 'ar' => 'hisabi'],
+        'review'  => ['tr' => 'onay', 'en' => 'review', 'ru' => 'moderatsiya', 'de' => 'pruefung', 'ar' => 'muraja'],
+        'office'  => ['tr' => 'ofis', 'en' => 'agent', 'ru' => 'agent', 'de' => 'makler', 'ar' => 'wakil'],
+        'offices' => ['tr' => 'firmalar', 'en' => 'agencies', 'ru' => 'agentstva', 'de' => 'makler-verzeichnis', 'ar' => 'wukala'],
+        'faq'     => ['tr' => 'sss', 'en' => 'faq', 'ru' => 'voprosy', 'de' => 'haeufige-fragen', 'ar' => 'asila'],
+        'legal'   => ['tr' => 'yasal', 'en' => 'legal', 'ru' => 'pravo', 'de' => 'rechtliches', 'ar' => 'qanuni'],
+        'guide'   => ['tr' => 'satin-alma-rehberi', 'en' => 'buying-guide', 'ru' => 'gid-pokupatelya', 'de' => 'kaufratgeber', 'ar' => 'dalil-alshira'],
+        'agents'  => ['tr' => 'emlakcilar-icin', 'en' => 'for-agents', 'ru' => 'dlya-agentov', 'de' => 'fuer-makler', 'ar' => 'lil-wukala'],
+        'compare' => ['tr' => 'karsilastir', 'en' => 'compare', 'ru' => 'sravnenie', 'de' => 'vergleich', 'ar' => 'muqarana'],
+        'services' => ['tr' => 'hizmetler', 'en' => 'services', 'ru' => 'uslugi', 'de' => 'leistungen', 'ar' => 'khadamat'],
+        'stay'    => ['tr' => 'adabook', 'en' => 'adabook', 'ru' => 'adabook', 'de' => 'adabook', 'ar' => 'adabook'],
+        'pm'      => ['tr' => 'mulk-yonetimi', 'en' => 'property-management', 'ru' => 'upravlenie-nedvizhimostyu', 'de' => 'immobilienverwaltung', 'ar' => 'idarat-alaqarat'],
+        'area'    => ['tr' => 'bolge', 'en' => 'area', 'ru' => 'rayon', 'de' => 'gebiete', 'ar' => 'manatiq'],
     ];
 }
 
@@ -46,7 +111,7 @@ function ec_modes(): array
 /** Şehirler: anahtar => [adlar, bölgeler] */
 function ec_cities(): array
 {
-    return [
+    return ec_i18n_fill([
         'lefkosa' => [
             'name' => ['tr' => 'Lefkoşa', 'en' => 'Nicosia', 'ru' => 'Никосия'],
             'districts' => ['Merkez', 'Gönyeli', 'Hamitköy', 'Yenikent', 'Köşklüçiftlik', 'Ortaköy', 'Kızılbaş', 'Taşkınköy', 'Metehan', 'Alayköy', 'Haspolat', 'Değirmenlik'],
@@ -71,7 +136,7 @@ function ec_cities(): array
             'name' => ['tr' => 'Lefke', 'en' => 'Lefka', 'ru' => 'Лефке'],
             'districts' => ['Merkez', 'Gemikonağı', 'Yedidalga'],
         ],
-    ];
+    ]);
 }
 
 function ec_city_name(string $key, string $lang): string
@@ -83,7 +148,7 @@ function ec_city_name(string $key, string $lang): string
 /** Emlak tipleri ve alt tipleri */
 function ec_property_types(): array
 {
-    return [
+    return ec_i18n_fill([
         'konut' => [
             'name' => ['tr' => 'Konut', 'en' => 'Residential', 'ru' => 'Жильё'],
             'sub' => [
@@ -111,9 +176,11 @@ function ec_property_types(): array
                 'ofis'   => ['tr' => 'Ofis', 'en' => 'Office', 'ru' => 'Офис'],
                 'isyeri' => ['tr' => 'İş Yeri', 'en' => 'Business Premises', 'ru' => 'Помещение'],
                 'otel'   => ['tr' => 'Otel', 'en' => 'Hotel', 'ru' => 'Отель'],
+                'depo'   => ['tr' => 'Depo', 'en' => 'Warehouse', 'ru' => 'Склад', 'de' => 'Lager', 'ar' => 'مستودع'],
+                'devren' => ['tr' => 'Devren işyeri', 'en' => 'Business for transfer', 'ru' => 'Готовый бизнес', 'de' => 'Geschäftsübernahme', 'ar' => 'محل للتنازل'],
             ],
         ],
-    ];
+    ]);
 }
 
 function ec_type_name(string $type, string $lang): string
@@ -124,6 +191,92 @@ function ec_type_name(string $type, string $lang): string
 function ec_subtype_name(string $type, string $sub, string $lang): string
 {
     return ec_property_types()[$type]['sub'][$sub][$lang] ?? $sub;
+}
+
+/**
+ * Kiralık ilan koşulları (KKTC'de kira çoğunlukla aylık, 6 aylık ya da yıllık peşin istenir).
+ * rent_term: kaç aylık kira peşin ödenir; deposit_months: kaç kira depozito; commission: emlak komisyonu.
+ */
+function ec_rent_terms(): array
+{
+    return [
+        1 => ['tr' => 'Aylık ödeme', 'en' => 'Paid monthly', 'ru' => 'Помесячная оплата', 'de' => 'Monatliche Zahlung', 'ar' => 'دفع شهري'],
+        6 => ['tr' => '6 aylık peşin', 'en' => '6 months in advance', 'ru' => 'За 6 месяцев вперёд', 'de' => '6 Monate im Voraus', 'ar' => '6 أشهر مقدماً'],
+        12 => ['tr' => 'Yıllık peşin', 'en' => '12 months in advance', 'ru' => 'За год вперёд', 'de' => '12 Monate im Voraus', 'ar' => 'سنة مقدماً'],
+    ];
+}
+
+function ec_deposit_options(): array
+{
+    return [
+        '0' => ['tr' => 'Depozito yok', 'en' => 'No deposit', 'ru' => 'Без депозита', 'de' => 'Keine Kaution', 'ar' => 'بدون تأمين'],
+        '1' => ['tr' => '1 kira', 'en' => '1 month’s rent', 'ru' => '1 месячная аренда', 'de' => '1 Monatsmiete', 'ar' => 'إيجار شهر واحد'],
+        '2' => ['tr' => '2 kira', 'en' => '2 months’ rent', 'ru' => '2 месячные аренды', 'de' => '2 Monatsmieten', 'ar' => 'إيجار شهرين'],
+        '3' => ['tr' => '3 kira', 'en' => '3 months’ rent', 'ru' => '3 месячные аренды', 'de' => '3 Monatsmieten', 'ar' => 'إيجار ثلاثة أشهر'],
+    ];
+}
+
+/** Komisyon: yok, yarım kira, 1 kira ya da sabit tutar (ilan para biriminde) */
+function ec_commission_options(): array
+{
+    return [
+        'none' => ['tr' => 'Komisyon yok', 'en' => 'No commission', 'ru' => 'Без комиссии', 'de' => 'Keine Provision', 'ar' => 'بدون عمولة'],
+        'half' => ['tr' => 'Yarım kira', 'en' => 'Half a month’s rent', 'ru' => 'Половина месячной аренды', 'de' => 'Halbe Monatsmiete', 'ar' => 'نصف إيجار شهر'],
+        'one' => ['tr' => '1 kira', 'en' => '1 month’s rent', 'ru' => '1 месячная аренда', 'de' => '1 Monatsmiete', 'ar' => 'إيجار شهر واحد'],
+        'fixed' => ['tr' => 'Sabit tutar', 'en' => 'Fixed amount', 'ru' => 'Фиксированная сумма', 'de' => 'Festbetrag', 'ar' => 'مبلغ ثابت'],
+    ];
+}
+
+/** Günlük kiralık: minimum konaklama (gece). 101evler'deki seçeneklerle aynı: 1, 3, 5 gece, 1 hafta */
+function ec_min_stay_options(): array
+{
+    return [
+        1 => ['tr' => '1 gece', 'en' => '1 night', 'ru' => '1 ночь', 'de' => '1 Nacht', 'ar' => 'ليلة واحدة'],
+        3 => ['tr' => '3 gece', 'en' => '3 nights', 'ru' => '3 ночи', 'de' => '3 Nächte', 'ar' => '3 ليالٍ'],
+        5 => ['tr' => '5 gece', 'en' => '5 nights', 'ru' => '5 ночей', 'de' => '5 Nächte', 'ar' => '5 ليالٍ'],
+        7 => ['tr' => '1 hafta', 'en' => '1 week', 'ru' => '1 неделя', 'de' => '1 Woche', 'ar' => 'أسبوع واحد'],
+    ];
+}
+
+/** Aidat (kiralık): yok, kiraya dahil ya da aylık tutar (fee_amount, ilan para biriminde) */
+function ec_fee_options(): array
+{
+    return [
+        'none' => ['tr' => 'Aidat yok', 'en' => 'No service charge', 'ru' => 'Без платы за обслуживание', 'de' => 'Keine Nebenkostenpauschale', 'ar' => 'بدون رسوم خدمات'],
+        'included' => ['tr' => 'Kiraya dahil', 'en' => 'Included in the rent', 'ru' => 'Включено в аренду', 'de' => 'In der Miete enthalten', 'ar' => 'مشمولة في الإيجار'],
+        'amount' => ['tr' => 'Var (aylık tutar)', 'en' => 'Yes (monthly amount)', 'ru' => 'Есть (ежемесячно)', 'de' => 'Ja (monatlicher Betrag)', 'ar' => 'نعم (مبلغ شهري)'],
+    ];
+}
+
+/** Aylık aidat sterlin olarak (yoksa ya da kiraya dahilse 0) */
+function ec_fee_gbp(array $l): float
+{
+    if (($l['fee_type'] ?? '') !== 'amount' || (float) ($l['fee_amount'] ?? 0) <= 0 || (float) ($l['price'] ?? 0) <= 0) {
+        return 0.0;
+    }
+    return (float) $l['fee_amount'] * ((float) ($l['price_gbp'] ?? 0) / (float) $l['price']);
+}
+
+/**
+ * Taşınma maliyeti (kiralık): peşin kira + depozito + komisyon. Tutarlar sterlin (price_gbp) üzerinden.
+ * @return array{rent:float, deposit:float, commission:float, total:float, term:int, known:bool}
+ */
+function ec_movein_cost(array $l): array
+{
+    $m = (float) ($l['price_gbp'] ?? 0);
+    $term = (int) ($l['rent_term'] ?? 0);
+    $rent = $term ? $m * $term : 0.0;
+    $dep = isset($l['deposit_months']) && $l['deposit_months'] !== '' ? $m * (float) $l['deposit_months'] : 0.0;
+    $c = (string) ($l['commission'] ?? '');
+    $com = 0.0;
+    if ($c === 'half') {
+        $com = $m * 0.5;
+    } elseif ($c === 'one') {
+        $com = $m;
+    } elseif ($c === 'fixed' && (float) ($l['commission_amount'] ?? 0) > 0 && (float) ($l['price'] ?? 0) > 0) {
+        $com = (float) $l['commission_amount'] * ($m / (float) $l['price']); // ilan para biriminden sterline
+    }
+    return ['rent' => $rent, 'deposit' => $dep, 'commission' => $com, 'total' => $rent + $dep + $com, 'term' => $term, 'known' => $term > 0];
 }
 
 function ec_room_options(): array
@@ -137,14 +290,14 @@ function ec_room_options(): array
  */
 function ec_deed_types(): array
 {
-    return [
-        'turk-kocani' => ['tr' => 'Türk Koçanı', 'en' => 'Turkish Title Deed', 'ru' => 'Турецкий титул (Türk Koçanı)'],
+    return ec_i18n_fill([
+        'turk-kocani' => ['tr' => 'Türk Koçan', 'en' => 'Turkish Title Deed', 'ru' => 'Турецкий титул (Türk Koçan)'],
         'esdeger'     => ['tr' => 'Eşdeğer Koçan', 'en' => 'Exchange Title (Eşdeğer)', 'ru' => 'Эквивалентный титул (Eşdeğer)'],
-        'tahsis'      => ['tr' => 'Tahsis Koçanı', 'en' => 'Allocation Title (Tahsis)', 'ru' => 'Титул по распределению (Tahsis)'],
+        'tahsis'      => ['tr' => 'Tahsis Koçan', 'en' => 'Allocation Title (Tahsis)', 'ru' => 'Титул по распределению (Tahsis)'],
         'vakif'       => ['tr' => 'Vakıf (Evkaf) Arazisi', 'en' => 'Evkaf (Foundation) Land', 'ru' => 'Земля фонда Эвкаф (Vakıf)'],
         'proje'       => ['tr' => 'Projeden (Sözleşmeli, tapu bekleniyor)', 'en' => 'Off-plan (Contract, title pending)', 'ru' => 'Строящийся объект (договор, титул ожидается)'],
         'diger'       => ['tr' => 'Diğer / İlan sahibine sorun', 'en' => 'Other / ask the seller', 'ru' => 'Другое / уточните у продавца'],
-    ];
+    ]);
 }
 
 /** Tapu türlerinin kısa, genel açıklamaları (hukuki tavsiye değildir) */
@@ -182,13 +335,13 @@ function ec_deed_desc(string $key, string $lang): string
             'ru' => 'Уточните статус титула у продавца и проверьте его у юриста перед покупкой.',
         ],
     ];
-    return $d[$key][$lang] ?? ($d[$key]['tr'] ?? '');
+    return isset($d[$key]) ? ec_i18n_pick($d[$key], $lang) : '';
 }
 
 /** İlan özellikleri (çoklu seçim) */
 function ec_features(): array
 {
-    return [
+    return ec_i18n_fill([
         'deniz_manzarasi' => ['tr' => 'Deniz manzarası', 'en' => 'Sea view', 'ru' => 'Вид на море'],
         'dag_manzarasi'   => ['tr' => 'Dağ manzarası', 'en' => 'Mountain view', 'ru' => 'Вид на горы'],
         'denize_sifir'    => ['tr' => 'Denize sıfır', 'en' => 'Beachfront', 'ru' => 'Первая линия'],
@@ -214,13 +367,19 @@ function ec_features(): array
         'evcil_hayvan'    => ['tr' => 'Evcil hayvana uygun', 'en' => 'Pets allowed', 'ru' => 'Можно с животными'],
         'ogrenciye_uygun' => ['tr' => 'Öğrenciye uygun', 'en' => 'Suitable for students', 'ru' => 'Подходит студентам'],
         'engelli_erisimi' => ['tr' => 'Engelli erişimi', 'en' => 'Wheelchair access', 'ru' => 'Доступ для колясок'],
-    ];
+        // Arsa ve altyapı
+        'yol'             => ['tr' => 'Yolu var', 'en' => 'Road access', 'ru' => 'Есть дорога', 'de' => 'Straßenzugang', 'ar' => 'طريق'],
+        'elektrik_altyapi' => ['tr' => 'Elektrik altyapısı', 'en' => 'Electricity connection', 'ru' => 'Электричество', 'de' => 'Stromanschluss', 'ar' => 'بنية كهربائية'],
+        'su_altyapi'      => ['tr' => 'Su altyapısı', 'en' => 'Mains water', 'ru' => 'Водопровод', 'de' => 'Wasseranschluss', 'ar' => 'شبكة مياه'],
+        'su_kuyusu'       => ['tr' => 'Su kuyusu', 'en' => 'Water well', 'ru' => 'Колодец', 'de' => 'Brunnen', 'ar' => 'بئر ماء'],
+        'kat_karsiligi'   => ['tr' => 'Kat karşılığına uygun', 'en' => 'Open to a build-for-share deal', 'ru' => 'Возможен обмен на квартиры', 'de' => 'Für Bauträger-Tausch geeignet', 'ar' => 'مناسبة للبناء مقابل الحصة'],
+    ]);
 }
 
 /** İlan özelliklerinin grupları (ilan detayında dış / iç / konum diye gösterilir) */
 function ec_feature_groups(): array
 {
-    return [
+    return ec_i18n_fill([
         'outdoor' => [
             'name' => ['tr' => 'Dış özellikler', 'en' => 'Exterior', 'ru' => 'Снаружи'],
             'keys' => ['ozel_havuz', 'ortak_havuz', 'bahce', 'teras', 'balkon', 'otopark', 'kapali_otopark', 'gunes_paneli', 'su_deposu', 'jenerator'],
@@ -233,32 +392,64 @@ function ec_feature_groups(): array
             'name' => ['tr' => 'Konum ve çevre', 'en' => 'Location & surroundings', 'ru' => 'Расположение'],
             'keys' => ['deniz_manzarasi', 'dag_manzarasi', 'denize_sifir', 'site_icinde', 'guvenlik', 'spor_salonu'],
         ],
+        'land' => [
+            'name' => ['tr' => 'Arsa ve altyapı', 'en' => 'Land & utilities', 'ru' => 'Участок и коммуникации', 'de' => 'Grundstück & Versorgung', 'ar' => 'الأرض والبنية التحتية'],
+            'keys' => ['yol', 'elektrik_altyapi', 'su_altyapi', 'su_kuyusu', 'kat_karsiligi'],
+        ],
         'usage' => [
             'name' => ['tr' => 'Kullanım', 'en' => 'Suitability', 'ru' => 'Условия'],
             'keys' => ['evcil_hayvan', 'ogrenciye_uygun'],
         ],
-    ];
+    ]);
 }
 
 /** Proje tipleri */
 function ec_project_types(): array
 {
-    return [
+    return ec_i18n_fill([
         'konut'  => ['tr' => 'Konut projesi', 'en' => 'Residential', 'ru' => 'Жилой комплекс'],
         'villa'  => ['tr' => 'Villa projesi', 'en' => 'Villa development', 'ru' => 'Виллы'],
         'karma'  => ['tr' => 'Karma (konut + ticari)', 'en' => 'Mixed-use', 'ru' => 'Многофункциональный'],
         'ticari' => ['tr' => 'Ticari', 'en' => 'Commercial', 'ru' => 'Коммерческий'],
         'tatil'  => ['tr' => 'Tatil köyü / rezidans', 'en' => 'Resort / residence', 'ru' => 'Курортный комплекс'],
-    ];
+    ]);
 }
 
 /** İnşaat durumu */
 function ec_build_statuses(): array
 {
-    return [
+    return ec_i18n_fill([
         'planned'   => ['tr' => 'Projeden (başlamadı)', 'en' => 'Off-plan', 'ru' => 'Котлован / проект'],
         'ongoing'   => ['tr' => 'İnşaat devam ediyor', 'en' => 'Under construction', 'ru' => 'Строится'],
         'completed' => ['tr' => 'Tamamlandı', 'en' => 'Completed', 'ru' => 'Сдан'],
+    ]);
+}
+
+/** Projeye yakın yerler (km ile) */
+function ec_nearby_kinds(): array
+{
+    return [
+        'sea'        => ['icon' => '🌊', 'tr' => 'Deniz', 'en' => 'Sea', 'ru' => 'Море', 'de' => 'Meer', 'ar' => 'البحر'],
+        'beach'      => ['icon' => '🏖️', 'tr' => 'Plaj', 'en' => 'Beach', 'ru' => 'Пляж', 'de' => 'Strand', 'ar' => 'الشاطئ'],
+        'center'     => ['icon' => '🏙️', 'tr' => 'Şehir merkezi', 'en' => 'Town centre', 'ru' => 'Центр города', 'de' => 'Stadtzentrum', 'ar' => 'وسط المدينة'],
+        'market'     => ['icon' => '🛒', 'tr' => 'Market', 'en' => 'Supermarket', 'ru' => 'Супермаркет', 'de' => 'Supermarkt', 'ar' => 'سوبرماركت'],
+        'school'     => ['icon' => '🏫', 'tr' => 'Okul', 'en' => 'School', 'ru' => 'Школа', 'de' => 'Schule', 'ar' => 'مدرسة'],
+        'university' => ['icon' => '🎓', 'tr' => 'Üniversite', 'en' => 'University', 'ru' => 'Университет', 'de' => 'Universität', 'ar' => 'جامعة'],
+        'hospital'   => ['icon' => '🏥', 'tr' => 'Hastane', 'en' => 'Hospital', 'ru' => 'Больница', 'de' => 'Krankenhaus', 'ar' => 'مستشفى'],
+        'airport'    => ['icon' => '✈️', 'tr' => 'Ercan Havalimanı', 'en' => 'Ercan Airport', 'ru' => 'Аэропорт Эрджан', 'de' => 'Flughafen Ercan', 'ar' => 'مطار أرجان'],
+        'port'       => ['icon' => '⛴️', 'tr' => 'Liman', 'en' => 'Port', 'ru' => 'Порт', 'de' => 'Hafen', 'ar' => 'الميناء'],
+        'golf'       => ['icon' => '⛳', 'tr' => 'Golf sahası', 'en' => 'Golf course', 'ru' => 'Гольф-поле', 'de' => 'Golfplatz', 'ar' => 'ملعب غولف'],
+        'casino'     => ['icon' => '🏨', 'tr' => 'Otel / turizm bölgesi', 'en' => 'Hotels / resort area', 'ru' => 'Отели / курортная зона', 'de' => 'Hotels / Ferienregion', 'ar' => 'منطقة فنادق'],
+    ];
+}
+
+/** Daire satış durumu (stok tablosu) */
+function ec_unit_statuses(): array
+{
+    return [
+        'avail'    => ['tr' => 'Satışta', 'en' => 'Available', 'ru' => 'В продаже', 'de' => 'Verfügbar', 'ar' => 'متاح'],
+        'reserved' => ['tr' => 'Opsiyonlu', 'en' => 'Reserved', 'ru' => 'Забронировано', 'de' => 'Reserviert', 'ar' => 'محجوز'],
+        'sold'     => ['tr' => 'Satıldı', 'en' => 'Sold', 'ru' => 'Продано', 'de' => 'Verkauft', 'ar' => 'مباع'],
     ];
 }
 
@@ -271,7 +462,7 @@ function ec_city_coords(): array
 /** Proje sosyal alanları */
 function ec_amenities(): array
 {
-    return [
+    return ec_i18n_fill([
         'havuz'        => ['tr' => 'Açık havuz', 'en' => 'Outdoor pool', 'ru' => 'Открытый бассейн'],
         'kapali_havuz' => ['tr' => 'Kapalı havuz', 'en' => 'Indoor pool', 'ru' => 'Крытый бассейн'],
         'spa'          => ['tr' => 'SPA / sauna / hamam', 'en' => 'Spa / sauna / hammam', 'ru' => 'Спа / сауна / хаммам'],
@@ -286,24 +477,24 @@ function ec_amenities(): array
         'jenerator'    => ['tr' => 'Merkezi jeneratör', 'en' => 'Central generator', 'ru' => 'Центральный генератор'],
         'plaj'         => ['tr' => 'Plaja erişim / servis', 'en' => 'Beach access / shuttle', 'ru' => 'Доступ к пляжу / трансфер'],
         'kira_garanti' => ['tr' => 'Kira garantisi', 'en' => 'Rental guarantee', 'ru' => 'Гарантированная аренда'],
-    ];
+    ]);
 }
 
 /** Üyelik türleri. needs_review: ilanları yönetici onayından geçer */
 function ec_member_kinds(): array
 {
-    return [
+    return ec_i18n_fill([
         'ofis'     => ['name' => ['tr' => 'Emlak Ofisi', 'en' => 'Estate Agency', 'ru' => 'Агентство недвижимости'], 'needs_review' => false, 'account_review' => true, 'projects' => true],
         'insaat'   => ['name' => ['tr' => 'İnşaat Firması', 'en' => 'Developer', 'ru' => 'Застройщик'], 'needs_review' => false, 'account_review' => true, 'projects' => true],
         'danisman' => ['name' => ['tr' => 'Bireysel Danışman', 'en' => 'Independent Agent', 'ru' => 'Частный агент'], 'needs_review' => true, 'account_review' => false, 'projects' => false],
         'sahibi'   => ['name' => ['tr' => 'Mülk Sahibi (Sahibinden)', 'en' => 'Private Owner', 'ru' => 'Собственник'], 'needs_review' => true, 'account_review' => false, 'projects' => false],
-    ];
+    ]);
 }
 
 /** Sosyal ağlar: anahtar => [ad, adres örneği] */
 function ec_social_networks(): array
 {
-    return [
+    return ec_i18n_fill([
         'instagram' => ['Instagram', 'https://instagram.com/...'],
         'facebook'  => ['Facebook', 'https://facebook.com/...'],
         'tiktok'    => ['TikTok', 'https://tiktok.com/@...'],
@@ -312,7 +503,7 @@ function ec_social_networks(): array
         'linkedin'  => ['LinkedIn', 'https://linkedin.com/...'],
         'telegram'  => ['Telegram', 'https://t.me/...'],
         'whatsapp'  => ['WhatsApp', 'https://wa.me/90...'],
-    ];
+    ]);
 }
 
 /** Sosyal ağ linklerini temizler (sadece http/https, bilinen ağlar) */

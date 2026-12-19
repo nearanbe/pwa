@@ -37,10 +37,50 @@ $P = $editProject ?? null;
     <div class="fg">
       <label><?php ae_e('pf_down'); ?><input name="down_payment_pct" inputmode="numeric" placeholder="35"></label>
       <label><?php ae_e('pf_installments'); ?><input name="installments" inputmode="numeric" placeholder="36"></label>
+      <label><?php ae_e('pf_key_pct'); ?><input name="key_pct" inputmode="numeric" placeholder="15"></label>
+      <label><?php ae_e('pf_post_months'); ?><input name="post_months" inputmode="numeric" placeholder="12"></label>
+      <label class="chk"><input type="checkbox" name="interest_free" value="1"> <?php ae_e('pf_interest_free'); ?></label>
       <label class="wide"><?php ae_e('payment_plan'); ?> (metin)<input name="payment_plan" placeholder="%35 peşin, 36 ay faizsiz taksit"></label>
     </div>
     <p class="live" id="calc"></p>
     <label><?php ae_e('pf_progress'); ?>: <b id="progv">0%</b><input name="progress" type="range" min="0" max="100" step="5" value="0"></label>
+  </section>
+
+  <section class="panel">
+    <h2><?php ae_e('pf_stock'); ?></h2>
+    <p class="sub"><?php ae_e('pf_stock_hint'); ?></p>
+    <details class="stockpaste"><summary class="ghost sm">📋 <?php ae_e('pf_stock_paste'); ?></summary>
+      <textarea id="stockpaste" rows="4" placeholder="A&#9;2&#9;A-5&#9;2+1&#9;95&#9;135000&#9;satışta"></textarea>
+      <button class="ghost sm" type="button" id="stockpastego"><?php ae_e('pf_add_row'); ?></button> <span class="sub" id="stockpastemsg"></span>
+    </details>
+    <div class="tablewrap"><table class="unittable stocktable" id="stock" data-st="<?php echo esc_attr(wp_json_encode(array_map(fn($x) => $x[ec_lang()] ?? $x['en'], ec_unit_statuses()))); ?>">
+      <thead><tr><th><?php ae_e('pf_block'); ?></th><th><?php ae_e('pf_floor'); ?></th><th><?php ae_e('pf_unit_no'); ?></th><th><?php ae_e('pf_type'); ?></th><th>m²</th><th>£</th><th><?php ae_e('pf_status'); ?></th><th></th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <button class="ghost sm" type="button" id="addstock">＋ <?php ae_e('pf_add_row'); ?></button>
+  </section>
+
+  <section class="panel">
+    <h2><?php ae_e('pf_updates'); ?></h2>
+    <p class="sub"><?php ae_e('pf_updates_hint'); ?></p>
+    <div id="updlist" class="updlist" data-ph="<?php echo esc_attr(ae_t('pf_upd_note')); ?>" data-month="<?php echo esc_attr(ae_t('pf_upd_month')); ?>"></div>
+    <button class="ghost sm" type="button" id="addupd">＋ <?php ae_e('pf_add_update'); ?></button>
+  </section>
+
+  <section class="panel">
+    <h2><?php ae_e('pf_nearby'); ?></h2>
+    <div class="fg nearbyf">
+      <?php foreach (ec_nearby_kinds() as $nk => $nn) : ?><label><?php echo esc_html($nn['icon'] . ' ' . ($nn[ec_lang()] ?? $nn['en'])); ?><input data-near="<?php echo esc_attr($nk); ?>" inputmode="decimal" placeholder="km"></label><?php endforeach; ?>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2><?php ae_e('pf_dev'); ?></h2>
+    <div class="fg">
+      <label><?php ae_e('pf_dev_since'); ?><input name="dev_since" inputmode="numeric" placeholder="2005"></label>
+      <label><?php ae_e('pf_dev_delivered'); ?><input name="dev_delivered" inputmode="numeric" placeholder="12"></label>
+      <label><?php ae_e('pf_permit'); ?><input name="permit_no" maxlength="80"></label>
+    </div>
   </section>
 
   <section class="panel">

@@ -25,7 +25,9 @@ function ec_register_rewrites(): void
         add_rewrite_rule("^$l/{$s['projectd'][$l]}/([a-z0-9-]+)-([0-9]+)/?$", 'index.php?ec_lang=' . $l . '&ec_page=projectd&ec_id=$matches[2]', 'top');
         add_rewrite_rule("^$l/{$s['office'][$l]}/([a-z0-9-]+)/?$", 'index.php?ec_lang=' . $l . '&ec_page=office&ec_slug=$matches[1]', 'top');
         add_rewrite_rule("^$l/{$s['legal'][$l]}/([a-z-]+)/?$", 'index.php?ec_lang=' . $l . '&ec_page=legal&ec_slug=$matches[1]', 'top');
-        foreach (['project', 'add', 'favs', 'index', 'login', 'register', 'verify', 'panel', 'review', 'offices', 'faq'] as $p) {
+        add_rewrite_rule("^$l/{$s['area'][$l]}/?$", "index.php?ec_lang=$l&ec_page=area", 'top');
+        add_rewrite_rule("^$l/{$s['area'][$l]}/([a-z0-9-]+)/?$", 'index.php?ec_lang=' . $l . '&ec_page=area&ec_slug=$matches[1]', 'top');
+        foreach (['project', 'add', 'favs', 'index', 'login', 'register', 'verify', 'panel', 'review', 'offices', 'faq', 'guide', 'agents', 'compare', 'services', 'pm', 'stay'] as $p) {
             add_rewrite_rule("^$l/{$s[$p][$l]}/?$", "index.php?ec_lang=$l&ec_page=$p", 'top');
         }
     }
@@ -80,7 +82,7 @@ function ec_url_listing(int $id, string $slug, ?string $lang = null): string
 function ec_url_office(string $slug, ?string $lang = null): string
 {
     $lang = $lang ?? ec_lang();
-    if (get_option('ec_subdomains')) {
+    if (get_option('ec_subdomains') && !ec_slug_reserved($slug)) {
         $p = wp_parse_url(home_url('/'));
         $host = preg_replace('/^www\./', '', $p['host']);
         return $p['scheme'] . '://' . $slug . '.' . $host . (!empty($p['port']) ? ':' . $p['port'] : '') . '/' . ($lang !== EC_DEFAULT_LANG ? $lang . '/' : '');
@@ -101,7 +103,7 @@ function ec_request_office_slug(): ?string
         return null;
     }
     $sub = substr($host, 0, -strlen('.' . $base));
-    return preg_match('/^[a-z0-9-]{2,60}$/', $sub) ? $sub : null;
+    return preg_match('/^[a-z0-9-]{2,60}$/', $sub) && !ec_slug_reserved($sub) ? $sub : null;
 }
 
 /** Alt alan adından gelen ana sayfa isteğini ofis vitrinine çevir */
@@ -124,14 +126,68 @@ function ec_url_project(int $id, string $slug, ?string $lang = null): string
 }
 
 /**
+ * Hız: kök adres (/) yönlendirmesi WordPress'in sorgu ve tema yüklemesini beklemeden, eklentiler yüklenir yüklenmez yapılır.
+ * Yalnız ana alan adında, sorgu dizgesi olmayan GET/HEAD isteğinde; diğer her durum aşağıdaki template_redirect'e kalır.
+ */
+add_action('plugins_loaded', function () {
+    if (is_admin() || wp_doing_ajax() || (defined('REST_REQUEST') && REST_REQUEST) || (defined('WP_CLI') && WP_CLI)) {
+        return;
+    }
+    if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true) || ($_SERVER['QUERY_STRING'] ?? '') !== '') {
+        return;
+    }
+    $home = wp_parse_url(home_url('/'));
+    $path = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+    if (trim($path, '/') !== trim((string) ($home['path'] ?? ''), '/')) {
+        return;
+    }
+    $host = preg_replace('/:\d+$/', '', strtolower((string) ($_SERVER['HTTP_HOST'] ?? '')));
+    if ($host !== strtolower((string) ($home['host'] ?? ''))) {
+        return; // www ve ofis alt alan adları her zamanki yoldan
+    }
+    $accept = strtolower($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '');
+    $lang = ec_accept_lang($accept);
+    header('Vary: Accept-Language');
+    header('Cache-Control: private, max-age=0');
+    wp_redirect(home_url('/' . $lang . '/'), 302);
+    exit;
+}, 1);
+
+/** Tarayıcı dilinden site dili (ilk tercih): tr, ru, de, ar; boşsa tr, diğerleri en */
+function ec_accept_lang(string $accept): string
+{
+    $a = substr(trim($accept), 0, 2);
+    return $accept === '' ? 'tr' : (in_array($a, ['tr', 'ru', 'de', 'ar'], true) ? $a : 'en');
+}
+
+/**
  * Kök adres (/) ziyaretçinin tarayıcı diline göre /tr/, /en/ veya /ru/ adresine gider.
  * Yanlış slug ile gelen ilan linkleri doğru adrese 301 ile yönlendirilir.
  */
 add_action('template_redirect', function () {
     $page = ec_page();
+    // Ofis alt alan adları açıkken: eski /tr/ofis/ad/ adresleri alt alan adına, alt alan adındaki diğer sayfalar ana alan adına (yinelenen içerik olmasın)
+    if (get_option('ec_subdomains') && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+        // Ayrılmış ad alt alan adı (ör. adacasa.adacasa.com): ana siteye kalıcı yönlendir, kopya içerik oluşmasın
+        $h = preg_replace('/:\d+$/', '', strtolower((string) ($_SERVER['HTTP_HOST'] ?? '')));
+        $b = preg_replace('/^www\./', '', strtolower((string) wp_parse_url(home_url('/'), PHP_URL_HOST)));
+        if ($h !== $b && $h !== 'www.' . $b && str_ends_with($h, '.' . $b) && ec_slug_reserved(substr($h, 0, -strlen('.' . $b)))) {
+            wp_redirect(home_url($_SERVER['REQUEST_URI'] ?? '/'), 301);
+            exit;
+        }
+        $sub = ec_request_office_slug();
+        if ($sub && $page !== 'office') {
+            wp_safe_redirect(home_url($_SERVER['REQUEST_URI'] ?? '/'), 301);
+            exit;
+        }
+        if (!$sub && $page === 'office' && !ec_slug_reserved((string) get_query_var('ec_slug')) && ec_agent_by_slug((string) get_query_var('ec_slug'))) {
+            wp_safe_redirect(ec_url_office((string) get_query_var('ec_slug'), ec_lang()), 301);
+            exit;
+        }
+    }
     if (!$page && !ec_request_office_slug() && (is_front_page() || is_home()) && !is_paged() && trim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/') === trim((string) parse_url(home_url('/'), PHP_URL_PATH), '/')) {
         $accept = strtolower($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '');
-        $lang = str_starts_with($accept, 'ru') ? 'ru' : (str_starts_with($accept, 'tr') || $accept === '' ? 'tr' : 'en');
+        $lang = ec_accept_lang($accept);
         wp_safe_redirect(ec_url_home($lang), 302);
         exit;
     }
@@ -140,7 +196,15 @@ add_action('template_redirect', function () {
         $row = ec_listing_row($id);
         $me = function_exists('ec_current_agent') ? ec_current_agent() : null;
         $private = $row && (current_user_can('manage_options') || ($me && (int) $row['agent_id'] === (int) $me['id']));
+        // 1.39: yalnız havuzdaki (mls) ilanı ofisler arası paylaşıma katılmış emlakçılar ve sahibinin ofisi görür
+        if ($row && !$private && $row['status'] === 'mls' && $me && function_exists('ec_mls_member') && ec_mls_member($me)
+            && (ec_mls_private($id) || in_array((int) $row['agent_id'], array_map('intval', ec_mls_group($me)), true))) {
+            $private = true;
+        }
         $item = ec_listing_get($id, ec_lang(), !$private);
+        if ($item && $me && function_exists('ec_mls_view_record')) {
+            ec_mls_view_record($me, $row); // 1.40: havuzdan inceleyen ofis (aylık rapor)
+        }
         if ($item && !in_array($item['status'], ['published', 'sold'], true)) {
             $GLOBALS['ec_preview'] = true; // yayında değil: sadece sahibi ve yönetici görür
         }
@@ -213,6 +277,21 @@ add_action('template_redirect', function () {
     }
 });
 
+/** 1.53: /tr, /en/for-sale gibi sonunda "/" olmayan adresler kalıcı olarak "/" ile biten asıl adrese (çift adres olmasın) */
+add_action('template_redirect', function () {
+    if (!ec_page() || !in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
+        return;
+    }
+    $uri = (string) ($_SERVER['REQUEST_URI'] ?? '');
+    $path = (string) strtok($uri, '?');
+    if ($path === '' || substr($path, -1) === '/' || strpos((string) basename($path), '.') !== false) {
+        return;
+    }
+    $q = strpos($uri, '?') !== false ? substr($uri, strpos($uri, '?')) : '';
+    wp_safe_redirect(home_url($path . '/') . $q, 301);
+    exit;
+}, 0);
+
 /** Bizim sayfalarımızda WordPress'in kendi 404/canonical davranışını kapat */
 add_filter('redirect_canonical', function ($url) {
     return ec_page() ? false : $url;
@@ -220,4 +299,13 @@ add_filter('redirect_canonical', function ($url) {
 
 add_filter('pre_handle_404', function ($handled, $q) {
     return ec_page() ? true : $handled;
+}, 10, 2);
+
+/** wp_safe_redirect alt alan adına (ofis vitrini) yönlendirebilsin */
+add_filter('allowed_redirect_hosts', function ($hosts, $host = '') {
+    $base = preg_replace('/^www\./', '', strtolower((string) wp_parse_url(home_url('/'), PHP_URL_HOST)));
+    if (get_option('ec_subdomains') && $host && str_ends_with(strtolower($host), '.' . $base) && preg_match('/^[a-z0-9-]{2,60}\.' . preg_quote($base, '/') . '$/', strtolower($host))) {
+        $hosts[] = strtolower($host);
+    }
+    return $hosts;
 }, 10, 2);

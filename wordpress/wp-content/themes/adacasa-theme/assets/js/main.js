@@ -12,7 +12,7 @@
   function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2200); }
 
   /* ---- Para birimi ---- */
-  function fmt2(gbp, cur) { var v = gbp * (AE.rates[cur] || 1); return (AE.sym[cur] || '') + v.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function fmt2(gbp, cur) { var v = gbp * (AE.rates[cur] || 1), d = v >= 1000 ? 0 : 2; return (AE.sym[cur] || '') + v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }); }
   function fmt(gbp, cur) { var v = gbp * (AE.rates[cur] || 1); return (AE.sym[cur] || '') + Math.round(v).toLocaleString('de-DE'); }
   var cur = $('#cur');
   if (cur) cur.addEventListener('change', function () {
@@ -40,6 +40,41 @@
     f = on ? f.concat(id) : f.filter(function (x) { return x !== id; });
     setCookie('ec_favs', f.slice(-60).join(','));
     $$('[data-fav="' + id + '"]').forEach(function (x) { x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  });
+
+  /* ---- Karşılaştırma (çerez ec_cmp, en çok 4 ilan) ---- */
+  function cmps() { return getCookie('ec_cmp').split(',').filter(Boolean).map(Number); }
+  function cmpUrl(l) { return (window.AE && AE.cmpUrl ? AE.cmpUrl : '/') + (l.length ? '?ids=' + l.join(',') : ''); }
+  function cmpPaint() {
+    var l = cmps();
+    $$('[data-cmp]').forEach(function (x) { var on = l.indexOf(Number(x.dataset.cmp)) !== -1; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    var bar = document.getElementById('cmpbar');
+    if (!l.length || document.querySelector('.cmptbl')) { if (bar) bar.remove(); return; }
+    if (!bar) { bar = document.createElement('a'); bar.id = 'cmpbar'; bar.className = 'cmpbar'; document.body.appendChild(bar); }
+    bar.href = cmpUrl(l);
+    bar.textContent = '⇄ ' + ((window.AE && AE.cmpLabel) || 'Compare') + ' (' + l.length + ')';
+  }
+  cmpPaint();
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-cmp]'), r = e.target.closest('[data-cmprm]'), c = e.target.closest('[data-cmpclear]');
+    if (b) {
+      e.preventDefault(); e.stopPropagation();
+      var id = Number(b.dataset.cmp), l = cmps();
+      if (l.indexOf(id) !== -1) l = l.filter(function (x) { return x !== id; });
+      else if (l.length >= 4) { toast((window.AE && AE.cmpMax) || 'Max 4'); return; }
+      else l.push(id);
+      setCookie('ec_cmp', l.join(','));
+      cmpPaint();
+    } else if (r) {
+      var l2 = cmps().filter(function (x) { return x !== Number(r.dataset.cmprm); });
+      var t = document.querySelector('.cmptbl');
+      var shown = t ? t.dataset.ids.split(',').map(Number).filter(function (x) { return x !== Number(r.dataset.cmprm); }) : l2;
+      setCookie('ec_cmp', l2.join(','));
+      location.href = cmpUrl(shown);
+    } else if (c) {
+      setCookie('ec_cmp', '');
+      location.href = cmpUrl([]);
+    }
   });
 
   /* ---- Ortak kaydırıcı: hero slider ve ilan galerisi ---- */
@@ -84,10 +119,13 @@
   if (hero) slider($('#slides'), { slide: '.slide', dots: '.sdots button', auto: 6000, host: hero });
   var gal = $('#gallery');
   if (gal) {
-    var thumbs = $$('#thumbs button');
+    var thumbs = $$('#thumbs button'), gs = $$('.gslide', gal);
+    var gload = function (k) { [k, k + 1].forEach(function (j) { var im = gs[(j + gs.length) % gs.length]; im = im && $('img[data-src]', im); if (im) { im.src = im.dataset.src; delete im.dataset.src; } }); };
+    if (document.readyState === 'complete') setTimeout(function () { gload(0); }, 1500); else window.addEventListener('load', function () { setTimeout(function () { gload(0); }, 1500); });
     var g = slider(gal, {
       slide: '.gslide', keys: true,
       onChange: function (k) {
+        if (k) gload(k);
         var c = $('.gi', gal); if (c) c.textContent = k + 1;
         thumbs.forEach(function (t, j) { t.classList.toggle('on', j === k); });
         if (thumbs[k]) thumbs[k].scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -208,6 +246,27 @@
       .then(function (d) { if (d && d.url) location.href = d.url; else alert(AE.msg.notFoundNo); })
       .catch(function () { alert(AE.msg.notFoundNo); });
   });
+
+  /* ---- İlan istatistiği: görüntülenme, telefon, WhatsApp, paylaş (emlakçının aylık raporu) ---- */
+  var dmain = document.querySelector('main.detail[data-listing]');
+  if (dmain) {
+    var stat = function (ev) {
+      var body = JSON.stringify({ id: +dmain.dataset.listing, ev: ev });
+      try {
+        if (navigator.sendBeacon && navigator.sendBeacon(AE.api + 'stats', new Blob([body], { type: 'application/json' }))) return;
+        fetch(AE.api + 'stats', { method: 'POST', body: body, headers: { 'Content-Type': 'application/json' }, keepalive: true }).catch(function () {});
+      } catch (e) {}
+    };
+    stat('view');
+    document.addEventListener('click', function (e) {
+      var el = e.target.closest && e.target.closest('a,button');
+      if (!el) return;
+      var h = el.getAttribute('href') || '';
+      if (el.id === 'telbtn' || h.indexOf('tel:') === 0) stat('tel');
+      else if (h.indexOf('wa.me/') > -1 || h.indexOf('whatsapp') > -1) stat('wa');
+      else if (el.id === 'sharebtn') stat('share');
+    }, true);
+  }
 
   /* ---- İlan detay: telefon ve paylaş ---- */
   var tel = $('#telbtn');

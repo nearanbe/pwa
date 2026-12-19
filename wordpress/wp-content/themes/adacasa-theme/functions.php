@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('AE_VER', '1.1.6');
+define('AE_VER', '1.40.1');
 
 if (!function_exists('ec_table')) {
     // Eklenti kapalıysa: hiçbir eklenti fonksiyonu TANIMLANMAZ (aksi halde eklenti etkinleştirilirken
@@ -24,8 +24,27 @@ require_once __DIR__ . '/inc/i18n.php';
 require_once __DIR__ . '/inc/helpers.php';
 require_once __DIR__ . '/inc/helpers-detail.php';
 require_once __DIR__ . '/inc/i18n-detail.php';
+require_once __DIR__ . '/inc/i18n-v14.php';
+require_once __DIR__ . '/inc/i18n-rent.php';
+require_once __DIR__ . '/inc/i18n-v18.php';
+require_once __DIR__ . '/inc/i18n-v19.php';
+require_once __DIR__ . '/inc/i18n-v20.php';
+require_once __DIR__ . '/inc/i18n-crm.php';
+require_once __DIR__ . '/inc/i18n-pm.php';
+require_once __DIR__ . '/inc/i18n-mls.php';
+require_once __DIR__ . '/inc/i18n-asistan.php';
+require_once __DIR__ . '/inc/i18n-v25.php';
+require_once __DIR__ . '/inc/i18n-v36.php';
+require_once __DIR__ . '/inc/i18n-v40.php';
+require_once __DIR__ . '/inc/stays.php';
+require_once __DIR__ . '/inc/i18n-adabook.php';
+require_once __DIR__ . '/inc/i18n-ref.php';
 require_once __DIR__ . '/inc/faq.php';
+require_once __DIR__ . '/inc/guide.php';
+require_once __DIR__ . '/inc/agents.php';
+require_once __DIR__ . '/inc/plans.php';
 require_once __DIR__ . '/inc/pwa.php';
+require_once __DIR__ . '/inc/rent-guide.php';
 
 add_action('after_setup_theme', function () {
     add_theme_support('title-tag');
@@ -37,12 +56,21 @@ add_action('wp_enqueue_scripts', function () {
     wp_enqueue_style('ae-main', get_theme_file_uri('assets/css/main.css'), [], AE_VER);
     wp_enqueue_script('ae-main', get_theme_file_uri('assets/js/main.js'), [], AE_VER, ['in_footer' => true, 'strategy' => 'defer']);
     wp_enqueue_script('ae-converter', get_theme_file_uri('assets/js/converter.js'), ['ae-main'], AE_VER, ['in_footer' => true, 'strategy' => 'defer']);
+    wp_enqueue_script('ae-alerts', get_theme_file_uri('assets/js/alerts.js'), ['ae-main'], AE_VER, ['in_footer' => true, 'strategy' => 'defer']);
+    $at = [];
+    foreach (['priceBtn' => 'al_price_btn', 'priceOn' => 'al_price_on', 'searchBtn' => 'al_search_btn', 'searchOn' => 'al_search_on', 'priceH' => 'al_price_h', 'priceP' => 'al_price_p', 'searchH' => 'al_search_h', 'searchP' => 'al_search_p', 'thisDevice' => 'al_this_device', 'byEmail' => 'al_by_email', 'emailPh' => 'al_email_ph', 'privacy' => 'al_privacy', 'iosHint' => 'al_ios', 'noPush' => 'al_no_push', 'denied' => 'al_denied', 'okPush' => 'al_ok_push', 'checkMail' => 'al_check_mail', 'err' => 'al_err', 'offQ' => 'al_off_q', 'offDone' => 'al_off_done', 'favQ' => 'al_fav_q', 'yes' => 'al_yes', 'aiWait' => 'ai_wait', 'mic' => 'ai_mic', 'listen' => 'ai_listen', 'hear' => 'ai_hear', 'micNo' => 'ai_mic_no', 'rqOk' => 'rq_ok', 'rqOk0' => 'rq_ok0', 'rqMany' => 'rq_many', 'rqFill' => 'rq_fill'] as $k => $key) {
+        $at[$k] = ae_t($key);
+    }
+    wp_localize_script('ae-alerts', 'AEA', ['t' => $at]);
     wp_localize_script('ae-main', 'AE', [
         'lang' => ec_lang(),
         'rates' => ec_rates(),
         'sym' => AE_SYM,
         'api' => home_url('/api/v1/'),
         'favsUrl' => ec_url_section('favs'),
+        'cmpUrl' => ec_url_section('compare'),
+        'cmpLabel' => ae_t('cmp_go'),
+        'cmpMax' => ae_t('cmp_max'),
         'rateInfo' => function_exists('ec_rates_info') ? (function () {
             $i = ec_rates_info();
             $src = ['tcmb' => 'TCMB', 'kktcmb' => 'KKTC Merkez Bankası', 'frankfurter' => 'ECB', 'er-api' => 'open.er-api.com'][$i['source_key']] ?? $i['source'];
@@ -70,20 +98,17 @@ add_action('wp_enqueue_scripts', function () {
             'close' => ae_t('close'),
         ],
     ]);
-    if (in_array(ec_page(), ['listing', 'projectd'], true)) {
+    if (in_array(ec_page(), ['listing', 'projectd', 'office'], true)) {
         wp_enqueue_script('ae-detail', get_theme_file_uri('assets/js/detail.js'), ['ae-main'], AE_VER, ['in_footer' => true, 'strategy' => 'defer']);
         wp_localize_script('ae-detail', 'AED', ['leaflet' => ['js' => get_theme_file_uri('assets/vendor/leaflet/leaflet.js'), 'css' => get_theme_file_uri('assets/vendor/leaflet/leaflet.css')], 'pannellum' => ['js' => get_theme_file_uri('assets/vendor/pannellum/pannellum.js'), 'css' => get_theme_file_uri('assets/vendor/pannellum/pannellum.css')], 't' => [
             'panoLoading' => ae_t('pano_loading'), 'panoFail' => ae_t('pano_fail'),
             'gallery' => ae_t('lb_gallery'), 'slideshow' => ae_t('lb_slideshow'), 'allPhotos' => ae_t('lb_grid'), 'close' => ae_t('close'),
             'nearbyNone' => ae_t('nearby_none'), 'nearbyFail' => ae_t('nearby_fail'), 'nearbySource' => ae_t('nearby_source', '%s'),
-            'leadName' => ae_t('lead_err_name'), 'leadContact' => ae_t('lead_err_contact'), 'leadConsent' => ae_t('lead_err_consent'),
+            'leadName' => ae_t('lead_err_name'), 'leadContact' => ae_t('lead_err_contact'), 'leadConsent' => ae_t('lead_err_consent'), 'vtMsg' => ae_t('vt_msg'),
             'leadOk' => ae_t('lead_ok'), 'leadErr' => ae_t('lead_err'), 'reportReason' => ae_t('report_err_reason'), 'reportOk' => ae_t('report_ok'),
         ]]);
     }
-    $ads = get_option('ec_ads', []);
-    if (!empty($ads['client'])) {
-        wp_enqueue_script('adsense', 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' . rawurlencode($ads['client']), [], null, ['strategy' => 'async']);
-    }
+    // AdSense betiği burada yüklenmez: adacasa-core tracking.php yalnızca pazarlama çerez izniyle yükler
 });
 
 // Gereksiz WordPress çıktıları (hız için)
@@ -110,6 +135,7 @@ add_filter('template_include', function ($tpl) {
         'index' => 'price-index',
         'add' => 'add',
         'favs' => 'favs',
+        'compare' => 'compare',
         'login' => 'login',
         'register' => 'register',
         'verify' => 'verify',
@@ -118,7 +144,13 @@ add_filter('template_include', function ($tpl) {
         'office' => 'office',
         'offices' => 'offices',
         'faq' => 'faq',
+        'guide' => 'guide',
+        'agents' => 'agents',
+        'services' => 'services',
+        'pm' => 'pm-landing',
+        'stay' => 'stay-landing',
         'legal' => 'legal',
+        'area' => 'area',
     ];
     $p = ec_page();
     return isset($map[$p]) ? get_theme_file_path('templates/' . $map[$p] . '.php') : $tpl;
@@ -126,16 +158,20 @@ add_filter('template_include', function ($tpl) {
 
 /** En çok kullanılan iki yazı tipini önceden yükle (ilk görüntü daha hızlı) */
 add_action('wp_head', function () {
-    foreach (['inter-latin-400-normal.woff2', 'cormorant-garamond-latin-600-normal.woff2'] as $f) {
-        echo '<link rel="preload" href="' . esc_url(get_theme_file_uri('assets/fonts/' . $f)) . '" as="font" type="font/woff2" crossorigin>' . "\n";
+    // 1.39: dilin özel harfleri (ş ğ ı / ä ö / кириллица) ayrı dosyada; o dosya da önden gelsin ki yazı sonradan değişip sayfa kaymasın
+    $l = function_exists('ec_lang') ? ec_lang() : 'tr';
+    $extra = ['tr' => ['inter-latin-ext-400-normal.woff2', 'cormorant-garamond-latin-ext-600-normal.woff2'], 'de' => [], 'ru' => ['inter-cyrillic-400-normal.woff2', 'cormorant-garamond-cyrillic-600-normal.woff2']][$l] ?? [];
+    foreach (array_merge(['inter-latin-400-normal.woff2', 'cormorant-garamond-latin-600-normal.woff2'], $extra) as $f) {
+        echo '<link rel="preload" href="' . esc_url(wp_make_link_relative(get_theme_file_uri('assets/fonts/' . $f))) . '" as="font" type="font/woff2" crossorigin>' . "\n";
     }
-    // Yazı tipi tanımları sayfaya gömülü (ayrı CSS isteği yok)
+    // Yazı tipi tanımları sayfaya gömülü (ayrı CSS isteği yok). Adresler köke göre: ofis alt alan adlarında (ad.adacasa.com) yazı tipleri aynı kaynaktan gelir, CORS engeli olmaz.
     $css = (string) @file_get_contents(get_theme_file_path('assets/fonts/fonts.css'));
-    echo '<style id="ae-fonts">' . str_replace('url(', 'url(' . esc_url(get_theme_file_uri('assets/fonts/')), preg_replace('~/\*.*?\*/~s', '', $css)) . '</style>' . "\n";
+    echo '<style id="ae-fonts">' . str_replace('url(', 'url(' . esc_url(wp_make_link_relative(get_theme_file_uri('assets/fonts/'))), preg_replace('~/\*.*?\*/~s', '', $css)) . '</style>' . "\n";
 }, 1);
 
 add_filter('language_attributes', function ($out) {
-    return 'lang="' . esc_attr(ec_lang()) . '"';
+    // translate="no": site zaten 5 dilde; tarayıcının otomatik çevirisi (Chrome/Edge/Safari) metni bozmasın, ziyaretçi dili üstteki seçiciden değiştirir
+    return 'lang="' . esc_attr(ec_lang()) . '" translate="no"' . (function_exists('ec_is_rtl') && ec_is_rtl(ec_lang()) ? ' dir="rtl"' : '');
 });
 
 /**

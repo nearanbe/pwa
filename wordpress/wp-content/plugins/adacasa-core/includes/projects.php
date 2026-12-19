@@ -36,6 +36,7 @@ function ec_project_present(array $p, string $lang, bool $full = false): array
         'build_status_name' => ec_build_statuses()[ec_project_build_status($p)][$lang] ?? '',
         'land_m2' => !empty($p['land_m2']) ? (int) $p['land_m2'] : null,
         'created_at' => $p['created_at'],
+        'featured' => ec_project_featured($p),
         'description' => (string) $desc,
         'cover' => $p['cover_path'] ? ec_image_urls($p['cover_path']) : null,
         'cover_ai' => !empty($p['cover_ai']),
@@ -49,6 +50,19 @@ function ec_project_present(array $p, string $lang, bool $full = false): array
         $out['unit_types'] = $p['unit_types'] ? (array) json_decode($p['unit_types'], true) : [];
         $out['down_payment_pct'] = $p['down_payment_pct'] !== null ? (int) $p['down_payment_pct'] : null;
         $out['installments'] = $p['installments'] !== null ? (int) $p['installments'] : null;
+        $out['key_pct'] = isset($p['key_pct']) && $p['key_pct'] !== null ? (int) $p['key_pct'] : null;
+        $out['post_months'] = isset($p['post_months']) && $p['post_months'] !== null ? (int) $p['post_months'] : null;
+        $out['interest_free'] = isset($p['interest_free']) && $p['interest_free'] !== null ? (bool) $p['interest_free'] : null;
+        $out['stock'] = !empty($p['stock']) ? (array) json_decode($p['stock'], true) : [];
+        $ups = !empty($p['updates']) ? (array) json_decode($p['updates'], true) : [];
+        usort($ups, fn($a, $b) => strcmp((string) ($b['d'] ?? ''), (string) ($a['d'] ?? '')));
+        $out['updates'] = $ups;
+        $out['nearby'] = !empty($p['nearby']) ? (array) json_decode($p['nearby'], true) : [];
+        $out['permit_no'] = $p['permit_no'] ?? null;
+        $out['dev_since'] = !empty($p['dev_since']) ? (int) $p['dev_since'] : null;
+        $out['dev_delivered'] = isset($p['dev_delivered']) && $p['dev_delivered'] !== null ? (int) $p['dev_delivered'] : null;
+        $out['plan_tier'] = $p['plan_tier'] ?? null;
+        $out['plan_until'] = $p['plan_until'] ?? null;
         $out['video_url'] = $p['video_url'];
         $out['lat'] = $p['lat'] !== null ? (float) $p['lat'] : null;
         $out['lng'] = $p['lng'] !== null ? (float) $p['lng'] : null;
@@ -66,7 +80,7 @@ function ec_projects(string $lang, int $limit = 24, ?int $agent_id = null): arra
     if ($agent_id) {
         $sql .= $wpdb->prepare(' AND agent_id = %d', $agent_id);
     }
-    $rows = $wpdb->get_results($sql . ' ORDER BY delivery_date ASC, id DESC LIMIT ' . (int) $limit, ARRAY_A);
+    $rows = $wpdb->get_results($sql . $wpdb->prepare(" ORDER BY (plan_tier = 'premium' AND plan_until > %s) DESC, delivery_date ASC, id DESC LIMIT ", ec_now()) . (int) $limit, ARRAY_A);
     return array_map(fn($p) => ec_project_present($p, $lang), $rows);
 }
 
@@ -112,7 +126,7 @@ function ec_project_clean(array $in, bool $partial = false): array
         $v = (string) $in['build_status'];
         $out['build_status'] = isset(ec_build_statuses()[$v]) ? $v : null;
     }
-    foreach (['units' => 100000, 'land_m2' => 10000000, 'progress' => 100, 'down_payment_pct' => 100, 'installments' => 360] as $k => $max) {
+    foreach (['units' => 100000, 'land_m2' => 10000000, 'progress' => 100, 'down_payment_pct' => 100, 'installments' => 360, 'key_pct' => 100, 'post_months' => 360, 'dev_since' => (int) gmdate('Y'), 'dev_delivered' => 1000] as $k => $max) {
         if (array_key_exists($k, $in)) {
             $v = ($in[$k] === '' || $in[$k] === null) ? null : (int) $in[$k];
             $out[$k] = ($v !== null && ($v < 0 || $v > $max)) ? null : $v;
@@ -160,6 +174,68 @@ function ec_project_clean(array $in, bool $partial = false): array
             $out['price_min_gbp'] = min($prices);
         }
     }
+    if (array_key_exists('interest_free', $in)) {
+        $out['interest_free'] = ($in['interest_free'] === '' || $in['interest_free'] === null) ? null : (int) (bool) $in['interest_free'];
+    }
+    if (array_key_exists('permit_no', $in)) {
+        $out['permit_no'] = mb_substr(sanitize_text_field((string) $in['permit_no']), 0, 80) ?: null;
+    }
+    if (isset($out['dev_since']) && $out['dev_since'] !== null && $out['dev_since'] < 1900) {
+        $out['dev_since'] = null;
+    }
+    // Daire stok tablosu: blok, kat, no, tip, m², fiyat, durum
+    if (array_key_exists('stock', $in)) {
+        $rows = [];
+        foreach ((array) $in['stock'] as $u) {
+            if (!is_array($u) || (empty($u['no']) && empty($u['type']))) {
+                continue;
+            }
+            $rows[] = [
+                'b' => mb_substr(sanitize_text_field((string) ($u['b'] ?? '')), 0, 12),
+                'f' => mb_substr(sanitize_text_field((string) ($u['f'] ?? '')), 0, 8),
+                'no' => mb_substr(sanitize_text_field((string) ($u['no'] ?? '')), 0, 12),
+                'type' => mb_substr(sanitize_text_field((string) ($u['type'] ?? '')), 0, 30),
+                'm2' => is_numeric($u['m2'] ?? null) ? (int) $u['m2'] : null,
+                'price' => is_numeric($u['price'] ?? null) ? (float) $u['price'] : null,
+                'st' => isset(ec_unit_statuses()[$u['st'] ?? '']) ? $u['st'] : 'avail',
+            ];
+        }
+        $out['stock'] = $rows ? wp_json_encode(array_slice($rows, 0, 500)) : null;
+    }
+    // İnşaat günlüğü: tarih (YYYY-MM), ilerleme, kısa not (tr/en/ru)
+    if (array_key_exists('updates', $in)) {
+        $ups = [];
+        foreach ((array) $in['updates'] as $u) {
+            if (!is_array($u) || !preg_match('/^\d{4}-\d{2}$/', (string) ($u['d'] ?? ''))) {
+                continue;
+            }
+            $row = ['d' => $u['d'], 'pct' => is_numeric($u['pct'] ?? null) ? max(0, min(100, (int) $u['pct'])) : null];
+            foreach (['tr', 'en', 'ru'] as $l) {
+                $row[$l] = mb_substr(ec_clean_text((string) ($u[$l] ?? '')), 0, 400);
+            }
+            if ($row['tr'] === '' && $row['en'] === '' && $row['ru'] === '' && $row['pct'] === null) {
+                continue;
+            }
+            $ups[] = $row;
+        }
+        usort($ups, fn($a, $b) => strcmp($b['d'], $a['d']));
+        $out['updates'] = $ups ? wp_json_encode(array_slice($ups, 0, 36)) : null;
+        // En yeni güncellemenin ilerlemesi genel ilerlemeyi de günceller
+        if ($ups && $ups[0]['pct'] !== null && !array_key_exists('progress', $in)) {
+            $out['progress'] = $ups[0]['pct'];
+        }
+    }
+    if (array_key_exists('nearby', $in)) {
+        $nb = [];
+        foreach ((array) $in['nearby'] as $u) {
+            $k = (string) ($u['k'] ?? '');
+            $km = is_numeric($u['km'] ?? null) ? round((float) $u['km'], 1) : null;
+            if (isset(ec_nearby_kinds()[$k]) && $km !== null && $km >= 0 && $km < 500) {
+                $nb[$k] = ['k' => $k, 'km' => $km];
+            }
+        }
+        $out['nearby'] = $nb ? wp_json_encode(array_values($nb)) : null;
+    }
     if (array_key_exists('video_url', $in)) {
         $u = trim((string) $in['video_url']);
         $out['video_url'] = $u === '' ? null : (esc_url_raw($u, ['https', 'http']) ?: null);
@@ -182,8 +258,24 @@ function ec_project_create(array $in, string $source = 'panel')
     $d['status'] = $d['status'] ?? 'published';
     $d['source'] = substr($source, 0, 20);
     $d['created_at'] = $d['updated_at'] = ec_now();
+    // Proje paketi kapısı (pricing.php): paketsizse taslak kaydedilir
+    unset($GLOBALS['ec_project_gate_error']);
+    $agent = $d['agent_id'] ? ec_agent($d['agent_id']) : null;
+    $live = in_array($d['status'], ['published', 'pending'], true) && $agent && $source !== 'demo' && function_exists('ec_project_gate');
+    if ($live && is_wp_error($g = ec_project_gate($agent, 0))) {
+        $d['status'] = 'draft';
+        $GLOBALS['ec_project_gate_error'] = $g;
+        $live = false;
+    }
     $wpdb->insert(ec_table('projects'), $d);
-    return (int) $wpdb->insert_id ?: new WP_Error('ec_db', 'Proje kaydedilemedi', ['status' => 500]);
+    $id = (int) $wpdb->insert_id;
+    if (!$id) {
+        return new WP_Error('ec_db', 'Proje kaydedilemedi', ['status' => 500]);
+    }
+    if ($live) {
+        ec_project_gate_record($agent, $id);
+    }
+    return $id;
 }
 
 /** @return true|WP_Error */
@@ -197,10 +289,22 @@ function ec_project_update(int $id, array $in)
     if ($err) {
         return new WP_Error('ec_invalid', 'Geçersiz proje verisi', ['status' => 400, 'fields' => $err]);
     }
+    // Yayına çıkıyorsa proje paketi kapısı: paketsizse diğer değişiklikler kaydedilir, durum değişmez
+    $row = ec_project_row($id);
+    $goingLive = isset($d['status']) && in_array($d['status'], ['published', 'pending'], true) && !in_array($row['status'], ['published', 'pending'], true);
+    $agent = $row['agent_id'] ? ec_agent((int) $row['agent_id']) : null;
+    $gateErr = null;
+    if ($goingLive && $agent && function_exists('ec_project_gate') && is_wp_error($g = ec_project_gate($agent, $id))) {
+        unset($d['status']);
+        $gateErr = $g;
+    }
     $d['updated_at'] = ec_now();
     $wpdb->update(ec_table('projects'), $d, ['id' => $id]);
+    if ($goingLive && $agent && !$gateErr && function_exists('ec_project_gate_record')) {
+        ec_project_gate_record($agent, $id);
+    }
     do_action('ec_project_changed', $id);
-    return true;
+    return $gateErr ?: true;
 }
 
 /** @return true|WP_Error */
@@ -312,6 +416,12 @@ function ec_project_delete(int $id): void
     }
     @rmdir(ec_photo_base()['dir'] . '/proje-' . $id);
     $wpdb->delete(ec_table('projects'), ['id' => $id]);
+}
+
+/** Proje Premium paketiyle öne çıkarılmış mı? */
+function ec_project_featured(array $p): bool
+{
+    return ($p['plan_tier'] ?? '') === 'premium' && !empty($p['plan_until']) && $p['plan_until'] > ec_now();
 }
 
 /** İnşaat durumu: girilmediyse ilerleme ve teslim tarihinden tahmin edilir */

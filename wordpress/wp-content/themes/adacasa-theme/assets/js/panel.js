@@ -22,6 +22,15 @@
     });
   }
   function msg(node, text, ok) { if (!node) return; node.textContent = text; node.className = 'formmsg ' + (ok ? 'ok' : 'err'); }
+  /* Paket gerekli (402): açıklama + Paketim bağlantısı */
+  function pkgMsg(node, e) {
+    if (!node) return false;
+    if (!e || !e.data || !e.data.package) return false;
+    node.className = 'formmsg err pkgneed'; node.textContent = e.message + ' ';
+    var a = document.createElement('a'); a.href = e.data.panel || (D.panel + (D.panel.indexOf('?') > -1 ? '&' : '?') + 'bolum=paket'); a.className = 'btn btn-sm'; a.textContent = T.getPkg || '→';
+    node.appendChild(a);
+    return true;
+  }
   function money(gbp, cur, dec) {
     var v = gbp * (D.rates[cur] || 1);
     return (D.sym[cur] || '') + v.toLocaleString('de-DE', { minimumFractionDigits: dec ? 2 : 0, maximumFractionDigits: dec ? 2 : 0 });
@@ -70,7 +79,71 @@
       b.disabled = true;
       api('PATCH', 'listings/' + row.dataset.id, { status: b.dataset.status })
         .then(function () { location.reload(); })
-        .catch(function (e) { alert(T.errSave + e.message); b.disabled = false; });
+        .catch(function (e) {
+          if (e.data && e.data.package) { if (confirm(e.message)) location.href = e.data.panel; b.disabled = false; return; }
+          alert(T.errSave + e.message); b.disabled = false;
+        });
+    });
+  });
+
+  /* ---------- Müşteri takibi ---------- */
+  $$('form.crmf').forEach(function (f) {
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var m = f.querySelector('.crmmsg'); m.textContent = '…';
+      api('POST', 'me/leads/' + f.dataset.crm + '/crm', { stage: f.stage.value, notes: f.notes.value, follow_at: f.follow_at.value })
+        .then(function () { m.textContent = '✓'; setTimeout(function () { m.textContent = ''; }, 1500); })
+        .catch(function (x) { m.textContent = x.message; });
+    });
+  });
+  var addf = document.querySelector('form.crmaddf');
+  if (addf) addf.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!addf.name.value.trim()) { addf.name.focus(); return; }
+    api('POST', 'me/leads/add', { name: addf.name.value, phone: addf.phone.value, email: addf.email.value, follow_at: addf.follow_at.value, notes: addf.notes.value })
+      .then(function () { location.reload(); })
+      .catch(function (x) { alert(T.errSave + x.message); });
+  });
+  var pb = document.querySelector('[data-crm-push]');
+  if (pb) pb.addEventListener('click', function () {
+    if (!window.ecEnsurePush) return;
+    pb.disabled = true;
+    window.ecEnsurePush(true).then(function () { pb.textContent = '🔔 ✓'; }, function (x) { alert((x && x.message) || 'Bildirim açılamadı'); pb.disabled = false; });
+  });
+
+  /* ---------- Doğrulama belgesi yükle ---------- */
+  $$('.myrow [data-verify]').forEach(function (inp) {
+    inp.addEventListener('change', function () {
+      if (!inp.files[0]) return;
+      var fd = new FormData(); fd.append('doc', inp.files[0]); fd.append('kind', 'tapu');
+      var lbl = inp.closest('label'); lbl.classList.add('busy');
+      api('POST', 'listings/' + inp.closest('.myrow').dataset.id + '/verify', fd, true)
+        .then(function (r) { alert(r.message); lbl.classList.remove('busy'); })
+        .catch(function (e) { alert(T.errSave + e.message); lbl.classList.remove('busy'); });
+    });
+  });
+
+  /* ---------- Doğrulanmış ofis: belge yükle ---------- */
+  var ovf = $('#ovfile');
+  if (ovf) ovf.addEventListener('change', function () {
+    if (!ovf.files[0]) return;
+    var fd = new FormData(); fd.append('doc', ovf.files[0]); fd.append('kind', ($('#ovkind') || {}).value || 'ruhsat');
+    var lbl = ovf.closest('label'); lbl.classList.add('busy');
+    api('POST', 'me/verify-office', fd, true)
+      .then(function (r) { lbl.classList.remove('busy'); var bx = $('#dogrulama'); if (bx) bx.insertAdjacentHTML('beforeend', '<p class="note ok">' + r.message + '</p>'); ovf.value = ''; })
+      .catch(function (e) { alert(T.errSave + e.message); lbl.classList.remove('busy'); });
+  });
+
+  /* ---------- İlan teyidi: "Hâlâ güncel" ---------- */
+  $$('.myrow [data-confirm]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      b.disabled = true;
+      api('POST', 'listings/' + b.closest('.myrow').dataset.id + '/confirm', {})
+        .then(function () { location.reload(); })
+        .catch(function (e) {
+          if (e.data && e.data.package) { if (confirm(e.message)) location.href = e.data.panel; b.disabled = false; return; }
+          alert(T.errSave + e.message); b.disabled = false;
+        });
     });
   });
 
@@ -95,6 +168,7 @@
     var steps = $$('.wstep', F).map(function (s) { return s.dataset.step; });
     var cur = 0, mapCtl = null, photos = L0.photos || [];
     var lmsg = $('#lmsg');
+    if (F.mls_only && F.mls_owner_ok) F.mls_only.addEventListener('change', function () { var w = F.mls_owner_ok.closest('.mlsowner'); if (w) w.hidden = !F.mls_only.checked; });
 
     // Seçenekleri doldur
     Object.keys(D.types).forEach(function (k) { F.ptype.appendChild(opt(k, D.types[k].name)); });
@@ -113,6 +187,18 @@
     ['area_m2', 'rooms', 'baths', 'district', 'floor', 'total_floors', 'year_built', 'sea_distance_m', 'payment_plan', 'video_url', 'tour_url', 'lat', 'lng'].forEach(function (k) { set(k, L0[k]); });
     ['furnished', 'vat_paid', 'transformer_paid'].forEach(function (k) { if (L0[k] !== undefined && L0[k] !== null) F[k].value = L0[k] ? '1' : '0'; });
     $$('input[name=deed_type]', F).forEach(function (r) { r.checked = r.value === L0.deed_type; });
+    if (F.pc_village) { var P0 = L0.parcel || {}; ['village', 'sheet', 'block', 'parcel'].forEach(function (k) { F['pc_' + k].value = P0[k] || ''; }); }
+    // Kiralık koşulları
+    $$('input[name=rent_term]', F).forEach(function (r) { r.checked = String(L0.rent_term || '') === r.value; });
+    if (L0.deposit_months !== undefined && L0.deposit_months !== null) F.deposit_months.value = String(Math.round(L0.deposit_months));
+    if (L0.commission) F.commission.value = L0.commission;
+    $$('input[name=min_nights]', F).forEach(function (r) { r.checked = String(L0.min_nights || '') === r.value; });
+    if (L0.zoning_ratio) F.zoning_ratio.value = String(L0.zoning_ratio).replace(/\.0$/, '');
+    if (L0.floor_permit) F.floor_permit.value = String(L0.floor_permit);
+    if (L0.fee_type) F.fee_type.value = L0.fee_type;
+    if (L0.fee_amount) F.fee_amount.value = String(L0.fee_amount).replace(/\.0+$/, '');
+    if (L0.commission_amount) F.commission_amount.value = String(L0.commission_amount).replace(/\.0+$/, '');
+    var owner = D.kind === 'sahibi'; // mülk sahibi ilanında emlak komisyonu yok
     $$('input[name=features]', F).forEach(function (c) { c.checked = (L0.features || []).indexOf(c.value) > -1; });
     ['tr', 'en', 'ru'].forEach(function (l) { var t = (L0.i18n || {})[l] || {}; set('title_' + l, t.title || ''); set('desc_' + l, t.description || ''); });
     fillDistricts($('#distlist'), F.city.value);
@@ -122,10 +208,28 @@
       var sale = mode() === 'sale';
       $$('.sale-only', F).forEach(function (n) { n.hidden = !sale; });
       $$('.req-sale', F).forEach(function (n) { n.hidden = !sale; });
+      var rent = mode() === 'rent';
+      $$('.rent-only', F).forEach(function (n) { n.hidden = !rent; });
+      $$('.com-only', F).forEach(function (n) { n.hidden = owner; });
+      $$('.com-fixed', F).forEach(function (n) { n.hidden = owner || F.commission.value !== 'fixed'; });
+      var daily = mode() === 'daily';
+      $$('.no-daily', F).forEach(function (n) { n.hidden = daily; });
+      $$('.daily-only', F).forEach(function (n) { n.hidden = !daily; });
+      var land = F.ptype.value === 'arsa';
+      var dr = $('input[name=mode][value=daily]', F);
+      if (dr) { dr.disabled = land; dr.closest('label').hidden = land; if (land && dr.checked) { $('input[name=mode][value=sale]', F).checked = true; return syncMode(); } } // arsada günlük kiralık yok
+      $$('.land-only', F).forEach(function (n) { n.hidden = !land; });
+      $$('.land-chip', F).forEach(function (n) { n.hidden = !land && !$('input', n).checked; }); // arsa özellikleri yalnız arsada
+      var inc = F.fee_type.querySelector('option[value=included]');
+      if (inc) { inc.hidden = inc.disabled = sale; if (sale && F.fee_type.value === 'included') F.fee_type.value = ''; } // satılıkta "kiraya dahil" yok
+      $$('.fee-amount', F).forEach(function (n) { n.hidden = daily || F.fee_type.value !== 'amount'; });
       $$('.segbtn', F).forEach(function (l) { l.classList.toggle('on', $('input', l).checked); });
     }
     $$('input[name=mode]', F).forEach(function (r) { r.addEventListener('change', function () { syncMode(); live(); }); });
-    F.ptype.addEventListener('change', function () { fillSub(''); });
+    F.ptype.addEventListener('change', function () { fillSub(''); syncMode(); });
+    F.commission.addEventListener('change', syncMode);
+    F.fee_type.addEventListener('change', syncMode);
+    $$('input[name=rent_term], input[name=min_nights]', F).forEach(function (r) { r.addEventListener('change', syncMode); });
     F.city.addEventListener('change', function () { fillDistricts($('#distlist'), F.city.value); if (mapCtl) mapCtl.center(F.city.value); live(); });
     syncMode();
 
@@ -171,8 +275,18 @@
         vat_paid: mode() === 'sale' ? tri('vat_paid') : null, transformer_paid: mode() === 'sale' ? tri('transformer_paid') : null,
         floor: F.floor.value.trim(), total_floors: num(F.total_floors.value), year_built: num(F.year_built.value), sea_distance_m: num(F.sea_distance_m.value),
         payment_plan: mode() === 'sale' ? F.payment_plan.value.trim() : '',
+        rent_term: mode() === 'rent' && $('input[name=rent_term]:checked', F) ? parseInt($('input[name=rent_term]:checked', F).value, 10) : null,
+        deposit_months: mode() === 'rent' && F.deposit_months.value !== '' ? parseFloat(F.deposit_months.value) : null,
+        commission: mode() === 'rent' && !owner && F.commission.value ? F.commission.value : null,
+        commission_amount: mode() === 'rent' && !owner && F.commission.value === 'fixed' ? num(F.commission_amount.value) : null,
+        zoning_ratio: F.ptype.value === 'arsa' ? num(F.zoning_ratio.value) : null,
+        floor_permit: F.ptype.value === 'arsa' ? num(F.floor_permit.value) : null,
+        min_nights: mode() === 'daily' && $('input[name=min_nights]:checked', F) ? parseInt($('input[name=min_nights]:checked', F).value, 10) : null,
+        fee_type: mode() !== 'daily' && F.fee_type.value ? F.fee_type.value : null,
+        fee_amount: mode() !== 'daily' && F.fee_type.value === 'amount' ? num(F.fee_amount.value) : null,
         features: $$('input[name=features]:checked', F).map(function (c) { return c.value; }),
         video_url: F.video_url.value.trim(), tour_url: F.tour_url.value.trim(),
+        parcel: F.pc_village && mode() === 'sale' ? { village: F.pc_village.value.trim(), sheet: F.pc_sheet.value.trim(), block: F.pc_block.value.trim(), parcel: F.pc_parcel.value.trim() } : undefined,
         i18n: i18n, source: 'panel'
       };
     }
@@ -187,6 +301,19 @@
       if (step === 'location' && !F.city.value) return invalid(F.city);
       if (step === 'details' && mode() === 'sale' && !$('input[name=deed_type]:checked', F)) {
         $('.deedbox', F).classList.add('bad'); $('.deedbox', F).scrollIntoView({ behavior: 'smooth', block: 'center' }); msg(lmsg, T.deedRequired, false); return false;
+      }
+      if (step === 'details' && mode() === 'rent') {
+        var rb = $('.rentbox', F);
+        if (!$('input[name=rent_term]:checked', F)) { rb.classList.add('bad'); rb.scrollIntoView({ behavior: 'smooth', block: 'center' }); msg(lmsg, T.rentTermRequired, false); return false; }
+        if (F.deposit_months.value === '') return invalid(F.deposit_months);
+        if (!owner && !F.commission.value) return invalid(F.commission);
+        if (!owner && F.commission.value === 'fixed' && !num(F.commission_amount.value)) return invalid(F.commission_amount);
+      }
+      if (step === 'details' && mode() === 'daily' && !$('input[name=min_nights]:checked', F)) {
+        var sb = $('.staybox', F); sb.classList.add('bad'); sb.scrollIntoView({ behavior: 'smooth', block: 'center' }); msg(lmsg, T.minStayRequired, false); return false;
+      }
+      if (step === 'details' && mode() !== 'daily') {
+        if (F.fee_type.value === 'amount' && !num(F.fee_amount.value)) return invalid(F.fee_amount);
       }
       if (step === 'text' && !F.title_tr.value.trim() && !F.title_en.value.trim() && !F.title_ru.value.trim()) return invalid(F.title_tr);
       msg(lmsg, '', true);
@@ -208,6 +335,7 @@
     function save(status) {
       var body = collect();
       if (status) body.status = status;
+      if (F.mls_only && !F.mls_only.disabled) { body.mls_only = F.mls_only.checked ? 1 : 0; if (F.mls_owner_ok) body.mls_owner_ok = F.mls_owner_ok.checked ? 1 : 0; } // yalnız ofisler arası havuzda + mal sahibi izni
       var req = id ? api('PATCH', 'listings/' + id, body) : api('POST', 'listings', Object.assign(body, { status: status || 'draft' }));
       return req.then(function (r) {
         setTimeout(checkDup, 300);
@@ -215,6 +343,11 @@
         if (history.replaceState) history.replaceState(null, '', D.panel + (D.panel.indexOf('?') > -1 ? '&' : '?') + 'bolum=ilan&id=' + id);
         return r;
       }).catch(function (e) {
+        if (e.data && e.data.package) {
+          if (e.data.id && !id) { id = e.data.id; F.dataset.id = id; }
+          pkgMsg(lmsg, e);
+          throw e;
+        }
         var f = (e.data && e.data.fields) ? ' (' + Object.keys(e.data.fields).join(', ') + ')' : '';
         msg(lmsg, T.errSave + e.message + f, false);
         throw e;
@@ -290,7 +423,7 @@
       for (var s = 0; s < steps.length; s++) { if (!validate(steps[s])) { show(s); return; } }
       var b = this; b.disabled = true;
       save('published').then(function (r) {
-        msg(lmsg, r.status === 'published' ? T.liveAfter : T.pendingAfter, true);
+        msg(lmsg, r.status === 'published' ? T.liveAfter : r.status === 'mls' ? T.mlsAfter : T.pendingAfter, true);
         setTimeout(function () { location.href = D.panel + (D.panel.indexOf('?') > -1 ? '&' : '?') + 'bolum=ilanlar'; }, 1400);
       }).catch(function () { b.disabled = false; });
     });
@@ -438,7 +571,9 @@
     fillDistricts($('#pdistlist'), P.city.value);
     P.city.addEventListener('change', function () { fillDistricts($('#pdistlist'), P.city.value); if (mapCtl) mapCtl.center(P.city.value); });
     var set = function (n, v) { if (P[n] && v !== undefined && v !== null) P[n].value = v; };
-    ['name', 'developer', 'district', 'units', 'project_type', 'build_status', 'land_m2', 'price_min_gbp', 'price_max_gbp', 'payment_plan', 'down_payment_pct', 'installments', 'progress', 'video_url', 'lat', 'lng'].forEach(function (k) { set(k, P0[k]); });
+    ['name', 'developer', 'district', 'units', 'project_type', 'build_status', 'land_m2', 'price_min_gbp', 'price_max_gbp', 'payment_plan', 'down_payment_pct', 'installments', 'key_pct', 'post_months', 'dev_since', 'dev_delivered', 'permit_no', 'progress', 'video_url', 'lat', 'lng'].forEach(function (k) { set(k, P0[k]); });
+    if (P.interest_free) P.interest_free.checked = !!P0.interest_free;
+    (P0.nearby || []).forEach(function (n) { var i = $('[data-near="' + n.k + '"]', P); if (i) i.value = n.km; });
     if (P0.delivery_date) set('delivery_date', P0.delivery_date.slice(0, 7));
     ['tr', 'en', 'ru'].forEach(function (l) { set('desc_' + l, (P0.desc || {})[l] || ''); });
     $$('input[name=amenities]', P).forEach(function (c) { c.checked = (P0.amenities || []).indexOf(c.value) > -1; });
@@ -463,6 +598,60 @@
       }).filter(function (u) { return u.type; });
     }
 
+    // Daire stok tablosu (blok, kat, no, tip, m², fiyat, durum) + Excel'den yapıştırma
+    var stbl = $('#stock'), sbody = $('#stock tbody'), stNames = JSON.parse(stbl.dataset.st || '{}');
+    function addStock(u) {
+      u = u || {};
+      var tr = document.createElement('tr'), opts = '';
+      Object.keys(stNames).forEach(function (k) { opts += '<option value="' + k + '">' + stNames[k] + '</option>'; });
+      tr.innerHTML = '<td><input data-k="b" placeholder="A"></td><td><input data-k="f" placeholder="2"></td><td><input data-k="no" placeholder="A-5"></td><td><input data-k="type" placeholder="2+1"></td><td><input data-k="m2" inputmode="numeric" placeholder="95"></td><td><input data-k="price" inputmode="numeric" placeholder="135000"></td><td><select data-k="st">' + opts + '</select></td><td><button type="button" class="ghost sm" aria-label="✕">✕</button></td>';
+      $$('[data-k]', tr).forEach(function (i) { var v = u[i.dataset.k]; if (v !== undefined && v !== null && v !== '') i.value = v; });
+      $('button', tr).addEventListener('click', function () { tr.remove(); });
+      sbody.appendChild(tr);
+    }
+    (P0.stock || []).forEach(addStock);
+    $('#addstock').addEventListener('click', function () { addStock(); });
+    function stockRows() {
+      return $$('tr', sbody).map(function (tr) {
+        var o = {}; $$('[data-k]', tr).forEach(function (i) { o[i.dataset.k] = (i.dataset.k === 'm2' || i.dataset.k === 'price') ? num(i.value) : i.value.trim(); }); return o;
+      }).filter(function (u) { return u.no || u.type; });
+    }
+    var stWord = function (w) {
+      w = (w || '').toLowerCase();
+      if (/sat[ıi]ld|sold|прод(ан|а)но|verkauft|مباع/.test(w)) return 'sold';
+      if (/ops|rezerv|reserv|брон|محجوز|kapora/.test(w)) return 'reserved';
+      return 'avail';
+    };
+    $('#stockpastego').addEventListener('click', function () {
+      var n = 0;
+      $('#stockpaste').value.split(/\r?\n/).forEach(function (line) {
+        if (!line.trim()) return;
+        var c = line.split(/\t|;/).map(function (x) { return x.trim(); });
+        if (c.length < 3 || /^blok|^block/i.test(c[0])) return; // başlık satırı
+        var price = (c[5] || '').replace(/[^\d]/g, '');
+        addStock({ b: c[0], f: c[1], no: c[2], type: c[3] || '', m2: (c[4] || '').replace(/[^\d]/g, ''), price: price, st: stWord(c[6]) }); n++;
+      });
+      $('#stockpaste').value = '';
+      $('#stockpastemsg').textContent = (T.stockAdded || '%s').replace('%s', n);
+    });
+
+    // İnşaat günlüğü
+    var ulist = $('#updlist');
+    function addUpd(u) {
+      u = u || {};
+      var row = document.createElement('div'); row.className = 'updrow';
+      row.innerHTML = '<label>' + ulist.dataset.month + '<input type="month" data-k="d"></label><label>%<input data-k="pct" inputmode="numeric" placeholder="40"></label>'
+        + '<label class="wide">TR<input data-k="tr" maxlength="400" placeholder="' + ulist.dataset.ph + '"></label><label class="wide">EN<input data-k="en" maxlength="400"></label><label class="wide">RU<input data-k="ru" maxlength="400"></label><button type="button" class="ghost sm" aria-label="✕">✕</button>';
+      $$('[data-k]', row).forEach(function (i) { var v = u[i.dataset.k]; if (v !== undefined && v !== null) i.value = v; });
+      $('button', row).addEventListener('click', function () { row.remove(); });
+      ulist.appendChild(row);
+    }
+    (P0.updates || []).forEach(addUpd);
+    $('#addupd').addEventListener('click', function () { var d = new Date(); addUpd({ d: d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) }); });
+    function updRows() {
+      return $$('.updrow', ulist).map(function (r) { var o = {}; $$('[data-k]', r).forEach(function (i) { o[i.dataset.k] = i.dataset.k === 'pct' ? num(i.value) : i.value.trim(); }); return o; }).filter(function (u) { return u.d; });
+    }
+
     // Taksit hesabı ve ilerleme
     function calc() {
       var down = num(P.down_payment_pct.value), n = num(P.installments.value);
@@ -482,7 +671,11 @@
         delivery_date: P.delivery_date.value, units: num(P.units.value), project_type: P.project_type.value, build_status: P.build_status.value, land_m2: num(P.land_m2.value), price_min_gbp: num(P.price_min_gbp.value), price_max_gbp: num(P.price_max_gbp.value),
         payment_plan: P.payment_plan.value.trim(), down_payment_pct: num(P.down_payment_pct.value), installments: num(P.installments.value),
         progress: num(P.progress.value), video_url: P.video_url.value.trim(), lat: num(P.lat.value), lng: num(P.lng.value),
-        amenities: $$('input[name=amenities]:checked', P).map(function (c) { return c.value; }), unit_types: units()
+        amenities: $$('input[name=amenities]:checked', P).map(function (c) { return c.value; }), unit_types: units(),
+        key_pct: num(P.key_pct.value), post_months: num(P.post_months.value), interest_free: P.interest_free.checked ? 1 : 0,
+        dev_since: num(P.dev_since.value), dev_delivered: num(P.dev_delivered.value), permit_no: P.permit_no.value.trim(),
+        stock: stockRows(), updates: updRows(),
+        nearby: $$('[data-near]', P).map(function (i) { return { k: i.dataset.near, km: num(i.value.replace(',', '.')) }; }).filter(function (x) { return x.km !== null; })
       };
       ['tr', 'en', 'ru'].forEach(function (l) { d['desc_' + l] = P['desc_' + l].value.trim(); });
       return d;
@@ -496,9 +689,16 @@
         (id ? api('PATCH', 'projects/' + id, d) : api('POST', 'projects', d)).then(function (r) {
           id = r.id; P.dataset.id = id;
           if (history.replaceState) history.replaceState(null, '', D.panel + (D.panel.indexOf('?') > -1 ? '&' : '?') + 'bolum=proje&id=' + id);
-          msg(pmsg, (r.status === 'pending' ? T.pendingAfter : r.status === 'published' ? T.liveAfter : T.saved) + ' ✓', true);
+          msg(pmsg, (r.status === 'pending' ? T.pPendingAfter : r.status === 'published' ? T.pLiveAfter : T.saved) + ' ✓', true);
           showMedia();
-        }).catch(function (e) { msg(pmsg, T.errSave + e.message, false); }).finally(function () { b.disabled = false; });
+        }).catch(function (e) {
+          if (e.data && e.data.id && !id) {
+            id = e.data.id; P.dataset.id = id;
+            if (history.replaceState) history.replaceState(null, '', D.panel + (D.panel.indexOf('?') > -1 ? '&' : '?') + 'bolum=proje&id=' + id);
+            showMedia();
+          }
+          if (!pkgMsg(pmsg, e)) msg(pmsg, T.errSave + e.message, false);
+        }).finally(function () { b.disabled = false; });
       });
     });
 
@@ -619,6 +819,31 @@
     });
   });
 
+  /* Sitem ve XML: vitrin kodunu kopyala, XML ayarı */
+  var WC = $('#wcopy');
+  if (WC) WC.addEventListener('click', function () {
+    var ta = $('#wcode'); ta.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).catch(function () { document.execCommand('copy'); })
+      .then(function () { WC.textContent = WC.dataset.ok; });
+  });
+  var XF = $('#xmlform');
+  if (XF) {
+    var xm = $('.formmsg', XF);
+    XF.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var b = $('button[type=submit]', XF); b.disabled = true;
+      api('POST', 'me/xml', { url: XF.url.value, consent: XF.consent.checked })
+        .then(function () { msg(xm, T.saved + ' ✓', true); setTimeout(function () { location.reload(); }, 700); })
+        .catch(function (er) { msg(xm, er.message, false); b.disabled = false; });
+    });
+    var XC = $('#xmcheck');
+    if (XC) XC.addEventListener('click', function () {
+      XC.disabled = true;
+      api('POST', 'me/xml', { action: 'check' }).then(function () { location.reload(); })
+        .catch(function (er) { msg(xm, er.message, false); XC.disabled = false; });
+    });
+  }
+
   /* ---------- Vitrin (İlanlarım) ve paket satın alma (Paketim) ---------- */
   document.addEventListener('click', function (e) {
     var pb = e.target.closest('[data-promo]');
@@ -632,19 +857,35 @@
     var bb = e.target.closest('[data-buy]');
     if (bb) {
       bb.disabled = true;
-      api('POST', 'me/orders', { package_id: +bb.dataset.buy, method: bb.dataset.method }).then(function (r) {
+      var up = document.getElementById('usepts');
+      api('POST', 'me/orders', { package_id: +bb.dataset.buy, method: bb.dataset.method, use_points: !!(up && up.checked) }).then(function (r) {
+        if (r.method === 'points') { alert(T.ptDone); location.reload(); return; }
         if (r.pay) {
           var f = document.createElement('form'); f.method = 'post'; f.action = r.pay.action;
           Object.keys(r.pay.fields).forEach(function (k) { var i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = r.pay.fields[k]; f.appendChild(i); });
           document.body.appendChild(f); bb.textContent = T.payRedirect; f.submit(); return;
         }
         var box = document.getElementById('bankbox'), b = r.bank || {};
-        var row = function (l, v) { return '<p><span class="sub">' + l + '</span><br><b class="copy">' + String(v || '—').replace(/</g, '&lt;') + '</b></p>'; };
-        box.innerHTML = '<h3>🏦 ' + (b.bank || '') + '</h3>' + row(T.payHolder, b.holder) + row(T.payIban, b.iban) + row(T.payAmount, r.amount.toFixed(2) + ' ' + r.currency) + row(T.payRef, r.ref) + (b.note ? '<p class="sub">' + b.note.replace(/</g, '&lt;') + '</p>' : '') + '<p class="note">' + T.payBankHint + '</p>';
+        var esc = function (v) { return String(v == null || v === '' ? '—' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+        var row = function (l, v, c) { return '<p' + (c ? ' class="' + c + '"' : '') + '><span class="sub">' + l + '</span><br><b class="copy' + (c ? ' reftxt' : '') + '" data-copy>' + esc(v) + '</b></p>'; };
+        var gbp = r.amount.toLocaleString('tr-TR', { minimumFractionDigits: 2 }) + ' ' + r.currency;
+        var tl = r.amount_try ? Math.round(r.amount_try).toLocaleString('tr-TR') + ' TL' : '';
+        box.innerHTML = '<h3>🏦 ' + esc(b.bank || '') + '</h3>' + row(T.payHolder, b.holder) + row(T.payIban, b.iban)
+          + row(T.paySend, tl || gbp) + (tl ? '<p class="sub">' + esc(T.payRate.replace('%1$s', gbp).replace('%2$s', String(r.fx_rate).replace('.', ','))) + '</p>' : '')
+          + row(T.payRefCode, r.ref, 'refbox') + '<p class="note warn">' + esc(T.payRefHint) + '</p>'
+          + (b.note ? '<p class="sub">' + esc(b.note) + '</p>' : '') + '<p class="note">' + esc(T.payBankHint) + '</p>';
         box.hidden = false; box.scrollIntoView({ behavior: 'smooth' });
-        setTimeout(function () { location.reload(); }, 15000);
       }).catch(function (er) { alert(er.message); bb.disabled = false; });
     }
+  });
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest('[data-copy]');
+    if (!c || !navigator.clipboard) return;
+    var v = c.textContent.trim(); v = /TL$/.test(v) ? v.replace(/[^\d]/g, '') : /^[A-Z]{2}\d{2}[\dA-Z ]+$/.test(v) ? v.replace(/\s/g, '') : v;
+    navigator.clipboard.writeText(v).then(function () {
+      var old = c.getAttribute('data-t') || c.textContent; c.setAttribute('data-t', old); c.classList.add('copied');
+      setTimeout(function () { c.classList.remove('copied'); }, 1200);
+    }).catch(function () {});
   });
   document.addEventListener('change', function (e) {
     var fi = e.target.closest('[data-receipt]');

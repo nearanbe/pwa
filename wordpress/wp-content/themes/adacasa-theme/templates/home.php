@@ -36,15 +36,22 @@ ae_seo([
 $GLOBALS['ae_quicklinks'] = true;
 
 $featured = ec_listing_featured($lang, null, 8);
-$latest = ec_listing_search(['mode' => 'sale'], $lang, 1, 12)['items'];
+$latest = ec_listing_search(['sort' => 'latest'], $lang, 1, 12)['items']; // tüm türler (satılık, kiralık, günlük), en yeni yayın başta
 $agents = ec_agents_active(12);
 $projects = ec_projects($lang, 4);
 $idx = array_slice(ec_index_table('sale'), 0, 7);
-$posts = get_posts(['numberposts' => 3]);
+$posts = function_exists('ec_blog_lang_mq') ? get_posts(['numberposts' => 3, 'meta_query' => ec_blog_lang_mq($lang)]) : ($lang === 'tr' ? get_posts(['numberposts' => 3]) : []); // yalnız bu dildeki blog yazıları
+$hp = ae_hero_photo();
+// LCP görseli: tarayıcı CSS/JS'i beklemeden hemen indirsin (05.12 hız)
+add_action('wp_head', function () use ($hp) {
+    if ($hp['mobile']) {
+        echo '<link rel="preload" as="image" href="' . esc_url($hp['mobile']) . '" media="(max-width: 720px)" fetchpriority="high">' . "\n";
+    }
+    echo '<link rel="preload" as="image" href="' . esc_url($hp['src']) . '"' . ($hp['srcset'] ? ' imagesrcset="' . esc_attr($hp['srcset']) . '" imagesizes="100vw"' : '') . ($hp['mobile'] ? ' media="(min-width: 721px)"' : '') . ' fetchpriority="high">' . "\n";
+}, 2);
 get_header();
 ?>
 <?php
-$hp = ae_hero_photo();
 global $wpdb;
 $nList = (int) $wpdb->get_var("SELECT COUNT(*) FROM " . ec_table('listings') . " WHERE status = 'published'");
 $nFirm = (int) $wpdb->get_var("SELECT COUNT(*) FROM " . ec_table('agents') . " WHERE status = 'active'");
@@ -52,12 +59,13 @@ $nFirm = (int) $wpdb->get_var("SELECT COUNT(*) FROM " . ec_table('agents') . " W
 <section class="hero hs">
   <picture class="hbg">
     <?php if ($hp['mobile']) : ?><source media="(max-width: 720px)" srcset="<?php echo esc_url($hp['mobile']); ?>"><?php endif; ?>
-    <img src="<?php echo esc_url($hp['src']); ?>"<?php echo $hp['srcset'] ? ' srcset="' . esc_attr($hp['srcset']) . '" sizes="100vw"' : ''; ?> alt="" fetchpriority="high" decoding="async">
+    <img src="<?php echo esc_url($hp['src']); ?>"<?php echo $hp['srcset'] ? ' srcset="' . esc_attr($hp['srcset']) . '" sizes="100vw"' : ''; ?> alt="" fetchpriority="high">
   </picture>
   <div class="hero-in">
     <h1><?php ae_e('hero_title'); ?></h1>
     <p class="hsub"><?php ae_e('hero_sub'); ?></p>
     <?php ae_search_box(['mode' => 'sale']); ?>
+    <?php echo ae_ai_search_box('ais-hero'); ?>
     <?php if ($nList >= 20) : ?><p class="hstats"><?php ae_e('hero_stats', number_format_i18n($nList), number_format_i18n($nFirm)); ?></p><?php endif; ?>
   </div>
   <?php if (!empty($hp['credit'])) : ?><p class="hcredit"><?php echo $hp['credit']; // phpcs:ignore -- kaçışlı ?></p><?php endif; ?>
@@ -86,7 +94,7 @@ $nFirm = (int) $wpdb->get_var("SELECT COUNT(*) FROM " . ec_table('agents') . " W
   foreach ((array) get_option('ec_city_photos', []) as $ck => $v) {
       if (is_int($v) || ctype_digit((string) $v)) {
           $cap = (string) wp_get_attachment_caption((int) $v);
-          if (preg_match('~^Foto:\s*(.+?)\s*·\s*(.+?)\s*·.*?\((https?://[^)\s]+)\)~u', $cap, $m)) {
+          if (preg_match('~^Foto:\s*(.+?)\s*·\s*(.+?)\s*·.*?\((https?://\S+)\)\s*$~u', $cap, $m)) {
               $credits[] = '<a href="' . esc_url($m[3]) . '" rel="noopener" target="_blank">' . esc_html(ec_city_name($ck, $lang)) . '</a>: ' . esc_html($m[1] . ', ' . $m[2]);
           }
       }
@@ -107,14 +115,30 @@ $nFirm = (int) $wpdb->get_var("SELECT COUNT(*) FROM " . ec_table('agents') . " W
     } ?></div>
   <?php endif; ?>
 
-  <?php echo ae_ad('top'); ?>
+  <?php // 1.38.3: ana sayfada "Bu alana reklam verebilirsiniz" kutuları yok; yalnız gerçek reklam (doğrudan/AdSense) çıkar. Üst reklam yerinde AdaBook, alttakinde Mülk Yönetimi bandı
+  $home_ad = fn(string $s): string => function_exists('ec_ad_resolve') && (ec_ad_resolve($s)['type'] ?? '') !== 'house' ? ae_ad($s) : '';
+  echo $home_ad('top'); ?>
+
+  <?php // 1.38.1: AdaBook bandı — rezervasyona açık evler varsa en çok 4 kart
+  $ab_homes = function_exists('ec_listing_search') ? (ec_listing_search(['mode' => 'daily', 'book' => 1, 'sort' => 'new', 'currency' => ae_currency()], $lang, 1, 4)['items'] ?? []) : [];
+  $ab_find = add_query_arg('rez', 1, ec_url_section('daily')); ?>
+  <section class="agp-promo abhome" aria-labelledby="abh">
+    <b id="abh">⚡ <?php ae_e('ab_h1'); ?></b>
+    <p><?php ae_e('ab_home_p'); ?></p>
+    <div class="agp-cta">
+      <a class="btn" href="<?php echo esc_url($ab_find); ?>"><?php ae_e('ab_find'); ?></a>
+      <a class="ghost" href="<?php echo esc_url(ec_url_section('stay')); ?>"><?php ae_e('ab_home_more'); ?></a>
+    </div>
+  </section>
+  <?php if ($ab_homes) : ?><div class="grid"><?php foreach ($ab_homes as $a) { echo ae_card($a); } ?></div><?php endif; ?>
 
   <div class="sechead"><h2 class="sec"><?php ae_e('latest'); ?></h2><a href="<?php echo esc_url(ec_url_section('sale')); ?>"><?php ae_e('see_all'); ?> →</a></div>
   <div class="grid">
     <?php foreach ($latest as $i => $a) {
         echo ae_card($a);
         if (($i + 1) % 6 === 0) {
-            echo ae_ad_card();
+            $f = $home_ad('feed');
+            echo $f ? '<div class="card ad-feed">' . $f . '</div>' : '';
         }
     } ?>
     <?php if (!$latest) : ?><div class="empty"><?php ae_e('no_results'); ?></div><?php endif; ?>
@@ -140,7 +164,19 @@ $nFirm = (int) $wpdb->get_var("SELECT COUNT(*) FROM " . ec_table('agents') . " W
     </div>
   <?php endif; ?>
 
-  <?php echo ae_ad('mid'); ?>
+  <?php echo $home_ad('mid'); ?>
+
+  <?php // 1.38.2: Mülk Yönetimi bandı
+  $pm_free = function_exists('ec_pm_free') ? ec_pm_free() : 5;
+  $pm_start = function_exists('ec_current_agent') && ec_current_agent() ? add_query_arg('bolum', 'mulk', ec_url_section('panel')) : ec_url_section('register'); ?>
+  <section class="agp-promo pmhome" aria-labelledby="pmh">
+    <b id="pmh">🏠 <?php ae_e('pm_menu'); ?>: <?php ae_e('pm_lp_h1'); ?></b>
+    <p><?php ae_e('pm_home_p', $pm_free); ?></p>
+    <div class="agp-cta">
+      <a class="btn" href="<?php echo esc_url($pm_start); ?>"><?php ae_e('pm_start_free'); ?></a>
+      <a class="ghost" href="<?php echo esc_url(ec_url_section('pm')); ?>"><?php ae_e('pm_home_more'); ?></a>
+    </div>
+  </section>
 
   <?php if ($agents) : ?>
     <div class="sechead"><h2 class="sec"><?php ae_e('agents'); ?></h2><a href="<?php echo esc_url(ec_url_section('offices')); ?>"><?php ae_e('firms_all'); ?> →</a></div>
@@ -160,7 +196,7 @@ $nFirm = (int) $wpdb->get_var("SELECT COUNT(*) FROM " . ec_table('agents') . " W
     <div class="sechead"><h2 class="sec"><?php ae_e('from_blog'); ?></h2><a href="<?php echo esc_url(ae_blog_url()); ?>"><?php ae_e('all_posts'); ?> →</a></div>
     <div class="grid posts"><?php foreach ($posts as $r) : ?>
       <article class="card post"><a class="cardlink" href="<?php echo esc_url(get_permalink($r)); ?>" aria-label="<?php echo esc_attr(get_the_title($r)); ?>"></a>
-        <div class="img"><?php echo get_the_post_thumbnail($r, 'medium_large', ['loading' => 'lazy']) ?: AE_ICON; ?></div>
+        <div class="img"><?php echo get_the_post_thumbnail($r, 'medium_large', ['loading' => 'lazy', 'alt' => get_the_title($r)]) ?: AE_ICON; ?></div>
         <div class="body"><div class="sub"><?php echo esc_html(ae_date((int) get_post_timestamp($r))); ?></div><h3 class="ttl"><?php echo esc_html(get_the_title($r)); ?></h3><p class="sub"><?php echo esc_html(get_the_excerpt($r)); ?></p></div>
       </article>
     <?php endforeach; ?></div>

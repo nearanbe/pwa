@@ -36,6 +36,8 @@ function ec_agent_public(array $a): array
         'kind' => $a['kind'],
         'name' => $a['name'],
         'office' => $a['office'],
+        'title' => $a['title'] ?? '',
+        'created_at' => $a['created_at'] ?? null,
         'slug' => $a['slug'] ?? null,
         'phone' => $a['phone'],
         'whatsapp' => $a['whatsapp'] ?: $a['phone'],
@@ -43,6 +45,7 @@ function ec_agent_public(array $a): array
         'website' => $a['website'] ?? null,
         'bio' => $a['bio'] ?? '',
         'verified' => !empty($a['verified']),
+        'kurucu' => function_exists('ec_is_kurucu') && ec_is_kurucu((int) $a['id']),
         'logo' => !empty($a['logo_path']) ? ec_image_urls($a['logo_path']) : null,
         'socials' => !empty($a['socials']) ? (array) json_decode($a['socials'], true) : [],
         'url' => !empty($a['slug']) ? ec_url_office($a['slug']) : null,
@@ -70,18 +73,35 @@ function ec_agent_by_slug(string $slug): ?array
 /** Oturum açmış kullanıcının danışman kaydı */
 function ec_current_agent(): ?array
 {
-    static $cache = null;
-    if ($cache === null) {
-        $cache = ec_agent_by_user(get_current_user_id()) ?: false;
+    static $cache = [];
+    $uid = get_current_user_id();
+    if (!array_key_exists($uid, $cache)) {
+        $cache[$uid] = ec_agent_by_user($uid) ?: false;
     }
-    return $cache ?: null;
+    return $cache[$uid] ?: null;
+}
+
+/** Alt alan adı olarak kullanılamayacak adlar (sistem adları + marka adı: adacasa.adacasa.com ana siteyle karışmasın) */
+function ec_reserved_slugs(): array
+{
+    $r = ['www', 'mail', 'smtp', 'ftp', 'api', 'admin', 'panel', 'blog', 'cdn', 'static', 'webmail', 'cpanel', 'plesk', 'ns1', 'ns2', 'tr', 'en', 'ru', 'de', 'ar', 'test', 'dev', 'app', 'destek', 'help', 'ipv4', 'ipv6', 'imap', 'pop', 'pop3', 'autodiscover', 'autoconfig', 'n8n', 'status', 'docs', 'assets', 'media', 'img', 'adacasa'];
+    $brand = ec_slugify((string) get_bloginfo('name'));
+    if ($brand !== '') {
+        $r[] = $brand;
+    }
+    return array_values(array_unique($r));
+}
+
+function ec_slug_reserved(string $slug): bool
+{
+    return in_array(strtolower($slug), ec_reserved_slugs(), true);
 }
 
 /** Alt alan adı / vitrin adresi için uygun ve benzersiz kısa ad */
 function ec_agent_unique_slug(string $name, int $exclude_id = 0): string
 {
     global $wpdb;
-    $reserved = ['www', 'mail', 'smtp', 'ftp', 'api', 'admin', 'panel', 'blog', 'cdn', 'static', 'webmail', 'cpanel', 'plesk', 'ns1', 'ns2', 'tr', 'en', 'ru', 'test', 'dev', 'app', 'destek', 'help'];
+    $reserved = ec_reserved_slugs();
     $base = substr(trim(preg_replace('/-+/', '-', ec_slugify($name)), '-'), 0, 40) ?: 'ofis';
     $slug = in_array($base, $reserved, true) ? $base . '-ofis' : $base;
     $i = 2;

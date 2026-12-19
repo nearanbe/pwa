@@ -3,8 +3,8 @@
 'use strict';
 
 async function settings() {
-  const s = await chrome.storage.local.get(['site', 'key', 'lang']);
-  return { site: (s.site || '').replace(/\/+$/, ''), key: s.key || '', lang: s.lang || 'tr' };
+  const s = await chrome.storage.local.get(['site', 'key', 'lang', 'auto']);
+  return { site: (s.site || '').replace(/\/+$/, ''), key: s.key || '', lang: s.lang || 'tr', auto: s.auto !== false };
 }
 
 async function api(path, opt = {}) {
@@ -39,8 +39,10 @@ const handlers = {
     const [data, cfg, s] = await Promise.all([api('ext/listing/' + listingId), api('ext/config'), settings()]);
     const sc = cfg.sites[site];
     if (!sc) throw new Error('Bilinmeyen site: ' + site);
-    const tab = await chrome.tabs.create({ url: sc.new_url, active: true });
-    await chrome.storage.session.set({ ['job_' + tab.id]: { listing: data, siteKey: site, site: sc, lang: s.lang, at: Date.now() } });
+    const by = sc.new_url_by || {};
+    const url = Object.keys(by).map((k) => by[k] && by[k][data[k]]).find(Boolean) || sc.new_url;
+    const tab = await chrome.tabs.create({ url, active: true });
+    await chrome.storage.session.set({ ['job_' + tab.id]: { listing: data, siteKey: site, site: sc, lang: s.lang, auto: s.auto, at: Date.now() } });
     return { tabId: tab.id };
   },
   async getJob(_, sender) {
@@ -52,6 +54,12 @@ const handlers = {
     const k = 'job_' + sender.tab.id;
     const o = await chrome.storage.session.get(k);
     if (o[k]) { o[k].started = true; await chrome.storage.session.set(o); }
+    return true;
+  },
+  async markPhotos(_, sender) {
+    const k = 'job_' + sender.tab.id;
+    const o = await chrome.storage.session.get(k);
+    if (o[k]) { o[k].photosDone = true; await chrome.storage.session.set(o); }
     return true;
   },
   async endJob(_, sender) { await chrome.storage.session.remove('job_' + sender.tab.id); return true; },

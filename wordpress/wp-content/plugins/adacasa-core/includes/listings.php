@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-const EC_LISTING_STATUSES = ['draft', 'pending', 'published', 'rejected', 'sold', 'passive'];
+const EC_LISTING_STATUSES = ['draft', 'pending', 'published', 'rejected', 'sold', 'passive', 'mls']; // mls (1.39): yalnız ofisler arası havuzda, sitede herkese kapalı
 
 function ec_now(): string
 {
@@ -46,6 +46,9 @@ function ec_listing_clean(array $in, bool $partial = false): array
         $pt = $out['ptype'] ?? ($in['ptype'] ?? '');
         isset($types[$pt]['sub'][$in['subtype']]) ? $out['subtype'] = $in['subtype'] : $err['subtype'] = 'geçersiz';
     }
+    if (($out['mode'] ?? '') === 'daily' && ($out['ptype'] ?? '') === 'arsa') {
+        $err['mode'] = 'arsa günlük kiralık olamaz';
+    }
     if ($req('city')) {
         isset($cities[$in['city']]) ? $out['city'] = $in['city'] : $err['city'] = 'geçersiz';
     }
@@ -69,6 +72,42 @@ function ec_listing_clean(array $in, bool $partial = false): array
     if (array_key_exists('deed_type', $in)) {
         $d = $in['deed_type'];
         ($d === null || $d === '' || isset(ec_deed_types()[$d])) ? $out['deed_type'] = $d ?: null : $err['deed_type'] = 'geçersiz';
+    }
+    if (array_key_exists('rent_term', $in)) {
+        $v = $in['rent_term'];
+        ($v === null || $v === '' || (int) $v === 0) ? $out['rent_term'] = null : (isset(ec_rent_terms()[(int) $v]) ? $out['rent_term'] = (int) $v : $err['rent_term'] = 'geçersiz');
+    }
+    if (array_key_exists('deposit_months', $in)) {
+        $v = $in['deposit_months'];
+        ($v === null || $v === '' || (is_numeric($v) && (float) $v < 0)) ? $out['deposit_months'] = null : (is_numeric($v) && (float) $v <= 12 ? $out['deposit_months'] = round((float) $v, 1) : $err['deposit_months'] = 'geçersiz');
+    }
+    if (array_key_exists('commission', $in)) {
+        $v = (string) $in['commission'];
+        $v === '' ? $out['commission'] = null : (isset(ec_commission_options()[$v]) ? $out['commission'] = $v : $err['commission'] = 'geçersiz');
+    }
+    if (array_key_exists('zoning_ratio', $in)) {
+        $v = $in['zoning_ratio'];
+        $out['zoning_ratio'] = is_numeric($v) && (float) $v > 0 && (float) $v <= 1000 ? round((float) $v, 1) : null;
+    }
+    if (array_key_exists('floor_permit', $in)) {
+        $v = $in['floor_permit'];
+        $out['floor_permit'] = is_numeric($v) && (int) $v > 0 && (int) $v <= 60 ? (int) $v : null;
+    }
+    if (array_key_exists('min_nights', $in)) {
+        $v = $in['min_nights'];
+        ($v === null || $v === '' || (int) $v === 0) ? $out['min_nights'] = null : (isset(ec_min_stay_options()[(int) $v]) ? $out['min_nights'] = (int) $v : $err['min_nights'] = 'geçersiz');
+    }
+    if (array_key_exists('fee_type', $in)) {
+        $v = (string) $in['fee_type'];
+        $v === '' ? $out['fee_type'] = null : (isset(ec_fee_options()[$v]) ? $out['fee_type'] = $v : $err['fee_type'] = 'geçersiz');
+    }
+    if (array_key_exists('fee_amount', $in)) {
+        $v = $in['fee_amount'];
+        $out['fee_amount'] = is_numeric($v) && (float) $v > 0 ? round((float) $v, 2) : null;
+    }
+    if (array_key_exists('commission_amount', $in)) {
+        $v = $in['commission_amount'];
+        $out['commission_amount'] = is_numeric($v) && (float) $v > 0 ? round((float) $v, 2) : null;
     }
     if (array_key_exists('furnished', $in)) {
         $out['furnished'] = $in['furnished'] === null || $in['furnished'] === '' ? null : (int) (bool) $in['furnished'];
@@ -146,6 +185,12 @@ function ec_listing_create(array $in, ?int $agent_id = null, string $source = 'p
     if (!$err && $d['mode'] === 'sale' && ($d['status'] ?? 'draft') !== 'draft' && empty($d['deed_type'])) {
         $err['deed_type'] = 'satılık ilanda tapu türü zorunlu';
     }
+    if (!$err && $d['mode'] === 'rent' && ($d['status'] ?? 'draft') !== 'draft' && empty($d['rent_term'])) {
+        $err['rent_term'] = 'kiralık ilanda ödeme dönemi zorunlu';
+    }
+    if (!$err && $d['mode'] === 'daily' && ($d['status'] ?? 'draft') !== 'draft' && empty($d['min_nights'])) {
+        $err['min_nights'] = 'günlük kiralıkta minimum konaklama zorunlu';
+    }
     if ($err) {
         return new WP_Error('ec_invalid', 'Geçersiz ilan verisi', ['status' => 400, 'fields' => $err]);
     }
@@ -154,11 +199,45 @@ function ec_listing_create(array $in, ?int $agent_id = null, string $source = 'p
     if ($d['mode'] !== 'sale') {
         $d['deed_type'] = null; // tapu türü sadece satılıkta
     }
+    if ($d['mode'] !== 'daily') {
+        $d['min_nights'] = null; // minimum konaklama sadece günlükte
+    }
+    if ($d['ptype'] !== 'arsa') {
+        $d['zoning_ratio'] = $d['floor_permit'] = null; // imar ve kat izni sadece arsada
+    }
+    if ($d['mode'] !== 'rent') {
+        $d['rent_term'] = $d['deposit_months'] = $d['commission'] = $d['commission_amount'] = null; // kira koşulları sadece kiralıkta
+    } elseif (($d['commission'] ?? '') !== 'fixed') {
+        $d['commission_amount'] = null;
+    }
+    // Aidat: satılık ve kiralıkta; günlükte yok, satılıkta "kiraya dahil" olmaz
+    if ($d['mode'] === 'daily') {
+        $d['fee_type'] = $d['fee_amount'] = null;
+    } else {
+        if ($d['mode'] === 'sale' && ($d['fee_type'] ?? '') === 'included') {
+            $d['fee_type'] = null;
+        }
+        if (($d['fee_type'] ?? '') !== 'amount') {
+            $d['fee_amount'] = null;
+        }
+    }
     $d['currency'] = $d['currency'] ?? 'GBP';
     $d['price_gbp'] = round(ec_to_gbp($d['price'], $d['currency']), 2);
     $d['status'] = $d['status'] ?? 'draft';
     $d['agent_id'] = $agent_id;
+    // Ofis portföyü: ekipteki danışmanın açtığı ilan o ofise aittir (danışman ayrılırsa kilitlenir, bkz. team.php)
+    $owner = $agent_id ? ec_agent($agent_id) : null;
+    $d['office_id'] = $owner && !empty($owner['parent_id']) ? (int) $owner['parent_id'] : null;
     $d['source'] = substr($source, 0, 20);
+    // 1.23: yayına (ya da onaya) çıkmak için paket gerekir; yoksa taslak kaydedilir (ec_listing_gate_error okunur)
+    $GLOBALS['ec_listing_gate_error'] = null;
+    if (in_array($d['status'], ['published', 'pending', 'mls'], true) && function_exists('ec_listing_gate')) {
+        $g = ec_listing_gate($owner, 0, (string) ($d['mode'] ?? ''));
+        if (is_wp_error($g)) {
+            $d['status'] = 'draft';
+            $GLOBALS['ec_listing_gate_error'] = $g;
+        }
+    }
     $d['created_at'] = $d['updated_at'] = ec_now();
     if ($d['status'] === 'published') {
         $d['published_at'] = ec_now();
@@ -169,6 +248,12 @@ function ec_listing_create(array $in, ?int $agent_id = null, string $source = 'p
     }
     $id = (int) $wpdb->insert_id;
     ec_listing_save_i18n($id, $i18n);
+    if (function_exists('ec_price_history_add')) {
+        ec_price_history_add($id, (float) $d['price'], $d['currency'], (float) $d['price_gbp']);
+    }
+    if (in_array($d['status'], ['published', 'pending', 'mls'], true) && function_exists('ec_listing_gate_record')) {
+        ec_listing_gate_record($owner, $id);
+    }
     if ($d['status'] === 'published') {
         do_action('ec_listing_published', $id);
     }
@@ -189,16 +274,68 @@ function ec_listing_update(int $id, array $in)
     [$d, $err] = ec_listing_clean($in, true);
     // KKTC: yayına giden satılık ilanda tapu türü zorunlu (taslak serbest)
     $final = array_merge($row, $d);
-    if (!$err && $final['mode'] === 'sale' && in_array($final['status'], ['published', 'pending'], true) && empty($final['deed_type'])) {
+    if (!$err && $final['mode'] === 'sale' && in_array($final['status'], ['published', 'pending', 'mls'], true) && empty($final['deed_type'])) {
         $err['deed_type'] = 'satılık ilanda tapu türü zorunlu';
+    }
+    // Kiralıkta ödeme dönemi: formdan kaydederken ve taslaktan ilk yayına çıkarken zorunlu
+    // (eski ilanların teyit / yeniden yayın akışını bozmamak için yalnızca bu durumlarda)
+    $rentCheck = array_key_exists('rent_term', $in) || array_key_exists('mode', $in) || (isset($d['status']) && in_array($row['status'], ['draft', 'rejected'], true));
+    if (!$err && $final['mode'] === 'rent' && in_array($final['status'], ['published', 'pending', 'mls'], true) && empty($final['rent_term']) && $rentCheck) {
+        $err['rent_term'] = 'kiralık ilanda ödeme dönemi zorunlu';
+    }
+    $dailyCheck = array_key_exists('min_nights', $in) || array_key_exists('mode', $in) || (isset($d['status']) && in_array($row['status'], ['draft', 'rejected'], true));
+    if (!$err && $final['mode'] === 'daily' && in_array($final['status'], ['published', 'pending', 'mls'], true) && empty($final['min_nights']) && $dailyCheck) {
+        $err['min_nights'] = 'günlük kiralıkta minimum konaklama zorunlu';
     }
     if ($err) {
         return new WP_Error('ec_invalid', 'Geçersiz ilan verisi', ['status' => 400, 'fields' => $err]);
+    }
+    // 1.23: yayında olmayan ilanı yayına/onaya çıkarmak paket ister. Paket yoksa diğer değişiklikler kaydedilir,
+    // durum değişmez ve ec_no_package hatası döner.
+    // 1.39: yalnız havuza açık (MLS) ilan yeniden yayına alınırken herkese açılmaz, havuzda kalır
+    if (in_array($d['status'] ?? null, ['published', 'pending'], true) && function_exists('ec_mls_private') && ec_mls_private($id)) {
+        $d['status'] = 'mls';
+    }
+    $goingLive = isset($d['status']) && in_array($d['status'], ['published', 'pending', 'mls'], true) && !in_array($row['status'], ['published', 'pending', 'mls'], true);
+    if ($goingLive && function_exists('ec_listing_gate')) {
+        $owner = $row['agent_id'] ? ec_agent((int) $row['agent_id']) : null;
+        $g = ec_listing_gate($owner, $id, (string) $final['mode']);
+        if (is_wp_error($g)) {
+            unset($in['status']);
+            if (array_diff(array_keys($in), ['status'])) {
+                $r = ec_listing_update($id, $in);
+                if (is_wp_error($r)) {
+                    return $r;
+                }
+            }
+            return $g;
+        }
     }
     $i18n = $d['i18n'] ?? null;
     unset($d['i18n']);
     if ($final['mode'] !== 'sale') {
         $d['deed_type'] = null; // tapu türü sadece satılıkta
+    }
+    if ($final['mode'] !== 'daily') {
+        $d['min_nights'] = null;
+    }
+    if ($final['ptype'] !== 'arsa') {
+        $d['zoning_ratio'] = $d['floor_permit'] = null;
+    }
+    if ($final['mode'] !== 'rent') {
+        $d['rent_term'] = $d['deposit_months'] = $d['commission'] = $d['commission_amount'] = null;
+    } elseif (array_key_exists('commission', $d) && $d['commission'] !== 'fixed') {
+        $d['commission_amount'] = null;
+    }
+    if ($final['mode'] === 'daily') {
+        $d['fee_type'] = $d['fee_amount'] = null;
+    } else {
+        if ($final['mode'] === 'sale' && ($final['fee_type'] ?? '') === 'included') {
+            $d['fee_type'] = null;
+        }
+        if (array_key_exists('fee_type', $d) && $d['fee_type'] !== 'amount') {
+            $d['fee_amount'] = null;
+        }
     }
     if (isset($d['price']) || isset($d['currency'])) {
         $d['price_gbp'] = round(ec_to_gbp($d['price'] ?? (float) $row['price'], $d['currency'] ?? $row['currency']), 2);
@@ -207,9 +344,19 @@ function ec_listing_update(int $id, array $in)
         $d['published_at'] = ec_now();
     }
     $d['updated_at'] = ec_now();
+    if (in_array($d['status'] ?? null, ['published', 'mls'], true) && !in_array($row['status'], ['published', 'mls'], true)) {
+        $d['confirmed_at'] = ec_now(); // yeniden yayına alınan ilan: teyit sayacı baştan
+    }
     $wpdb->update(ec_table('listings'), $d, ['id' => $id]);
     if ($i18n) {
         ec_listing_save_i18n($id, $i18n);
+    }
+    if (isset($d['price_gbp']) && (abs((float) $d['price_gbp'] - (float) $row['price_gbp']) >= 0.5 || ($d['currency'] ?? $row['currency']) !== $row['currency']) && function_exists('ec_price_history_add')) {
+        ec_price_history_add($id, (float) ($d['price'] ?? $row['price']), $d['currency'] ?? $row['currency'], (float) $d['price_gbp']);
+        do_action('ec_listing_price_changed', $id, (float) $row['price_gbp'], (float) $d['price_gbp']);
+    }
+    if ($goingLive && function_exists('ec_listing_gate_record')) {
+        ec_listing_gate_record($row['agent_id'] ? ec_agent((int) $row['agent_id']) : null, $id);
     }
     if (($d['status'] ?? null) === 'published' && $row['status'] !== 'published') {
         do_action('ec_listing_published', $id);
@@ -261,6 +408,20 @@ function ec_listings_present(array $rows, string $lang, bool $full = false): arr
         $photos[$p['listing_id']][] = $p;
     }
     $panoN = function_exists('ec_pano_counts') ? ec_pano_counts($ids) : [];
+    // Son 30 günde fiyatı düşen ilanlar (kartta "Fiyat düştü" etiketi)
+    $drops = [];
+    if (function_exists('ec_price_history_add')) {
+        $hist = [];
+        foreach ($wpdb->get_results('SELECT listing_id, price_gbp, created_at FROM ' . ec_table('price_history') . " WHERE listing_id IN ($in) ORDER BY listing_id, id", ARRAY_A) as $h) {
+            $hist[$h['listing_id']][] = $h;
+        }
+        foreach ($hist as $lid => $hs) {
+            $n = count($hs);
+            if ($n >= 2 && (float) $hs[$n - 1]['price_gbp'] < (float) $hs[$n - 2]['price_gbp'] - 0.5 && strtotime($hs[$n - 1]['created_at'] . ' UTC') > time() - 30 * DAY_IN_SECONDS) {
+                $drops[(int) $lid] = ['from' => (float) $hs[$n - 2]['price_gbp'], 'pct' => (int) round(100 * (1 - (float) $hs[$n - 1]['price_gbp'] / max(1, (float) $hs[$n - 2]['price_gbp'])))];
+            }
+        }
+    }
     $agentIds = array_filter(array_unique(array_map(fn($r) => (int) $r['agent_id'], $rows)));
     $agents = $agentIds ? ec_agents_by_ids($agentIds) : [];
 
@@ -268,7 +429,7 @@ function ec_listings_present(array $rows, string $lang, bool $full = false): arr
     foreach ($rows as $r) {
         $id = (int) $r['id'];
         $all = $texts[$id] ?? [];
-        $t = $all[$lang] ?? $all[EC_DEFAULT_LANG] ?? (reset($all) ?: ['title' => '#' . $id, 'slug' => 'ilan', 'description' => '']);
+        $t = $all[$lang] ?? (in_array($lang, ['de', 'ar'], true) ? ($all['en'] ?? null) : null) ?? $all[EC_DEFAULT_LANG] ?? (reset($all) ?: ['title' => '#' . $id, 'slug' => 'ilan', 'description' => '']);
         $ph = array_map('ec_photo_present', $photos[$id] ?? []);
         $item = [
             'id' => $id,
@@ -289,6 +450,15 @@ function ec_listings_present(array $rows, string $lang, bool $full = false): arr
             'baths' => $r['baths'] !== null ? (int) $r['baths'] : null,
             'deed_type' => $r['mode'] === 'sale' ? $r['deed_type'] : null,
             'deed_name' => $r['mode'] === 'sale' && $r['deed_type'] ? (ec_deed_types()[$r['deed_type']][$lang] ?? $r['deed_type']) : null,
+            'rent_term' => $r['mode'] === 'rent' && !empty($r['rent_term']) ? (int) $r['rent_term'] : null,
+            'deposit_months' => $r['mode'] === 'rent' && isset($r['deposit_months']) && $r['deposit_months'] !== null ? (float) $r['deposit_months'] : null,
+            'commission' => $r['mode'] === 'rent' ? ($r['commission'] ?? null) : null,
+            'commission_amount' => $r['mode'] === 'rent' && !empty($r['commission_amount']) ? (float) $r['commission_amount'] : null,
+            'zoning_ratio' => $r['ptype'] === 'arsa' && !empty($r['zoning_ratio']) ? (float) $r['zoning_ratio'] : null,
+            'floor_permit' => $r['ptype'] === 'arsa' && !empty($r['floor_permit']) ? (int) $r['floor_permit'] : null,
+            'min_nights' => $r['mode'] === 'daily' && !empty($r['min_nights']) ? (int) $r['min_nights'] : null,
+            'fee_type' => $r['mode'] !== 'daily' ? ($r['fee_type'] ?? null) : null,
+            'fee_amount' => $r['mode'] !== 'daily' && !empty($r['fee_amount']) ? (float) $r['fee_amount'] : null,
             'pano_count' => $panoN[$id] ?? 0,
             'photo_count' => count($photos[$id] ?? []),
             'lat' => $r['lat'] !== null ? (float) $r['lat'] : null,
@@ -305,6 +475,10 @@ function ec_listings_present(array $rows, string $lang, bool $full = false): arr
             'cover' => $ph[0] ?? null,
             'agent' => isset($agents[(int) $r['agent_id']]) ? ec_agent_public($agents[(int) $r['agent_id']]) : null,
             'published_at' => $r['published_at'],
+            'price_drop' => $drops[$id] ?? null,
+            'confirmed_at' => $r['confirmed_at'] ?? null,
+            'verified' => !empty($r['verified_at']),
+            'demo' => ($r['source'] ?? '') === 'demo',
         ];
         if ($full) {
             $feat = $r['features'] ? (array) json_decode($r['features'], true) : [];
@@ -332,6 +506,13 @@ function ec_listings_present(array $rows, string $lang, bool $full = false): arr
         }
         $out[] = $item;
     }
+    // Günlük kiralık: online rezervasyona açık olanlar (kartta rozet, ilan sayfasında rezervasyon kutusu)
+    $daily = array_column(array_filter($out, fn($x) => $x['mode'] === 'daily' && $x['status'] === 'published'), 'id');
+    $book = $daily && function_exists('ec_stay_bookable_ids') ? array_flip(ec_stay_bookable_ids($daily)) : [];
+    foreach ($out as &$o) {
+        $o['bookable'] = isset($book[$o['id']]);
+    }
+    unset($o);
     return $out;
 }
 
@@ -341,18 +522,21 @@ function ec_listing_get(int $id, string $lang, bool $only_public = true): ?array
     if (!$r || ($only_public && !in_array($r['status'], ['published', 'sold'], true))) {
         return null;
     }
+    if ($only_public && $r['status'] === 'sold' && function_exists('ec_mls_private') && ec_mls_private($id)) {
+        return null; // yalnız havuzdaki ilan satılınca da sitede görünmez
+    }
     return ec_listings_present([$r], $lang, true)[0];
 }
 
 /**
  * Arama. Filtreler: mode, ptype, subtype, city, district, rooms, min, max (seçili para biriminde),
- * currency, ids (favoriler), sort (new|price_asc|price_desc), agent_id.
+ * currency, ids (favoriler), sort (new|latest|price_asc|price_desc), agent_id.
  */
-function ec_listing_search(array $f, string $lang, int $page = 1, int $per = 24): array
+function ec_listing_search(array $f, string $lang, int $page = 1, int $per = 24, bool $with_mls = false): array
 {
     global $wpdb;
     $t = ec_table('listings');
-    $where = ["status = 'published'"];
+    $where = [$with_mls ? "status IN ('published','mls')" : "status = 'published'"]; // with_mls yalnız ofisler arası havuz için (REST'ten gelemez)
     $args = [];
     if (($f['mode'] ?? 'sale') !== 'sale') {
         unset($f['deed_type']); // kiralıkta tapu filtresi yok
@@ -390,6 +574,10 @@ function ec_listing_search(array $f, string $lang, int $page = 1, int $per = 24)
         $where[] = 'agent_id IN (SELECT id FROM ' . ec_table('agents') . ' WHERE kind IN (' . implode(',', array_fill(0, count($kinds), '%s')) . '))';
         array_push($args, ...$kinds);
     }
+    if (!empty($f['since']) && preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', (string) $f['since'])) {
+        $where[] = 'published_at > %s'; // kayıtlı arama: son kontrolden sonra yayına girenler
+        $args[] = (string) $f['since'];
+    }
     if (!empty($f['days']) && in_array((int) $f['days'], [1, 3, 7, 30], true)) {
         $where[] = 'published_at >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL %d DAY)';
         $args[] = (int) $f['days'];
@@ -405,9 +593,16 @@ function ec_listing_search(array $f, string $lang, int $page = 1, int $per = 24)
             $args[] = (string) $f[$k];
         }
     }
+    if (function_exists('ec_stay_search_sql')) {
+        ec_stay_search_sql($f, $where, $args); // günlük kiralık: tarih, kişi, online rezervasyon
+    }
     if (!empty($f['agent_id'])) {
         $where[] = 'agent_id = %d';
         $args[] = (int) $f['agent_id'];
+    }
+    if (!empty($f['owner_id'])) { // profil sayfası: üyenin kendi ilanları + (ofisse) ekibinin ofise ait ilanları
+        $where[] = '(agent_id = %d OR office_id = %d)';
+        array_push($args, (int) $f['owner_id'], (int) $f['owner_id']);
     }
     $cur = in_array($f['currency'] ?? '', EC_CURRENCIES, true) ? $f['currency'] : 'GBP';
     if (isset($f['min']) && is_numeric($f['min'])) {
@@ -430,6 +625,7 @@ function ec_listing_search(array $f, string $lang, int $page = 1, int $per = 24)
         'price_desc' => 'price_gbp DESC',
         'm2_asc' => '(area_m2 IS NULL OR area_m2 = 0), price_gbp / NULLIF(area_m2, 0) ASC',
         'area_desc' => 'area_m2 IS NULL, area_m2 DESC',
+        'latest' => 'published_at DESC, id DESC', // yalnız yayın tarihi (ana sayfa "Son eklenen ilanlar")
         default => '(featured_until IS NOT NULL AND featured_until > UTC_TIMESTAMP()) DESC, COALESCE(GREATEST(bumped_at, published_at), published_at) DESC, id DESC',
     };
     $w = implode(' AND ', $where);

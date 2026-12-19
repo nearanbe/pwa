@@ -54,6 +54,47 @@ $steps = ['basics' => 'f_step_basics', 'location' => 'f_step_location', 'details
         <?php endforeach; ?>
       </div>
     </fieldset>
+    <fieldset class="pcbox sale-only">
+      <legend>🔒 <?php ae_e('pc_h'); ?></legend>
+      <p class="sub"><?php ae_e('pc_hint'); ?></p>
+      <div class="fg">
+        <label><?php ae_e('pc_village'); ?><input name="pc_village" maxlength="80" autocomplete="off"></label>
+        <label><?php ae_e('pc_sheet'); ?><input name="pc_sheet" maxlength="30" autocomplete="off"></label>
+        <label><?php ae_e('pc_block'); ?><input name="pc_block" maxlength="30" autocomplete="off"></label>
+        <label><?php ae_e('pc_parcel'); ?><input name="pc_parcel" maxlength="30" autocomplete="off"></label>
+      </div>
+    </fieldset>
+    <fieldset class="rentbox rent-only">
+      <legend><?php ae_e('rt_title'); ?></legend>
+      <p class="sub"><?php ae_e('rt_term_hint'); ?></p>
+      <div class="rterm segs" role="radiogroup" aria-label="<?php ae_e('rt_term'); ?>">
+        <span class="rlabel"><?php ae_e('rt_term'); ?> *</span>
+        <?php foreach (ec_rent_terms() as $tk => $tn) : ?>
+          <label class="segbtn"><input type="radio" name="rent_term" value="<?php echo (int) $tk; ?>"> <?php echo esc_html(ec_i18n_pick($tn, ec_lang())); ?></label>
+        <?php endforeach; ?>
+      </div>
+      <div class="fg">
+        <label><?php ae_e('rt_deposit'); ?> *<select name="deposit_months"><option value=""><?php ae_e('rt_choose'); ?></option><?php foreach (ec_deposit_options() as $dk => $dn) : ?><option value="<?php echo esc_attr($dk); ?>"><?php echo esc_html(ec_i18n_pick($dn, ec_lang())); ?></option><?php endforeach; ?></select></label>
+        <label class="com-only"><?php ae_e('rt_commission'); ?> *<select name="commission"><option value=""><?php ae_e('rt_choose'); ?></option><?php foreach (ec_commission_options() as $ck => $cn) : ?><option value="<?php echo esc_attr($ck); ?>"><?php echo esc_html(ec_i18n_pick($cn, ec_lang())); ?></option><?php endforeach; ?></select></label>
+        <label class="com-only com-fixed" hidden><?php ae_e('rt_com_amount'); ?><input name="commission_amount" inputmode="decimal"></label>
+      </div>
+    </fieldset>
+    <fieldset class="rentbox staybox daily-only">
+      <legend><?php ae_e('ms_title'); ?> *</legend>
+      <div class="rterm segs" role="radiogroup" aria-label="<?php ae_e('ms_title'); ?>">
+        <?php foreach (ec_min_stay_options() as $nk => $nn) : ?>
+          <label class="segbtn"><input type="radio" name="min_nights" value="<?php echo (int) $nk; ?>"> <?php echo esc_html(ec_i18n_pick($nn, ec_lang())); ?></label>
+        <?php endforeach; ?>
+      </div>
+    </fieldset>
+    <div class="fg landbox land-only" hidden>
+      <label><?php ae_e('ld_zoning'); ?><input name="zoning_ratio" inputmode="decimal" placeholder="40"></label>
+      <label><?php ae_e('ld_floors'); ?><input name="floor_permit" inputmode="numeric" placeholder="2"></label>
+    </div>
+    <div class="fg feebox no-daily">
+      <label><?php ae_e('rt_fee'); ?><select name="fee_type"><option value=""><?php ae_e('rt_choose'); ?></option><?php foreach (ec_fee_options() as $fk => $fn) : ?><option value="<?php echo esc_attr($fk); ?>"><?php echo esc_html(ec_i18n_pick($fn, ec_lang())); ?></option><?php endforeach; ?></select></label>
+      <label class="fee-amount" hidden><?php ae_e('rt_fee_amount'); ?> *<input name="fee_amount" inputmode="decimal"></label>
+    </div>
     <div class="fg">
       <label><?php ae_e('furnished'); ?><select name="furnished"><option value=""><?php ae_e('f_unknown'); ?></option><option value="1"><?php ae_e('furnished_yes'); ?></option><option value="0"><?php ae_e('furnished_no'); ?></option></select></label>
       <label class="sale-only"><?php ae_e('f_vat'); ?><select name="vat_paid"><option value=""><?php ae_e('f_unknown'); ?></option><option value="1"><?php ae_e('yes'); ?></option><option value="0"><?php ae_e('no'); ?></option></select></label>
@@ -66,7 +107,7 @@ $steps = ['basics' => 'f_step_basics', 'location' => 'f_step_location', 'details
     <label class="sale-only"><?php ae_e('f_payment_plan'); ?><input name="payment_plan" placeholder="%35 peşin, 36 ay taksit"></label>
     <h3><?php ae_e('f_features'); ?></h3>
     <div class="checks">
-      <?php foreach (ec_features() as $fk => $fn) : ?><label class="chip"><input type="checkbox" name="features" value="<?php echo esc_attr($fk); ?>"> <?php echo esc_html($fn[ec_lang()]); ?></label><?php endforeach; ?>
+      <?php $landKeys = ec_feature_groups()['land']['keys']; foreach (ec_features() as $fk => $fn) : ?><label class="chip<?php echo in_array($fk, $landKeys, true) ? ' land-chip' : ''; ?>"><input type="checkbox" name="features" value="<?php echo esc_attr($fk); ?>"> <?php echo esc_html($fn[ec_lang()]); ?></label><?php endforeach; ?>
     </div>
     <div class="fg two">
       <label><?php ae_e('f_video'); ?><input name="video_url" type="url" placeholder="https://youtube.com/watch?v=…"></label>
@@ -86,7 +127,7 @@ $steps = ['basics' => 'f_step_basics', 'location' => 'f_step_location', 'details
     <div class="ltabs" role="tablist">
       <?php foreach (['tr' => 'Türkçe', 'en' => 'English', 'ru' => 'Русский'] as $l => $n) : ?><button type="button" data-l="<?php echo $l; ?>" class="<?php echo $l === 'tr' ? 'on' : ''; ?>"><?php echo $n; ?></button><?php endforeach; ?>
     </div>
-    <?php foreach (['tr', 'en', 'ru'] as $l) : ?>
+    <?php foreach (EC_LANGS as $l) : ?>
       <div class="lpane" data-l="<?php echo $l; ?>" <?php echo $l === 'tr' ? '' : 'hidden'; ?>>
         <label><?php ae_e('f_title'); ?><?php echo $l === 'tr' ? ' *' : ''; ?><input name="title_<?php echo $l; ?>" maxlength="200"></label>
         <label><?php ae_e('f_desc'); ?><textarea name="desc_<?php echo $l; ?>" rows="8"></textarea></label>
@@ -115,6 +156,21 @@ $steps = ['basics' => 'f_step_basics', 'location' => 'f_step_location', 'details
     <div id="pv" class="pv"></div>
   </section>
 
+  <?php
+  // 1.29: yalnız ofisler arası havuzda (MLS) — emlak ofisi, inşaat firması ve danışman
+  $mlsKind = function_exists('ec_mls_member') && defined('EC_MLS_KINDS') && in_array($agent['kind'] ?? '', EC_MLS_KINDS, true);
+  if ($mlsKind) :
+      $mlsMember = ec_mls_member($agent);
+      $mlsOn = !empty($L['id']) && ec_mls_private((int) $L['id']);
+      $mlsOk = $mlsOn && $GLOBALS['wpdb']->get_var($GLOBALS['wpdb']->prepare('SELECT owner_ok_at FROM ' . ec_table('mls_shares') . ' WHERE listing_id = %d', (int) $L['id']));
+      ?>
+    <div class="note mlsonly">
+      <label class="chk"><input type="checkbox" name="mls_only" value="1" <?php checked($mlsOn); ?> <?php disabled(!$mlsMember && !$mlsOn); ?>> <b><?php ae_e('f_mls_only'); ?></b></label>
+      <p class="sub"><?php ae_e('f_mls_only_h'); ?></p>
+      <label class="chk mlsowner"<?php echo $mlsOn ? '' : ' hidden'; ?>><input type="checkbox" name="mls_owner_ok" value="1" <?php checked((bool) $mlsOk); ?>> <?php ae_e('f_mls_owner'); ?></label>
+      <?php if (!$mlsMember) : ?><p class="sub"><a href="<?php echo esc_url(add_query_arg('bolum', 'mls', ec_url_section('panel', ec_lang()))); ?>"><?php ae_e('f_mls_join'); ?> →</a></p><?php endif; ?>
+    </div>
+  <?php endif; ?>
   <p class="note warn dupwarn" id="dupwarn" role="alert" hidden></p>
   <p class="formmsg" role="status" id="lmsg"></p>
   <div class="wnav">
