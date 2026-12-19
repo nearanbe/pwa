@@ -37,6 +37,7 @@ function ec_install_schema(): void
   logo_path varchar(255) DEFAULT NULL,
   bio text,
   license_no varchar(60) DEFAULT NULL,
+  title varchar(80) DEFAULT NULL,
   parent_id bigint(20) unsigned DEFAULT NULL,
   team_invite bigint(20) unsigned DEFAULT NULL,
   team_share tinyint(1) NOT NULL DEFAULT 0,

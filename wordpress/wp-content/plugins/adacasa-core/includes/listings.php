@@ -600,6 +600,10 @@ function ec_listing_search(array $f, string $lang, int $page = 1, int $per = 24,
         $where[] = 'agent_id = %d';
         $args[] = (int) $f['agent_id'];
     }
+    if (!empty($f['owner_id'])) { // profil sayfası: üyenin kendi ilanları + (ofisse) ekibinin ofise ait ilanları
+        $where[] = '(agent_id = %d OR office_id = %d)';
+        array_push($args, (int) $f['owner_id'], (int) $f['owner_id']);
+    }
     $cur = in_array($f['currency'] ?? '', EC_CURRENCIES, true) ? $f['currency'] : 'GBP';
     if (isset($f['min']) && is_numeric($f['min'])) {
         $where[] = 'price_gbp >= %f';

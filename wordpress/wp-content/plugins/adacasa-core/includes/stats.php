@@ -228,3 +228,30 @@ add_action('ec_daily', function () {
     global $wpdb;
     $wpdb->query($wpdb->prepare('DELETE FROM ' . ec_table('stats') . ' WHERE day < %s', (new DateTime('-13 months', ec_stats_tz()))->format('Y-m-01')));
 }, 30);
+
+/**
+ * Profil sayfası özeti: yayındaki ilan sayısı (türe göre) ve tüm zamanların ilan görüntülenmesi.
+ * Ofis için ekibin ofise ait ilanları da sayılır. 10 dk önbellek.
+ */
+function ec_profile_stats(int $agent_id): array
+{
+    $key = 'ec_pstat_' . $agent_id;
+    $c = get_transient($key);
+    if (is_array($c)) {
+        return $c;
+    }
+    global $wpdb;
+    $L = ec_table('listings');
+    $S = ec_table('stats');
+    $by = ['sale' => 0, 'rent' => 0, 'daily' => 0];
+    foreach ($wpdb->get_results($wpdb->prepare("SELECT mode, COUNT(*) n FROM $L WHERE status = 'published' AND (agent_id = %d OR office_id = %d) GROUP BY mode", $agent_id, $agent_id), ARRAY_A) ?: [] as $r) {
+        if (isset($by[$r['mode']])) {
+            $by[$r['mode']] = (int) $r['n'];
+        }
+    }
+    $views = (int) $wpdb->get_var($wpdb->prepare("SELECT COALESCE(SUM(s.views),0) FROM $S s JOIN $L l ON l.id = s.listing_id WHERE (l.agent_id = %d OR l.office_id = %d) AND l.source <> 'demo'", $agent_id, $agent_id));
+    $out = ['active' => array_sum($by), 'by' => $by, 'views' => $views];
+    set_transient($key, $out, 10 * MINUTE_IN_SECONDS);
+    return $out;
+}
+

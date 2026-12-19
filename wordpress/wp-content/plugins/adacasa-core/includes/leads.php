@@ -94,6 +94,13 @@ function ec_lead_create(array $in, array $target)
         $item = ec_listings_present([$row], 'tr')[0];
         $title = '#' . $row['id'] . ' ' . $item['title'];
         $url = $item['url'];
+    } elseif (!empty($target['agent_id'])) { // profil sayfasından doğrudan mesaj
+        $agent = ec_agent((int) $target['agent_id']);
+        if (!$agent || $agent['status'] !== 'active') {
+            return new WP_Error('ec_not_found', 'Üye bulunamadı', ['status' => 404]);
+        }
+        $title = 'Profil: ' . $agent['name'];
+        $url = !empty($agent['slug']) ? ec_url_office($agent['slug'], 'tr') : home_url('/');
     } elseif (!empty($target['project_id'])) {
         $p = ec_project_row((int) $target['project_id']);
         if (!$p || $p['status'] !== 'published') {
@@ -120,7 +127,7 @@ function ec_lead_create(array $in, array $target)
     if ($agent) {
         if (!empty($agent['email']) && !preg_match('/@example\.(com|org|net)$/i', (string) $agent['email'])) { // demo ofisler: sahte adrese gönderme (geri dönen e-posta itibarı düşürür)
             $headers = $email ? ['Reply-To: ' . $name . ' <' . $email . '>'] : [];
-            wp_mail($agent['email'], get_bloginfo('name') . ': ilanınız için yeni mesaj', $body . "\n\nTüm mesajlar: " . add_query_arg('bolum', 'talepler', ec_url_section('panel', ec_member_lang((int) $agent['wp_user_id']))), $headers);
+            wp_mail($agent['email'], get_bloginfo('name') . (!empty($target['agent_id']) ? ': profiliniz üzerinden yeni mesaj' : ': ilanınız için yeni mesaj'), $body . "\n\nTüm mesajlar: " . add_query_arg('bolum', 'talepler', ec_url_section('panel', ec_member_lang((int) $agent['wp_user_id']))), $headers);
         }
         if (!empty($agent['telegram_chat_id']) && function_exists('ec_tg_send')) {
             ec_tg_send($agent['telegram_chat_id'], $body);
@@ -214,6 +221,7 @@ add_action('rest_api_init', function () {
         };
     };
     register_rest_route(EC_NS, '/listings/(?P<id>\d+)/lead', ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $public('listing')]);
+    register_rest_route(EC_NS, '/agents/(?P<id>\d+)/lead', ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $public('agent')]);
     register_rest_route(EC_NS, '/projects/(?P<id>\d+)/lead', ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $public('project')]);
 
     register_rest_route(EC_NS, '/listings/(?P<id>\d+)/report', [

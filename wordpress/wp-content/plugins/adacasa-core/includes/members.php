@@ -247,7 +247,7 @@ function ec_member_update_profile(int $id, array $in)
             $d['office'] = $d['name'];
         }
     }
-    foreach (['contact_person' => 190, 'license_no' => 60, 'address' => 255] as $k => $max) {
+    foreach (['contact_person' => 190, 'license_no' => 60, 'address' => 255, 'title' => 80] as $k => $max) {
         if (array_key_exists($k, $in)) {
             $d[$k] = mb_substr(sanitize_text_field((string) $in[$k]), 0, $max) ?: null;
         }

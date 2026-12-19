@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('AE_VER', '1.39.1');
+define('AE_VER', '1.40.1');
 
 if (!function_exists('ec_table')) {
     // Eklenti kapalıysa: hiçbir eklenti fonksiyonu TANIMLANMAZ (aksi halde eklenti etkinleştirilirken
@@ -35,6 +35,7 @@ require_once __DIR__ . '/inc/i18n-mls.php';
 require_once __DIR__ . '/inc/i18n-asistan.php';
 require_once __DIR__ . '/inc/i18n-v25.php';
 require_once __DIR__ . '/inc/i18n-v36.php';
+require_once __DIR__ . '/inc/i18n-v40.php';
 require_once __DIR__ . '/inc/stays.php';
 require_once __DIR__ . '/inc/i18n-adabook.php';
 require_once __DIR__ . '/inc/i18n-ref.php';
@@ -97,7 +98,7 @@ add_action('wp_enqueue_scripts', function () {
             'close' => ae_t('close'),
         ],
     ]);
-    if (in_array(ec_page(), ['listing', 'projectd'], true)) {
+    if (in_array(ec_page(), ['listing', 'projectd', 'office'], true)) {
         wp_enqueue_script('ae-detail', get_theme_file_uri('assets/js/detail.js'), ['ae-main'], AE_VER, ['in_footer' => true, 'strategy' => 'defer']);
         wp_localize_script('ae-detail', 'AED', ['leaflet' => ['js' => get_theme_file_uri('assets/vendor/leaflet/leaflet.js'), 'css' => get_theme_file_uri('assets/vendor/leaflet/leaflet.css')], 'pannellum' => ['js' => get_theme_file_uri('assets/vendor/pannellum/pannellum.js'), 'css' => get_theme_file_uri('assets/vendor/pannellum/pannellum.css')], 't' => [
             'panoLoading' => ae_t('pano_loading'), 'panoFail' => ae_t('pano_fail'),

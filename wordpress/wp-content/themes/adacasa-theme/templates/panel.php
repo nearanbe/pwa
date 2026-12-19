@@ -557,6 +557,7 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
       </div>
       <div class="fg two">
         <label><?php ae_e(in_array($agent['kind'], ['ofis', 'insaat'], true) ? 'company_name' : 'full_name'); ?><input name="name" required value="<?php echo esc_attr($agent['name']); ?>"></label>
+        <?php if ($agent['kind'] !== 'sahibi') : ?><label><?php ae_e('pf_title'); ?><input name="title" maxlength="80" placeholder="<?php ae_e('pf_title_ph'); ?>" value="<?php echo esc_attr((string) ($agent['title'] ?? '')); ?>"></label><?php endif; ?>
         <?php if (in_array($agent['kind'], ['ofis', 'insaat'], true)) : ?><label><?php ae_e('reg_contact'); ?><input name="contact_person" value="<?php echo esc_attr((string) $agent['contact_person']); ?>"></label><?php endif; ?>
         <label><?php ae_e('reg_phone'); ?><input name="phone" type="tel" value="<?php echo esc_attr((string) $agent['phone']); ?>"></label>
         <label>WhatsApp<input name="whatsapp" type="tel" value="<?php echo esc_attr((string) $agent['whatsapp']); ?>"></label>

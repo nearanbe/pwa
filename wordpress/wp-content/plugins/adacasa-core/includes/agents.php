@@ -36,6 +36,8 @@ function ec_agent_public(array $a): array
         'kind' => $a['kind'],
         'name' => $a['name'],
         'office' => $a['office'],
+        'title' => $a['title'] ?? '',
+        'created_at' => $a['created_at'] ?? null,
         'slug' => $a['slug'] ?? null,
         'phone' => $a['phone'],
         'whatsapp' => $a['whatsapp'] ?: $a['phone'],

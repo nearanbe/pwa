@@ -6,6 +6,16 @@ Yeni oturumda **önce bu dosyayı oku**, sonra gerekirse `README.md`, `docs/kuru
 - **Paketleme:** `bash scripts/paketle.sh` → `dist/adacasa-core-X.zip`, `dist/adacasa-theme-X.zip`, `dist/ilan-aktarici-X.zip`. Sürüm numaraları dosya başlıklarından okunur.
 - Önceki ayrıntılı sürüm notları git geçmişinde: `git log`, `git show <commit>:docs/devam-notu.md`.
 
+## 0a11. Yeni profil sayfası (19.12.2026; adacasa-core 1.54.0 db 34, tema 1.40.1, canlıda)
+- `templates/office.php` baştan: koyu lacivert üst bant (yazılar solda, fotoğraf/logo SAĞDA altın çerçeveli; AR'de tersi), tür · şehir, ad, unvan, rozetler, danışmanın bağlı olduğu ofis kartı, WhatsApp (hazır mesajlı) / Telefonla ara / Mesaj gönder (pencere, e-posta adresi gösterilmez), sosyal simgeler.
+- Bandın altına binen 3 kutu: aktif ilan; toplam ilan görüntülenmesi (50 altındaysa yerine "Satılık/Kiralık/Günlük" dağılımı); doğrulanmış / kurucu / "AdaCasa üyesi · YYYY yılından beri". Puanlama YOK (kullanıcıyla konuşuldu: boş görünmesin).
+- Hakkımızda, Ekibimiz (ofiste aktif danışmanlar: foto, unvan, ilan sayısı), Projeler, Aktif ilanlar: sekmeler Hepsi/Satılık/Kiralık/Günlük (sayılı, boş sekme gizli), Filtrele (tip, şehir, oda), Sırala; adres parametreleri t, tip, sehir, oda, sirala, sayfa → noindex, canonical taban.
+- Ofis sayfası artık ekibin ofise ait ilanlarını da listeler: arama süzgeci `owner_id` (agent_id = X OR office_id = X).
+- `ec_profile_stats($id)` (stats.php, 10 dk geçici): active, by[sale|rent|daily], views (demo hariç, tüm zamanlar).
+- Unvan: agents.title (db 34), Panelim → Profil "Unvan" (sahibinden üyede yok); JSON-LD jobTitle + parentOrganization.
+- Profilden mesaj: REST POST /api/v1/agents/{id}/lead → ec_lead_create(['agent_id']) (yalnız aktif üye; listing_id boş; e-posta konusu "profiliniz üzerinden yeni mesaj"). Alt alan adından (ofis.adacasa.com) CORS çalışıyor.
+- Metinler `inc/i18n-v40.php` (5 dil). Test `wordpress/testler/profil-test.php` (17); e2e 1,2,3,4,8,9,13 geçti.
+
 ## 0a10. Tanıtım öncesi tam kontrol (18.12.2026; adacasa-core 1.53.0, tema 1.39.1, canlıda)
 - Yerel kopya `/home/user/adatest` (sunucu `cd /home/user/adatest && php -S 127.0.0.1:8080 -t site router.php`, `-t site` şart). Uçtan uca senaryo `wordpress/testler/e2e/13-senaryo.js` (iki ofis, satılık/kiralık/günlük villa, AdaBook rezervasyonu, Mülk Yönetimi kiraları; 63 kontrol). PHP 16 grup + e2e 1–13 geçiyor. Yerelde arka arkaya çok koşunca talep formu 429 verir: `DELETE … LIKE '\_transient%ec\_rl\_%'`.
 - SEO (`seo.php`): `ec_seo_real_listing_ids()` / `ec_seo_office_has_real()` — "(Deneme)/(Test)/(Тест)" başlıklı, demo, kopya ilanlar ve gerçek ilanı olmayan vitrinler noindex + site haritasında yok (kayıtlara dokunulmadı, ziyaretçi görmeye devam eder). Firmalar haritası artık ilanı olan mülk sahibi vitrinini de alır. Kategori/etiket haritası kapalı. Arama sayfası: süzgeç/boş/gerçek ilansız şehir-tür sayfası `noindex` (ae_seo 'noindex' → hreflang basılmaz), ItemList yalnız gerçek ilan. Kayıt + favoriler noindex. Blog sayfa 2+ kendi canonical'ı; arşivler noindex. `/tr`, `/tr/satilik` gibi "/" olmayan adresler 301 (`routing.php`).
