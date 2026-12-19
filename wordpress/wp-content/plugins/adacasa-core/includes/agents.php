@@ -185,7 +185,70 @@ add_action('ec_listing_published', function () {
     foreach ([12, 100] as $n) {
         delete_transient('ec_agrec_' . $n);
     }
+    foreach (['new', 'top'] as $m) {
+        delete_transient('ec_firmhome_' . $m . '_12');
+    }
 });
+
+/**
+ * 1.56.0 Ana sayfa firma şeridi.
+ * Kurucu kontenjanı (100) dolana kadar: "Aramıza yeni katılan firmalar" (ec_kurucu, katılım tarihi yeni → eski).
+ * Dolduktan sonra: "En çok ilanı olan firmalar" (gerçek yayındaki ilan sayısı, büyük → küçük).
+ * Her firmada gerçek ilan sayıları: satılık / kiralık / günlük (ekip danışmanlarının ofise ait ilanları dahil).
+ * @return array{mode: string, items: array}
+ */
+function ec_firms_home(int $limit = 12): array
+{
+    global $wpdb;
+    $mode = function_exists('ec_kurucu_left') && ec_kurucu_left() > 0 ? 'new' : 'top';
+    $key = 'ec_firmhome_' . $mode . '_' . $limit;
+    $c = get_transient($key);
+    if (is_array($c)) {
+        return $c;
+    }
+    $t = ec_table('agents');
+    $l = ec_table('listings');
+    $skip = array_filter(array_map('intval', array_merge(
+        (array) get_option('ec_demo_agents', []),
+        (array) get_option('ec_kurucu_haric', []),
+        (array) get_option('ec_paket_muaf', [])
+    )));
+    $not = $skip ? ' AND a.id NOT IN (' . implode(',', $skip) . ')' : '';
+    $real = function_exists('ec_index_real_where') ? ec_index_real_where('l') : " AND l.source <> 'demo' AND l.dup_of IS NULL";
+    $cnt = "SELECT COUNT(*) FROM $l l WHERE (l.agent_id = a.id OR l.office_id = a.id) AND l.status = 'published'$real";
+    $sel = "SELECT a.*, ($cnt AND l.mode = 'sale') AS n_sale, ($cnt AND l.mode = 'rent') AS n_rent, ($cnt AND l.mode = 'daily') AS n_daily FROM $t a";
+    $joined = [];
+    if ($mode === 'new') {
+        $joined = ec_kurucu_list(); // [üye => tarih]
+        $ids = array_diff(array_map('intval', array_keys($joined)), $skip);
+        if (!$ids) {
+            $rows = [];
+        } else {
+            $rows = $wpdb->get_results("$sel WHERE a.status = 'active' AND a.kind <> 'sahibi' AND a.id IN (" . implode(',', $ids) . ')', ARRAY_A);
+            usort($rows, fn($x, $y) => strcmp((string) ($joined[$y['id']] ?? ''), (string) ($joined[$x['id']] ?? '')) ?: ((int) $y['id'] <=> (int) $x['id']));
+            $rows = array_slice($rows, 0, $limit);
+        }
+    } else {
+        $rows = $wpdb->get_results(
+            "SELECT * FROM ($sel WHERE a.status = 'active' AND a.kind <> 'sahibi' AND a.parent_id IS NULL$not) x
+             WHERE (n_sale + n_rent + n_daily) > 0 ORDER BY (n_sale + n_rent + n_daily) DESC, id ASC LIMIT " . max(1, $limit),
+            ARRAY_A
+        );
+    }
+    $items = [];
+    foreach ((array) $rows as $a) {
+        $items[] = ec_agent_public($a) + [
+            'n_sale' => (int) $a['n_sale'],
+            'n_rent' => (int) $a['n_rent'],
+            'n_daily' => (int) $a['n_daily'],
+            'joined' => $joined[$a['id']] ?? null,
+            'kurucu' => function_exists('ec_is_kurucu') && ec_is_kurucu((int) $a['id']),
+        ];
+    }
+    $out = ['mode' => $mode, 'items' => $items];
+    set_transient($key, $out, 5 * MINUTE_IN_SECONDS);
+    return $out;
+}
 
 /**
  * Firmalar dizini: aktif üyeler (mülk sahipleri hariç), ada / bölgeye göre aranabilir.

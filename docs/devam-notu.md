@@ -6,6 +6,11 @@ Yeni oturumda **önce bu dosyayı oku**, sonra gerekirse `README.md`, `docs/kuru
 - **Paketleme:** `bash scripts/paketle.sh` → `dist/adacasa-core-X.zip`, `dist/adacasa-theme-X.zip`, `dist/ilan-aktarici-X.zip`. Sürüm numaraları dosya başlıklarından okunur.
 - Önceki ayrıntılı sürüm notları git geçmişinde: `git log`, `git show <commit>:docs/devam-notu.md`.
 
+## 0a13. Firma şeridi (19.12, core 1.56.0, tema 1.42.0, canlı)
+- Ana sayfada danışman şeridinin altında `ec_firms_home()`: kurucu kontenjanı dolana kadar (`ec_kurucu_left()>0`) "Aramıza yeni katılan firmalar" (ec_kurucu katılım tarihi yeni→eski, "Kurucu üye firmalar: X / 100"); dolunca kendiliğinden "En çok ilanı olan firmalar" (gerçek yayındaki ilan sayısı; ekip danışmanları ayrı satır olmaz, ilanları ofise sayılır).
+- Kartta satılık / kiralık (günlük >0 ise o da) gerçek ilan sayısı; her biri o firmanın filtreli ilan listesine bağlanır. Demo, ec_kurucu_haric, ec_paket_muaf hariç. Önbellek 5 dk. Telefonda yana kaydırmalı.
+- Canlıda şu an: Faruk Taşkın (1 / 100, 0 satılık · 0 kiralık).
+
 ## 0a12. Son ilan ekleyen danışmanlar şeridi (19.12, core 1.55.0, tema 1.41.0, canlı)
 - Ana sayfadaki eski danışman şeridi (ilan sayısına göre, demo hesaplar dahil) kaldırıldı. Yerine `ec_agents_recent()`: en son GERÇEK ilanı yayına giren danışman/ofis başta (ilk `published_at`; yeniden yayın sırayı değiştirmez, kopya/demo/(Deneme) ilan sayılmaz). Hariç: mülk sahibi, `ec_demo_agents`, `ec_kurucu_haric`, `ec_paket_muaf`. Önbellek 5 dk, yeni ilanda silinir.
 - Kart: fotoğraf/logo, 🏅 kurucu, ad, bağlı ofis ya da tür·şehir, "Son ilan: bugün/dün/N gün önce", ilan sayısı; sonda "Siz de burada görünün" kartı. Metinler `inc/i18n-v41.php` (5 dil).
