@@ -1363,3 +1363,19 @@ html[dir=rtl] .cmpb{right:auto;left:46px}
 }
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .pfi-g{background:#123526}:root:not([data-theme="light"]) .pfi-b{background:#15294a}:root:not([data-theme="light"]) .pfi-y{background:#3a2f17}}
 :root[data-theme="dark"] .pfi-g{background:#123526}:root[data-theme="dark"] .pfi-b{background:#15294a}:root[data-theme="dark"] .pfi-y{background:#3a2f17}
+
+/* Son ilan ekleyen danışmanlar (1.41) */
+.agrec .sechead{align-items:flex-end}.agr-sub{margin:2px 0 0}
+.agr-row{scroll-snap-type:x proximity}
+.agr{display:flex;flex-direction:column;align-items:center;gap:4px;width:180px;min-width:180px;scroll-snap-align:start;color:inherit;border-top:4px solid var(--gold);transition:transform .15s}
+.agr:hover{transform:translateY(-2px)}
+.agr-ph{position:relative;width:96px;height:96px;margin-bottom:8px}
+.agr-ph img{width:96px;height:96px;border-radius:50%;object-fit:cover;background:#fff;border:3px solid var(--gold)}
+.agr-ph .av{width:96px;height:96px;flex-basis:96px;font-size:40px;margin:0}
+.agr-k{position:absolute;right:-2px;bottom:2px;width:30px;height:30px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:var(--shadow)}
+.agr b{font-size:15px;line-height:1.25}
+.agr-org{min-height:1.3em;text-align:center}
+.agr-when{font-size:12.5px;font-weight:600;color:var(--gold);background:var(--soft);border-radius:20px;padding:3px 10px;margin:2px 0}
+.agr-cta{border-top-color:var(--line);border-style:dashed;border-width:4px 0 0;justify-content:center}
+.agr-cta .av{background:transparent;border-style:dashed}
+@media (max-width:600px){.agr{width:150px;min-width:150px}.agr-ph,.agr-ph img,.agr-ph .av{width:80px;height:80px}}

@@ -37,7 +37,7 @@ $GLOBALS['ae_quicklinks'] = true;
 
 $featured = ec_listing_featured($lang, null, 8);
 $latest = ec_listing_search(['sort' => 'latest'], $lang, 1, 12)['items']; // tüm türler (satılık, kiralık, günlük), en yeni yayın başta
-$agents = ec_agents_active(12);
+$agents = function_exists('ec_agents_recent') ? ec_agents_recent(12) : []; // 1.41: en son ilan ekleyen başta
 $projects = ec_projects($lang, 4);
 $idx = array_slice(ec_index_table('sale'), 0, 7);
 $posts = function_exists('ec_blog_lang_mq') ? get_posts(['numberposts' => 3, 'meta_query' => ec_blog_lang_mq($lang)]) : ($lang === 'tr' ? get_posts(['numberposts' => 3]) : []); // yalnız bu dildeki blog yazıları
@@ -178,18 +178,30 @@ $nFirm = (int) $wpdb->get_var("SELECT COUNT(*) FROM " . ec_table('agents') . " W
     </div>
   </section>
 
-  <?php if ($agents) : ?>
-    <div class="sechead"><h2 class="sec"><?php ae_e('agents'); ?></h2><a href="<?php echo esc_url(ec_url_section('offices')); ?>"><?php ae_e('firms_all'); ?> →</a></div>
-    <div class="adv">
-      <?php foreach ($agents as $ag) : ?>
-        <a class="ag" href="<?php echo esc_url($ag['url'] ?: ec_url_section('sale', $lang, null, ['agent' => $ag['id']])); ?>">
-          <?php echo $ag['logo'] ? '<img class="aglogo" src="' . esc_url($ag['logo']['small']) . '" alt="" loading="lazy">' : '<div class="av">' . esc_html(mb_substr($ag['name'], 0, 1)) . '</div>'; ?>
-          <b><?php echo esc_html($ag['name']); ?></b>
-          <div class="sub"><?php echo esc_html(implode(' · ', array_filter([ec_member_kinds()[$ag['kind']]['name'][$lang] ?? '', $ag['city'] ? ec_city_name($ag['city'], $lang) : '']))); ?></div>
-          <div class="sub"><?php ae_e('agent_listings', $ag['listing_count']); ?></div>
+  <?php if ($agents) :
+      $ag_cta = function_exists('ec_current_agent') && ec_current_agent() ? ec_url_section('add') : ec_url_section('agents'); ?>
+    <section class="agrec" aria-labelledby="agrech">
+      <div class="sechead"><div><h2 class="sec" id="agrech"><?php ae_e('agr_h'); ?></h2><p class="sub agr-sub"><?php ae_e('agr_sub'); ?></p></div><a href="<?php echo esc_url(ec_url_section('offices')); ?>"><?php ae_e('firms_all'); ?> →</a></div>
+      <div class="adv agr-row">
+        <?php foreach ($agents as $ag) : ?>
+          <a class="ag agr" href="<?php echo esc_url($ag['url'] ?: ec_url_section('sale', $lang, null, ['agent' => $ag['id']])); ?>">
+            <span class="agr-ph">
+              <?php echo $ag['logo'] ? '<img src="' . esc_url($ag['logo']['small']) . '" alt="" loading="lazy" width="96" height="96">' : '<span class="av">' . esc_html(mb_substr($ag['name'], 0, 1)) . '</span>'; ?>
+              <?php if (!empty($ag['kurucu'])) : ?><span class="agr-k" title="<?php echo esc_attr(ae_t('agr_kurucu')); ?>">🏅</span><?php endif; ?>
+            </span>
+            <b><?php echo esc_html($ag['name']); ?></b>
+            <span class="sub agr-org"><?php echo esc_html($ag['parent'] ?: implode(' · ', array_filter([ec_member_kinds()[$ag['kind']]['name'][$lang] ?? '', $ag['city'] ? ec_city_name($ag['city'], $lang) : '']))); ?></span>
+            <span class="agr-when"><?php echo esc_html(ae_agr_when((string) $ag['last_at'])); ?></span>
+            <span class="sub"><?php ae_e('agent_listings', $ag['listing_count']); ?></span>
+          </a>
+        <?php endforeach; ?>
+        <a class="ag agr agr-cta" href="<?php echo esc_url($ag_cta); ?>">
+          <span class="agr-ph"><span class="av">+</span></span>
+          <b><?php ae_e('agr_cta_h'); ?></b>
+          <span class="sub"><?php ae_e('agr_cta_p'); ?></span>
         </a>
-      <?php endforeach; ?>
-    </div>
+      </div>
+    </section>
   <?php endif; ?>
 
   <?php if ($posts) : ?>

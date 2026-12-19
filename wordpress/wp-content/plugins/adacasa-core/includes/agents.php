@@ -126,6 +126,68 @@ function ec_agents_active(int $limit = 12): array
 }
 
 /**
+ * 1.55.0 Ana sayfa "Son ilan ekleyen danışmanlar" şeridi: en son GERÇEK ilanı yayına giren başta.
+ * Sıra ilanın ilk yayın zamanına (published_at) göre; ilan yeniden yayına alınınca değişmez, kopya ilan sayılmaz.
+ * Hariç: mülk sahipleri, demo hesaplar, iç/test hesapları (ec_kurucu_haric), paket muafları (ekip).
+ * @return array<int, array> ec_agent_public + last_at, listing_count, kurucu, parent
+ */
+function ec_agents_recent(int $limit = 12): array
+{
+    global $wpdb;
+    $key = 'ec_agrec_' . $limit;
+    $c = get_transient($key);
+    if (is_array($c)) {
+        return $c;
+    }
+    $t = ec_table('agents');
+    $l = ec_table('listings');
+    $skip = array_filter(array_map('intval', array_merge(
+        (array) get_option('ec_demo_agents', []),
+        (array) get_option('ec_kurucu_haric', []),
+        (array) get_option('ec_paket_muaf', [])
+    )));
+    $not = $skip ? ' AND a.id NOT IN (' . implode(',', $skip) . ')' : '';
+    $real = function_exists('ec_index_real_where') ? ec_index_real_where('l') : " AND l.source <> 'demo' AND l.dup_of IS NULL";
+    $rows = $wpdb->get_results(
+        "SELECT a.*, MAX(l.published_at) AS last_at, COUNT(DISTINCT l.id) AS listing_count
+         FROM $t a JOIN $l l ON (l.agent_id = a.id OR l.office_id = a.id)
+         WHERE a.status = 'active' AND a.kind <> 'sahibi'$not AND l.status = 'published' AND l.published_at IS NOT NULL$real
+         GROUP BY a.id ORDER BY last_at DESC, a.id DESC LIMIT " . max(1, $limit),
+        ARRAY_A
+    );
+    $out = [];
+    foreach ((array) $rows as $a) {
+        $p = function_exists('ec_team_parent') ? ec_team_parent($a) : null;
+        $out[] = ec_agent_public($a) + [
+            'last_at' => $a['last_at'],
+            'listing_count' => (int) $a['listing_count'],
+            'kurucu' => function_exists('ec_is_kurucu') && ec_is_kurucu((int) $a['id']),
+            'parent' => $p ? $p['name'] : '',
+        ];
+    }
+    set_transient($key, $out, 5 * MINUTE_IN_SECONDS);
+    return $out;
+}
+
+/** Üyenin şeritteki sırası (1 = en başta); şeritte yoksa 0 */
+function ec_agents_recent_rank(int $agent_id): int
+{
+    foreach (ec_agents_recent(100) as $i => $a) {
+        if ((int) $a['id'] === $agent_id) {
+            return $i + 1;
+        }
+    }
+    return 0;
+}
+
+/** İlan yayına girince şerit önbelleği hemen yenilensin */
+add_action('ec_listing_published', function () {
+    foreach ([12, 100] as $n) {
+        delete_transient('ec_agrec_' . $n);
+    }
+});
+
+/**
  * Firmalar dizini: aktif üyeler (mülk sahipleri hariç), ada / bölgeye göre aranabilir.
  * @return array{items: array, total: int, pages: int}
  */

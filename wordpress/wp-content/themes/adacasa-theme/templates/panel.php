@@ -168,6 +168,12 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
       </div>
       <p class="sub"><?php ae_e('st_note'); ?></p>
     <?php endif; ?>
+    <?php // 1.41: ana sayfa şeridindeki sıra (teşvik)
+    if (function_exists('ec_agents_recent_rank') && $agent['kind'] !== 'sahibi' && ($agent['status'] ?? '') === 'active'
+        && !in_array((int) $agent['id'], array_map('intval', array_merge((array) get_option('ec_demo_agents', []), (array) get_option('ec_kurucu_haric', []), (array) get_option('ec_paket_muaf', []))), true)) :
+        $rk = ec_agents_recent_rank((int) $agent['id']); ?>
+      <div class="note agrnote">🏠 <?php echo esc_html($rk === 1 ? ae_t('agr_rank1') : ($rk ? ae_t('agr_rank', $rk) : ae_t('agr_rank0'))); ?></div>
+    <?php endif; ?>
     <div class="quick">
       <a class="btn" href="<?php echo $url('ilan'); ?>">＋ <?php ae_e('p_new_listing'); ?></a>
       <?php if (function_exists('ec_la_state')) : ?><a class="btn" href="<?php echo $url('asistan'); ?>"><?php ae_e('la_tab'); ?></a><?php endif; ?>

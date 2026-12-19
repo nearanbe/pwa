@@ -6,6 +6,12 @@ Yeni oturumda **önce bu dosyayı oku**, sonra gerekirse `README.md`, `docs/kuru
 - **Paketleme:** `bash scripts/paketle.sh` → `dist/adacasa-core-X.zip`, `dist/adacasa-theme-X.zip`, `dist/ilan-aktarici-X.zip`. Sürüm numaraları dosya başlıklarından okunur.
 - Önceki ayrıntılı sürüm notları git geçmişinde: `git log`, `git show <commit>:docs/devam-notu.md`.
 
+## 0a12. Son ilan ekleyen danışmanlar şeridi (19.12, core 1.55.0, tema 1.41.0, canlı)
+- Ana sayfadaki eski danışman şeridi (ilan sayısına göre, demo hesaplar dahil) kaldırıldı. Yerine `ec_agents_recent()`: en son GERÇEK ilanı yayına giren danışman/ofis başta (ilk `published_at`; yeniden yayın sırayı değiştirmez, kopya/demo/(Deneme) ilan sayılmaz). Hariç: mülk sahibi, `ec_demo_agents`, `ec_kurucu_haric`, `ec_paket_muaf`. Önbellek 5 dk, yeni ilanda silinir.
+- Kart: fotoğraf/logo, 🏅 kurucu, ad, bağlı ofis ya da tür·şehir, "Son ilan: bugün/dün/N gün önce", ilan sayısı; sonda "Siz de burada görünün" kartı. Metinler `inc/i18n-v41.php` (5 dil).
+- Panelim → Özet: "şeritte X. sıradasınız / en baştasınız / ilk ilanınızla en başa çıkarsınız" (`ec_agents_recent_rank`).
+- Canlıda şu an uygun danışman YOK (8 muaf, 15 Feriha hariç, 17 mülk sahibi) → bölüm gizli; ilk gerçek emlakçı ilanıyla kendiliğinden görünür.
+
 ## 0a11. Yeni profil sayfası (19.12.2026; adacasa-core 1.54.0 db 34, tema 1.40.1, canlıda)
 - `templates/office.php` baştan: koyu lacivert üst bant (yazılar solda, fotoğraf/logo SAĞDA altın çerçeveli; AR'de tersi), tür · şehir, ad, unvan, rozetler, danışmanın bağlı olduğu ofis kartı, WhatsApp (hazır mesajlı) / Telefonla ara / Mesaj gönder (pencere, e-posta adresi gösterilmez), sosyal simgeler.
 - Bandın altına binen 3 kutu: aktif ilan; toplam ilan görüntülenmesi (50 altındaysa yerine "Satılık/Kiralık/Günlük" dağılımı); doğrulanmış / kurucu / "AdaCasa üyesi · YYYY yılından beri". Puanlama YOK (kullanıcıyla konuşuldu: boş görünmesin).
