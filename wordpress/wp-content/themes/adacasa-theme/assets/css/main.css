@@ -1396,3 +1396,10 @@ html[dir=rtl] .cmpb{right:auto;left:46px}
 .fr-n a b{color:var(--gold);font-size:16px}
 .fr-n a:hover{outline:1px solid var(--gold)}
 @media (max-width:600px){.fr-grid{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 10px}.fr{min-width:80%;scroll-snap-align:start}}
+
+/* Ekip daveti (1.43) */
+.pfteamcta{margin-top:12px}.pf-join{background:transparent;border:1.5px dashed rgba(255,255,255,.6);color:#fff}
+.tmlink{background:var(--soft);border-radius:var(--r);padding:14px 16px;margin:12px 0 16px}
+.tmlink .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.tmlink input{flex:1 1 260px;min-width:0;font-size:13px}
+.tmask .row{display:flex;gap:8px;margin:8px 0 4px}.tmreq li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.tmreq .row{display:flex;gap:6px;margin-inline-start:auto}.tmreq .row button{white-space:nowrap}
+.memno{margin-top:10px}

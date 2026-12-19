@@ -89,6 +89,17 @@ get_header();
         <button type="button" class="pfb pf-msg" data-open="pfmsg"><?php echo ae_icon('mail', 18); ?> <?php ae_e('pf_msg'); ?></button>
       </div>
       <?php echo ae_social_icons(array_merge($o['socials'], $o['website'] ? ['website' => $o['website']] : []), 'socials pfsoc'); ?>
+      <?php // 1.43: ekip daveti / katılma isteği — yalnız ilgili üyeye görünür (ec_rel ipucu çerezi, asıl denetim panelde)
+      $pfRaw = $GLOBALS['ec_current_office'];
+      $pfLead = function_exists('ec_team_can_lead') && ec_team_can_lead($pfRaw);
+      $pfFree = $pfRaw['kind'] === 'danisman' && empty($pfRaw['parent_id']);
+      if ($pfLead || $pfFree) : ?>
+        <div class="pfteamcta" hidden data-id="<?php echo (int) $o['id']; ?>" data-mode="<?php echo $pfLead ? 'office' : 'agent'; ?>">
+          <?php if ($pfLead) : ?><a class="pfb pf-join" href="<?php echo esc_url(add_query_arg('katil', (int) $o['id'], ec_url_section('panel', $lang))); ?>"><?php echo ae_icon('users', 18); ?> <?php ae_e('tm_join_btn'); ?></a>
+          <?php else : ?><a class="pfb pf-join" href="<?php echo esc_url(add_query_arg(['bolum' => 'ekip', 'davet_uye' => (int) $o['id']], ec_url_section('panel', $lang))); ?>"><?php echo ae_icon('users', 18); ?> <?php ae_e('tm_invite_btn'); ?></a><?php endif; ?>
+        </div>
+        <script>(function(){var b=document.querySelector('.pfteamcta');if(!b)return;var m=(document.cookie.match(/(?:^|; )ec_rel=([^;]*)/)||[])[1]||'';m=decodeURIComponent(m);var t=m.charAt(0),id=+m.slice(2);if(!t||id===+b.dataset.id)return;if((b.dataset.mode==='office'&&t==='d')||(b.dataset.mode==='agent'&&t==='o'))b.hidden=false;})();</script>
+      <?php endif; ?>
     </div>
   </div>
 </section>

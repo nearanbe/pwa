@@ -12,6 +12,8 @@
  *   (özellikler: diğer sitelere aktarım, sosyal medya, Telegram; kota sınırsız; 365 gün).
  * - Sayılmayanlar: demo hesaplar (ec_demo_agents), ekip danışmanları (ofisin paketini kullanır),
  *   iç/test hesapları (ec_kurucu_haric seçeneği). Kurucu listesi ec_kurucu seçeneğinde: [üye no => tarih].
+ * - 1.57.0: ofisin ekip bağlantısıyla gelen danışman (team_via) sayılmaz; ofis isteği reddederse ya da
+ *   danışman ekipten ayrılırsa team_via silinir ve sıraya girer.
  * - Sıra hesaplanır, geri alınmaz: hesabı sonradan askıya alınan üye kontenjandan düşmez.
  */
 
@@ -52,7 +54,7 @@ function ec_kurucu_sweep(): array
     }
     set_transient('ec_kurucu_kilit', 1, 60);
     $ex = array_merge(ec_kurucu_excluded(), array_map('intval', array_keys($list)), [0]);
-    $rows = $wpdb->get_col('SELECT id FROM ' . ec_table('agents') . " WHERE status = 'active' AND kind IN ('ofis','insaat','danisman') AND (parent_id IS NULL OR parent_id = 0) AND id NOT IN (" . implode(',', $ex) . ') ORDER BY created_at, id LIMIT ' . (EC_KURUCU_LIMIT - count($list)));
+    $rows = $wpdb->get_col('SELECT id FROM ' . ec_table('agents') . " WHERE status = 'active' AND kind IN ('ofis','insaat','danisman') AND (parent_id IS NULL OR parent_id = 0) AND team_via IS NULL AND id NOT IN (" . implode(',', $ex) . ') ORDER BY created_at, id LIMIT ' . (EC_KURUCU_LIMIT - count($list)));
     $new = [];
     foreach ($rows as $id) {
         $id = (int) $id;

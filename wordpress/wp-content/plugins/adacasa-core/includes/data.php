@@ -484,10 +484,11 @@ function ec_amenities(): array
 function ec_member_kinds(): array
 {
     return ec_i18n_fill([
-        'ofis'     => ['name' => ['tr' => 'Emlak Ofisi', 'en' => 'Estate Agency', 'ru' => 'Агентство недвижимости'], 'needs_review' => false, 'account_review' => true, 'projects' => true],
-        'insaat'   => ['name' => ['tr' => 'İnşaat Firması', 'en' => 'Developer', 'ru' => 'Застройщик'], 'needs_review' => false, 'account_review' => true, 'projects' => true],
-        'danisman' => ['name' => ['tr' => 'Bireysel Danışman', 'en' => 'Independent Agent', 'ru' => 'Частный агент'], 'needs_review' => true, 'account_review' => false, 'projects' => false],
-        'sahibi'   => ['name' => ['tr' => 'Mülk Sahibi (Sahibinden)', 'en' => 'Private Owner', 'ru' => 'Собственник'], 'needs_review' => true, 'account_review' => false, 'projects' => false],
+        // 1.57.0 (kullanıcı kararı 19.12): sıra ve adlar Bireysel → Emlak Danışmanı → Kurumsal Emlak Ofisi → İnşaat Firması
+        'sahibi'   => ['name' => ['tr' => 'Bireysel (Sahibinden)', 'en' => 'Private Owner', 'ru' => 'Собственник', 'de' => 'Privatverkäufer', 'ar' => 'مالك (من المالك مباشرة)'], 'needs_review' => true, 'account_review' => false, 'projects' => false],
+        'danisman' => ['name' => ['tr' => 'Emlak Danışmanı', 'en' => 'Real Estate Agent', 'ru' => 'Риелтор', 'de' => 'Immobilienmakler', 'ar' => 'وسيط عقاري'], 'needs_review' => true, 'account_review' => false, 'projects' => false],
+        'ofis'     => ['name' => ['tr' => 'Kurumsal Emlak Ofisi', 'en' => 'Estate Agency', 'ru' => 'Агентство недвижимости', 'de' => 'Immobilienbüro', 'ar' => 'مكتب عقاري'], 'needs_review' => false, 'account_review' => true, 'projects' => true],
+        'insaat'   => ['name' => ['tr' => 'İnşaat Firması', 'en' => 'Developer', 'ru' => 'Застройщик', 'de' => 'Bauträger', 'ar' => 'شركة تطوير عقاري'], 'needs_review' => false, 'account_review' => true, 'projects' => true],
     ]);
 }
 

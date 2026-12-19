@@ -40,6 +40,8 @@ function ec_install_schema(): void
   title varchar(80) DEFAULT NULL,
   parent_id bigint(20) unsigned DEFAULT NULL,
   team_invite bigint(20) unsigned DEFAULT NULL,
+  team_request bigint(20) unsigned DEFAULT NULL,
+  team_via bigint(20) unsigned DEFAULT NULL,
   team_share tinyint(1) NOT NULL DEFAULT 0,
   team_lim_listings int(10) unsigned NOT NULL DEFAULT 0,
   team_lim_promos int(10) unsigned NOT NULL DEFAULT 0,

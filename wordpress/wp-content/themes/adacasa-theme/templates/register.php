@@ -8,7 +8,10 @@ $st = ec_form_state();
 $e = $st['errors'];
 $old = $st['old'];
 $kinds = ec_member_kinds();
-$kind = $old['kind'] ?? (isset($kinds[$_GET['tur'] ?? '']) ? $_GET['tur'] : 'ofis');
+$ekipCode = (string) ($old['ekip'] ?? ($_GET['ekip'] ?? ''));
+$ekipOffice = $ekipCode !== '' && function_exists('ec_team_office_by_code') ? ec_team_office_by_code($ekipCode) : null;
+// 1.43: hiçbir tür önceden seçili gelmez (yanlış "ofis" kayıtları); ekip bağlantısıyla gelen danışman seçili
+$kind = $old['kind'] ?? ($ekipOffice ? 'danisman' : (isset($kinds[$_GET['tur'] ?? '']) ? $_GET['tur'] : ''));
 $alts = [];
 foreach (EC_LANGS as $l) {
     $alts[$l] = ec_url_section('register', $l);
@@ -33,11 +36,15 @@ get_header();
     <form method="post" class="form" id="regform" novalidate>
       <?php wp_nonce_field('ec_register', '_ecnonce'); ?>
       <?php if ($sg) : ?><input type="hidden" name="sosyal_kayit" value="<?php echo esc_attr($sg['token']); ?>"><?php endif; ?>
+      <?php if ($ekipOffice) : ?>
+        <input type="hidden" name="ekip" value="<?php echo esc_attr($ekipCode); ?>">
+        <p class="okmsg tmjoin" role="status">👥 <?php echo esc_html(ae_t('tm_reg_note', $ekipOffice['name'])); ?></p>
+      <?php endif; ?>
       <fieldset class="kinds">
         <legend><?php ae_e('account_type'); ?></legend>
         <?php foreach ($kinds as $k => $kd) : ?>
           <label class="kind<?php echo $k === $kind ? ' on' : ''; ?>">
-            <input type="radio" name="kind" value="<?php echo esc_attr($k); ?>" <?php checked($kind, $k); ?>>
+            <input type="radio" name="kind" value="<?php echo esc_attr($k); ?>" required <?php checked($kind, $k); ?>>
             <b><?php echo esc_html($kd['name'][$lang]); ?></b>
             <span class="sub"><?php ae_e('kind_hint_' . $k); ?></span>
           </label>

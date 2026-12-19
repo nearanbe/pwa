@@ -151,6 +151,26 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
       <?php endif;
   endif; ?>
 
+  <?php // 1.43: profilden "Bu ofisin ekibine katıl" ile gelindi (?katil=OFİS) ya da bekleyen katılma isteği
+  if (function_exists('ec_team_request')) :
+      $kOff = !empty($_GET['katil']) ? ec_agent((int) $_GET['katil']) : null;
+      $myReq = !empty($agent['team_request']) ? ec_agent((int) $agent['team_request']) : null;
+      if ($kOff && ec_team_can_lead($kOff) && (int) $kOff['id'] !== (int) $agent['id']) :
+          if ($agent['kind'] !== 'danisman') : ?>
+            <div class="note teamnote">👥 <?php ae_e('tm_only_agents'); ?></div>
+          <?php elseif (!empty($agent['parent_id'])) : $curP = ec_agent((int) $agent['parent_id']); ?>
+            <div class="note teamnote">👥 <?php echo esc_html(ae_t('tm_already_in', $curP['name'] ?? '')); ?></div>
+          <?php elseif ((int) ($agent['team_request'] ?? 0) !== (int) $kOff['id']) : ?>
+            <div class="note teamnote tmask">👥 <?php echo esc_html(ae_t('tm_join_q', $kOff['name'])); ?>
+              <span class="row"><button type="button" class="btn sm" data-team="request" data-member="<?php echo (int) $kOff['id']; ?>"><?php ae_e('tm_join_send'); ?></button></span>
+              <span class="sub"><?php ae_e('tm_join_info'); ?></span></div>
+          <?php endif;
+      endif;
+      if ($myReq && empty($agent['parent_id'])) : ?>
+        <div class="note teamnote">⏳ <?php echo esc_html(ae_t('tm_req_waiting', $myReq['name'])); ?> <button type="button" class="linkbtn" data-team="reqcancel"><?php ae_e('tm_req_cancel'); ?></button></div>
+      <?php endif;
+  endif; ?>
+
   <?php if ($tab === 'ozet') : ?>
     <div class="stats">
       <div class="stat"><b><?php echo $cnt('published'); ?></b><span><?php ae_e('p_stat_published'); ?></span></div>
@@ -181,6 +201,7 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
       <?php if (!empty($agent['slug'])) : ?><a class="ghost" href="<?php echo esc_url(ec_url_office($agent['slug'])); ?>" target="_blank"><?php ae_e('pr_view_showcase'); ?> ↗</a><?php endif; ?>
       <a class="ghost" href="<?php echo $url('telegram'); ?>">✈ <?php ae_e('p_telegram'); ?></a>
     </div>
+    <p class="sub memno"><?php ae_e('tm_member_no'); ?>: <b><?php echo (int) $agent['id']; ?></b><?php if ($agent['kind'] === 'danisman' && empty($agent['parent_id'])) : ?> · <?php ae_e('tm_member_no_hint'); ?><?php endif; ?></p>
   <?php endif; ?>
 
   <?php if ($tab === 'ilanlar') :
@@ -335,9 +356,27 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
     <div class="panel">
       <h2><?php ae_e('team_tab'); ?></h2>
       <p class="sub"><?php ae_e('team_sub'); ?></p>
+      <?php $tLink = ec_team_link_url((int) $agent['id']); $tReq = ec_team_requests((int) $agent['id']); ?>
+      <div class="tmlink">
+        <b>🔗 <?php ae_e('tm_link_h'); ?></b>
+        <p class="sub"><?php ae_e('tm_link_p'); ?></p>
+        <div class="row"><input id="tm-link" type="text" readonly value="<?php echo esc_attr($tLink); ?>" onclick="this.select()">
+          <button type="button" class="btn sm" data-copy="#tm-link" data-copied="<?php echo esc_attr(ae_t('pay_copied')); ?>"><?php ae_e('tm_copy'); ?></button>
+          <a class="ghost sm" target="_blank" rel="noopener" href="https://wa.me/?text=<?php echo rawurlencode(ae_t('tm_wa_text', $agent['name']) . ' ' . $tLink); ?>">WhatsApp</a></div>
+      </div>
+      <?php $dv = !empty($_GET['davet_uye']) ? ec_agent((int) $_GET['davet_uye']) : null;
+      if ($dv) : $dvOk = ec_team_member_ok($agent, $dv); ?>
+        <div class="note teamnote tmask"><?php if (is_wp_error($dvOk)) : ?>⚠️ <?php echo esc_html($dvOk->get_error_message()); ?><?php elseif ((int) $dv['team_invite'] === (int) $agent['id']) : ?>⏳ <?php echo esc_html(ae_t('tm_inv_waiting', $dv['name'])); ?><?php else : ?>👥 <?php echo esc_html(ae_t('tm_invite_q', $dv['name'])); ?>
+          <span class="row"><button type="button" class="btn sm" data-team="invite" data-member="<?php echo (int) $dv['id']; ?>"><?php ae_e('team_invite'); ?></button></span><?php endif; ?></div>
+      <?php endif; ?>
+      <?php if ($tReq) : ?>
+        <h3><?php ae_e('tm_req_h'); ?></h3>
+        <ul class="pklist tmreq"><?php foreach ($tReq as $m) : ?><li><b><?php echo esc_html($m['name']); ?></b> <span class="sub"><?php echo esc_html($m['email'] . ' · ' . ae_t('tm_member_no') . ' ' . $m['id']); ?></span>
+          <span class="row"><button type="button" class="btn sm" data-team="reqaccept" data-member="<?php echo (int) $m['id']; ?>"><?php ae_e('tm_req_ok'); ?></button><button type="button" class="ghost sm" data-team="reqdecline" data-member="<?php echo (int) $m['id']; ?>" data-confirm="<?php echo esc_attr(ae_t('tm_req_no_q', $m['name'])); ?>"><?php ae_e('team_decline'); ?></button></span></li><?php endforeach; ?></ul>
+      <?php endif; ?>
       <form class="teaminv" id="teaminv">
         <label class="vh" for="tm-email"><?php ae_e('email'); ?></label>
-        <input id="tm-email" type="email" required placeholder="<?php ae_e('team_email_ph'); ?>">
+        <input id="tm-email" type="text" required placeholder="<?php ae_e('tm_who_ph'); ?>">
         <button class="btn" type="submit"><?php ae_e('team_invite'); ?></button>
       </form>
       <p class="formmsg" id="teammsg" role="status"></p>

@@ -931,8 +931,17 @@
   if (tinv) tinv.addEventListener('submit', function (e) {
     e.preventDefault();
     var em = $('#tm-email'), tm = $('#teammsg');
-    api('POST', 'me/team/invite', { email: em.value.trim() }).then(function (r) { msg(tm, (T.teamInvited || '✓ %s').replace('%s', r.name), true); setTimeout(function () { location.reload(); }, 1200); })
+    api('POST', 'me/team/invite', { who: em.value.trim() }).then(function (r) { msg(tm, (T.teamInvited || '✓ %s').replace('%s', r.name), true); setTimeout(function () { location.reload(); }, 1200); })
       .catch(function (er) { msg(tm, er.message, false); });
+  });
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest('[data-copy]');
+    if (!c) return;
+    var inp = $(c.dataset.copy);
+    if (!inp) return;
+    inp.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(inp.value) : Promise.reject()).catch(function () { document.execCommand('copy'); });
+    var o = c.textContent; c.textContent = c.dataset.copied || '✓'; setTimeout(function () { c.textContent = o; }, 1500);
   });
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-team]');

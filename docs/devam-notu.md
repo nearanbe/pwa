@@ -6,6 +6,16 @@ Yeni oturumda **önce bu dosyayı oku**, sonra gerekirse `README.md`, `docs/kuru
 - **Paketleme:** `bash scripts/paketle.sh` → `dist/adacasa-core-X.zip`, `dist/adacasa-theme-X.zip`, `dist/ilan-aktarici-X.zip`. Sürüm numaraları dosya başlıklarından okunur.
 - Önceki ayrıntılı sürüm notları git geçmişinde: `git log`, `git show <commit>:docs/devam-notu.md`.
 
+## 0a14. Üyelik türleri + ekip daveti (19.12, core 1.57.0 db 35, tema 1.43.0, canlı)
+- Türler (sıra): Bireysel (Sahibinden) · Emlak Danışmanı · Kurumsal Emlak Ofisi · İnşaat Firması (5 dil, `ec_member_kinds()`); kayıtta varsayılan seçim yok.
+- Ekip (includes/team.php): ofis → danışman daveti (e-posta, üye no "#12", ya da danışman profilindeki "Bu danışmanı ofisinize davet edin" → panel `?bolum=ekip&davet_uye=ID`); danışman → ofis isteği (ofis profilinde "Bu ofisin ekibine katılmak istiyorum" → panel `?katil=OFİS`), ofise e-posta + Telegram (tm:ok/tm:no). Karşılıklı davet+istek kendiliğinden birleşir.
+- Davet bağlantısı: `ec_team_link_url()` = kayıt + `?ekip=KOD` (KOD = base36(id)-hmac8). Bu yolla kaydolan danışman isteği `team_via` ile işaretlenir → kurucu kontenjanından sayılmaz; reddedilir/ayrılırsa `team_via` silinir. Kurucu olan danışman sonra ofise katılırsa rozeti kalır.
+- Kurallar (kullanıcı): danışman kendi ayrılabilir, ofis çıkarabilir; başka ofise bağlı danışmana davet gönderilemez, bağlı danışman başka ofise istek gönderemez (409 `ec_taken`; profil düğmesi bağlı danışmana görünmez).
+- Profil düğmeleri alt alanda: giriş çerezi alt alana gitmediği için ipucu çerezi `ec_rel` (.adacasa.com; o.ID/d.ID/m.ID) — asıl denetim panel/REST'te.
+- Panelde "Üye no", Ekibim'de bağlantı kutusu (Kopyala/WhatsApp) ve "Katılma istekleri".
+- 19.12 kullanıcı komutuyla Faruk Taşkın (16) ofis → Emlak Danışmanı (yedek seçenek `ec_agent16_yedek_20261219`), kurucu kaldı.
+- Test pwa `wordpress/testler/ekip-test.php` (32); profil 17, mls 53, tavsiye 53, ücretli 60 geçti.
+
 ## 0a13. Firma şeridi (19.12, core 1.56.0, tema 1.42.0, canlı)
 - Ana sayfada danışman şeridinin altında `ec_firms_home()`: kurucu kontenjanı dolana kadar (`ec_kurucu_left()>0`) "Aramıza yeni katılan firmalar" (ec_kurucu katılım tarihi yeni→eski, "Kurucu üye firmalar: X / 100"); dolunca kendiliğinden "En çok ilanı olan firmalar" (gerçek yayındaki ilan sayısı; ekip danışmanları ayrı satır olmaz, ilanları ofise sayılır).
 - Kartta satılık / kiralık (günlük >0 ise o da) gerçek ilan sayısı; her biri o firmanın filtreli ilan listesine bağlanır. Demo, ec_kurucu_haric, ec_paket_muaf hariç. Önbellek 5 dk. Telefonda yana kaydırmalı.
