@@ -1379,3 +1379,5 @@ html[dir=rtl] .cmpb{right:auto;left:46px}
 .agr-cta{border-top-color:var(--line);border-style:dashed;border-width:4px 0 0;justify-content:center}
 .agr-cta .av{background:transparent;border-style:dashed}
 @media (max-width:600px){.agr{width:150px;min-width:150px}.agr-ph,.agr-ph img,.agr-ph .av{width:80px;height:80px}}
+.agr-first{width:auto;min-width:0;flex:1 1 100%;max-width:520px;flex-direction:row;gap:16px;text-align:start;padding:18px 22px}.agr-first .agr-ph{width:64px;height:64px;margin:0;flex:0 0 64px}.agr-first .agr-ph .av{width:64px;height:64px;font-size:30px}.agr-first b{display:block;font-size:17px}
+.agr-txt{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center}.agr-first .agr-txt{align-items:flex-start;text-align:start}

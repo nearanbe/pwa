@@ -178,7 +178,7 @@ $nFirm = (int) $wpdb->get_var("SELECT COUNT(*) FROM " . ec_table('agents') . " W
     </div>
   </section>
 
-  <?php if ($agents) :
+  <?php if (true) : // 1.41.1: danışman yokken de davet kartı
       $ag_cta = function_exists('ec_current_agent') && ec_current_agent() ? ec_url_section('add') : ec_url_section('agents'); ?>
     <section class="agrec" aria-labelledby="agrech">
       <div class="sechead"><div><h2 class="sec" id="agrech"><?php ae_e('agr_h'); ?></h2><p class="sub agr-sub"><?php ae_e('agr_sub'); ?></p></div><a href="<?php echo esc_url(ec_url_section('offices')); ?>"><?php ae_e('firms_all'); ?> →</a></div>
@@ -195,10 +195,10 @@ $nFirm = (int) $wpdb->get_var("SELECT COUNT(*) FROM " . ec_table('agents') . " W
             <span class="sub"><?php ae_e('agent_listings', $ag['listing_count']); ?></span>
           </a>
         <?php endforeach; ?>
-        <a class="ag agr agr-cta" href="<?php echo esc_url($ag_cta); ?>">
+        <a class="ag agr agr-cta<?php echo $agents ? '' : ' agr-first'; ?>" href="<?php echo esc_url($ag_cta); ?>">
           <span class="agr-ph"><span class="av">+</span></span>
-          <b><?php ae_e('agr_cta_h'); ?></b>
-          <span class="sub"><?php ae_e('agr_cta_p'); ?></span>
+          <span class="agr-txt"><b><?php ae_e($agents ? 'agr_cta_h' : 'agr_first_h'); ?></b>
+          <span class="sub"><?php ae_e($agents ? 'agr_cta_p' : 'agr_first_p'); ?></span></span>
         </a>
       </div>
     </section>
