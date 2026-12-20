@@ -15,6 +15,8 @@
  * - 1.57.0: ofisin ekip bağlantısıyla gelen danışman (team_via) sayılmaz; ofis isteği reddederse ya da
  *   danışman ekipten ayrılırsa team_via silinir ve sıraya girer.
  * - 1.58.0: kurucu yalnız danışman; ofis/inşaat → ec_lansman_firma (aynı 12 ay, rozetsiz).
+ * - 1.58.1: ekip danışmanları (ofis bağlantısıyla gelenler dahil) de kurucu olur; 1.57.0'daki team_via
+ *   ve 'ekip danışmanları sayılmaz' kuralları kurucu için geçersiz.
  * - Sıra hesaplanır, geri alınmaz: hesabı sonradan askıya alınan üye kontenjandan düşmez.
  */
 
@@ -87,15 +89,16 @@ function ec_kurucu_sweep(): array
     set_transient('ec_kurucu_kilit', 1, 60);
     $new = [];
     foreach ([
-        ['opt' => 'ec_kurucu', 'kinds' => "'danisman'", 'limit' => EC_KURUCU_LIMIT, 'kurucu' => true],
-        ['opt' => 'ec_lansman_firma', 'kinds' => "'ofis','insaat'", 'limit' => EC_FIRMA_LANSMAN_LIMIT, 'kurucu' => false],
+        // 1.58.1 (kullanıcı 20.12): ofis/inşaat ekibindeki danışmanlar da (bağlantıyla gelenler dahil) kurucu sırasına girer
+        ['opt' => 'ec_kurucu', 'kinds' => "'danisman'", 'limit' => EC_KURUCU_LIMIT, 'kurucu' => true, 'team' => ''],
+        ['opt' => 'ec_lansman_firma', 'kinds' => "'ofis','insaat'", 'limit' => EC_FIRMA_LANSMAN_LIMIT, 'kurucu' => false, 'team' => ' AND (parent_id IS NULL OR parent_id = 0) AND team_via IS NULL'],
     ] as $g) {
         $list = array_map('strval', (array) get_option($g['opt'], []));
         if (count($list) >= $g['limit']) {
             continue;
         }
         $ex = array_merge(ec_kurucu_excluded(), array_map('intval', array_keys(ec_kurucu_list())), array_map('intval', array_keys(ec_firma_lansman_list())), [0]);
-        $rows = $wpdb->get_col('SELECT id FROM ' . ec_table('agents') . " WHERE status = 'active' AND kind IN ({$g['kinds']}) AND (parent_id IS NULL OR parent_id = 0) AND team_via IS NULL AND id NOT IN (" . implode(',', $ex) . ') ORDER BY created_at, id LIMIT ' . ($g['limit'] - count($list)));
+        $rows = $wpdb->get_col('SELECT id FROM ' . ec_table('agents') . " WHERE status = 'active' AND kind IN ({$g['kinds']}){$g['team']} AND id NOT IN (" . implode(',', $ex) . ') ORDER BY created_at, id LIMIT ' . ($g['limit'] - count($list)));
         foreach ($rows as $id) {
             $id = (int) $id;
             $no = count($list) + 1;

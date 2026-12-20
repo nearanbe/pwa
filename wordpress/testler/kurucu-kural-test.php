@@ -26,10 +26,10 @@ $t('ofis ve inşaat lansman listesinde', isset(ec_firma_lansman_list()[$O]) && i
 $t('üçü de 12 ay ücretsiz aldı', ec_launch_member($D) && ec_launch_member($O) && ec_launch_member($I));
 $t('ofisin paketi listing içeriyor', (bool) ec_subscription_for($O, 'listing'));
 $t('sahibi almaz', !ec_launch_member($S));
-$t('ekip danışmanı almaz', !ec_launch_member($E));
-$t('bağlantıyla gelen almaz', !ec_launch_member($V));
-$t('kontenjanlar ayrı', ec_kurucu_left() === 99 && ec_firma_lansman_left() === 98, ec_kurucu_left() . '/' . ec_firma_lansman_left());
-$t('tür başına kalan', ec_launch_left_for(ec_agent($D)) === 99 && ec_launch_left_for(ec_agent($O)) === 98 && ec_launch_left_for(ec_agent($S)) === 0);
+$t('1.58.1: ekip danışmanı da kurucu', ec_is_kurucu($E));
+$t('1.58.1: bağlantıyla gelen de kurucu', ec_is_kurucu($V));
+$t('kontenjanlar ayrı', ec_kurucu_left() === 97 && ec_firma_lansman_left() === 98, ec_kurucu_left() . '/' . ec_firma_lansman_left());
+$t('tür başına kalan', ec_launch_left_for(ec_agent($D)) === 97 && ec_launch_left_for(ec_agent($O)) === 98 && ec_launch_left_for(ec_agent($S)) === 0);
 delete_transient('ec_firmhome_new_12'); delete_transient('ec_kurucuhome_12');
 // ana sayfa listeleri (eski seçenekler geri yüklenmeden: haric listesi demo filtresi olarak da kullanılıyor → geçici kaldır)
 update_option('ec_kurucu_haric', [], false);

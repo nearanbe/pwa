@@ -85,10 +85,9 @@ $t('danışman ekip kuramaz', is_wp_error(ec_team_invite_member($ag($D2), $ag($D
 $D3 = $mk('danisman', 'Ekip Test Danışman 3');
 do_action('ec_member_registered', $D3, ['ekip' => $code]);
 $t('bağlantıyla kayıt isteği', (int) $ag($D3)['team_request'] === $O1 && (int) $ag($D3)['team_via'] === $O1);
-$fsql = $wpdb->get_col("SELECT id FROM $T WHERE status='active' AND kind IN ('ofis','insaat','danisman') AND (parent_id IS NULL OR parent_id = 0) AND team_via IS NULL AND id IN ($D2,$D3)");
-$t('bağlantıyla gelen kurucu sırasına girmez', !in_array((string) $D3, $fsql, true) && in_array((string) $D2, $fsql, true));
+$t('1.58.1: bağlantıyla gelen danışman da kurucu sırasına girer', !str_contains((string) file_get_contents(WP_PLUGIN_DIR . '/adacasa-core/includes/founding.php'), "'kinds' => \"'danisman'\", 'limit' => EC_KURUCU_LIMIT, 'kurucu' => true, 'team' => ' AND"));
 ec_team_request_decline($ag($O1), $D3);
-$t('ret sonrası bağımsız (kurucu sırasına girer)', !$ag($D3)['team_via'] && !$ag($D3)['team_request']);
+$t('ret sonrası istek ve team_via temiz', !$ag($D3)['team_via'] && !$ag($D3)['team_request']);
 
 // REST
 wp_set_current_user((int) 0);
