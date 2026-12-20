@@ -35,6 +35,7 @@ ae_seo([
         'url' => $a['url'],
         'image' => array_map(fn($p) => $p['large'], $a['photos']) ?: (!empty($a['cover']['large']) ? [$a['cover']['large']] : null),
         'datePosted' => $a['published_at'] ? gmdate('c', strtotime($a['published_at'] . ' UTC')) : null,
+        'dateModified' => !empty($a['updated_at']) ? gmdate('c', strtotime($a['updated_at'] . ' UTC')) : null,
         // 1.39: kiralıkta birim (ay/gece) ve "kiraya verme" işlevi; satılıkta "satış"
         'offers' => array_filter([
             '@type' => 'Offer', 'price' => $a['price'], 'priceCurrency' => $a['currency'],
@@ -65,6 +66,21 @@ $similar = array_slice($similar, 0, 4);
 $n = count($a['photos']);
 $agentRow = $a['agent_id'] ? ec_agent($a['agent_id']) : null;
 $agentCount = $agentRow ? ec_listing_search(['agent_id' => $a['agent_id']], $lang, 1, 1)['total'] : 0;
+// 1.46: ofisin (danışman ekipteyse bağlı olduğu ofisin) diğer ilanları, kayan şerit
+$offRow = $agentRow && !empty($agentRow['parent_id']) && function_exists('ec_team_parent') ? (ec_team_parent($agentRow) ?: $agentRow) : $agentRow;
+$offOthers = [];
+$offTotal = 0;
+if ($offRow && in_array($a['status'], ['published', 'sold'], true)) {
+    $or = ec_listing_search(['owner_id' => (int) $offRow['id']], $lang, 1, 13);
+    $offOthers = array_slice(array_values(array_filter($or['items'], fn($x) => $x['id'] !== $a['id'])), 0, 12);
+    $offTotal = max(0, (int) $or['total'] - 1);
+    $offIds = array_column($offOthers, 'id');
+    $similar = array_values(array_filter($similar, fn($x) => !in_array($x['id'], $offIds, true)));
+}
+$offPub = $offRow ? ec_agent_public($offRow) : null;
+$fmtDate = fn($d) => $d ? wp_date('d.m.Y', strtotime($d . ' UTC')) : null;
+$postedOn = $fmtDate($a['published_at'] ?? null);
+$updatedOn = $fmtDate($a['updated_at'] ?? null);
 $coords = $a['lat'] && $a['lng'] ? [$a['lat'], $a['lng'], false] : (isset(ec_city_coords()[$a['city']]) ? [ec_city_coords()[$a['city']][0], ec_city_coords()[$a['city']][1], true] : null);
 $series = in_array($a['mode'], ['sale', 'rent'], true) ? ec_index_series($a['city'], $a['mode'], $a['ptype'] === 'arsa' ? 'arsa' : 'konut', 24) : [];
 if (count($series) < 2) {
@@ -91,6 +107,8 @@ $yn = fn($v) => $v === null ? null : ae_t($v ? 'yes' : 'no');
 $details = [
     'dg_general' => [
         [ae_t('ref'), '#' . $a['id']],
+        [ae_t('ld_posted'), $postedOn],
+        [ae_t('ld_updated'), $updatedOn && $updatedOn !== $postedOn ? $updatedOn : null],
         [ae_t('listing_type'), ae_t($a['mode'])],
         [ae_t('property_type'), $a['subtype_name']],
         [ae_t('bedrooms'), $a['rooms'] ? ae_ltr((string) $a['rooms']) : null],
@@ -112,6 +130,7 @@ $details = [
     ],
     'dg_sale' => [
         [ae_t('deed'), $a['mode'] === 'sale' ? ($a['deed_name'] ?: ae_t('deed_unknown')) : null],
+        [ae_t('ld_swap'), $a['mode'] === 'sale' && in_array('takas', $feat, true) ? ae_t('ld_swap_yes') : null],
         [ae_t('f_vat'), $a['mode'] === 'sale' && $a['vat_paid'] !== null ? ae_t($a['vat_paid'] ? 'paid' : 'not_paid') : null],
         [ae_t('f_transformer'), $a['mode'] === 'sale' && $a['transformer_paid'] !== null ? ae_t($a['transformer_paid'] ? 'paid' : 'not_paid') : null],
         [ae_t('payment_plan'), $a['payment_plan']],
@@ -193,7 +212,7 @@ echo ae_sticky_head(['logo' => $a['agent']['logo']['small'] ?? '', 'title' => $a
     <div>
       <h1 class="dtitle"><?php echo esc_html($a['title']); ?></h1>
       <?php if (!empty($a['demo'])) : ?><p class="demonote"><span class="xbadge st"><?php ae_e('demo_badge'); ?></span> <?php ae_e('demo_lnote'); ?></p><?php endif; ?>
-      <div class="sub"><?php echo ae_icon('pin', 16); ?> <?php echo esc_html($loc); ?> · <?php ae_e('ref'); ?> #<?php echo (int) $a['id']; ?><?php if ($coords) : ?> · <a href="#konum" class="link"><?php ae_e('see_on_map'); ?></a><?php endif; ?></div>
+      <div class="sub"><?php echo ae_icon('pin', 16); ?> <?php echo esc_html($loc); ?> · <?php ae_e('ref'); ?> #<?php echo (int) $a['id']; ?><?php if ($postedOn) : ?> · <time datetime="<?php echo esc_attr(substr((string) $a['published_at'], 0, 10)); ?>"><?php echo esc_html(ae_t('ld_posted_short', $postedOn)); ?></time><?php endif; ?><?php if ($a['mode'] === 'sale' && in_array('takas', $feat, true)) : ?> · <span class="swapline">⇄ <?php ae_e('ld_swap_yes'); ?></span><?php endif; ?><?php if ($coords) : ?> · <a href="#konum" class="link"><?php ae_e('see_on_map'); ?></a><?php endif; ?></div>
       <div class="dtrust">
         <?php if (!empty($a['verified'])) : ?><span class="vfbadge" title="<?php ae_e('vf_desc'); ?>">✔ <?php ae_e('vf_badge'); ?></span><?php endif; ?>
         <?php if ($cfDays !== null && $a['status'] === 'published' && $cfDays <= 45) : ?><span class="cfline">🟢 <?php ae_e('cf_line', $cfDays === 0 ? ae_t('cf_today') : ae_t('cf_days', $cfDays)); ?></span><?php endif; ?>
@@ -522,7 +541,17 @@ echo ae_sticky_head(['logo' => $a['agent']['logo']['small'] ?? '', 'title' => $a
         echo ae_card($s);
     } ?></div>
   <?php endif; ?>
-  <?php if ($agentRow && $agentCount > 1 && !empty($a['agent']['url'])) : ?>
+  <?php if ($offOthers) : ?>
+    <section class="offother" aria-labelledby="offother-h">
+      <div class="offhead">
+        <h2 class="sec" id="offother-h"><?php echo esc_html(ae_t('of_other_h', $offPub['name'] ?? '')); ?></h2>
+        <?php if (!empty($offPub['url'])) : ?><a class="link" href="<?php echo esc_url($offPub['url']); ?>"><?php ae_e('of_other_all', $offTotal); ?> →</a><?php endif; ?>
+      </div>
+      <div class="feat offrow"><?php foreach ($offOthers as $s) {
+          echo ae_card($s);
+      } ?></div>
+    </section>
+  <?php elseif ($agentRow && $agentCount > 1 && !empty($a['agent']['url'])) : ?>
     <p class="center"><a class="ghost" href="<?php echo esc_url($a['agent']['url']); ?>"><?php ae_e('agent_other', $agentCount); ?> →</a></p>
   <?php endif; ?>
 

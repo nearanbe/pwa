@@ -372,6 +372,8 @@ function ec_features(): array
         'elektrik_altyapi' => ['tr' => 'Elektrik altyapısı', 'en' => 'Electricity connection', 'ru' => 'Электричество', 'de' => 'Stromanschluss', 'ar' => 'بنية كهربائية'],
         'su_altyapi'      => ['tr' => 'Su altyapısı', 'en' => 'Mains water', 'ru' => 'Водопровод', 'de' => 'Wasseranschluss', 'ar' => 'شبكة مياه'],
         'su_kuyusu'       => ['tr' => 'Su kuyusu', 'en' => 'Water well', 'ru' => 'Колодец', 'de' => 'Brunnen', 'ar' => 'بئر ماء'],
+        // Satış koşulu (yalnız satılık; ilan detayında "Satış bilgileri"nde gösterilir, özellik gruplarında yok)
+        'takas'           => ['tr' => 'Takasa açık', 'en' => 'Open to part-exchange', 'ru' => 'Возможен обмен', 'de' => 'Tausch möglich', 'ar' => 'قابل للمقايضة'],
         'kat_karsiligi'   => ['tr' => 'Kat karşılığına uygun', 'en' => 'Open to a build-for-share deal', 'ru' => 'Возможен обмен на квартиры', 'de' => 'Für Bauträger-Tausch geeignet', 'ar' => 'مناسبة للبناء مقابل الحصة'],
     ]);
 }

@@ -183,6 +183,7 @@
       min_term: data.mode === 'rent' && (data.rent_term === 6 || data.rent_term === 12) ? String(data.rent_term) : null,
       min_stay: data.mode === 'daily' && data.min_nights ? String(data.min_nights) : null,
       in_site: (data.features || []).indexOf('site_icinde') > -1 ? '1' : null,
+      swap: data.mode === 'sale' ? ((data.features || []).indexOf('takas') > -1 ? '1' : '0') : null,
       kat_karsiligi: data.ptype === 'arsa' ? ((data.features || []).indexOf('kat_karsiligi') > -1 ? '1' : '0') : null,
       zoning_ratio: data.ptype === 'arsa' && data.zoning_ratio ? String(data.zoning_ratio).replace('.', ',').replace(/,0$/, '') : null,
       floor_permit: data.ptype === 'arsa' && data.floor_permit ? String(data.floor_permit) : null,

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "AdaCasa İlan Aktarıcı",
   "short_name": "İlan Aktarıcı",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "AdaCasa'daki ilanlarınızı diğer ilan sitelerinin formlarına kendi tarayıcınızda doldurur. Son 'Yayınla' tıkı her zaman sizde.",
   "permissions": [
     "storage"

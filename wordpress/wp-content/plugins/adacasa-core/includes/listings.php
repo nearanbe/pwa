@@ -205,6 +205,9 @@ function ec_listing_create(array $in, ?int $agent_id = null, string $source = 'p
     if ($d['ptype'] !== 'arsa') {
         $d['zoning_ratio'] = $d['floor_permit'] = null; // imar ve kat izni sadece arsada
     }
+    if ($d['mode'] !== 'sale') {
+        $d = ec_listing_strip_swap($d); // takas yalnız satılıkta
+    }
     if ($d['mode'] !== 'rent') {
         $d['rent_term'] = $d['deposit_months'] = $d['commission'] = $d['commission_amount'] = null; // kira koşulları sadece kiralıkta
     } elseif (($d['commission'] ?? '') !== 'fixed') {
@@ -321,6 +324,9 @@ function ec_listing_update(int $id, array $in)
     }
     if ($final['ptype'] !== 'arsa') {
         $d['zoning_ratio'] = $d['floor_permit'] = null;
+    }
+    if ($final['mode'] !== 'sale') {
+        $d = ec_listing_strip_swap($d + ['features' => $row['features'] ?? null]);
     }
     if ($final['mode'] !== 'rent') {
         $d['rent_term'] = $d['deposit_months'] = $d['commission'] = $d['commission_amount'] = null;
@@ -702,4 +708,18 @@ function ec_listing_count_pending(): int
 {
     global $wpdb;
     return (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . ec_table('listings') . " WHERE status = 'pending'");
+}
+
+/** "Takasa açık" yalnız satılık ilanda anlamlı: başka türde özellik listesinden çıkarılır */
+function ec_listing_strip_swap(array $d): array
+{
+    if (empty($d['features'])) {
+        return $d;
+    }
+    $f = json_decode((string) $d['features'], true);
+    if (is_array($f) && in_array('takas', $f, true)) {
+        $f = array_values(array_diff($f, ['takas']));
+        $d['features'] = $f ? wp_json_encode($f) : null;
+    }
+    return $d;
 }

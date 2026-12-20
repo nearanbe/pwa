@@ -1459,3 +1459,10 @@ html[lang=ar] .soldstamp{font-family:"Noto Sans Arabic",system-ui,sans-serif;let
 .pabox .pasum{white-space:pre-wrap;font:inherit;background:var(--soft,#f3f6fa);border-radius:10px;padding:12px 14px;margin:8px 0;max-height:420px;overflow:auto}
 .pabox .pabtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .pabox button.loading{opacity:.6;cursor:progress}
+/* 1.46: ofisin diğer ilanları şeridi, takas, ilan tarihi */
+.offother{margin-top:28px}
+.offhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.offhead .sec{margin-bottom:8px}
+.offrow .card{flex:0 0 260px}
+@media (max-width:600px){.offrow .card{flex-basis:78%}}
+.swapline{color:var(--pr);font-weight:600}

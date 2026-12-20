@@ -221,6 +221,11 @@ Yeni oturumda **önce bu dosyayı oku**, sonra gerekirse `README.md`, `docs/kuru
 - **Erişilemeyenler:** api.telegram.org, 101evler, hangiev (Cloudflare bot koruması), Overpass, harita karoları, Unsplash.
 - **Otomatik izin denetimine takılanlar:** `/usr/local/bin` içine phar indirmek, `0.0.0.0` üzerinde sunucu açmak, canlıda DELETE istekleri.
 
+### 0a19 (20.12) İlan sayfası ekleri (adacasa-core 1.61.0, tema 1.46.0, canlı)
+- 101evler ilan sayfası karşılaştırmasından: ilan tarihi + son güncelleme (Detaylar > Genel; başlık altında "… tarihinde eklendi"; JSON-LD dateModified), "Takasa açık" (özellik anahtarı `takas`, yalnız satılık — `ec_listing_strip_swap()` başka türde siler; özellik gruplarında yok, "Tapu ve ödeme"de ve başlık satırında görünür; formda sale-only çip; YZ istemine eklendi), ofisin diğer ilanları kayan şerit (danışman ekipteyse bağlı ofis, `owner_id` araması, en çok 12, "Tümünü gör (N)"; benzer ilanlardan çıkarılır). Paylaşım düğmeleri (Viber/LinkedIn/Pinterest/e-posta) zaten 1.0.1'den beri vardı — önceki karşılaştırmada yanlışlıkla eksik sayılmıştı.
+- Chrome eklentisi 0.9.1: 101evler `#swap` (Evet/Hayır, yalnız satılık). Sunucu eşlemesi canlıda; değer eklenti tarafında hesaplanıyor → mağazaya 0.9.1 yüklenmeli (paket docs/chrome-magaza/adacasa-ilan-aktarici-0.9.1-magaza.zip). Yüklenene kadar takas "Hayır" kalır (eskisi gibi).
+- Test: wordpress/testler/ilan-sayfa-ekleri-test.php (16). Fiyat trendi: endeks 15 gerçek satılık ilanla kendiliğinden açılır. Demografi: uydurma yok; kaynak seçenekleri kullanıcıya anlatıldı (İstatistik Kurumu 2011 sayımı/projeksiyon/özel tablo talebi, seçmen sayıları, lisanslı araştırma verisi).
+
 ### Yerel test ortamı (oturum değişince yeniden kurulur)
 ```bash
 apt-get update && apt-get install -y mariadb-server php8.3-fpm php8.3-mysql php8.3-gd php8.3-curl php8.3-mbstring php8.3-xml php8.3-zip

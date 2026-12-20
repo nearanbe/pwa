@@ -71,6 +71,8 @@ function ec_ext_default_config(): array
                     'rent_term' => ['selectors' => ['#payinterval'], 'map' => ['1' => ['Aylık Ödemeli'], '6' => ['6 Aylık Peşin'], '12' => ['12 Aylık Peşin']]],
                     // Arsa: kat karşılığı, imar oranı, kat izni (fiyat durumu varsayılan "Toplam Fiyat" kalır)
                     'kat_karsiligi' => ['selectors' => ['#flat_for_land'], 'map' => ['1' => ['Evet'], '0' => ['Hayır']]],
+                    // Takasa açık (yalnız satılık formlarda görünür; uzantı 0.9.1+ değeri gönderir)
+                    'swap' => ['selectors' => ['#swap'], 'map' => ['1' => ['Evet'], '0' => ['Hayır']]],
                     'zoning_ratio' => ['selectors' => ['#development_rate']],
                     'floor_permit' => ['selectors' => ['#floor_permission']],
                     'title' => ['selectors' => ['#propertyName_TR']],
