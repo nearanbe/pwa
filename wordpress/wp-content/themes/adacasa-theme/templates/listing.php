@@ -221,7 +221,7 @@ echo ae_sticky_head(['logo' => $a['agent']['logo']['small'] ?? '', 'title' => $a
     <div class="dprice">
       <div class="price big"><?php echo $priceHtml; ?></div>
       <?php if (!empty($a['bookable'])) : ?><a class="btn stjump" href="#rezervasyon"><?php ae_e('sy_jump'); ?></a><?php endif; ?>
-      <?php if (!empty($a['price_drop'])) : ?><div class="dropline"><span class="dbadge">🔻 <?php ae_e('ph_drop_badge'); ?></span> <s class="sub"><?php echo ae_money($a['price_drop']['from']); ?></s></div><?php endif; ?>
+      <?php if (!empty($a['price_drop'])) : ?><div class="dropline"><span class="dbadge"><?php ae_e('ph_drop_badge'); ?></span> <s class="sub"><?php echo ae_money($a['price_drop']['from']); ?></s></div><?php endif; ?>
       <?php if ($a['currency'] !== ae_currency()) : ?><div class="sub"><?php ae_e('original_price'); ?>: <?php echo esc_html(AE_SYM[$a['currency']] . number_format($a['price'], 0, ',', '.')); ?></div><?php endif; ?>
       <?php if ($rl = ae_rate_line()) : ?><div class="sub rateline"><button type="button" class="linkbtn" data-conv="<?php echo esc_attr((string) $a['price_gbp']); ?>">⇄ <?php ae_e('conv_title'); ?></button> · <?php echo esc_html($rl); ?></div><?php endif; ?>
     </div>
