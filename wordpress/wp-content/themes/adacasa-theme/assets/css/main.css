@@ -1408,10 +1408,19 @@ html[dir=rtl] .cmpb{right:auto;left:46px}
 .fr-cta:hover{border-color:var(--gold,#b08d3c)}
 .fr-cta .av{font-size:1.4em}
 .khome{margin-top:8px}
-/* 1.44.1 ilan kartında satılık/kiralık etiketi (fiyat satırının sağı) */
+/* 1.44.2 ilan kartı: satılık/kiralık etiketi fotoğrafta (tür etiketinin altında), "Örnek ilan" fiyatın yanında küçük */
 .card .body .price{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
-.mtag{margin-inline-start:auto;font:600 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.02em;padding:6px 10px;border-radius:999px;white-space:nowrap}
+.cpv{min-width:0}
+.mtag{position:absolute;left:12px;top:44px;font:600 11.5px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.02em;padding:5px 10px;border-radius:999px;white-space:nowrap}
+html[dir=rtl] .mtag{left:auto;right:12px}
 .mtag-sale{background:#3f8fd8;color:#fff}
 .mtag-rent{background:#d9b56b;color:#15233f}
-html[lang=ar] .mtag{font-family:"Noto Sans Arabic","Segoe UI",Tahoma,sans-serif}
-.cpv{min-width:0}
+.card.dcard .body{position:relative}.card.dcard .body .price{padding-inline-end:76px}
+.xdemo{position:absolute;top:16px;right:14px;font:600 10.5px/1 system-ui,-apple-system,"Segoe UI",sans-serif;padding:4px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+html[dir=rtl] .xdemo{right:auto;left:14px}
+html[lang=ar] .mtag,html[lang=ar] .xdemo{font-family:"Noto Sans Arabic","Segoe UI",Tahoma,sans-serif}
+/* 1.44.3 kart rozetleri üst üste binmesin: Arapçada foto sayısı sola, fiyat düştü foto sayısının üstüne, Öne çıkan + AdaBook alt alta */
+html[dir=rtl] .cbadges{right:auto;left:10px}
+html[dir=rtl] .sbadge{left:auto;right:12px}
+.img .dbadge{bottom:44px}
+.img .fbadge ~ .stcard-badge,.img .sbadge ~ .stcard-badge{bottom:44px}

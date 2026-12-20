@@ -159,12 +159,12 @@ function ae_card(array $a): string
         $a['area_m2'] ? ['area', ae_ltr($a['area_m2'] . ' m²'), ae_t('area')] : null,
     ]);
     ob_start(); ?>
-<article class="card<?php echo $a['featured'] ? ' fcard' : ''; ?>">
+<article class="card<?php echo $a['featured'] ? ' fcard' : ''; ?><?php echo !empty($a['demo']) ? ' dcard' : ''; ?>">
   <a class="cardlink" href="<?php echo esc_url($a['url']); ?>" aria-label="<?php echo esc_attr($a['title']); ?>"></a>
   <div class="img">
     <?php echo $img; ?>
     <span class="tag"><?php echo esc_html($a['subtype_name']); ?></span>
-    <?php if (!empty($a['demo'])) : ?><span class="xbadge" title="<?php ae_e('demo_lnote'); ?>"><?php ae_e('demo_badge'); ?></span><?php endif; ?>
+    <?php $mt = in_array($a['mode'] ?? '', ['sale', 'rent', 'daily'], true) ? $a['mode'] : ''; if ($mt) : ?><span class="mtag mtag-<?php echo $mt === 'sale' ? 'sale' : 'rent'; ?>"><?php ae_e('mt_' . $mt); ?></span><?php endif; ?>
     <?php if ($a['featured']) : ?><span class="fbadge"><?php ae_e('featured_badge'); ?></span><?php endif; ?>
     <?php if (!empty($a['urgent'])) : ?><span class="ubadge"><?php ae_e('urgent_badge'); ?></span><?php endif; ?>
     <?php if ($a['status'] === 'sold') : ?><span class="sbadge"><?php ae_e('sold'); ?></span><?php elseif (!empty($a['price_drop'])) : ?><span class="dbadge">🔻 <?php ae_e('ph_drop_badge'); ?></span><?php endif; ?>
@@ -174,7 +174,7 @@ function ae_card(array $a): string
     <button class="cmpb" type="button" data-cmp="<?php echo (int) $a['id']; ?>" aria-pressed="false" title="<?php ae_e('cmp_add'); ?>" aria-label="<?php ae_e('cmp_add'); ?>">⇄</button>
   </div>
   <div class="body">
-    <div class="price"><span class="cpv"><?php echo ae_price($a['price_gbp'], $a['mode']); ?><?php if (!empty($a['verified'])) : ?> <span class="vfmini" title="<?php ae_e('vf_badge'); ?>">✔</span><?php endif; ?></span><?php $mt = in_array($a['mode'] ?? '', ['sale', 'rent', 'daily'], true) ? $a['mode'] : ''; if ($mt) : ?><span class="mtag mtag-<?php echo $mt === 'sale' ? 'sale' : 'rent'; ?>"><?php ae_e('mt_' . $mt); ?></span><?php endif; ?></div>
+    <div class="price"><span class="cpv"><?php echo ae_price($a['price_gbp'], $a['mode']); ?><?php if (!empty($a['verified'])) : ?> <span class="vfmini" title="<?php ae_e('vf_badge'); ?>">✔</span><?php endif; ?></span><?php if (!empty($a['demo'])) : ?><span class="xdemo" title="<?php ae_e('demo_lnote'); ?>"><?php ae_e('demo_badge'); ?></span><?php endif; ?></div>
     <h3 class="ttl"><?php echo esc_html($a['title']); ?></h3>
     <div class="sub"><?php echo esc_html(trim(($a['district'] ? $a['district'] . ', ' : '') . $a['city_name'])); ?></div>
     <?php if ($specs) : ?><ul class="cspecs"><?php foreach ($specs as [$ic, $v, $lb]) : ?><li title="<?php echo esc_attr($lb); ?>"><?php echo ae_icon($ic, 16); ?><span><?php echo esc_html($v); ?></span></li><?php endforeach; ?></ul><?php endif; ?>

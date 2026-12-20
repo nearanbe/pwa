@@ -8,7 +8,7 @@ Yeni oturumda **önce bu dosyayı oku**, sonra gerekirse `README.md`, `docs/kuru
 
 
 ## 0a16 (20.12) İlan kartı satılık/kiralık etiketi + tam test
-- Tema 1.44.1: `ae_card()` fiyat satırının sağında `.mtag` (Satılık mavi `.mtag-sale`; Kiralık ve Günlük kiralık altın `.mtag-rent`), metinler `mt_sale/mt_rent/mt_daily` 5 dil (i18n-v44). Fiyat `.cpv` içinde (`.pv` başka yerde kullanılıyor, çakışıyordu). Canlıda.
+- Tema 1.44.3 (kullanıcı isteği): Satılık/Kiralık/Günlük kiralık `.mtag` FOTOĞRAFTA tür etiketinin altında (eski "Örnek ilan" yeri); "Örnek ilan" yalnız demo ilanlarda fiyat satırının sağ üstünde küçük `.xdemo` (kart `.dcard`, fiyat sağdan 76px boşluk, kaymaz). Rozet çakışmaları giderildi (Arapçada foto sayısı sola, fiyat düştü foto sayısının üstüne, Öne çıkan + AdaBook alt alta). Önceki hâl — 1.44.1: `ae_card()` fiyat satırının sağında `.mtag` (Satılık mavi `.mtag-sale`; Kiralık ve Günlük kiralık altın `.mtag-rent`), metinler `mt_sale/mt_rent/mt_daily` 5 dil (i18n-v44). Fiyat `.cpv` içinde (`.pv` başka yerde kullanılıyor, çakışıyordu). Canlıda.
 - Tam yerel test: 20 PHP paketi hepsi geçti; tarayıcı 1–14 hepsi geçti (13-senaryo 63/63, 12-asistan 58/58, yeni 14-anasayfa-ekip 28/28: profilden katılma isteği, ofis kabulü, bağlı danışmana davet yok, hediye puan danışmanda + puanla vitrin, ayrılma/çıkarma, kurucu/lansman, ana sayfa bölümleri ve etiketler).
 - Testler güncellendi: ortak.js `kurucuTara(ids)` (yerelde kontenjan eski test hesaplarıyla dolu; yalnız verilen üyeleri sıraya koyar), 4 ve 13 ofisi artık "lansman" bekler (kurucu yalnız danışman), 9 yeni davet kutusu `#tm-email` + her çalıştırmada yeni danışman.
 
