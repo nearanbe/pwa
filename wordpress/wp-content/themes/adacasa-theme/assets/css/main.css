@@ -1017,7 +1017,7 @@ html.ec-ads-on .ad-g .adsbygoogle{display:block!important}html.ec-ads-on .ad-g .
 .alov .alpush{width:100%;margin:6px 0 12px}.alov .alform .row{display:flex;gap:8px}.alov .alform input[type=email]{flex:1;min-width:0}
 .alov .almsg{min-height:1.2em;font-size:14px;margin:10px 0 0}
 .alprompt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;max-width:92vw}.alprompt .btn{padding:6px 12px}.alprompt .linkbtn{color:inherit;font-size:18px}
-.dbadge{position:absolute;right:12px;bottom:12px;background:rgba(12,26,49,.82);color:#e8d3a2;border:1px solid rgba(217,189,131,.55);font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}.dbadge::before{content:"↓";margin-right:5px;font-weight:700}html[dir=rtl] .dbadge::before{margin-right:0;margin-left:5px}
+.dbadge{position:absolute;right:12px;bottom:12px;background:rgba(12,26,49,.82);color:#e8d3a2;border:2px solid rgba(217,189,131,.8);font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}.dbadge::before{content:"↓";margin-right:5px;font-weight:700}html[dir=rtl] .dbadge::before{margin-right:0;margin-left:5px}
 .dropline .dbadge{position:static;display:inline-block;margin-top:4px}.dropline s{margin-left:6px}
 .phlist{list-style:none;padding:0;margin:0}.phlist li{display:flex;gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}.phlist li:last-child{border:0}
 .phlist .down{color:#2f9e5b;font-weight:700}.phlist .up{color:#c0392b;font-weight:700}
