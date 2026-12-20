@@ -9,6 +9,7 @@ if (!defined('ABSPATH')) {
 
 add_filter('emlak_tema_strings_extra', function (array $s): array {
     return array_merge($s, [
+        'city_daily_n' => ['%s günlük', '%s holiday', '%s посуточно', '%s Ferien', '%s يومي'],
         'city_proj_1' => ['%s proje', '%s project', '%s проект', '%s Projekt', 'مشروع واحد'],
         'city_proj_n' => ['%s proje', '%s projects', 'проектов: %s', '%s Projekte', '%s مشاريع'],
         'ld_posted' => ['İlan tarihi', 'Listed on', 'Дата публикации', 'Inseriert am', 'تاريخ النشر'],
