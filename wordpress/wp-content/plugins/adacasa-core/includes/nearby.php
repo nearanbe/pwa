@@ -1,8 +1,8 @@
 <?php
 /**
  * Yakındaki önemli yerler (sağlık, eğitim, banka, yemek, market, turizm, plaj).
- * Kaynak: OpenStreetMap, Overpass API (ücretsiz). Sonuç konuma göre 30 gün önbellekte tutulur,
- * böylece aynı bölgedeki ilanlar Overpass'a tekrar sorulmaz.
+ * Kaynak: OpenStreetMap. 1.60'tan beri canlı Overpass sorgusu YOK: KKTC'deki yerler eklentiyle gelen
+ * data/osm-kktc.json dosyasından hesaplanır (ağ isteği yok, hep çalışır). Dosyayı yenilemek: docs/osm/osm-kktc.py.
  *   GET /nearby?lat=35.33&lng=33.32&lang=tr
  */
 
@@ -33,16 +33,45 @@ function ec_haversine(float $lat1, float $lng1, float $lat2, float $lng2): int
     return (int) round(2 * $r * asin(min(1, sqrt($a))));
 }
 
-/** Overpass sorgusu (tek istekte tüm kategoriler) */
-function ec_nearby_query(float $lat, float $lng, int $radius): string
+/** Gömülü KKTC yer verisi (OpenStreetMap). Satır: [lat, lng, anahtar, değer, ad, ad:en, ad:ru, ad:tr] */
+function ec_osm_data(): array
 {
-    $parts = [];
-    foreach (ec_nearby_categories() as $cat) {
-        foreach ($cat['q'] as $k => $v) {
-            $parts[] = sprintf('nwr(around:%d,%F,%F)["%s"~"^(%s)$"]["name"];', $radius, $lat, $lng, $k, $v);
-        }
+    static $d = null;
+    if ($d === null) {
+        $file = apply_filters('ec_osm_data_file', EC_DIR . '/data/osm-kktc.json');
+        $j = is_readable($file) ? json_decode((string) file_get_contents($file), true) : null;
+        $d = is_array($j['e'] ?? null) ? $j['e'] : [];
     }
-    return '[out:json][timeout:20];(' . implode('', $parts) . ');out center tags 400;';
+    return $d;
+}
+
+/** Veri sürümü (önbellek anahtarına girer; dosya değişince eski sonuçlar kullanılmaz) */
+function ec_osm_version(): string
+{
+    $file = apply_filters('ec_osm_data_file', EC_DIR . '/data/osm-kktc.json');
+    return is_readable($file) ? substr(md5((string) filemtime($file) . filesize($file)), 0, 8) : '0';
+}
+
+/** Bir noktanın çevresindeki yerler, Overpass cevabı biçiminde (ayrıştırıcılar aynen kullanır) */
+function ec_osm_around(float $lat, float $lng, int $radius): array
+{
+    $dLat = $radius / 111000;
+    $dLng = $radius / (111000 * max(0.2, cos(deg2rad($lat))));
+    $tagKeys = ['name:en', 'name:ru', 'name:tr'];
+    $out = [];
+    foreach (ec_osm_data() as $r) {
+        if (abs($r[0] - $lat) > $dLat || abs($r[1] - $lng) > $dLng || ec_haversine($lat, $lng, (float) $r[0], (float) $r[1]) > $radius) {
+            continue;
+        }
+        $tags = ['name' => $r[4], $r[2] => $r[3]];
+        foreach ($tagKeys as $i => $k) {
+            if (!empty($r[5 + $i])) {
+                $tags[$k] = $r[5 + $i];
+            }
+        }
+        $out[] = ['lat' => (float) $r[0], 'lon' => (float) $r[1], 'tags' => $tags];
+    }
+    return ['elements' => $out];
 }
 
 /** Ham Overpass cevabını kategorilere ayırır (dilden bağımsız; adlar tüm dillerde saklanır) */
@@ -99,44 +128,14 @@ function ec_nearby(float $lat, float $lng)
     }
     $rl = round($lat, 3);
     $rg = round($lng, 3);
-    $key = 'ec_nb_' . md5($rl . ',' . $rg . ',' . EC_NEARBY_RADIUS);
+    $key = 'ec_nb_' . md5($rl . ',' . $rg . ',' . EC_NEARBY_RADIUS . ',' . ec_osm_version());
     $hit = get_transient($key);
     if (is_array($hit)) {
         return ['items' => $hit, 'cached' => true];
     }
-    if (get_transient($key . '_fail')) {
-        return new WP_Error('ec_nearby_fail', 'Yakın yerler şu an alınamıyor', ['status' => 503]);
-    }
-    if (get_transient($key . '_lock')) {
-        return new WP_Error('ec_nearby_busy', 'Hazırlanıyor', ['status' => 503]);
-    }
-    set_transient($key . '_lock', 1, 40);
-    $q = ec_nearby_query($rl, $rg, EC_NEARBY_RADIUS);
-    $endpoints = apply_filters('ec_overpass_endpoints', ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter']);
-    $err = '';
-    foreach ($endpoints as $ep) {
-        $res = wp_remote_post($ep, ['timeout' => 25, 'body' => ['data' => $q], 'user-agent' => 'EmlakCore/' . EC_VERSION . ' (+' . home_url('/') . ')']);
-        if (is_wp_error($res)) {
-            $err = $res->get_error_message();
-            continue;
-        }
-        if (wp_remote_retrieve_response_code($res) !== 200) {
-            $err = 'HTTP ' . wp_remote_retrieve_response_code($res);
-            continue;
-        }
-        $json = json_decode((string) wp_remote_retrieve_body($res), true);
-        if (!is_array($json)) {
-            $err = 'JSON okunamadı';
-            continue;
-        }
-        $items = ec_nearby_parse($json, $rl, $rg);
-        set_transient($key, $items, 30 * DAY_IN_SECONDS);
-        delete_transient($key . '_lock');
-        return ['items' => $items, 'cached' => false];
-    }
-    set_transient($key . '_fail', 1, HOUR_IN_SECONDS);
-    delete_transient($key . '_lock');
-    return new WP_Error('ec_nearby_fail', 'Yakın yerler alınamadı: ' . $err, ['status' => 503]);
+    $items = ec_nearby_parse(ec_osm_around($rl, $rg, EC_NEARBY_RADIUS), $rl, $rg);
+    set_transient($key, $items, 30 * DAY_IN_SECONDS);
+    return ['items' => $items, 'cached' => false];
 }
 
 /** Sunum: dilde ad, kategori adı, "350 m" / "1,2 km" */

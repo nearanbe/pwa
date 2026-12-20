@@ -2,7 +2,8 @@
 /**
  * Proje "yakınında neler var" listesi (1.59): adı ve mesafesiyle önemli yerler.
  * - Sabit noktalar (havalimanı, şehir merkezleri, limanlar) hesapla bulunur, ağ isteği yok.
- * - Hastane, üniversite, AVM/süpermarket, plaj, marina, okul: OpenStreetMap Overpass, 12 km çevre.
+ * - Hastane, üniversite, AVM/süpermarket, plaj, marina, okul: eklentideki KKTC OpenStreetMap verisi
+ *   (data/osm-kktc.json, nearby.php ec_osm_around), 12 km çevre. Canlı Overpass sorgusu yok (1.60).
  * Sonuç projenin `places` sütununa yazılır (sayfa ve PDF bekletmeden okur). Konum değişince yeniden hesaplanır.
  */
 
@@ -50,32 +51,28 @@ function ec_landmark_kind_name(string $k, string $lang): string
     return $r[(['tr' => 1, 'en' => 2, 'ru' => 3, 'de' => 4, 'ar' => 5][$lang] ?? 2)];
 }
 
-/** Overpass'tan önemli yerler (12 km). @return array|WP_Error */
-function ec_landmarks_fetch(float $lat, float $lng)
+/** Önemli yerler (12 km, okul 3 km), gömülü veriden. Ağ isteği yok; hep dizi döner. */
+function ec_landmarks_fetch(float $lat, float $lng): array
 {
-    $r = 12000;
-    $q = '[out:json][timeout:25];('
-        . sprintf('nwr(around:%d,%F,%F)["amenity"~"^(hospital|university|college)$"]["name"];', $r, $lat, $lng)
-        . sprintf('nwr(around:%d,%F,%F)["shop"~"^(mall|supermarket)$"]["name"];', $r, $lat, $lng)
-        . sprintf('nwr(around:%d,%F,%F)["natural"="beach"]["name"];', $r, $lat, $lng)
-        . sprintf('nwr(around:%d,%F,%F)["leisure"="marina"]["name"];', $r, $lat, $lng)
-        . sprintf('nwr(around:%d,%F,%F)["amenity"="school"]["name"];', 3000, $lat, $lng)
-        . ');out center tags 300;';
-    $endpoints = apply_filters('ec_overpass_endpoints', ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter']);
-    $err = '';
-    foreach ($endpoints as $ep) {
-        $res = wp_remote_post($ep, ['timeout' => 30, 'body' => ['data' => $q], 'user-agent' => 'EmlakCore/' . EC_VERSION . ' (+' . home_url('/') . ')']);
-        if (is_wp_error($res) || wp_remote_retrieve_response_code($res) !== 200) {
-            $err = is_wp_error($res) ? $res->get_error_message() : 'HTTP ' . wp_remote_retrieve_response_code($res);
-            continue;
-        }
-        $json = json_decode((string) wp_remote_retrieve_body($res), true);
-        if (is_array($json)) {
-            return ec_landmarks_parse($json, $lat, $lng);
-        }
-        $err = 'JSON';
+    $json = ec_osm_around($lat, $lng, 12000);
+    $json['elements'] = array_values(array_filter($json['elements'], fn($e) => ($e['tags']['amenity'] ?? '') !== 'school' || ec_haversine($lat, $lng, $e['lat'], $e['lon']) <= 3000));
+    return ec_landmarks_parse($json, $lat, $lng);
+}
+
+/** Ham veride genel ya da yanlış etiketli adları ele (ör. "Beach", kampüs içi "Library", kapanmış AVM) */
+function ec_landmark_name_ok(string $k, string $name): bool
+{
+    $n = mb_strtolower(trim($name));
+    if (mb_strlen($n) < 3 || in_array($n, ['beach', 'plaj', 'beach club', 'library', 'medical center', 'sağlık merkezi', 'school', 'okul', 'market', 'supermarket', 'süpermarket', 'hospital', 'hastane', 'university', 'marina', 'mall', 'avm'], true)) {
+        return false;
     }
-    return new WP_Error('ec_landmarks_fail', 'Önemli yerler alınamadı: ' . $err);
+    return match ($k) {
+        'university' => (bool) preg_match('/(üniversite|universit|university|kampüs|kampus|campus|akademi)/iu', $n) && !preg_match('/(fakülte|faculty|yüksekokul|dispanser|building|watch|office|center|merkez)/iu', $n),
+        'hospital' => (bool) preg_match('/(hastane|hospital|klinik|clinic|tüp bebek|ivf)/iu', $n) && !preg_match('/(diş|dental|dent|laboratuvar|fakülte)/iu', $n),
+        'mall' => !preg_match('/(iflas|kapalı|yıkım|pazarı)/iu', $n),
+        'school' => (bool) preg_match('/(okul|kolej|lise|school|college|academy|akademi|kreş|anaokul)/iu', $n),
+        default => true,
+    };
 }
 
 /** Overpass cevabı + sabit noktalar → mesafeye göre sıralı liste (tür başına en çok 2, toplam en çok 12) */
@@ -99,7 +96,7 @@ function ec_landmarks_parse(array $json, float $lat, float $lng): array
             ($t['leisure'] ?? '') === 'marina' => 'marina',
             default => '',
         };
-        if (!$k) {
+        if (!$k || !ec_landmark_name_ok($k, (string) $t['name'])) {
             continue;
         }
         $all[] = ['k' => $k, 'name' => $t['name'], 'name_en' => $t['name:en'] ?? null, 'name_ru' => $t['name:ru'] ?? null, 'm' => ec_haversine($lat, $lng, (float) $elat, (float) $elng)];
@@ -157,7 +154,7 @@ function ec_landmarks_present(array $items, string $lang): array
     }, $items);
 }
 
-/** Projenin listesini (yeniden) hesaplar ve kaydeder. Ağ hatasında yalnız sabit noktalar yazılır, 6 saat sonra tekrar denenir. */
+/** Projenin listesini (yeniden) hesaplar ve kaydeder (yerel veri; ağ isteği yok). */
 function ec_project_landmarks_refresh(int $id): bool
 {
     global $wpdb;
@@ -167,18 +164,14 @@ function ec_project_landmarks_refresh(int $id): bool
     }
     $lat = (float) $p['lat'];
     $lng = (float) $p['lng'];
-    $res = ec_landmarks_fetch($lat, $lng);
-    $items = is_wp_error($res) ? ec_landmarks_pick([], $lat, $lng) : $res;
-    $wpdb->update(ec_table('projects'), ['places' => wp_json_encode(['at' => round($lat, 4) . ',' . round($lng, 4), 'ok' => !is_wp_error($res), 'items' => $items], JSON_UNESCAPED_UNICODE)], ['id' => $id]);
+    $items = ec_landmarks_fetch($lat, $lng);
+    $wpdb->update(ec_table('projects'), ['places' => wp_json_encode(['at' => round($lat, 4) . ',' . round($lng, 4), 'v' => ec_osm_version(), 'ok' => true, 'items' => $items], JSON_UNESCAPED_UNICODE)], ['id' => $id]);
     if (function_exists('ec_cf_purge_add') && $p['status'] === 'published') {
         foreach (EC_LANGS as $l) {
             ec_cf_purge_add([ec_url_project($id, $p['slug'] ?: ec_slugify($p['name']), $l)]);
         }
     }
-    if (is_wp_error($res) && !wp_next_scheduled('ec_project_landmarks', [$id])) {
-        wp_schedule_single_event(time() + 6 * HOUR_IN_SECONDS, 'ec_project_landmarks', [$id]);
-    }
-    return !is_wp_error($res);
+    return true;
 }
 add_action('ec_project_landmarks', 'ec_project_landmarks_refresh');
 
@@ -189,10 +182,27 @@ add_action('ec_project_changed', function ($id) {
         return;
     }
     $pl = !empty($p['places']) ? (array) json_decode((string) $p['places'], true) : [];
-    if (($pl['at'] ?? '') !== round((float) $p['lat'], 4) . ',' . round((float) $p['lng'], 4) && !wp_next_scheduled('ec_project_landmarks', [(int) $id])) {
-        wp_schedule_single_event(time() + 15, 'ec_project_landmarks', [(int) $id]);
+    if (($pl['at'] ?? '') !== round((float) $p['lat'], 4) . ',' . round((float) $p['lng'], 4) || ($pl['v'] ?? '') !== ec_osm_version()) {
+        ec_project_landmarks_refresh((int) $id); // yerel hesap, anında
     }
 }, 20);
+
+/** Yer verisi dosyası yenilenince (ya da eski Overpass sonucu duruyorsa) tüm projeleri bir kez yeniden hesapla */
+function ec_landmarks_upgrade(): int
+{
+    global $wpdb;
+    if (get_option('ec_osm_v') === ec_osm_version()) {
+        return 0;
+    }
+    update_option('ec_osm_v', ec_osm_version(), false);
+    $ids = $wpdb->get_col('SELECT id FROM ' . ec_table('projects') . ' WHERE lat IS NOT NULL AND lng IS NOT NULL');
+    foreach ($ids as $pid) {
+        ec_project_landmarks_refresh((int) $pid);
+    }
+    return count($ids);
+}
+add_action('admin_init', 'ec_landmarks_upgrade');
+add_action('ec_daily', 'ec_landmarks_upgrade');
 
 /** Sayfa için kayıtlı liste (ağ isteği yapmaz) */
 function ec_project_places(array $p, string $lang): array

@@ -91,6 +91,31 @@ try {
     $pres = ec_landmarks_present($items, 'en');
     $t('mesafe biçimi', (bool) preg_match('/^\d+ m$|^\d+[.,]\d km$|^\d+ km$/', $pres[0]['dist'] ?? ''), $pres[0] ?? []);
 
+    // Gömülü KKTC verisi (1.60): ağ kapalıyken de çalışır
+    $netCalls = 0;
+    $block = function ($pre, $args, $url) use (&$netCalls) {
+        $netCalls++;
+        return new WP_Error('kapali', 'ağ kapalı');
+    };
+    add_filter('pre_http_request', $block, 1, 3);
+    $t('veri dosyası yüklü (1000+ yer)', count(ec_osm_data()) > 1000, count(ec_osm_data()));
+    $lm = ec_landmarks_fetch(35.3364, 33.3190); // Girne merkez
+    $kinds = array_column($lm, 'k');
+    $t('Girne: hastane + plaj + üniversite bulundu', in_array('hospital', $kinds, true) && in_array('beach', $kinds, true) && in_array('university', $kinds, true), $kinds);
+    $t('Girne: genel adlar elendi', !array_filter($lm, fn($x) => in_array(mb_strtolower($x['name']), ['beach', 'library', 'sağlık merkezi'], true)), array_column($lm, 'name'));
+    $t('ad süzgeci', !ec_landmark_name_ok('university', 'Library') && !ec_landmark_name_ok('university', 'Girne Üniversitesi Tıp Fakültesi') && ec_landmark_name_ok('university', 'Girne Amerikan Üniversitesi') && !ec_landmark_name_ok('mall', 'yıkım aşamasında kapalı iflas') && !ec_landmark_name_ok('beach', 'Beach') && !ec_landmark_name_ok('school', 'Çağdaş Müzık Derneği - Sanat Merkezi') && ec_landmark_name_ok('school', 'Girne Maarif Anaokulu'));
+    $t('okul en çok 3 km', !array_filter($lm, fn($x) => $x['k'] === 'school' && $x['m'] > 3000));
+    $t('Güney Kıbrıs yeri yok (Limasol çevresi boş)', ec_osm_around(34.68, 33.04, 12000)['elements'] === []);
+    $nb = ec_nearby(35.3364, 33.3190);
+    $t('ilan yakın yerleri ağsız çalışıyor', !is_wp_error($nb) && count(array_filter($nb['items'])) >= 4, is_wp_error($nb) ? $nb->get_error_message() : array_map('count', $nb['items']));
+    $t('ilan yakın yerleri 2 km içinde', !is_wp_error($nb) && !array_filter(array_merge(...array_values($nb['items'])), fn($x) => $x['m'] > EC_NEARBY_RADIUS));
+    $t('hiç ağ isteği yapılmadı', $netCalls === 0, $netCalls);
+    $wpdb->update(ec_table('projects'), ['lat' => 35.3364, 'lng' => 33.3190, 'places' => null], ['id' => $a]);
+    do_action('ec_project_changed', $a);
+    $pl = json_decode((string) $wpdb->get_var($wpdb->prepare('SELECT places FROM ' . ec_table('projects') . ' WHERE id=%d', $a)), true);
+    $t('konum girilince liste anında hazır', !empty($pl['ok']) && count($pl['items'] ?? []) >= 5 && ($pl['v'] ?? '') === ec_osm_version(), $pl);
+    remove_filter('pre_http_request', $block, 1);
+
     // Otomatik çeviri: yalnız eksik diller, firmanın yazdığına dokunulmaz
     $wpdb->update(ec_table('projects'), ['desc_tr' => 'Denize yakın site.', 'desc_en' => 'Near the sea.', 'desc_ru' => null, 'desc_de' => null, 'desc_ar' => null], ['id' => $a]);
     $t('eksik diller ru/de/ar', ec_autotr_project_missing($a) === ['ru', 'de', 'ar'], ec_autotr_project_missing($a));
