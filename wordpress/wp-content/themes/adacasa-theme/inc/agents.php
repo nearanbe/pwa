@@ -8,8 +8,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-const AE_AGENTS_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Emlakci-Rehberi-v20.pdf';
-const AE_AGENTS_PDF_EN = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Agents-Guide-EN-v10.pdf';
+const AE_AGENTS_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Emlakci-Rehberi-v21.pdf';
+const AE_AGENTS_PDF_EN = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Agents-Guide-EN-v11.pdf';
 const AE_CRM_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-CRM-Pro-v2.pdf';
 
 /** Emlakçı rehberi PDF'i: her dilin kendi dosyası ve düğme yazısı. */
@@ -19,9 +19,9 @@ function ae_guide_pdf(string $lang): array
     $x = [
         'tr' => [AE_AGENTS_PDF, 'Rehberi indirin (PDF)'],
         'en' => [AE_AGENTS_PDF_EN, 'Download the guide (PDF)'],
-        'ru' => [$u . '-RU-v10.pdf', 'Скачать руководство (PDF)'],
-        'de' => [$u . '-DE-v10.pdf', 'Leitfaden herunterladen (PDF)'],
-        'ar' => [$u . '-AR-v10.pdf', 'تنزيل الدليل (PDF)'],
+        'ru' => [$u . '-RU-v11.pdf', 'Скачать руководство (PDF)'],
+        'de' => [$u . '-DE-v11.pdf', 'Leitfaden herunterladen (PDF)'],
+        'ar' => [$u . '-AR-v11.pdf', 'تنزيل الدليل (PDF)'],
     ];
     return $x[$lang] ?? $x['en'];
 }
@@ -31,11 +31,25 @@ function ae_brochure_pdf(string $lang): array
 {
     $u = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Z-Brochure';
     $x = [
-        'tr' => ['https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Z-Brosur-v17.pdf', 'Broşür (PDF)'],
-        'en' => [$u . '-EN-v10.pdf', 'Brochure (PDF)'],
-        'ru' => [$u . '-RU-v10.pdf', 'Брошюра (PDF)'],
-        'de' => [$u . '-DE-v10.pdf', 'Broschüre (PDF)'],
-        'ar' => [$u . '-AR-v10.pdf', 'الكتيّب (PDF)'],
+        'tr' => ['https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Z-Brosur-v18.pdf', 'Broşür (PDF)'],
+        'en' => [$u . '-EN-v11.pdf', 'Brochure (PDF)'],
+        'ru' => [$u . '-RU-v11.pdf', 'Брошюра (PDF)'],
+        'de' => [$u . '-DE-v11.pdf', 'Broschüre (PDF)'],
+        'ar' => [$u . '-AR-v11.pdf', 'الكتيّب (PDF)'],
+    ];
+    return $x[$lang] ?? $x['en'];
+}
+
+/** İnşaat firmaları (proje) rehberi PDF'i: her dilin kendi dosyası ve düğme yazısı. */
+function ae_dev_pdf(string $lang): array
+{
+    $u = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Developers-Guide';
+    $x = [
+        'tr' => ['https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Insaat-Firmalari-Rehberi.pdf', 'İnşaat firmaları rehberi (PDF)'],
+        'en' => [$u . '-EN.pdf', 'Guide for developers (PDF)'],
+        'ru' => [$u . '-RU.pdf', 'Для застройщиков (PDF)'],
+        'de' => [$u . '-DE.pdf', 'Für Bauträger (PDF)'],
+        'ar' => [$u . '-AR.pdf', 'لشركات التطوير (PDF)'],
     ];
     return $x[$lang] ?? $x['en'];
 }

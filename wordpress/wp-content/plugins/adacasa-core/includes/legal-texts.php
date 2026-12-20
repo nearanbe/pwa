@@ -398,6 +398,7 @@ H,
 <tr><td>wordpress_logged_in_*, wordpress_sec_*, wordpress_test_cookie</td><td>Giriş yapmış üyelerin oturumu ve güvenliği</td><td>Oturum / 14 gün</td></tr>
 <tr><td>ec_cur</td><td>Seçtiğiniz para birimi</td><td>1 yıl</td></tr>
 <tr><td>ec_favs</td><td>Favori ilanlarınız</td><td>1 yıl</td></tr>
+<tr><td>ec_pfavs</td><td>Favori projeleriniz</td><td>1 yıl</td></tr>
 <tr><td>ac_consent</td><td>Çerez tercihiniz</td><td>6 ay</td></tr>
 <tr><td>__cf_bm, cf_clearance (Cloudflare)</td><td>Bot ve saldırı koruması; Turnstile doğrulaması</td><td>30 dk – 1 yıl</td></tr>
 <tr><td>Yerel depolama: notlar, son aramalar, uygulama yükleme hatırlatması</td><td>İlanlara aldığınız kişisel notlar ve son aramalarınız (sadece cihazınızda)</td><td>Siz silene kadar</td></tr>
@@ -425,6 +426,7 @@ H,
 <tr><td>wordpress_logged_in_*, wordpress_sec_*, wordpress_test_cookie</td><td>Session and security for logged-in members</td><td>Session / 14 days</td></tr>
 <tr><td>ec_cur</td><td>Your chosen currency</td><td>1 year</td></tr>
 <tr><td>ec_favs</td><td>Your favourite listings</td><td>1 year</td></tr>
+<tr><td>ec_pfavs</td><td>Your favourite projects</td><td>1 year</td></tr>
 <tr><td>ac_consent</td><td>Your cookie choice</td><td>6 months</td></tr>
 <tr><td>__cf_bm, cf_clearance (Cloudflare)</td><td>Bot and attack protection; Turnstile verification</td><td>30 min – 1 year</td></tr>
 <tr><td>Local storage: notes, recent searches, app install reminder</td><td>Your private listing notes and recent searches (on your device only)</td><td>Until you delete them</td></tr>
@@ -452,6 +454,7 @@ H,
 <tr><td>wordpress_logged_in_*, wordpress_sec_*, wordpress_test_cookie</td><td>Сессия и безопасность авторизованных участников</td><td>Сессия / 14 дней</td></tr>
 <tr><td>ec_cur</td><td>Выбранная валюта</td><td>1 год</td></tr>
 <tr><td>ec_favs</td><td>Избранные объявления</td><td>1 год</td></tr>
+<tr><td>ec_pfavs</td><td>Избранные проекты</td><td>1 год</td></tr>
 <tr><td>ac_consent</td><td>Ваш выбор по cookie</td><td>6 месяцев</td></tr>
 <tr><td>__cf_bm, cf_clearance (Cloudflare)</td><td>Защита от ботов и атак; проверка Turnstile</td><td>30 мин – 1 год</td></tr>
 <tr><td>Локальное хранилище: заметки, недавние поиски, напоминание об установке приложения</td><td>Ваши личные заметки и недавние поиски (только на вашем устройстве)</td><td>Пока вы их не удалите</td></tr>

@@ -81,7 +81,7 @@ get_header();
 $priceShort = $priceFrom ? ae_t('price_from_x', ae_money($priceFrom)) : '';
 echo ae_sticky_head(['logo' => !empty($agentRow['logo_path']) ? ec_image_urls($agentRow['logo_path'])['small'] : '', 'title' => $p['name'], 'price' => $priceShort, 'tel' => $tel, 'wa' => $waLink, 'sections' => $sections]);
 ?>
-<main id="main" class="main detail project-detail">
+<main id="main" class="main detail project-detail" data-listing="<?php echo (int) (3000000000 + $p['id']); ?>">
   <?php if (!empty($GLOBALS['ec_preview'])) : ?><p class="note warn">👁 <?php ae_e('st_' . $p['status']); ?></p><?php endif; ?>
   <nav class="crumbs" aria-label="breadcrumb">
     <a href="<?php echo esc_url(ec_url_home()); ?>"><?php ae_e('home'); ?></a> ›
@@ -99,6 +99,7 @@ echo ae_sticky_head(['logo' => !empty($agentRow['logo_path']) ? ec_image_urls($a
     <?php endif; ?>
   </header>
 
+  <?php if (!empty($p['sold_out'])) : ?><p class="pjsoldbar" role="status">🔴 <?php ae_e('pj_sold_out_note'); ?></p><?php endif; ?>
   <div class="dgrid">
     <div class="dgal">
       <div class="gallery" id="gallery">
@@ -145,8 +146,22 @@ echo ae_sticky_head(['logo' => !empty($agentRow['logo_path']) ? ec_image_urls($a
           </div>
         <?php endif; ?>
         <?php if ($updates) : ?><p class="sub"><a href="#gunluk" class="link"><?php ae_e('pj_log_last', ae_month_label($updates[0]['d'])); ?></a></p><?php endif; ?>
+        <div class="pjacts">
+          <button type="button" class="ghost sm heart-btn<?php echo in_array((int) $p['id'], ae_pfavs(), true) ? ' on' : ''; ?>" data-pfav="<?php echo (int) $p['id']; ?>" aria-pressed="<?php echo in_array((int) $p['id'], ae_pfavs(), true) ? 'true' : 'false'; ?>">♥ <?php ae_e('favourites'); ?></button>
+          <?php if ($p['status'] === 'published') : ?><button type="button" class="ghost sm alertbtn" data-alert-project="<?php echo (int) $p['id']; ?>" aria-pressed="false">🔔 <span class="allbl"><?php ae_e('al_pj_btn'); ?></span></button><?php endif; ?>
+          <?php if (function_exists('ec_project_pdf_url')) : ?><a class="ghost sm btnlike" href="<?php echo esc_url(ec_project_pdf_url($p['id'], $lang)); ?>" rel="nofollow" target="_blank"><?php echo ae_icon('pdf', 16); ?> <?php ae_e('pj_pdf'); ?></a><?php endif; ?>
+        </div>
+        <?php $pst = function_exists('ec_project_stat_totals') ? ec_project_stat_totals($p['id']) : null;
+        if ($pst && $pst['views'] >= ec_project_stat_min()) : ?>
+          <p class="pjstats"><span>👁 <b><?php echo esc_html(number_format_i18n($pst['views'])); ?></b> <?php ae_e('pj_views'); ?></span><?php if ($pst['fav'] >= 5) : ?><span>♥ <b><?php echo esc_html(number_format_i18n($pst['fav'])); ?></b> <?php ae_e('pj_favs'); ?></span><?php endif; ?></p>
+        <?php endif; ?>
         <?php if ($p['description']) : ?><h2><?php ae_e('description'); ?></h2><div class="desc"><?php echo wpautop(esc_html($p['description'])); ?></div><?php endif; ?>
-        <?php if ($p['nearby']) : ?>
+        <?php if (!empty($p['places'])) : ?>
+          <h2 id="yakin"><?php ae_e('pj_places_h'); ?></h2>
+          <ul class="pjnamed"><?php foreach ($p['places'] as $pl) : ?><li><span><span aria-hidden="true"><?php echo esc_html($pl['icon']); ?></span> <?php echo esc_html($pl['name']); ?> <small class="sub">· <?php echo esc_html($pl['kind']); ?></small></span><b><?php echo esc_html($pl['dist']); ?></b></li><?php endforeach; ?></ul>
+          <p class="sub"><?php ae_e('pj_places_note'); ?></p>
+        <?php endif; ?>
+        <?php if ($p['nearby'] && empty($p['places'])) : ?>
           <h2><?php ae_e('pj_nearby'); ?></h2>
           <ul class="pjnear"><?php foreach ($p['nearby'] as $nb) : $nk = ec_nearby_kinds()[$nb['k']] ?? null; if (!$nk) { continue; } ?><li><span aria-hidden="true"><?php echo esc_html($nk['icon']); ?></span> <?php echo esc_html($nk[$lang] ?? $nk['en']); ?> <b><?php echo esc_html(number_format_i18n((float) $nb['km'], $nb['km'] < 10 && floor($nb['km']) != $nb['km'] ? 1 : 0)); ?> km</b></li><?php endforeach; ?></ul>
         <?php endif; ?>
@@ -286,6 +301,7 @@ echo ae_sticky_head(['logo' => !empty($agentRow['logo_path']) ? ec_image_urls($a
         <?php if ($p['status'] === 'published') {
             echo ae_lead_form('project', $p['id'], $p['name']);
         } ?>
+        <?php if (function_exists('ec_project_pdf_url')) : ?><p><a class="ghost btnlike wide" href="<?php echo esc_url(ec_project_pdf_url($p['id'], $lang)); ?>" rel="nofollow" target="_blank"><?php echo ae_icon('pdf', 16); ?> <?php ae_e('pj_pdf_long'); ?></a></p><?php endif; ?>
         <?php echo ae_share_buttons($p['url'], $p['name'], $p['cover']['large'] ?? ''); ?>
         <p class="note"><?php ae_e('deed_warning'); ?></p>
       </div>

@@ -93,11 +93,12 @@ $P = $editProject ?? null;
   <section class="panel">
     <h2><?php ae_e('description'); ?></h2>
     <div class="ltabs" role="tablist">
-      <?php foreach (['tr' => 'Türkçe', 'en' => 'English', 'ru' => 'Русский'] as $l => $n) : ?><button type="button" data-l="<?php echo $l; ?>" class="<?php echo $l === 'tr' ? 'on' : ''; ?>"><?php echo $n; ?></button><?php endforeach; ?>
+      <?php foreach (['tr' => 'Türkçe', 'en' => 'English', 'ru' => 'Русский', 'de' => 'Deutsch', 'ar' => 'العربية'] as $l => $n) : ?><button type="button" data-l="<?php echo $l; ?>" class="<?php echo $l === 'tr' ? 'on' : ''; ?>"><?php echo $n; ?></button><?php endforeach; ?>
     </div>
-    <?php foreach (['tr', 'en', 'ru'] as $l) : ?>
-      <div class="lpane" data-l="<?php echo $l; ?>" <?php echo $l === 'tr' ? '' : 'hidden'; ?>><textarea name="desc_<?php echo $l; ?>" rows="7"></textarea></div>
+    <?php foreach (['tr', 'en', 'ru', 'de', 'ar'] as $l) : ?>
+      <div class="lpane" data-l="<?php echo $l; ?>" <?php echo $l === 'tr' ? '' : 'hidden'; ?>><textarea name="desc_<?php echo $l; ?>" rows="7"<?php echo $l === 'ar' ? ' dir="rtl"' : ''; ?>></textarea></div>
     <?php endforeach; ?>
+    <p class="hint"><?php ae_e('pf_autotr'); ?></p>
     <label><?php ae_e('f_video'); ?><input name="video_url" type="url" placeholder="https://youtube.com/watch?v=…"></label>
     <div class="vidup">
       <label class="ghost sm filebtn">🎬 <?php ae_e('f_video_up'); ?><input type="file" id="pvidfile" accept="video/mp4,video/webm,video/quicktime,.mp4,.m4v,.webm,.mov" hidden></label>

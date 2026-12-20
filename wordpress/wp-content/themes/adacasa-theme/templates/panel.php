@@ -110,6 +110,7 @@ $data = [
         'pendingAfter' => ae_t('f_status_pending_after'), 'liveAfter' => ae_t('f_status_live_after'), 'mlsAfter' => ae_t('f_status_mls_after'), 'pPendingAfter' => ae_t('pf_status_pending_after'), 'pLiveAfter' => ae_t('pf_status_live_after'), 'uploading' => ae_t('f_uploading'), 'teamInvited' => ae_t('team_invited_ok', '%s'), 'prDone' => ae_t('pr_done'), 'payRef' => ae_t('pay_ref'), 'payAmount' => ae_t('pay_amount'), 'payIban' => ae_t('pay_iban'), 'payHolder' => ae_t('pay_holder'), 'payBankHint' => ae_t('pay_bank_hint2'), 'paySend' => ae_t('pay_send'), 'payRate' => ae_t('pay_rate', '%1$s', '%2$s'), 'payRefCode' => ae_t('pay_ref_code'), 'payRefHint' => ae_t('pay_ref_hint'), 'payCopied' => ae_t('pay_copied'), 'payRedirect' => ae_t('pay_redirect'), 'payReceiptOk' => ae_t('pay_receipt_ok'), 'ptDone' => ae_t('pt_done'), 'videoDone' => ae_t('f_video_done'), 'videoBig' => ae_t('f_video_big', size_format(wp_max_upload_size())), 'videoMax' => wp_max_upload_size(),
         'below' => ae_t('idx_compare_below', '%c', '%p'), 'above' => ae_t('idx_compare_above', '%c', '%p'), 'equal' => ae_t('idx_compare_equal', '%c'),
         'perMonth' => ae_t('per_month'), 'perNight' => ae_t('per_night'), 'confirm' => ae_t('act_delete_confirm'),
+        'paWait' => ae_t('pa_wait'), 'paNone' => ae_t('pa_none'), 'paDone' => ae_t('pa_done'),
         'calc' => ae_t('pf_calc', '%1', '%2', '%3'), 'saveFirst' => ae_t('pf_save_first'), 'tgSoon' => ae_t('tg_bot_soon'), 'tgHint' => ae_t('tg_code_hint'),
         'mode' => ['sale' => ae_t('sale'), 'rent' => ae_t('rent'), 'daily' => ae_t('daily')],
         'cover' => ae_t('pf_cover'), 'panoRoom' => ae_t('pano_room', '%s'),
@@ -336,6 +337,24 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
 
   <?php if ($tab === 'projeler' && $canProjects) :
       $prows = $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . ec_table('projects') . ' WHERE agent_id = %d ORDER BY id DESC', $agent['id']), ARRAY_A); ?>
+    <section class="panel pabox" id="pabox">
+      <h2>🤖 <?php ae_e('pa_h'); ?></h2>
+      <p class="sub"><?php ae_e('pa_sub'); ?></p>
+      <form id="paform" novalidate>
+        <label class="pafiles"><?php ae_e('pa_files'); ?><input type="file" name="files[]" multiple accept="application/pdf,image/*,.xlsx,.csv"></label>
+        <label><?php ae_e('pa_text'); ?><textarea name="text" rows="3" placeholder="<?php ae_e('pa_text_ph'); ?>"></textarea></label>
+        <button class="btn" type="submit"><?php ae_e('pa_go'); ?></button>
+        <p class="formmsg" aria-live="polite"></p>
+      </form>
+      <div id="paresult" hidden>
+        <h3><?php ae_e('pa_understood'); ?></h3>
+        <pre class="pasum"></pre>
+        <p class="sub"><?php ae_e('pa_confirm'); ?></p>
+        <label><span class="vh"><?php ae_e('pa_fix'); ?></span><textarea name="fix" rows="2" placeholder="<?php ae_e('pa_fix'); ?>"></textarea></label>
+        <div class="pabtns"><button class="ghost" type="button" data-pa="fix"><?php ae_e('pa_fix_btn'); ?></button><button class="btn" type="button" data-pa="save"><?php ae_e('pa_save'); ?></button></div>
+        <p class="formmsg" aria-live="polite"></p>
+      </div>
+    </section>
     <div class="mylist">
       <?php foreach ($prows as $pr) : $p = ec_project_present($pr, $lang); ?>
         <article class="myrow">
@@ -349,6 +368,16 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
   <?php endif; ?>
 
   <?php if ($tab === 'proje') : ?>
+    <?php if ($canProjects && $editProject) : ?>
+    <section class="panel pabox" id="paupd" data-project="<?php echo (int) $editProject['id']; ?>">
+      <h2>🤖 <?php ae_e('pa_upd_h'); ?></h2>
+      <p class="sub"><?php ae_e('pa_upd_sub'); ?></p>
+      <label><span class="vh"><?php ae_e('pa_upd_h'); ?></span><textarea name="text" rows="2" placeholder="<?php ae_e('pa_upd_ph'); ?>"></textarea></label>
+      <button class="ghost" type="button" data-pa="upd"><?php ae_e('pa_go'); ?></button>
+      <div class="paupdres" hidden><pre class="pasum"></pre><button class="btn" type="button" data-pa="apply"><?php ae_e('pa_apply'); ?></button></div>
+      <p class="formmsg" aria-live="polite"></p>
+    </section>
+    <?php endif; ?>
     <?php if ($canProjects) : include __DIR__ . '/parts/project-form.php'; else : ?><p class="note"><?php ae_e('pf_only_company'); ?></p><?php endif; ?>
   <?php endif; ?>
 

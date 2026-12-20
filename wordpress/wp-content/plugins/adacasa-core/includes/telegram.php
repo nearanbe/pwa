@@ -284,6 +284,10 @@ function ec_tg_handle_update(array $u): void
         return;
     }
 
+    // Proje asistanı: /proje, /projeler, "proje 45: B-3 satıldı" ve açık proje oturumu (dosya + yazı)
+    if (function_exists('ec_pa_tg_handle') && ec_pa_tg_handle($chat, $agent, $m, $text)) {
+        return;
+    }
     if ($text !== '' && function_exists('ec_pm_tg_command') && ec_pm_tg_command($chat, $agent, $text)) {
         return;
     }
@@ -452,6 +456,7 @@ function ec_tg_help(array $agent): string
         . "✏️ Yayındaki bir ilanı değiştirmek, bilgi eklemek, fotoğraf eklemek/silmek ya da ilanı kaldırmak için /ilanlarim yazıp ilanın düğmesine basın (ya da <i>/duzenle 123</i>).\n\n"
         . "Komutlar:\n/yeni – yeni ilana başla\n/iptal – açık taslağı ya da düzenlemeyi kapat\n/ilanlarim – son ilanlarım ve düzenleme\n/duzenle 123 – 123 numaralı ilanı düzenle\n/bilgi – ilan için gerekli ve önerilen bilgiler\n/hitap Aylin Hanım – size nasıl hitap edeyim\n/dil – bot dili (Türkçe, English, Русский, Deutsch, العربية)\n/davet – meslektaşınızı davet edin (iki tarafa puan)\n/yardim – bu mesaj"
         . "\n\n👤 <b>Müşteri takibi (CRM Pro):</b> <i>Müşteri: Ahmet Yılmaz 0533…, Girne’de 2+1 satılık arıyor, bütçe 150 bin £, yarın 11’de ara</i> yazın ya da sesli söyleyin; müşteri kaydedilir, görev kurulur, uygun ilanlar bulunur.\n/gorevler – bugünkü görevler ve aranmayan müşteriler"
+        . (function_exists('ec_pa_can') && ec_pa_can($agent) ? "\n\n🏗 <b>Projeler:</b> /proje yazıp broşür (PDF), fiyat/stok listesi (Excel ya da fotoğrafı) ve görselleri gönderin; proje 5 dilde taslak olarak hazırlanır.\n/projeler – projelerim ve güncelleme\n<i>proje 45: B blok 3 satıldı, kaba inşaat bitti</i> – daire listesini ve inşaat günlüğünü günceller" : '')
         . (!empty($agent['telegram_chat_id']) && ec_tg_is_admin((string) $agent['telegram_chat_id']) ? "\n\n🛠 Yönetici: /yonetim yazın (tüm ilanlar ve üyeler)." : '');
 }
 
@@ -1063,6 +1068,10 @@ function ec_tg_handle_callback(array $q): void
     }
     if ($act === 'tm' && function_exists('ec_team_tg_callback')) {
         ec_team_tg_callback($chat, $arg, $ack);
+        return;
+    }
+    if ($act === 'pa' && function_exists('ec_pa_tg_callback')) {
+        ec_pa_tg_callback($chat, $arg, $ack);
         return;
     }
     if ($act === 'pm' && function_exists('ec_pm_tg_callback')) {

@@ -21,6 +21,56 @@
       });
     });
   }
+
+  /* Proje asistanı (1.45): broşür/Excel/fotoğraf → özet → taslak; mevcut proje için mesajla güncelleme */
+  (function () {
+    var f = document.getElementById('paform');
+    if (f) {
+      var res = document.getElementById('paresult');
+      var m1 = $('.formmsg', f), m2 = $('.formmsg', res);
+      var busy = function (b, on) { b.disabled = on; b.classList.toggle('loading', on); };
+      var show = function (j) { $('.pasum', res).textContent = j.summary; res.hidden = false; res.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var b = $('button[type=submit]', f); busy(b, true); msg(m1, T.paWait || '…', true); res.hidden = true;
+        api('POST', '/me/project-assistant/extract', new FormData(f), true).then(function (j) { msg(m1, '', true); show(j); })
+          .catch(function (er) { msg(m1, er.message, false); }).then(function () { busy(b, false); });
+      });
+      res.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-pa]'); if (!b) return;
+        busy(b, true);
+        if (b.dataset.pa === 'fix') {
+          var t = $('textarea[name=fix]', res).value.trim(); if (!t) { busy(b, false); return; }
+          msg(m2, T.paWait || '…', true);
+          api('POST', '/me/project-assistant/correct', { text: t }).then(function (j) { $('textarea[name=fix]', res).value = ''; msg(m2, '', true); show(j); })
+            .catch(function (er) { msg(m2, er.message, false); }).then(function () { busy(b, false); });
+        } else {
+          api('POST', '/me/project-assistant/save', {}).then(function (j) { location.href = j.url; })
+            .catch(function (er) { msg(m2, er.message, false); busy(b, false); });
+        }
+      });
+    }
+    var u = document.getElementById('paupd');
+    if (u) {
+      var um = $('.formmsg', u), ur = $('.paupdres', u);
+      u.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-pa]'); if (!b) return;
+        b.disabled = true;
+        if (b.dataset.pa === 'upd') {
+          var t = $('textarea', u).value.trim(); if (!t) { b.disabled = false; return; }
+          msg(um, T.paWait || '…', true); ur.hidden = true;
+          api('POST', '/me/project-assistant/update', { project_id: +u.dataset.project, text: t }).then(function (j) {
+            $('.pasum', u).textContent = (j.lines || []).join('\n') + (j.question ? '\n\n❓ ' + j.question : '');
+            ur.hidden = !j.can_apply; msg(um, j.can_apply ? '' : (j.question || T.paNone || ''), !!j.can_apply);
+          }).catch(function (er) { msg(um, er.message, false); }).then(function () { b.disabled = false; });
+        } else {
+          api('POST', '/me/project-assistant/apply', {}).then(function () { msg(um, T.paDone || '✓', true); setTimeout(function () { location.reload(); }, 900); })
+            .catch(function (er) { msg(um, er.message, false); b.disabled = false; });
+        }
+      });
+    }
+  })();
+
   function msg(node, text, ok) { if (!node) return; node.textContent = text; node.className = 'formmsg ' + (ok ? 'ok' : 'err'); }
   /* Paket gerekli (402): açıklama + Paketim bağlantısı */
   function pkgMsg(node, e) {
@@ -575,7 +625,7 @@
     if (P.interest_free) P.interest_free.checked = !!P0.interest_free;
     (P0.nearby || []).forEach(function (n) { var i = $('[data-near="' + n.k + '"]', P); if (i) i.value = n.km; });
     if (P0.delivery_date) set('delivery_date', P0.delivery_date.slice(0, 7));
-    ['tr', 'en', 'ru'].forEach(function (l) { set('desc_' + l, (P0.desc || {})[l] || ''); });
+    ['tr', 'en', 'ru', 'de', 'ar'].forEach(function (l) { set('desc_' + l, (P0.desc || {})[l] || ''); });
     $$('input[name=amenities]', P).forEach(function (c) { c.checked = (P0.amenities || []).indexOf(c.value) > -1; });
     var mapCtl = initMap(P, P.city.value);
 
@@ -677,7 +727,7 @@
         stock: stockRows(), updates: updRows(),
         nearby: $$('[data-near]', P).map(function (i) { return { k: i.dataset.near, km: num(i.value.replace(',', '.')) }; }).filter(function (x) { return x.km !== null; })
       };
-      ['tr', 'en', 'ru'].forEach(function (l) { d['desc_' + l] = P['desc_' + l].value.trim(); });
+      ['tr', 'en', 'ru', 'de', 'ar'].forEach(function (l) { d['desc_' + l] = P['desc_' + l].value.trim(); });
       return d;
     }
     $$('[data-save]', P).forEach(function (b) {

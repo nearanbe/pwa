@@ -54,8 +54,8 @@
       ov.addEventListener('click', function (e) { if (e.target === ov || e.target.closest('.ovx')) ov.hidden = true; });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') ov.hidden = true; });
     }
-    $('.alh', ov).textContent = kind === 'price' ? T.priceH : T.searchH;
-    $('.alp', ov).textContent = kind === 'price' ? T.priceP : T.searchP;
+    $('.alh', ov).textContent = kind === 'price' ? T.priceH : (kind === 'project' ? T.pjH : T.searchH);
+    $('.alp', ov).textContent = kind === 'price' ? T.priceP : (kind === 'project' ? T.pjP : T.searchP);
     $('.alpush', ov).hidden = !pushOk;
     $('.alios', ov).hidden = !(ios && !standalone);
     $('.almsg', ov).textContent = '';
@@ -81,15 +81,15 @@
 
   function setOn(btn, token) {
     btn.classList.add('on'); btn.dataset.token = token; btn.setAttribute('aria-pressed', 'true');
-    var l = $('.allbl', btn); if (l) l.textContent = btn.dataset.alertPrice ? T.priceOn : T.searchOn;
+    var l = $('.allbl', btn); if (l) l.textContent = btn.dataset.alertPrice ? T.priceOn : (btn.dataset.alertProject ? T.pjOn : T.searchOn);
   }
   function setOff(btn) {
     btn.classList.remove('on'); delete btn.dataset.token; btn.setAttribute('aria-pressed', 'false');
-    var l = $('.allbl', btn); if (l) l.textContent = btn.dataset.alertPrice ? T.priceBtn : T.searchBtn;
+    var l = $('.allbl', btn); if (l) l.textContent = btn.dataset.alertPrice ? T.priceBtn : (btn.dataset.alertProject ? T.pjBtn : T.searchBtn);
   }
 
   document.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-alert-price],[data-alert-search]');
+    var b = e.target.closest('[data-alert-price],[data-alert-search],[data-alert-project]');
     if (!b) return;
     e.preventDefault();
     if (b.dataset.token) {
@@ -97,7 +97,8 @@
       req('DELETE', 'alerts/' + b.dataset.token).then(function () { setOff(b); toast(T.offDone); });
       return;
     }
-    if (b.dataset.alertPrice) dialog('price', { listing_id: Number(b.dataset.alertPrice) }, b);
+    if (b.dataset.alertProject) dialog('project', { project_id: Number(b.dataset.alertProject) }, b);
+    else if (b.dataset.alertPrice) dialog('price', { listing_id: Number(b.dataset.alertPrice) }, b);
     else {
       var q = {}; try { q = JSON.parse(b.dataset.q || '{}'); } catch (x) {}
       dialog('search', { query: q, url: b.dataset.url || location.href, label: b.dataset.label || document.title }, b);
@@ -259,9 +260,10 @@
 
   /* Sayfa açılınca: bu cihazdaki açık uyarıları işaretle */
   var me = store();
-  if (me && ($('[data-alert-price]') || $('[data-alert-search]'))) {
+  if (me && ($('[data-alert-price]') || $('[data-alert-search]') || $('[data-alert-project]'))) {
     req('GET', 'alerts?sub=' + me.id + '&k=' + me.k).then(function (r) {
       $$('[data-alert-price]').forEach(function (b) { var t = r.price && r.price[b.dataset.alertPrice]; if (t) setOn(b, t); });
+      $$('[data-alert-project]').forEach(function (b) { var t = r.project && r.project[b.dataset.alertProject]; if (t) setOn(b, t); });
       $$('[data-alert-search]').forEach(function (b) {
         var u = (b.dataset.url || '').split('#')[0];
         (r.search || []).forEach(function (s) { if (s.url === u) setOn(b, s.token); });

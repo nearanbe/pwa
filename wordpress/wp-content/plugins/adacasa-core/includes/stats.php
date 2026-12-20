@@ -16,7 +16,23 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-const EC_STATS_EVENTS = ['view', 'tel', 'wa', 'share'];
+const EC_STATS_EVENTS = ['view', 'tel', 'wa', 'share', 'fav'];
+/** Projeler aynı tabloda bu taban + proje no ile tutulur (ilan numaralarıyla çakışmaz) */
+const EC_PROJECT_STAT_BASE = 3000000000;
+
+/** Proje toplamları: gösterim ve favori (tüm zamanlar) */
+function ec_project_stat_totals(int $project_id): array
+{
+    global $wpdb;
+    $r = $wpdb->get_row($wpdb->prepare('SELECT COALESCE(SUM(views),0) v, COALESCE(SUM(fav),0) f, COALESCE(SUM(tel),0) t, COALESCE(SUM(wa),0) w FROM ' . ec_table('stats') . ' WHERE listing_id = %d', EC_PROJECT_STAT_BASE + $project_id), ARRAY_A);
+    return ['views' => (int) ($r['v'] ?? 0), 'fav' => (int) ($r['f'] ?? 0), 'tel' => (int) ($r['t'] ?? 0), 'wa' => (int) ($r['w'] ?? 0)];
+}
+
+/** Sayaç ziyaretçiye ancak bu gösterimden sonra gösterilir (küçük sayılar güven vermez) */
+function ec_project_stat_min(): int
+{
+    return (int) apply_filters('ec_project_stat_min', 100);
+}
 
 function ec_stats_tz(): DateTimeZone
 {
@@ -42,7 +58,7 @@ function ec_stats_add(int $id, string $ev): bool
     }
     set_transient($k, 1, 12 * HOUR_IN_SECONDS);
     $t = ec_table('stats');
-    $col = $ev === 'view' ? 'views' : $ev;
+    $col = $ev === 'view' ? 'views' : $ev; // fav → fav sütunu
     $wpdb->query($wpdb->prepare("INSERT INTO $t (listing_id, day, $col) VALUES (%d, %s, 1) ON DUPLICATE KEY UPDATE $col = $col + 1", $id, $day));
     return true;
 }
@@ -59,7 +75,9 @@ add_action('rest_api_init', function () {
                 return new WP_REST_Response(null, 204);
             }
             global $wpdb;
-            $ok = $id && (bool) $wpdb->get_var($wpdb->prepare('SELECT 1 FROM ' . ec_table('listings') . " WHERE id = %d AND status IN ('published','sold')", $id));
+            $ok = $id >= EC_PROJECT_STAT_BASE
+                ? (bool) $wpdb->get_var($wpdb->prepare('SELECT 1 FROM ' . ec_table('projects') . " WHERE id = %d AND status = 'published'", $id - EC_PROJECT_STAT_BASE))
+                : ($id && (bool) $wpdb->get_var($wpdb->prepare('SELECT 1 FROM ' . ec_table('listings') . " WHERE id = %d AND status IN ('published','sold')", $id)));
             if ($ok) {
                 ec_stats_add($id, $ev);
             }

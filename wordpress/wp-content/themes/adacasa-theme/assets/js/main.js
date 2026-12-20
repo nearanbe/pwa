@@ -40,6 +40,38 @@
     f = on ? f.concat(id) : f.filter(function (x) { return x !== id; });
     setCookie('ec_favs', f.slice(-60).join(','));
     $$('[data-fav="' + id + '"]').forEach(function (x) { x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    if (on) statSend(id, 'fav');
+  });
+
+  /* ---- Proje favorileri (çerez ec_pfavs) ---- */
+  function pfavs() { return getCookie('ec_pfavs').split(',').filter(Boolean).map(Number); }
+  pfavs().forEach(function (id) { $$('[data-pfav="' + id + '"]').forEach(function (x) { x.classList.add('on'); x.setAttribute('aria-pressed', 'true'); }); });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pfav]');
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    var id = Number(b.dataset.pfav), f = pfavs(), on = f.indexOf(id) === -1;
+    f = on ? f.concat(id) : f.filter(function (x) { return x !== id; });
+    setCookie('ec_pfavs', f.slice(-40).join(','));
+    $$('[data-pfav="' + id + '"]').forEach(function (x) { x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    if (on) statSend(3000000000 + id, 'fav');
+  });
+
+  /* ---- İstatistik gönderimi (ilan ya da proje: 3000000000 + proje no) ---- */
+  function statSend(id, ev) {
+    var body = JSON.stringify({ id: id, ev: ev });
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon(AE.api + 'stats', new Blob([body], { type: 'application/json' }))) return;
+      fetch(AE.api + 'stats', { method: 'POST', body: body, headers: { 'Content-Type': 'application/json' }, keepalive: true }).catch(function () {});
+    } catch (x) {}
+  }
+
+  /* ---- Proje süzgeci: şehir seçilince ilçeler ---- */
+  var pjc = $('#pjf-city'), pjd = $('#pjf-dist');
+  if (pjc && pjd) pjc.addEventListener('change', function () {
+    var all = JSON.parse(pjd.dataset.dists || '{}'), first = pjd.options[0];
+    pjd.innerHTML = ''; pjd.appendChild(first); first.selected = true;
+    (all[pjc.value] || []).forEach(function (d) { var o = document.createElement('option'); o.textContent = d; pjd.appendChild(o); });
   });
 
   /* ---- Karşılaştırma (çerez ec_cmp, en çok 4 ilan) ---- */
@@ -250,13 +282,7 @@
   /* ---- İlan istatistiği: görüntülenme, telefon, WhatsApp, paylaş (emlakçının aylık raporu) ---- */
   var dmain = document.querySelector('main.detail[data-listing]');
   if (dmain) {
-    var stat = function (ev) {
-      var body = JSON.stringify({ id: +dmain.dataset.listing, ev: ev });
-      try {
-        if (navigator.sendBeacon && navigator.sendBeacon(AE.api + 'stats', new Blob([body], { type: 'application/json' }))) return;
-        fetch(AE.api + 'stats', { method: 'POST', body: body, headers: { 'Content-Type': 'application/json' }, keepalive: true }).catch(function () {});
-      } catch (e) {}
-    };
+    var stat = function (ev) { statSend(+dmain.dataset.listing, ev); };
     stat('view');
     document.addEventListener('click', function (e) {
       var el = e.target.closest && e.target.closest('a,button');

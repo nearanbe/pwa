@@ -243,6 +243,11 @@ function ec_alert_t(string $key, string $lang, ...$args): string
         'ok_page' => ['E-posta bildirimi açıldı.', 'Email alert confirmed.', 'Уведомление по e-mail подтверждено.', 'E-Mail-Benachrichtigung bestätigt.', 'تم تأكيد تنبيه البريد الإلكتروني.'],
         'off_page' => ['Bildirim kapatıldı. Bir daha bu konuda bildirim almayacaksınız.', 'Alert turned off. You will not receive it again.', 'Уведомление отключено.', 'Benachrichtigung deaktiviert.', 'تم إيقاف التنبيه.'],
         'bad_link' => ['Bağlantı geçersiz ya da süresi dolmuş.', 'This link is invalid or has expired.', 'Ссылка недействительна или устарела.', 'Dieser Link ist ungültig oder abgelaufen.', 'هذا الرابط غير صالح أو منتهي الصلاحية.'],
+        'pj_title' => ['🏗 Takip ettiğiniz projede yenilik', '🏗 Update on a project you follow', '🏗 Новости проекта, который вы отслеживаете', '🏗 Neuigkeiten zu Ihrem Projekt', '🏗 تحديث على مشروع تتابعه'],
+        'pj_avail' => ['%1$s: satışta %2$d daire var (önce %3$d).', '%1$s: %2$d units now available (was %3$d).', '%1$s: в продаже %2$d квартир (было %3$d).', '%1$s: jetzt %2$d Einheiten verfügbar (vorher %3$d).', '%1$s: %2$d وحدات متاحة الآن (كانت %3$d).'],
+        'pj_price' => ['%1$s: başlangıç fiyatı %2$s → %3$s.', '%1$s: starting price %2$s → %3$s.', '%1$s: цена от %2$s → %3$s.', '%1$s: Preis ab %2$s → %3$s.', '%1$s: السعر يبدأ من %2$s → %3$s.'],
+        'pj_log' => ['%1$s: inşaat günlüğüne yeni bilgi eklendi.', '%1$s: new construction update posted.', '%1$s: новая запись о ходе строительства.', '%1$s: neuer Baufortschritt veröffentlicht.', '%1$s: تم نشر تحديث جديد عن سير البناء.'],
+        'on_project' => ['Bu projede daire boşalırsa, fiyat düşerse ya da inşaat ilerlerse bu cihaza haber vereceğiz.', 'We will notify this device if units free up, prices drop or construction progresses.', 'Сообщим на это устройство, если освободятся квартиры, снизится цена или продвинется стройка.', 'Wir benachrichtigen dieses Gerät, wenn Einheiten frei werden, Preise sinken oder der Bau vorankommt.', 'سنُعلمك على هذا الجهاز إذا توفرت وحدات أو انخفضت الأسعار أو تقدّم البناء.'],
         'search_label' => ['Kayıtlı arama', 'Saved search', 'Сохранённый поиск', 'Gespeicherte Suche', 'بحث محفوظ'],
     ][$key] ?? [$key];
     $idx = ['tr' => 0, 'en' => 1, 'ru' => 2, 'de' => 3, 'ar' => 4][$lang] ?? 0;
@@ -293,7 +298,7 @@ function ec_alert_create(array $in)
 {
     global $wpdb;
     $kind = (string) ($in['kind'] ?? '');
-    if (!in_array($kind, ['price', 'search'], true)) {
+    if (!in_array($kind, ['price', 'search', 'project'], true)) {
         return new WP_Error('ec_invalid', 'Geçersiz istek', ['status' => 400]);
     }
     $lang = in_array($in['lang'] ?? '', ec_alert_langs(), true) ? $in['lang'] : 'tr';
@@ -310,7 +315,16 @@ function ec_alert_create(array $in)
     }
     $t = ec_table('alerts');
     $row = ['kind' => $kind, 'lang' => $lang, 'created_at' => ec_now(), 'token' => wp_generate_password(32, false, false)];
-    if ($kind === 'price') {
+    if ($kind === 'project') {
+        $pr = ec_project_row((int) ($in['project_id'] ?? 0));
+        if (!$pr || $pr['status'] !== 'published') {
+            return new WP_Error('ec_not_found', 'Proje bulunamadı', ['status' => 404]);
+        }
+        $row['listing_id'] = (int) $pr['id'];
+        $row['label'] = mb_substr((string) $pr['name'], 0, 190);
+        $row['last_value'] = ec_project_avail_count($pr);
+        $row['query'] = wp_json_encode(ec_project_alert_state($pr));
+    } elseif ($kind === 'price') {
         $l = ec_listing_row((int) ($in['listing_id'] ?? 0));
         if (!$l || $l['status'] !== 'published') {
             return new WP_Error('ec_not_found', 'İlan bulunamadı', ['status' => 404]);
@@ -330,8 +344,8 @@ function ec_alert_create(array $in)
     }
     if ($sub) {
         // Aynı cihaz + aynı ilan / arama: tekrar oluşturma
-        $dupSql = $kind === 'price'
-            ? $wpdb->prepare("SELECT * FROM $t WHERE kind = 'price' AND sub_id = %d AND listing_id = %d", $sub['id'], $row['listing_id'])
+        $dupSql = $kind !== 'search'
+            ? $wpdb->prepare("SELECT * FROM $t WHERE kind = %s AND sub_id = %d AND listing_id = %d", $kind, $sub['id'], $row['listing_id'])
             : $wpdb->prepare("SELECT * FROM $t WHERE kind = 'search' AND sub_id = %d AND query = %s", $sub['id'], $row['query']);
         if ($dup = $wpdb->get_row($dupSql, ARRAY_A)) {
             return ['token' => $dup['token'], 'channel' => 'push', 'confirmed' => true];
@@ -350,7 +364,7 @@ function ec_alert_create(array $in)
     }
     $wpdb->insert($t, $row);
     if ($sub) {
-        ec_push_send($sub, ['title' => ec_alert_t('on_title', $lang), 'body' => ec_alert_t($kind === 'price' ? 'on_price' : 'on_search', $lang), 'url' => '', 'tag' => 'ec-on']);
+        ec_push_send($sub, ['title' => ec_alert_t('on_title', $lang), 'body' => ec_alert_t(['price' => 'on_price', 'project' => 'on_project'][$kind] ?? 'on_search', $lang), 'url' => '', 'tag' => 'ec-on']);
         return ['token' => $row['token'], 'channel' => 'push', 'confirmed' => true];
     }
     $link = add_query_arg('ec_alert_ok', $row['token'], home_url('/'));
@@ -427,6 +441,77 @@ function ec_alerts_price_run(int $id): int
             $n++;
         }
         $wpdb->update($t, ['last_value' => (float) $l['price_gbp'], 'last_sent' => ec_now()], ['id' => $al['id']]);
+    }
+    return $n;
+}
+
+/* ---- Proje takibi: daire boşaldı / fiyat düştü / inşaat günlüğü (1.59) ---- */
+
+/** Satışta daire sayısı: stok tablosu varsa oradan, yoksa daire tiplerindeki "boş" toplamı */
+function ec_project_avail_count(array $pr): int
+{
+    $stock = !empty($pr['stock']) ? (array) json_decode((string) $pr['stock'], true) : [];
+    if ($stock) {
+        return count(array_filter($stock, fn($u) => ($u['st'] ?? 'avail') === 'avail'));
+    }
+    $n = 0;
+    foreach (!empty($pr['unit_types']) ? (array) json_decode((string) $pr['unit_types'], true) : [] as $u) {
+        $n += max(0, (int) ($u['available'] ?? 0));
+    }
+    return $n;
+}
+
+function ec_project_alert_state(array $pr): array
+{
+    $ups = !empty($pr['updates']) ? (array) json_decode((string) $pr['updates'], true) : [];
+    $last = '';
+    foreach ($ups as $u) {
+        $last = max($last, (string) ($u['d'] ?? '') . '|' . md5(wp_json_encode($u)));
+    }
+    return ['min' => $pr['price_min_gbp'] !== null ? (float) $pr['price_min_gbp'] : null, 'upd' => $last, 'n' => count($ups)];
+}
+
+add_action('ec_project_changed', function ($id) {
+    if (!wp_next_scheduled('ec_alerts_project', [(int) $id])) {
+        wp_schedule_single_event(time() + 120, 'ec_alerts_project', [(int) $id]);
+    }
+});
+add_action('ec_alerts_project', 'ec_alerts_project_run');
+
+/** Takipçilere tek bildirim: önce daire boşalması, sonra fiyat düşüşü, sonra yeni günlük. Kişi başı 12 saatte en çok bir. */
+function ec_alerts_project_run(int $id): int
+{
+    global $wpdb;
+    $pr = ec_project_row($id);
+    if (!$pr || $pr['status'] !== 'published') {
+        return 0;
+    }
+    $t = ec_table('alerts');
+    $avail = ec_project_avail_count($pr);
+    $now = ec_project_alert_state($pr);
+    $n = 0;
+    foreach ($wpdb->get_results($wpdb->prepare("SELECT * FROM $t WHERE kind = 'project' AND listing_id = %d AND confirmed = 1", $id), ARRAY_A) as $al) {
+        $old = (array) json_decode((string) $al['query'], true);
+        $lang = $al['lang'];
+        $body = '';
+        if ($avail > (int) $al['last_value']) {
+            $body = ec_alert_t('pj_avail', $lang, $pr['name'], $avail, (int) $al['last_value']);
+        } elseif ($now['min'] !== null && isset($old['min']) && $old['min'] !== null && $now['min'] < (float) $old['min'] - 0.5) {
+            $body = ec_alert_t('pj_price', $lang, $pr['name'], ec_alert_money((float) $old['min'], 'GBP'), ec_alert_money($now['min'], 'GBP'));
+        } elseif ($now['upd'] !== '' && $now['upd'] !== ($old['upd'] ?? '') && $now['n'] >= (int) ($old['n'] ?? 0)) {
+            $body = ec_alert_t('pj_log', $lang, $pr['name']);
+        }
+        $recent = $al['last_sent'] && strtotime($al['last_sent'] . ' UTC') > time() - 12 * HOUR_IN_SECONDS;
+        if ($body && !$recent) {
+            $url = ec_url_project((int) $pr['id'], $pr['slug'] ?: ec_slugify($pr['name']), $lang);
+            if (ec_alert_notify($al, ec_alert_t('pj_title', $lang), $body, add_query_arg('utm_source', 'alert', $url))) {
+                $n++;
+            }
+            $wpdb->update($t, ['last_value' => $avail, 'query' => wp_json_encode($now), 'last_sent' => ec_now()], ['id' => $al['id']]);
+        } elseif (!$body) {
+            // Azalma ya da fiyat artışı: yeni durumu taban al (sonraki artış/düşüş doğru ölçülsün)
+            $wpdb->update($t, ['last_value' => $avail, 'query' => wp_json_encode($now)], ['id' => $al['id']]);
+        }
     }
     return $n;
 }
@@ -556,12 +641,14 @@ add_action('rest_api_init', function () {
                 global $wpdb;
                 $sub = ec_push_sub_auth($r['sub'], (string) $r['k']);
                 if (!$sub) {
-                    return ['price' => [], 'search' => []];
+                    return ['price' => [], 'search' => [], 'project' => []];
                 }
                 $rows = $wpdb->get_results($wpdb->prepare('SELECT kind, listing_id, query, token FROM ' . ec_table('alerts') . ' WHERE sub_id = %d', $sub['id']), ARRAY_A);
-                $out = ['price' => [], 'search' => []];
+                $out = ['price' => [], 'search' => [], 'project' => []];
                 foreach ($rows as $x) {
-                    if ($x['kind'] === 'price') {
+                    if ($x['kind'] === 'project') {
+                        $out['project'][(int) $x['listing_id']] = $x['token'];
+                    } elseif ($x['kind'] === 'price') {
                         $out['price'][(int) $x['listing_id']] = $x['token'];
                     } else {
                         $out['search'][] = ['token' => $x['token'], 'url' => json_decode((string) $x['query'], true)['url'] ?? ''];

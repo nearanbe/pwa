@@ -123,6 +123,7 @@ H],
 <tr><td>wordpress_logged_in_*, wordpress_sec_*, wordpress_test_cookie</td><td>Sitzung und Sicherheit für angemeldete Mitglieder</td><td>Sitzung / 14 Tage</td></tr>
 <tr><td>ec_cur</td><td>Ihre gewählte Währung</td><td>1 Jahr</td></tr>
 <tr><td>ec_favs</td><td>Ihre Lieblingsinserate</td><td>1 Jahr</td></tr>
+<tr><td>ec_pfavs</td><td>Ihre Lieblingsprojekte</td><td>1 Jahr</td></tr>
 <tr><td>ac_consent</td><td>Ihre Cookie-Auswahl</td><td>6 Monate</td></tr>
 <tr><td>__cf_bm, cf_clearance (Cloudflare)</td><td>Schutz vor Bots und Angriffen; Turnstile-Prüfung</td><td>30 Min. – 1 Jahr</td></tr>
 <tr><td>Lokaler Speicher: Notizen, letzte Suchen, Erinnerung zur App-Installation</td><td>Ihre privaten Inseratsnotizen und letzten Suchen (nur auf Ihrem Gerät)</td><td>Bis Sie sie löschen</td></tr>

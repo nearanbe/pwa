@@ -1424,3 +1424,38 @@ html[dir=rtl] .cbadges{right:auto;left:10px}
 html[dir=rtl] .sbadge{left:auto;right:12px}
 .img .dbadge{bottom:44px}
 .img .fbadge ~ .stcard-badge,.img .sbadge ~ .stcard-badge{bottom:44px}
+/* 1.45 projeler: süzgeç, satıldı damgası, favori, takip, sayaçlar */
+.pjfilter{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:20px 0 6px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.pjfilter label{flex:1 1 150px;min-width:0}
+.pjfilter select,.pjfilter input{width:100%}
+.pjfilter .btn{flex:0 0 auto}
+.resbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:10px 0 14px}
+.resbar .pjsort{margin-inline-start:auto}
+.proj .pjfeat{right:auto;left:12px;top:44px}
+html[dir=rtl] .proj .pjfeat{left:auto;right:12px}
+.soldstamp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-12deg);border:3px solid #fff;background:rgba(200,30,45,.88);color:#fff;font:800 18px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:1.5px;text-transform:uppercase;padding:9px 18px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.3);white-space:nowrap;pointer-events:none}
+html[lang=ar] .soldstamp{font-family:"Noto Sans Arabic",system-ui,sans-serif;letter-spacing:0}
+.pjsold .img img{filter:grayscale(.45)}
+.pills .pjst{font-weight:600}
+.pjst-completed{background:#e3f4ea!important;color:#1d6b3c!important}
+.pjst-ongoing{background:#fff3d6!important;color:#7a5200!important}
+.pjst-planned{background:#e6eefc!important;color:#24467c!important}
+.pjsoldbar{margin:0 0 14px;padding:12px 16px;border-radius:12px;background:#fdecee;color:#9c1c2a;font-weight:600}
+.pjstats{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0 0}
+.pjstats span{color:var(--muted);font-size:.92rem}
+.pjstats b{color:var(--text)}
+.pjacts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;align-items:center}
+.pjacts>*{width:auto;flex:0 0 auto;margin:0;display:inline-flex;align-items:center;gap:6px}
+.pjnamed{list-style:none;margin:8px 0 0;padding:0;border-top:1px solid var(--line)}
+.pjnamed li{display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px solid var(--line)}
+.pjnamed li span{min-width:0}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pjsoldbar{background:#3a1c21;color:#ffb3bd}:root:not([data-theme=light]) .pjst-completed{background:#183626!important;color:#8fe0b0!important}:root:not([data-theme=light]) .pjst-ongoing{background:#3a2e12!important;color:#ffd27a!important}:root:not([data-theme=light]) .pjst-planned{background:#1a2a48!important;color:#9fc0ff!important}}
+:root[data-theme=dark] .pjsoldbar{background:#3a1c21;color:#ffb3bd}
+:root[data-theme=dark] .pjst-completed{background:#183626!important;color:#8fe0b0!important}
+:root[data-theme=dark] .pjst-ongoing{background:#3a2e12!important;color:#ffd27a!important}
+:root[data-theme=dark] .pjst-planned{background:#1a2a48!important;color:#9fc0ff!important}
+.pabox textarea,.pabox input[type=file]{width:100%}
+.pabox .pafiles input{margin-top:6px}
+.pabox .pasum{white-space:pre-wrap;font:inherit;background:var(--soft,#f3f6fa);border-radius:10px;padding:12px 14px;margin:8px 0;max-height:420px;overflow:auto}
+.pabox .pabtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pabox button.loading{opacity:.6;cursor:progress}

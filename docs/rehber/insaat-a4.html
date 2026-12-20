@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>AdaCasa İnşaat Firmaları Rehberi</title>
+<link rel="stylesheet" href="ortak.css">
+<style>
+/* A4 dikey rehber. Her .sayfa bir A4. Bilgi odaklı, sade: büyük okunaklı yazı, ince çizgiler, az renk. */
+@page{size:A4;margin:0}
+.sayfa{width:210mm;height:297mm;padding:17mm 18mm 16mm;position:relative;overflow:hidden;break-after:page;font-size:10.2pt;line-height:1.5}
+.sayfa:last-child{break-after:auto}
+.ust{display:flex;justify-content:space-between;align-items:center;font:600 7.4pt/1 Int;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-bottom:.3mm solid var(--line);padding-bottom:3mm;margin-bottom:8mm}
+.ust .w{font:600 12pt/1 Cor;letter-spacing:0;text-transform:none;color:var(--navy)}.ust .w em{font-style:normal;color:#b8893f}
+.alt{position:absolute;left:18mm;right:18mm;bottom:10mm;display:flex;justify-content:space-between;font-size:7.6pt;color:var(--muted)}
+h2{font-size:25pt;margin-bottom:2mm}
+h2 .no{color:var(--gold);margin-right:3mm}
+.giris{color:var(--muted);font-size:10.4pt;margin-bottom:6mm;max-width:155mm}
+h3{font-size:14.5pt;margin:5.5mm 0 1.5mm}
+p+p{margin-top:2mm}
+ul.t{display:grid;gap:1.6mm;margin-top:1.5mm}
+.iki{display:grid;grid-template-columns:1fr 1fr;gap:0 9mm}
+.iki h3{margin-top:4.5mm}
+.blok{break-inside:avoid}
+.yol{display:inline-block;font:600 7.8pt/1.2 Int;color:var(--navy);background:var(--soft);border-radius:1.5mm;padding:1mm 2mm;margin-bottom:1.2mm}
+.adim{display:grid;grid-template-columns:9mm 1fr;gap:3.5mm;padding:3.6mm 0;border-bottom:.25mm solid var(--line);break-inside:avoid}
+.adim:first-of-type{border-top:.25mm solid var(--line)}
+.adim .n{width:8mm;height:8mm;border-radius:50%;background:var(--navy);color:#fff;font:600 13pt/8mm Cor;text-align:center}
+.adim h3{margin:0 0 1mm;font-size:13.5pt}
+.ornek{margin-top:2mm;border-left:.6mm solid var(--gold);padding:1mm 0 1mm 3mm;color:var(--muted);font-size:9.4pt}
+table{font-size:9.6pt}
+th,td{padding:2.2mm 2.5mm}
+th{background:var(--soft);font-size:8.4pt;letter-spacing:.04em}
+td:first-child{font-weight:600;color:var(--navy);width:36mm}
+.ok{color:var(--ok);font-weight:600}
+.not{font-size:8.6pt;color:var(--muted);margin-top:3mm}
+/* kapak */
+.kapak{padding:22mm 20mm 18mm}
+.kapak .marka img{width:30mm}
+.kapak .marka .w{font-size:30pt}
+.kapak .ustb{margin-top:30mm;font:600 8pt/1 Int;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.kapak h1{font-size:44pt;line-height:1;margin-top:4mm}
+.kapak .alti{font-size:13pt;color:var(--muted);margin-top:5mm;max-width:150mm;line-height:1.45}
+.kapak .ozet{margin-top:12mm;display:grid;grid-template-columns:repeat(3,1fr);gap:5mm}
+.kapak .ozet div{border-top:.6mm solid var(--navy);padding-top:3mm;font-size:9.6pt;color:var(--muted)}
+.kapak .ozet b{display:block;font:600 15pt/1.1 Cor;color:var(--navy);margin-bottom:1.5mm}
+.kapak .kutu{margin-top:12mm;font-size:10.2pt}
+.kapak .kutu h3{margin:0 0 1.5mm;font-size:16pt}
+.kapak .icindekiler{margin-top:10mm;columns:2;column-gap:10mm;font-size:9.6pt;color:var(--muted)}
+.kapak .icindekiler div{break-inside:avoid;padding:1.2mm 0;border-bottom:.25mm dotted var(--line)}
+.kapak .icindekiler b{color:var(--gold);margin-right:2mm}
+.iletisim{display:grid;grid-template-columns:1fr 34mm;gap:8mm;align-items:center;border:.35mm solid var(--navy);border-radius:2.5mm;padding:5mm 6mm;margin-top:6mm;break-inside:avoid}
+.iletisim img{width:34mm;height:34mm}
+.iletisim h3{margin:0 0 1.5mm}
+</style></head><body>
+
+<style>
+.iz{display:grid;grid-template-columns:1fr 1fr;gap:3mm 7mm;margin-top:2mm}
+.iz div{border-top:.35mm solid var(--line);padding-top:2.2mm;font-size:9.4pt;line-height:1.42}
+.iz b{display:block;font:600 12.5pt/1.15 Cor,NaskhAr,Georgia,serif;color:var(--navy);margin-bottom:.8mm}
+.tg{background:var(--soft);border-radius:2.5mm;padding:3mm 4mm;font-size:9.2pt;line-height:1.5;margin-top:2mm}
+.tg p+p{margin-top:1.6mm}
+.tg .s{color:var(--muted)}
+.stok{margin-top:5mm;font-size:9pt}.stok td,.stok th{padding:1.6mm 2.4mm}.stok td:first-child{width:auto}
+.d{display:inline-block;border-radius:1.5mm;padding:.5mm 2mm;font:600 7.6pt/1.3 Int,SansAr,Arial,sans-serif}.d1{background:#e3f3e9;color:#1f7a45}.d2{background:#fff1d6;color:#8a5a00}.d3{background:#eceff3;color:#6b7686;text-decoration:line-through}
+.sss .blok p{margin-bottom:2.2mm}
+</style>
+<!-- 1 KAPAK -->
+<section class="sayfa kapak">
+  <div class="marka"><img src="../../wordpress/wp-content/themes/adacasa-theme/assets/img/logo-mark.svg" alt=""><div><div class="w">Ada<em>Casa</em></div><small>EMLAK İLAN PLATFORMU</small></div></div>
+  <div class="ustb">İnşaat firmaları · proje satan emlak ofisleri</div>
+  <h1>Projenizi beş dilde satın</h1>
+  <p class="alti">Broşürünüzü ve fiyat listenizi gönderin; proje sayfanız beş dilde hazırlansın. Satılan daireyi tek mesajla işaretleyin, inşaat ilerlemesini alıcılarınıza kendiliğinden duyurun.</p>
+  <div class="ozet">
+    <div><b>10 dakika</b>Broşür (PDF), Excel fiyat listesi ve görsellerle proje sayfası; Telegram’dan ya da panelden.</div>
+    <div><b>5 dil</b>Türkçe, İngilizce, Rusça, Almanca, Arapça; eksik dillere çeviri kendiliğinden.</div>
+    <div><b>Canlı stok</b>Daire listesi her zaman güncel: satışta, opsiyonlu, satıldı.</div>
+  </div>
+  <div class="kutu">
+    <h3>🏗 Lansman: ilk 10 proje 3 ay ücretsiz</h3>
+    Sitede yayına giren ilk 10 proje 3 ay ücretsizdir; kurucu üyelerin ilk projesi her zaman 3 ay ücretsizdir. Kart bilgisi istenmez, taahhüt yoktur. Devam etmezseniz proje yayından kalkar, bilgileriniz silinmez.
+  </div>
+  <div class="icindekiler">
+    <div><b>1</b>Alıcının gördüğü proje sayfası</div>
+    <div><b>2</b>Proje asistanı: 10 dakikada proje</div>
+    <div><b>3</b>Tek mesajla güncelleme</div>
+    <div><b>4</b>Görünürlük ve ölçüm</div>
+    <div><b>5</b>Proje paketleri</div>
+    <div><b>6</b>Sık sorulanlar · İletişim</div>
+  </div>
+  <div class="alt"><span>Sürüm 1.0 · Aralık 2026</span><span>adacasa.com · bilgi@adacasa.com</span></div>
+</section>
+
+<!-- 2 PROJE SAYFASI -->
+<section class="sayfa">
+  <div class="ust"><span class="w">Ada<em>Casa</em></span><span>İnşaat Firmaları Rehberi</span></div>
+  <h2><span class="no">1</span>Alıcının gördüğü proje sayfası</h2>
+  <p class="giris">Her projenin beş dilde ayrı bir sayfası olur. Yabancı alıcı fiyatı kendi para biriminde görür, sorusunu kendi dilinde sorar; size Türkçe özetle ulaşır.</p>
+  <div class="iz">
+    <div><b>Daire listesi (stok)</b>Blok, kat, daire no, tip, m² ve fiyat. Her daire “satışta”, “opsiyonlu” ya da “satıldı” görünür. Tüm daireler satılınca projeye “SATILDI” etiketi gelir.</div>
+    <div><b>Ödeme planı</b>Peşinat, taksit sayısı, teslimde ödenecek oran, teslimden sonraki taksitler ve faizsiz seçeneği açıkça yazılır.</div>
+    <div><b>İnşaat günlüğü</b>Kaba inşaat, çatı, ince işler… Her aşama tarihi, yüzdesi ve fotoğrafıyla; alıcı ilerlemeyi görür.</div>
+    <div><b>Yakındaki yerler</b>En yakın plaj, market, okul, hastane, eczane ve restoranlar adıyla ve uzaklığıyla; harita verisinden kendiliğinden hazırlanır.</div>
+    <div><b>Arama ve harita</b>Projeler şehre, fiyata, teslim tarihine ve inşaat durumuna göre süzülür, sıralanır; istenirse haritada gösterilir.</div>
+    <div><b>PDF broşür <span class="yeni">YENİ</span></b>Alıcı projeyi beş dilden birinde PDF olarak indirir: kapak, fotoğraflar, kat planları, daire listesi, ödeme planı ve sayfaya dönen QR kodu.</div>
+    <div><b>Takip et <span class="yeni">YENİ</span></b>Alıcı projeyi takibe alır; fiyat ya da stok değişince, inşaat günlüğüne yeni aşama girince bildirim alır.</div>
+    <div><b>Kat planları, video, 360°</b>Galeri, kat planları, tanıtım videosu, sanal tur ve sizin broşürünüz aynı sayfada.</div>
+    <div><b>Firma bilgisi ve taksit hesabı</b>Kuruluş yılınız, teslim ettiğiniz proje sayısı ve ruhsat numaranız görünür. Alıcı seçtiği daire tipi için aylık taksidini hesaplar.</div>
+    <div><b>Doğrudan iletişim</b>Telefon, WhatsApp ve talep formu doğrudan size bağlanır; form talepleri panelinize kaydedilir.</div>
+  </div>
+  <h3 style="margin-top:6mm">Örnek: alıcının gördüğü daire listesi</h3>
+  <table class="stok">
+    <tr><th>Blok</th><th>Kat</th><th>Daire</th><th>Tip</th><th>m²</th><th>Fiyat</th><th>Durum</th></tr>
+    <tr><td>A</td><td>1</td><td>A-1</td><td>1+1</td><td>62</td><td>£120.000</td><td><span class="d d1">Satışta</span></td></tr>
+    <tr><td>A</td><td>2</td><td>A-7</td><td>2+1</td><td>95</td><td>£165.000</td><td><span class="d d2">Opsiyonlu</span></td></tr>
+    <tr><td>B</td><td>1</td><td>B-3</td><td>2+1</td><td>96</td><td>£165.000</td><td><span class="d d3">Satıldı</span></td></tr>
+    <tr><td>B</td><td>3</td><td>B-9</td><td>3+1</td><td>140</td><td>£245.000</td><td><span class="d d1">Satışta</span></td></tr>
+  </table>
+  <div class="kutu" style="margin-top:4mm;font-size:9.2pt;line-height:1.45">Proje sayfası alıcıya gerçek bilgiyi verir: “satıldı” görünen daire için ayrıca arama gelmez, opsiyonlu daire için sıra soran alıcı doğrudan size yazar.</div>
+  <div class="alt"><span>AdaCasa İnşaat Firmaları Rehberi</span><span>2</span></div>
+</section>
+
+<!-- 3 ASİSTAN + GÜNCELLEME -->
+<section class="sayfa">
+  <div class="ust"><span class="w">Ada<em>Casa</em></span><span>İnşaat Firmaları Rehberi</span></div>
+  <h2><span class="no">2</span>Proje asistanı: 10 dakikada proje</h2>
+  <p class="giris">Form doldurmanız gerekmez. Elinizdeki belgeleri gönderin; yapay zekâ okur, size ne anladığını gösterir, onaylarsanız proje taslak olarak kaydedilir.</p>
+  <div class="adim"><div class="n">1</div><div><span class="yol">Telegram: /proje · ya da Panelim → Projelerim → 🤖 Asistanla proje ekle</span><h3>Belgeleri gönderin</h3>
+    <p>Broşür (PDF), fiyat ve stok listesi (Excel, CSV ya da kâğıt listenin fotoğrafı), proje görselleri ve kat planları. Eksikleri yazarak ya da sesli mesajla ekleyin: teslim tarihi, ödeme planı, özellikler.</p></div></div>
+  <div class="adim"><div class="n">2</div><div><span class="yol">Telegram: ✅ Hazırla</span><h3>Asistanın özetini kontrol edin</h3>
+    <p>Ad, yer, fiyat aralığı, daire listesi, ödeme planı ve beş dilde açıklama özetlenir; bulamadığı bilgileri ayrıca söyler. Yanlış varsa düz yazıyla düzeltin (“teslim 2027 Eylül, 2+1 fiyatı 145 bin”).</p></div></div>
+  <div class="adim"><div class="n">3</div><div><span class="yol">✅ Onaylıyorum</span><h3>Taslak olarak kaydedilir, yayını siz açarsınız</h3>
+    <p>Fotoğraflar, kat planları ve broşür projeye eklenir. Panelde son kontrolü yapıp “Yayınla”ya basarsınız. Asistan hiçbir projeyi kendiliğinden yayınlamaz.</p></div></div>
+
+  <h2 style="margin-top:6mm"><span class="no">3</span>Tek mesajla güncelleme</h2>
+  <p class="giris" style="margin-bottom:2mm">Satış ofisinden çıkarken bir cümle yazmanız yeter. Asistan değişikliği önce size gösterir, “Kaydet” deyince işler.</p>
+  <div class="tg">
+    <p><b>Siz:</b> proje 45: B blok 3 satıldı, A-7 opsiyonlu, kaba inşaat bitti %60, 2+1’ler 170 bin oldu</p>
+    <p class="s"><b>Asistan:</b> • B-3: Satışta → Satıldı · • A-7: Satışta → Opsiyonlu · • İnşaat günlüğü: Kaba inşaat bitti (%60) · • 2+1 başlangıç fiyatı: £170.000 — Onaylıyor musunuz? [✅ Kaydet]</p>
+  </div>
+  <ul class="t" style="margin-top:3mm;font-size:9.4pt">
+    <li>Daire durumu ve fiyatı, yeni daire, tip fiyatları, teslim tarihi, ilerleme yüzdesi ve inşaat günlüğü tek mesajla değişir.</li>
+    <li>“B3”, “B blok 3” ya da “B-3” yazmanız fark etmez; listede olmayan daireyi size sorar.</li>
+    <li>Projelerinizin numarasını Telegram’da <b>/projeler</b> yazarak görürsünüz. Açıklamada eksik kalan diller kendiliğinden çevrilir.</li>
+  </ul>
+  <div class="alt"><span>AdaCasa İnşaat Firmaları Rehberi</span><span>3</span></div>
+</section>
+
+<!-- 4 GÖRÜNÜRLÜK + PAKETLER + SSS + İLETİŞİM -->
+<section class="sayfa">
+  <div class="ust"><span class="w">Ada<em>Casa</em></span><span>İnşaat Firmaları Rehberi</span></div>
+  <h2><span class="no">4</span>Görünürlük ve ölçüm</h2>
+  <div class="iki">
+    <div class="blok"><h3>Sosyal medya kendiliğinden</h3><p>Proje yayına girince AdaCasa’nın Facebook ve Instagram hesaplarında fotoğraflarıyla paylaşılır; inşaat günlüğüne yeni aşama girince de (haftada en çok bir kez). Kendi hesaplarınızı bağladıysanız orada da paylaşılır.</p></div>
+    <div class="blok"><h3>Rakamla sonuç</h3><p>Panelde her proje için görüntülenme, favoriye eklenme, telefon ve WhatsApp tıklamaları görünür. Proje Premium’da proje ana sayfada ve proje listesinin başında öne çıkar.</p></div>
+  </div>
+  <h2 style="margin-top:4mm"><span class="no">5</span>Proje paketleri</h2>
+  <table style="margin-top:2mm">
+    <tr><th>Paket</th><th>Neler var</th><th>Fiyat</th></tr>
+    <tr><td>Proje Standart</td><td>Beş dilli proje sayfası · daire listesi · ödeme planı · inşaat günlüğü · PDF broşür · proje asistanı · takip bildirimi · sosyal medya paylaşımı</td><td>£119/ay<br><small>£1.190/yıl</small></td></tr>
+    <tr><td>Proje Premium</td><td>Standart + ana sayfada ve proje listesinin başında öne çıkma, ★ rozeti</td><td class="ok">£199/ay<br><small>£1.990/yıl</small></td></tr>
+  </table>
+  <p class="not" style="margin-top:2mm">Ücret proje başınadır · yıllık alımda 2 ay ücretsiz · ilk 10 proje ve kurucu üyelerin ilk projesi 3 ay ücretsiz · proje sayfasını emlak ofisleri de açabilir.</p>
+  <h3>Sık sorulanlar</h3>
+  <div class="iki sss" style="font-size:9.2pt;line-height:1.42">
+    <div class="blok"><p><b>Broşürümüz yalnız Türkçe.</b><br>Sorun değil; asistan diğer dört dildeki açıklamayı hazırlar, siz onaylarsınız.</p></div>
+    <div class="blok"><p><b>Fiyat listemiz kâğıtta.</b><br>Fotoğrafını çekip gönderin; asistan tabloyu okur ve size gösterir.</p></div>
+    <div class="blok"><p><b>Kendi web sitemiz var.</b><br>AdaCasa ek bir vitrin olur; proje sayfanızın bağlantısını sitenizde ve broşürünüzde kullanabilirsiniz.</p></div>
+    <div class="blok"><p><b>Paket biterse?</b><br>Proje yayından kalkar ama silinmez; yeni paketle olduğu gibi geri gelir.</p></div>
+  </div>
+  <div class="iletisim">
+    <div><h3>Projenizi birlikte yükleyelim</h3>
+      <p>1. adacasa.com → Kayıt ol (İnşaat firması) · 2. Panelim → Telegram’ı bağla · 3. Telegram’da /proje yazıp broşürü gönderin. İsterseniz ofisinize gelip ilk projeyi birlikte yükleriz.</p>
+      <p style="margin-top:3mm"><b>Umut Demir Özdemir</b> · AdaCasa Kurucu<br>WhatsApp: +90 548 857 01 07 · bilgi@adacasa.com · adacasa.com</p></div>
+    <img src="qr-whatsapp.svg" alt="WhatsApp QR kodu">
+  </div>
+  <div class="alt"><span>AdaCasa İnşaat Firmaları Rehberi</span><span>4</span></div>
+</section>
+
+</body></html>

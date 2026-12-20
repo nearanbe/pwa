@@ -146,6 +146,14 @@ function ae_favs(): array
     return array_values(array_filter(array_map('intval', explode(',', $raw))));
 }
 
+function ae_pfavs(): array
+{
+    if (function_exists('ec_page_cache_on') && ec_page_cache_on() && ec_page() !== 'favs') {
+        return [];
+    }
+    return array_values(array_filter(array_map('intval', explode(',', (string) ($_COOKIE['ec_pfavs'] ?? '')))));
+}
+
 function ae_card(array $a): string
 {
     $fav = in_array($a['id'], ae_favs(), true);
@@ -600,13 +608,15 @@ function ae_project_card(array $p): string
         ? '<img src="' . esc_url($p['cover']['small']) . '" alt="' . esc_attr($p['name']) . '" loading="lazy" decoding="async" width="640" height="400">'
         : AE_ICON;
     ob_start(); ?>
-<article class="card proj">
+<article class="card proj<?php echo !empty($p['sold_out']) ? ' pjsold' : ''; ?>">
   <a class="cardlink" href="<?php echo esc_url($p['url']); ?>" aria-label="<?php echo esc_attr($p['name']); ?>"></a>
-  <div class="img"><?php echo $img; ?><span class="tag"><?php echo esc_html($p['city_name'] . ($p['district'] ? ' · ' . $p['district'] : '')); ?></span><?php if (!empty($p['cover_ai'])) : ?><span class="aitag"><?php ae_e('temsili'); ?></span><?php endif; ?><?php if (!empty($p['featured'])) : ?><span class="pjfeat">★ <?php ae_e('pj_featured'); ?></span><?php endif; ?></div>
+  <div class="img"><?php echo $img; ?><span class="tag"><?php echo esc_html($p['city_name'] . ($p['district'] ? ' · ' . $p['district'] : '')); ?></span><?php if (!empty($p['cover_ai'])) : ?><span class="aitag"><?php ae_e('temsili'); ?></span><?php endif; ?><?php if (!empty($p['featured'])) : ?><span class="pjfeat">★ <?php ae_e('pj_featured'); ?></span><?php endif; ?><?php if (!empty($p['sold_out'])) : ?><span class="soldstamp"><?php ae_e('pj_sold_out'); ?></span><?php endif; ?>
+    <button class="heart<?php echo in_array((int) $p['id'], ae_pfavs(), true) ? ' on' : ''; ?>" type="button" data-pfav="<?php echo (int) $p['id']; ?>" aria-pressed="<?php echo in_array((int) $p['id'], ae_pfavs(), true) ? 'true' : 'false'; ?>" aria-label="<?php ae_e('favourites'); ?>">♥</button></div>
   <div class="body">
     <h3 class="ttl"><?php echo esc_html($p['name']); ?></h3>
     <div class="sub"><?php echo esc_html((string) $p['developer']); ?></div>
     <div class="pills">
+      <?php if (!empty($p['build_status_name'])) : ?><span class="pjst pjst-<?php echo esc_attr($p['build_status']); ?>"><?php echo esc_html($p['build_status_name']); ?></span><?php endif; ?>
       <?php if ($p['units']) : ?><span><?php ae_e('units', $p['units']); ?></span><?php endif; ?>
       <?php if ($p['delivery_date']) : ?><span><?php ae_e('delivery', ae_month_label($p['delivery_date'])); ?></span><?php endif; ?>
       <?php if ($p['price_min_gbp']) : ?><span><?php echo ae_money($p['price_min_gbp']); ?><?php if ($p['price_max_gbp'] && $p['price_max_gbp'] > $p['price_min_gbp']) : ?> – <?php echo ae_money((float) $p['price_max_gbp']); ?><?php endif; ?></span><?php endif; ?>

@@ -194,6 +194,8 @@ function ec_install_schema(): void
   desc_tr text,
   desc_en text,
   desc_ru text,
+  desc_de text,
+  desc_ar text,
   cover_path varchar(255) DEFAULT NULL,
   cover_ai tinyint(1) NOT NULL DEFAULT 0,
   unit_types text,
@@ -213,6 +215,7 @@ function ec_install_schema(): void
   stock mediumtext,
   updates mediumtext,
   nearby text,
+  places mediumtext,
   permit_no varchar(80) DEFAULT NULL,
   dev_since smallint(5) unsigned DEFAULT NULL,
   dev_delivered smallint(5) unsigned DEFAULT NULL,
@@ -405,6 +408,7 @@ function ec_install_schema(): void
   tel int(10) unsigned NOT NULL DEFAULT 0,
   wa int(10) unsigned NOT NULL DEFAULT 0,
   share int(10) unsigned NOT NULL DEFAULT 0,
+  fav int(10) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY  (listing_id,day),
   KEY day (day)
 ) $c;");
