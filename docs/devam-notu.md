@@ -6,6 +6,12 @@ Yeni oturumda **önce bu dosyayı oku**, sonra gerekirse `README.md`, `docs/kuru
 - **Paketleme:** `bash scripts/paketle.sh` → `dist/adacasa-core-X.zip`, `dist/adacasa-theme-X.zip`, `dist/ilan-aktarici-X.zip`. Sürüm numaraları dosya başlıklarından okunur.
 - Önceki ayrıntılı sürüm notları git geçmişinde: `git log`, `git show <commit>:docs/devam-notu.md`.
 
+
+## 0a16 (20.12) İlan kartı satılık/kiralık etiketi + tam test
+- Tema 1.44.1: `ae_card()` fiyat satırının sağında `.mtag` (Satılık mavi `.mtag-sale`; Kiralık ve Günlük kiralık altın `.mtag-rent`), metinler `mt_sale/mt_rent/mt_daily` 5 dil (i18n-v44). Fiyat `.cpv` içinde (`.pv` başka yerde kullanılıyor, çakışıyordu). Canlıda.
+- Tam yerel test: 20 PHP paketi hepsi geçti; tarayıcı 1–14 hepsi geçti (13-senaryo 63/63, 12-asistan 58/58, yeni 14-anasayfa-ekip 28/28: profilden katılma isteği, ofis kabulü, bağlı danışmana davet yok, hediye puan danışmanda + puanla vitrin, ayrılma/çıkarma, kurucu/lansman, ana sayfa bölümleri ve etiketler).
+- Testler güncellendi: ortak.js `kurucuTara(ids)` (yerelde kontenjan eski test hesaplarıyla dolu; yalnız verilen üyeleri sıraya koyar), 4 ve 13 ofisi artık "lansman" bekler (kurucu yalnız danışman), 9 yeni davet kutusu `#tm-email` + her çalıştırmada yeni danışman.
+
 ## 0a15. Kurucu üyelik yalnız danışmanlara (20.12, core 1.58.0, tema 1.44.0, canlı; kullanıcı kararı)
 - 🏅 Kurucu (`ec_kurucu`, 100): yalnız Emlak Danışmanı. Ofis/inşaat: ilk 100 firma (`ec_lansman_firma`) aynı 12 ay ücretsiz Premium'u rozetsiz alır ("Lansman: Premium (12 ay ücretsiz)"); ✔ Doğrulanmış rozeti belge onayıyla. `ec_launch_member()`, `ec_launch_left_for()`, `ec_firma_lansman_left()`.
 - 30 gün kala hatırlatma Lansman paketlerini de kapsar. Proje hediyesi (ilk proje 3 ay) kurucu danışman + lansman firmalarına.

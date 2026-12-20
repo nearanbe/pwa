@@ -174,7 +174,7 @@ function ae_card(array $a): string
     <button class="cmpb" type="button" data-cmp="<?php echo (int) $a['id']; ?>" aria-pressed="false" title="<?php ae_e('cmp_add'); ?>" aria-label="<?php ae_e('cmp_add'); ?>">⇄</button>
   </div>
   <div class="body">
-    <div class="price"><?php echo ae_price($a['price_gbp'], $a['mode']); ?><?php if (!empty($a['verified'])) : ?> <span class="vfmini" title="<?php ae_e('vf_badge'); ?>">✔</span><?php endif; ?></div>
+    <div class="price"><span class="cpv"><?php echo ae_price($a['price_gbp'], $a['mode']); ?><?php if (!empty($a['verified'])) : ?> <span class="vfmini" title="<?php ae_e('vf_badge'); ?>">✔</span><?php endif; ?></span><?php $mt = in_array($a['mode'] ?? '', ['sale', 'rent', 'daily'], true) ? $a['mode'] : ''; if ($mt) : ?><span class="mtag mtag-<?php echo $mt === 'sale' ? 'sale' : 'rent'; ?>"><?php ae_e('mt_' . $mt); ?></span><?php endif; ?></div>
     <h3 class="ttl"><?php echo esc_html($a['title']); ?></h3>
     <div class="sub"><?php echo esc_html(trim(($a['district'] ? $a['district'] . ', ' : '') . $a['city_name'])); ?></div>
     <?php if ($specs) : ?><ul class="cspecs"><?php foreach ($specs as [$ic, $v, $lb]) : ?><li title="<?php echo esc_attr($lb); ?>"><?php echo ae_icon($ic, 16); ?><span><?php echo esc_html($v); ?></span></li><?php endforeach; ?></ul><?php endif; ?>

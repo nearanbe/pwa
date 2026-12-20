@@ -1,5 +1,5 @@
 // 4) Ofis: onay bekliyor → yönetici onayı → kurucu Premium → ilan (paket kapısı yok) → proje (stok yapıştırma, ödeme planı) → yayın → proje sayfası
-const { BASE, SHOT, t, wp, mailSon, tarayici, tasma, sonuc, MAIL } = require('./ortak');
+const { BASE, SHOT, t, wp, mailSon, tarayici, tasma, sonuc, MAIL, kurucuTara } = require('./ortak');
 const { R, kisiler } = JSON.parse(require('fs').readFileSync('/tmp/e2e/kisiler.json'));
 const O = kisiler.ofis;
 (async () => {
@@ -9,9 +9,10 @@ const O = kisiler.ofis;
   const ozet = await p.locator('main').innerText();
   t('onay bekleyen ofis panelde uyarı görüyor', /onay/i.test(ozet), ozet.slice(0, 160));
   // yönetici onayı
-  console.log(wp(`ec_review_agent(${O.id}, 'approve'); if (function_exists('ec_kurucu_sweep')) ec_kurucu_sweep(); echo ec_agent(${O.id})['status'];`));
-  t('kurucu listesine girdi', wp(`echo isset(ec_kurucu_list()[${O.id}]) ? 'evet' : 'hayir';`) === 'evet');
-  t('Premium paket (kurucu) tanımlı', /premium|kurucu/i.test(wp(`echo json_encode(ec_subscriptions_active(${O.id}), JSON_UNESCAPED_UNICODE);`)));
+  console.log(wp(`ec_review_agent(${O.id}, 'approve'); echo ec_agent(${O.id})['status'];`));
+  const kt = JSON.parse(kurucuTara([O.id]));
+  t('ofis firma lansmanına girdi (kurucu değil: kurucu yalnız danışman)', kt.firma.includes(O.id) && !kt.kurucu.includes(O.id), JSON.stringify(kt));
+  t('Premium paket (12 ay ücretsiz) tanımlı', /premium|lansman/i.test(wp(`echo json_encode(ec_subscriptions_active(${O.id}), JSON_UNESCAPED_UNICODE);`)));
   { const tum = require('fs').readFileSync(MAIL, 'utf8').split('=== ').filter(x => x.includes('TO: ' + O.email + '\n'));
     t('ofise onay e-postası', tum.some(x => /SUBJ: .*(onaylandı|hoş geldiniz)/i.test(x)), tum.map(x => (x.match(/SUBJ: .*/) || [''])[0]).join(' | ')); }
   await p.goto(BASE + '/tr/panelim/'); await p.waitForTimeout(800);

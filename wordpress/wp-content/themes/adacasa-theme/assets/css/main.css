@@ -1408,3 +1408,10 @@ html[dir=rtl] .cmpb{right:auto;left:46px}
 .fr-cta:hover{border-color:var(--gold,#b08d3c)}
 .fr-cta .av{font-size:1.4em}
 .khome{margin-top:8px}
+/* 1.44.1 ilan kartında satılık/kiralık etiketi (fiyat satırının sağı) */
+.card .body .price{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.mtag{margin-inline-start:auto;font:600 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.02em;padding:6px 10px;border-radius:999px;white-space:nowrap}
+.mtag-sale{background:#3f8fd8;color:#fff}
+.mtag-rent{background:#d9b56b;color:#15233f}
+html[lang=ar] .mtag{font-family:"Noto Sans Arabic","Segoe UI",Tahoma,sans-serif}
+.cpv{min-width:0}

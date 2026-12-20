@@ -2,7 +2,7 @@
 const { BASE, SHOT, t, wp, mailSon, tarayici, tasma, sonuc } = require('./ortak');
 const J = JSON.parse(require('fs').readFileSync('/tmp/e2e/kisiler.json'));
 const { R, kisiler } = J; const O = kisiler.ofis;
-const D = { email: `e2e-danisman-${R}@example.com`, ad: `E2E Danışman ${R}` };
+const Q = Date.now().toString().slice(-5); const D = { email: `e2e-danisman-${R}-${Q}@example.com`, ad: `E2E Danışman ${R}-${Q}` };
 const giris = async (p, e) => { await p.goto(BASE + '/tr/giris/'); await p.waitForTimeout(3200); await p.fill('input[type=email], input[name=email]', e); await p.fill('input[type=password]', 'Test-Sifre-' + R); await p.click('form button[type=submit]'); await p.waitForLoadState('load'); };
 (async () => {
   const d = await tarayici(true);
@@ -24,9 +24,9 @@ const giris = async (p, e) => { await p.goto(BASE + '/tr/giris/'); await p.waitF
   await giris(o.p, O.email);
   await o.p.goto(BASE + '/tr/panelim/?bolum=ekip'); await o.p.waitForTimeout(800);
   await o.p.screenshot({ path: `${SHOT}/9-ekip.png`, fullPage: true });
-  await o.p.fill('input[type=email]', 'yok-boyle-biri@example.com'); await o.p.locator('main button.btn').first().click(); await o.p.waitForTimeout(1200);
+  await o.p.fill('#tm-email', 'yok-boyle-biri@example.com'); await o.p.click('#teaminv button[type=submit]'); await o.p.waitForTimeout(1200);
   t('kayıtsız e-postaya davet → açıklayıcı hata', /kayıtlı üye yok/i.test(await o.p.locator('main').innerText()));
-  await o.p.fill('input[type=email]', D.email); await o.p.locator('main button.btn').first().click(); await o.p.waitForTimeout(2500);
+  await o.p.fill('#tm-email', D.email); await o.p.click('#teaminv button[type=submit]'); await o.p.waitForTimeout(2500);
   t('davet gönderildi', wp(`echo ec_agent(${D.id})['team_invite'];`) === String(O.id));
   t('danışmana davet e-postası', /Ekip daveti/.test(mailSon(D.email)));
   // danışman kabul eder

@@ -20,4 +20,13 @@ async function tarayici(mobil = false) {
 }
 const tasma = (p) => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 const sonuc = () => { console.log(`\nSONUÇ: ${ok} geçti, ${bad} kaldı`); if (sorunlar.length) console.log('SORUNLAR:\n- ' + sorunlar.join('\n- ')); };
-module.exports = { BASE, SHOT, t, wp, mailSon, tarayici, tasma, sonuc, MAIL };
+// Yerel kopyada kurucu/firma kontenjanı eski test hesaplarıyla dolu olabilir: verilen üyeleri sıraya koyar (diğerleri geçici hariç),
+// taramayı çalıştırır, sonra eski listelere yenileri ekleyip hariç listesini geri yükler. Canlıya etkisi yok (yalnız yerel test).
+const kurucuTara = (ids) => wp(`$y = [get_option('ec_kurucu', []), get_option('ec_lansman_firma', []), get_option('ec_kurucu_haric', [])];
+  global $wpdb; $keep = [${ids.join(',')}]; $all = array_map('intval', $wpdb->get_col("SELECT id FROM " . ec_table('agents')));
+  update_option('ec_kurucu_haric', array_values(array_unique(array_merge((array) $y[2], array_diff($all, $keep)))), false);
+  update_option('ec_kurucu', [], false); update_option('ec_lansman_firma', [], false); delete_transient('ec_kurucu_kilit');
+  $n = ec_kurucu_sweep(); $k = get_option('ec_kurucu', []); $f = get_option('ec_lansman_firma', []);
+  update_option('ec_kurucu', (array) $y[0] + $k, false); update_option('ec_lansman_firma', (array) $y[1] + $f, false); update_option('ec_kurucu_haric', $y[2], false);
+  echo json_encode(['kurucu' => array_keys($k), 'firma' => array_keys($f)]);`);
+module.exports = { BASE, SHOT, t, wp, mailSon, tarayici, tasma, sonuc, MAIL, kurucuTara };

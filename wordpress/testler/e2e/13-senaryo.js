@@ -2,7 +2,7 @@
 //   Ofis A: satılık daire (sihirbaz + 3 foto) → doğrudan yayın → ilan sayfası, arama, talep formu
 //   Ofis B: uzun dönem kiralık villa + günlük kiralık villa → AdaBook aç → misafir rezervasyonu → onay → kapora ödendi → takvim dolu
 //   Ofis B: Mülk Yönetimi → 3 daire (toplu yükleme) → kira ödendi / gecikti → aylık özet
-const { BASE, SHOT, t, wp, mailSon, tarayici, tasma, sonuc } = require('./ortak');
+const { BASE, SHOT, t, wp, mailSon, tarayici, tasma, sonuc, kurucuTara } = require('./ortak');
 const R = Date.now().toString().slice(-6);
 const q = (sql) => JSON.parse(wp(`global $wpdb; echo json_encode($wpdb->get_results("${sql}"), JSON_UNESCAPED_UNICODE);`) || '[]');
 const ofisler = {
@@ -28,9 +28,9 @@ async function kayit(p, k) {
   t(`${k.ad}: doğrulama e-postası`, !!link, m.slice(0, 200));
   if (link) await p.goto(link.replace(/[>)"\]]+$/, ''));
   k.id = parseInt(wp(`global $wpdb; echo (int) $wpdb->get_var($wpdb->prepare('SELECT id FROM ' . ec_table('agents') . ' WHERE email = %s', '${k.email}'));`));
-  const st = wp(`ec_review_agent(${k.id}, 'approve'); ec_kurucu_sweep(); echo ec_agent(${k.id})['status'];`);
+  const st = wp(`ec_review_agent(${k.id}, 'approve'); echo ec_agent(${k.id})['status'];`); kurucuTara([k.id]);
   t(`${k.ad}: yönetici onayı → aktif`, /active/.test(st), st);
-  t(`${k.ad}: kurucu üye oldu`, wp(`echo ec_is_kurucu(${k.id}) ? 'e' : 'h';`) === 'e');
+  t(`${k.ad}: ilk 100 firma → Premium 12 ay ücretsiz (rozet yok)`, wp(`echo ec_launch_member(${k.id}) && !ec_is_kurucu(${k.id}) ? 'e' : 'h';`) === 'e');
   t(`${k.ad}: onay e-postası gitti`, /Hesabınız onaylandı/.test(require('fs').readFileSync(require('./ortak').MAIL, 'utf8').split('=== ').filter(x => x.includes('TO: ' + k.email + '\n')).join('')));
   await p.context().clearCookies(); await p.context().addCookies(['ec_cc', 'ec_consent'].map(n => ({ name: n, value: '1', domain: 'localhost', path: '/' })).concat([{ name: 'ac_consent', value: 'a1m1', domain: 'localhost', path: '/' }]));
 }
@@ -72,7 +72,7 @@ async function ilanVer(p, k, o) {
   const lmsg = await p.locator('#lmsg').innerText().catch(() => '');
   const lid = parseInt(wp(`global $wpdb; echo (int) $wpdb->get_var("SELECT id FROM " . ec_table('listings') . " WHERE agent_id = ${k.id} ORDER BY id DESC LIMIT 1");`));
   const row = JSON.parse(wp(`echo json_encode(ec_listing_row(${lid}));`));
-  t(`${o.title}: kurucu ofis → doğrudan yayında`, row && row.status === 'published', (row && row.status) + ' / ' + lmsg);
+  t(`${o.title}: lansman ofisi → doğrudan yayında`, row && row.status === 'published', (row && row.status) + ' / ' + lmsg);
   t(`${o.title}: tür/alt tür/fiyat doğru`, row && row.mode === o.mode && row.subtype === o.sub && +row.price === +o.price.replace(/\./g, ''), row && [row.mode, row.subtype, row.price].join(' '));
   const url = wp(`global $wpdb; $sl = $wpdb->get_var("SELECT slug FROM " . ec_table('listing_i18n') . " WHERE listing_id = ${lid} AND lang = 'tr'"); echo ec_url_listing(${lid}, (string) $sl, 'tr');`);
   return { lid, url, row };
