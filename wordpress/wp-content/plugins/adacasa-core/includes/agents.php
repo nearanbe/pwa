@@ -188,24 +188,49 @@ add_action('ec_listing_published', function () {
     foreach (['new', 'top'] as $m) {
         delete_transient('ec_firmhome_' . $m . '_12');
     }
+    delete_transient('ec_kurucuhome_12');
 });
 
 /**
- * 1.56.0 Ana sayfa firma şeridi.
- * Kurucu kontenjanı (100) dolana kadar: "Aramıza yeni katılan firmalar" (ec_kurucu, katılım tarihi yeni → eski).
+ * 1.56.0 Ana sayfa firma şeridi. 1.58.0: yalnız ofis ve inşaat firmaları (kurucu üyelik danışmanlara ait).
+ * İlk 100 firma (ec_lansman_firma) dolana kadar: "Aramıza yeni katılan firmalar" (katılım tarihi yeni → eski).
  * Dolduktan sonra: "En çok ilanı olan firmalar" (gerçek yayındaki ilan sayısı, büyük → küçük).
- * Her firmada gerçek ilan sayıları: satılık / kiralık / günlük (ekip danışmanlarının ofise ait ilanları dahil).
+ * Her kartta gerçek ilan sayıları: satılık / kiralık / günlük (ekip danışmanlarının ofise ait ilanları dahil).
  * @return array{mode: string, items: array}
  */
 function ec_firms_home(int $limit = 12): array
 {
-    global $wpdb;
-    $mode = function_exists('ec_kurucu_left') && ec_kurucu_left() > 0 ? 'new' : 'top';
+    $mode = function_exists('ec_firma_lansman_left') && ec_firma_lansman_left() > 0 ? 'new' : 'top';
     $key = 'ec_firmhome_' . $mode . '_' . $limit;
     $c = get_transient($key);
     if (is_array($c)) {
         return $c;
     }
+    $out = ['mode' => $mode, 'items' => ec_home_members($mode === 'new' ? ec_firma_lansman_list() : null, "'ofis','insaat'", $limit)];
+    set_transient($key, $out, 5 * MINUTE_IN_SECONDS);
+    return $out;
+}
+
+/** 1.58.0 "Kurucu üyelerimiz": kurucu emlak danışmanları, katılım tarihi yeni → eski. */
+function ec_kurucu_home(int $limit = 12): array
+{
+    $key = 'ec_kurucuhome_' . $limit;
+    $c = get_transient($key);
+    if (is_array($c)) {
+        return $c;
+    }
+    $out = function_exists('ec_kurucu_list') ? ec_home_members(ec_kurucu_list(), "'danisman'", $limit) : [];
+    set_transient($key, $out, 5 * MINUTE_IN_SECONDS);
+    return $out;
+}
+
+/**
+ * Ortak sorgu: $joined verilirse o listedeki üyeler (katılım tarihine göre), null ise ilanı olan üyeler (ilan sayısına göre).
+ * Demo, iç hesaplar ve paket muafları hariç.
+ */
+function ec_home_members(?array $joined, string $kinds, int $limit): array
+{
+    global $wpdb;
     $t = ec_table('agents');
     $l = ec_table('listings');
     $skip = array_filter(array_map('intval', array_merge(
@@ -217,20 +242,18 @@ function ec_firms_home(int $limit = 12): array
     $real = function_exists('ec_index_real_where') ? ec_index_real_where('l') : " AND l.source <> 'demo' AND l.dup_of IS NULL";
     $cnt = "SELECT COUNT(*) FROM $l l WHERE (l.agent_id = a.id OR l.office_id = a.id) AND l.status = 'published'$real";
     $sel = "SELECT a.*, ($cnt AND l.mode = 'sale') AS n_sale, ($cnt AND l.mode = 'rent') AS n_rent, ($cnt AND l.mode = 'daily') AS n_daily FROM $t a";
-    $joined = [];
-    if ($mode === 'new') {
-        $joined = ec_kurucu_list(); // [üye => tarih]
+    if ($joined !== null) {
         $ids = array_diff(array_map('intval', array_keys($joined)), $skip);
-        if (!$ids) {
-            $rows = [];
-        } else {
-            $rows = $wpdb->get_results("$sel WHERE a.status = 'active' AND a.kind <> 'sahibi' AND a.id IN (" . implode(',', $ids) . ')', ARRAY_A);
+        $rows = [];
+        if ($ids) {
+            $rows = $wpdb->get_results("$sel WHERE a.status = 'active' AND a.kind IN ($kinds) AND a.id IN (" . implode(',', $ids) . ')', ARRAY_A);
             usort($rows, fn($x, $y) => strcmp((string) ($joined[$y['id']] ?? ''), (string) ($joined[$x['id']] ?? '')) ?: ((int) $y['id'] <=> (int) $x['id']));
             $rows = array_slice($rows, 0, $limit);
         }
     } else {
+        $joined = [];
         $rows = $wpdb->get_results(
-            "SELECT * FROM ($sel WHERE a.status = 'active' AND a.kind <> 'sahibi' AND a.parent_id IS NULL$not) x
+            "SELECT * FROM ($sel WHERE a.status = 'active' AND a.kind IN ($kinds) AND a.parent_id IS NULL$not) x
              WHERE (n_sale + n_rent + n_daily) > 0 ORDER BY (n_sale + n_rent + n_daily) DESC, id ASC LIMIT " . max(1, $limit),
             ARRAY_A
         );
@@ -245,9 +268,7 @@ function ec_firms_home(int $limit = 12): array
             'kurucu' => function_exists('ec_is_kurucu') && ec_is_kurucu((int) $a['id']),
         ];
     }
-    $out = ['mode' => $mode, 'items' => $items];
-    set_transient($key, $out, 5 * MINUTE_IN_SECONDS);
-    return $out;
+    return $items;
 }
 
 /**

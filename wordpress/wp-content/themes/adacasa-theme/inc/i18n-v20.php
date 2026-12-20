@@ -81,11 +81,11 @@ add_filter('emlak_tema_strings_extra', function (array $s): array {
         // Proje paketleri
         'pp_h' => ['İnşaat firmaları için proje paketleri', 'Project packages for developers', 'Пакеты для застройщиков', 'Projektpakete für Bauträger', 'باقات المشاريع للمطوّرين'],
         'pp_p' => [
-            'Her paket bir proje içindir. Talepler komisyonsuz doğrudan size gelir; sözleşme ve otomatik yenileme yok. Lansman: sitedeki ilk 10 proje ve kurucu üyelerin ilk projesi 3 ay ücretsiz.',
-            'Each package covers one project. Enquiries come straight to you with no commission; no contract and no automatic renewal. Launch offer: the first 10 projects on the site, and every founding member’s first project, are free for 3 months.',
-            'Каждый пакет — на один проект. Заявки приходят напрямую, без комиссии; без договора и автопродления. Запуск: первые 10 проектов на сайте и первый проект каждого участника-основателя — 3 месяца бесплатно.',
-            'Jedes Paket gilt für ein Projekt. Anfragen gehen provisionsfrei direkt an Sie; kein Vertrag, keine automatische Verlängerung. Startangebot: Die ersten 10 Projekte auf der Website und das erste Projekt jedes Gründungsmitglieds sind 3 Monate gratis.',
-            'كل باقة لمشروع واحد. تصلك الطلبات مباشرة بلا عمولة؛ بلا عقد وبلا تجديد تلقائي. عرض الإطلاق: أول 10 مشاريع على الموقع وأول مشروع لكل عضو مؤسس مجاناً لمدة 3 أشهر.',
+            'Her paket bir proje içindir. Talepler komisyonsuz doğrudan size gelir; sözleşme ve otomatik yenileme yok. Lansman: sitedeki ilk 10 proje ile ilk 100 firmanın ve kurucu danışmanların ilk projesi 3 ay ücretsiz.',
+            'Each package covers one project. Enquiries come straight to you with no commission; no contract and no automatic renewal. Launch offer: the first 10 projects on the site, and the first project of each of the first 100 firms and of every founding agent, are free for 3 months.',
+            'Каждый пакет — на один проект. Заявки приходят напрямую, без комиссии; без договора и автопродления. Запуск: первые 10 проектов на сайте и первый проект каждой из первых 100 компаний и каждого риелтора-основателя — 3 месяца бесплатно.',
+            'Jedes Paket gilt für ein Projekt. Anfragen gehen provisionsfrei direkt an Sie; kein Vertrag, keine automatische Verlängerung. Startangebot: Die ersten 10 Projekte auf der Website sowie das erste Projekt der ersten 100 Firmen und jedes Gründungsmaklers sind 3 Monate gratis.',
+            'كل باقة لمشروع واحد. تصلك الطلبات مباشرة بلا عمولة؛ بلا عقد وبلا تجديد تلقائي. عرض الإطلاق: أول 10 مشاريع على الموقع وأول مشروع لكل شركة من أول 100 شركة ولكل وسيط مؤسس مجاناً لمدة 3 أشهر.',
         ],
     ]);
 });

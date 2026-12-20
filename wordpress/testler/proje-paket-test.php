@@ -13,6 +13,7 @@ $t = function (string $name, bool $cond, $info = '') use (&$ok, &$bad) {
 };
 add_filter('pre_wp_mail', '__return_true');
 $kurucuBackup = get_option('ec_kurucu', []);
+$firmaBackup = get_option('ec_lansman_firma', []);
 $giftBackup = get_option('ec_kurucu_proje', []);
 $pausedBackup = get_option('ec_pkg_paused_p', []);
 $mk = function (string $kind, string $name) use ($wpdb) {
@@ -31,6 +32,7 @@ try {
     $t('proje paket gerektirir', ec_feature_requires_package('project'));
 
     update_option('ec_kurucu', array_fill_keys(range(900001, 900100), ec_now()), false); // kontenjan dolu
+    update_option('ec_lansman_firma', array_fill_keys(range(800001, 800100), ec_now()), false); // 1.58: firma kontenjanı da dolu
     // Lansman: ilk 10 projeye 3 ay (kurucu olmasa da)
     update_option('ec_kurucu_proje', array_fill_keys(range(900001, 900009), ec_now()), false); // 9 hediye verilmiş
     $t('lansman: 1 hak kaldı', ec_lansman_proje_left() === 1);
@@ -81,6 +83,7 @@ try {
 
     // Kurucu hediyesi: ilk proje 3 ay
     update_option('ec_kurucu', array_fill_keys(range(900001, 900050), ec_now()), false);
+    update_option('ec_lansman_firma', array_fill_keys(range(800001, 800050), ec_now()), false);
     global $wpdb;
     $haricEski = get_option('ec_kurucu_haric', []);
     update_option('ec_kurucu_haric', array_merge((array) $haricEski, array_map('intval', $wpdb->get_col('SELECT id FROM ' . ec_table('agents') . " WHERE status = 'active' AND kind IN ('ofis','insaat','danisman')"))), false); // yerel eski deneme ofisleri sırayı almasın
@@ -88,7 +91,7 @@ try {
     $B = $mk('insaat', 'Test Kurucu İnşaat');
     $made[] = $B;
     ec_kurucu_sweep();
-    $t('kurucu oldu', ec_is_kurucu($B));
+    $t('1.58: inşaat firması lansman aldı (kurucu değil)', ec_launch_member($B) && !ec_is_kurucu($B));
     $ks = ec_subscriptions_summary($B)[0] ?? [];
     $t('kurucu paketinde proje yok', !in_array('project', $ks['features'] ?? [], true) && in_array('listing', $ks['features'] ?? [], true), $ks['features'] ?? []);
     $idB = $proj($B);
@@ -135,6 +138,7 @@ try {
         $wpdb->delete(ec_table('agents'), ['id' => $aid]);
     }
     update_option('ec_kurucu', $kurucuBackup, false);
+    update_option('ec_lansman_firma', $firmaBackup, false);
     if (isset($haricEski)) {
         update_option('ec_kurucu_haric', $haricEski, false);
     }

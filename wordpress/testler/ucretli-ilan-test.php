@@ -13,6 +13,8 @@ $t = function (string $name, bool $cond, $info = '') use (&$ok, &$bad) {
 };
 add_filter('pre_wp_mail', '__return_true'); // e-posta gönderme
 $kurucuBackup = get_option('ec_kurucu', []);
+$firmaBackup = get_option('ec_lansman_firma', []);
+$firmaDolu = fn() => update_option('ec_lansman_firma', array_fill_keys(range(800001, 800100), ec_now()), false); // 1.58: firma lansmanı ayrı kontenjan
 $pausedBackup = get_option('ec_pkg_paused', []);
 $mk = function (string $kind, string $name) use ($wpdb) {
     $wpdb->insert(ec_table('agents'), ['kind' => $kind, 'name' => $name, 'slug' => sanitize_title($name . '-' . wp_rand(1000, 9999)), 'email' => 'test' . wp_rand() . '@example.com', 'status' => 'active', 'created_at' => ec_now(), 'updated_at' => ec_now()]);
@@ -29,7 +31,7 @@ try {
     $t('fiyatlar 10/39/59/390/590', [$p['tek']['amount'], $p['standart']['amount'], $p['premium']['amount'], $p['standart_yil']['amount'], $p['premium_yil']['amount']] == [10, 39, 59, 390, 590]);
 
     // Kurucu kontenjanı dolu gibi davran (100 sahte kayıt)
-    update_option('ec_kurucu', array_fill_keys(range(900001, 900100), ec_now()), false);
+    update_option('ec_kurucu', array_fill_keys(range(900001, 900100), ec_now()), false); $firmaDolu();
     $A = $mk('ofis', 'Test Ofis Paketsiz');
     $made[] = $A;
     $id = $listing($A);
@@ -109,6 +111,7 @@ try {
 
     // Kurucu: kontenjan açıkken yeni ofis yayın deneyince kurucu olur
     update_option('ec_kurucu', array_fill_keys(range(900001, 900050), ec_now()), false);
+    update_option('ec_lansman_firma', array_fill_keys(range(800001, 800050), ec_now()), false);
     $haric_eski = get_option('ec_kurucu_haric', []);
     $aday = array_map('intval', $wpdb->get_col('SELECT id FROM ' . ec_table('agents') . " WHERE status = 'active' AND kind IN ('ofis','insaat','danisman')"));
     update_option('ec_kurucu_haric', array_merge((array) $haric_eski, $aday), false); // yerel veritabanındaki eski deneme ofisleri sırayı almasın
@@ -119,11 +122,11 @@ try {
     $made[] = $E;
     $idD = $listing($D);
     $t('kurucu: yeni ofis hemen yayınladı', ec_listing_row($idD)['status'] === 'published');
-    $t('kurucu: ofis kurucu listesinde', ec_is_kurucu($D));
+    $t('1.58: ofis kurucu olmaz, firma lansmanı alır', !ec_is_kurucu($D) && isset(ec_firma_lansman_list()[$D]));
     $subD = ec_subscriptions_summary($D)[0] ?? [];
     $t('kurucu paketi Premium + 365 gün', in_array('social', $subD['features'] ?? [], true) && in_array('listing', $subD['features'] ?? [], true) && ($subD['days_left'] ?? 0) >= 364, $subD['features'] ?? []);
     $idE = $listing($E);
-    $t('mülk sahibi kurucu olmaz, paket ister', !ec_is_kurucu($E) && ec_listing_row($idE)['status'] === 'draft');
+    $t('mülk sahibi kurucu olmaz, paket ister', !ec_launch_member($E) && ec_listing_row($idE)['status'] === 'draft');
 
     // Bildirim: 30 gün kala kurucu uyarısı
     $sid = (int) $subD['id'];
@@ -139,7 +142,7 @@ try {
     update_option('ec_ucretli_ilan', 1);
 
     // 1.39 Basic: aynı anda 10 ilan; Tek İlan yalnız ev sahibine
-    update_option('ec_kurucu', array_fill_keys(range(900001, 900100), ec_now()), false); // kontenjan dolu
+    update_option('ec_kurucu', array_fill_keys(range(900001, 900100), ec_now()), false); $firmaDolu(); // kontenjan dolu
     $B = $mk('danisman', 'Test Basic Danışman');
     $made[] = $B;
     $p = ec_plans();
@@ -218,6 +221,7 @@ try {
         $wpdb->delete(ec_table('agents'), ['id' => $aid]);
     }
     update_option('ec_kurucu', $kurucuBackup, false);
+    update_option('ec_lansman_firma', $firmaBackup, false);
     update_option('ec_pkg_paused', $pausedBackup, false);
     $u = (array) get_option('ec_kurucu_uyari', []);
     update_option('ec_kurucu_uyari', $u, false);

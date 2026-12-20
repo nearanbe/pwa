@@ -509,7 +509,7 @@ function ec_tn_metin(array $k): array
                 . "In early December I sent you a short introduction to AdaCasa; in case it got lost, here is a brief reminder.\n\n"
                 . "AdaCasa (adacasa.com) is a new property platform for North Cyprus in Turkish, English, Russian, German and Arabic. You send photos and a few lines (or a voice message) on Telegram; the listing is prepared in five languages and posted automatically to Facebook and Instagram.\n"
                 . ($insaat ? "For developers there are five-language project pages with a live unit/stock table, payment plan and construction updates; the first 10 projects get 3 months free.\n" : '')
-                . "Our first 100 founding members use the Premium package free for 12 months: no contract, no card.\n\n"
+                . "Our first 100 firms use the Premium package free for 12 months: no contract, no card.\n\n"
                 . "More: https://adacasa.com/en/for-agents/\n\n"
                 . "If you'd like a 15-minute demo, just reply or message me on WhatsApp. If now isn't the right time, that's completely fine; we'll be glad to help whenever it suits you.\n\n"
                 . $imza;
@@ -522,12 +522,12 @@ function ec_tn_metin(array $k): array
                 ? "- Project page: each project gets its own five-language page with a live unit/stock table (paste from Excel), payment plan, construction updates, nearby places and developer details.\n"
                 . "- Foreign buyers read it in their own language and currency; their questions reach you summarised in Turkish, and buyer requests that match your projects are sent to you.\n"
                 . "- Listings for resale units are posted from Telegram (photos + a few lines or a voice note) and shared automatically to Facebook and Instagram.\n\n"
-                . "Prices are public: Project Standard £119/month, Project Premium £199/month (top placement). Launch offer: the first 10 projects get 3 months free, and the first 100 founding members (agencies, developers, consultants) use our Premium agency package free for 12 months. No contract, no card; we notify you 30 days before any paid period.\n\n"
+                . "Prices are public: Project Standard £119/month, Project Premium £199/month (top placement). Launch offer: the first 10 projects get 3 months free, and the first 100 firms (agencies and developers) use our Premium package free for 12 months. No contract, no card; we notify you 30 days before any paid period.\n\n"
                 : "- Listing in minutes: send photos and a few lines (or a voice message) on Telegram; the listing is ready in five languages. You can also use the web panel.\n"
                 . "- Reach: every listing is posted automatically to Facebook and Instagram, and our browser extension copies it to other portals in one click.\n"
                 . "- Clients: foreign buyers see your listing in their language and currency; their questions reach you summarised. Buyer requests are sent to member agencies.\n"
                 . "- Office tools: client follow-up (CRM), a shared listing pool between agencies, rent and property management, and commission-free online booking for holiday rentals (AdaBook).\n\n"
-                . "Prices are public: Basic £19, Standard £39, Premium £59 per month. Our first 100 founding agencies use Premium free for 12 months: no contract, no card; we notify you 30 days before it ends.\n\n")
+                . "Prices are public: Basic £19, Standard £39, Premium £59 per month. Our first 100 firms use Premium free for 12 months: no contract, no card; we notify you 30 days before it ends.\n\n")
             . "For our first 100 members, everything is free for one year (showcase and featured placements excluded). After that, we will do our best to support any friends who are not satisfied with the results, and of course members can end their membership at any time without any obligation to pay.\n\n"
             . "Please take a look at the guides we prepared for you:\n"
             . "For agents: https://adacasa.com/en/for-agents/\n"
@@ -546,7 +546,7 @@ function ec_tn_metin(array $k): array
             . "Aralık başında AdaCasa'yı tanıtan kısa bir e-posta göndermiştim; gözden kaçmış olabilir diye kısaca hatırlatıyorum.\n\n"
             . "AdaCasa (adacasa.com), Kuzey Kıbrıs için Türkçe, İngilizce, Rusça, Almanca ve Arapça yayın yapan yeni bir emlak platformu. Telegram'dan fotoğraf gönderip birkaç cümle yazmanız ya da sesli anlatmanız yeterli; ilan beş dilde hazırlanır, Facebook ve Instagram'da otomatik paylaşılır.\n"
             . ($insaat ? "Projeleriniz için stok tablosu, ödeme planı ve inşaat günlüğü olan beş dilli proje sayfası açabilirsiniz; ilk 10 proje 3 ay ücretsiz.\n" : '')
-            . "İlk 100 kurucu üye Premium paketi 12 ay ücretsiz kullanıyor; taahhüt yok, kart istenmez.\n\n"
+            . "İlk 100 firma Premium paketi 12 ay ücretsiz kullanıyor; taahhüt yok, kart istenmez.\n\n"
             . "Kısa bilgi: https://adacasa.com/tr/emlakcilar-icin/\n\n"
             . "15 dakikalık bir tanıtım isterseniz bu e-postayı yanıtlamanız ya da WhatsApp'tan yazmanız yeterli. Şu an önceliğiniz değilse hiç sorun değil; ileride ne zaman isterseniz memnuniyetle yardımcı oluruz.\n\n"
             . $imza;
@@ -559,12 +559,12 @@ function ec_tn_metin(array $k): array
             ? "- Proje sayfası: her projeniz için beş dilde ayrı sayfa; canlı stok tablosu (Excel'den yapıştırılır), ödeme planı, inşaat günlüğü, yakın yerler ve firma bilgileri.\n"
             . "- Yabancı alıcı projeyi kendi dilinde ve para biriminde görür; soruları size Türkçe özetle gelir, projenize uyan alıcı talepleri size iletilir.\n"
             . "- Tekil daire ilanları Telegram'dan (fotoğraf + birkaç cümle ya da sesli mesaj) girilir, Facebook ve Instagram'da otomatik paylaşılır.\n\n"
-            . "Fiyatlar sitede açık: Proje Standart aylık £119, Proje Premium aylık £199 (ana sayfa ve liste başı). Lansmana özel ilk 10 proje 3 ay ücretsiz; ayrıca ilk 100 kurucu üye (ofis, inşaat firması, danışman) Premium üyelik paketini 12 ay ücretsiz kullanır. Taahhüt yok, kart istenmez; ücretli döneme geçmeden 30 gün önce haber veririz.\n\n"
+            . "Fiyatlar sitede açık: Proje Standart aylık £119, Proje Premium aylık £199 (ana sayfa ve liste başı). Lansmana özel ilk 10 proje 3 ay ücretsiz; ayrıca ilk 100 firma (emlak ofisi ve inşaat firması) Premium paketi 12 ay ücretsiz kullanır. Taahhüt yok, kart istenmez; ücretli döneme geçmeden 30 gün önce haber veririz.\n\n"
             : "- İlan girmek: Telegram'dan fotoğrafları gönderip birkaç cümle yazmanız ya da sesli anlatmanız yeterli; ilan birkaç dakikada beş dilde hazır olur. İsterseniz sitedeki panelden de girebilirsiniz.\n"
             . "- Paylaşım: her ilan Facebook ve Instagram'da otomatik paylaşılır; tarayıcı eklentimiz aynı ilanı diğer ilan sitelerine tek tıkla aktarır.\n"
             . "- Müşteri: yabancı alıcı ilanı kendi dilinde ve para biriminde görür, soruları size özetle gelir. Aradığını bulamayan alıcının talebi üye ofislere iletilir.\n"
             . "- Ofis araçları: müşteri takibi (CRM), ofisler arası ortak ilan havuzu, kira ve mülk yönetimi, günlük kiralıklar için komisyonsuz online rezervasyon (AdaBook).\n\n"
-            . "Fiyatlar sitede açık: Basic aylık £19, Standart £39, Premium £59. İlk 100 kurucu ofis Premium paketi 12 ay ücretsiz kullanır; taahhüt yok, kart istenmez, süre bitmeden 30 gün önce haber veririz.\n\n")
+            . "Fiyatlar sitede açık: Basic aylık £19, Standart £39, Premium £59. İlk 100 firma Premium paketi 12 ay ücretsiz kullanır; taahhüt yok, kart istenmez, süre bitmeden 30 gün önce haber veririz.\n\n")
         . "İlk 100 üyemize 1 yıl tüm kullanım (vitrin ve öne çıkarma hariç) ücretsizdir ve sonrasında geri dönüşlerden memnun kalmayan dostlarımız için elimizden gelen desteği vereceğiz ancak tabi ki dileyen üyelerimiz hiçbir ücret ödeme zorunluluğu olmadan üyeliklerini sonlandırabileceklerdir.\n\n"
         . "Lütfen sizler için hazırladığımız rehberlerimize göz atın,\n"
         . "Emlakçılar için: https://adacasa.com/tr/emlakcilar-icin/\n"

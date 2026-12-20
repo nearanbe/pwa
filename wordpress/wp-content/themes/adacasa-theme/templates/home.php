@@ -204,31 +204,49 @@ $nFirm = (int) $wpdb->get_var("SELECT COUNT(*) FROM " . ec_table('agents') . " W
     </section>
   <?php endif; ?>
 
-  <?php // 1.42: firma şeridi — kurucu kontenjanı dolana kadar yeni katılanlar, sonra en çok ilanı olanlar
-  $fh = function_exists('ec_firms_home') ? ec_firms_home(12) : ['mode' => 'new', 'items' => []];
-  if ($fh['items']) :
-      $fh_joined_n = function_exists('ec_kurucu_list') ? count(ec_kurucu_list()) : 0; ?>
+  <?php // 1.42 firma şeridi; 1.44: yalnız ofis/inşaat (ilk 100 firma dolana kadar yeni katılanlar, sonra en çok ilanı olanlar)
+  // + "Kurucu üyelerimiz" (kurucu üyelik yalnız emlak danışmanlarına: ilk 100)
+  $ae_fr_card = function (array $f, bool $showJoined) use ($lang) {
+      $furl = $f['url'] ?: ec_url_section('sale', $lang, null, ['agent' => $f['id']]); ?>
+      <div class="fr">
+        <a class="fr-top" href="<?php echo esc_url($furl); ?>">
+          <span class="fr-logo"><?php echo $f['logo'] ? '<img src="' . esc_url($f['logo']['small']) . '" alt="" loading="lazy" width="56" height="56">' : '<span class="av">' . esc_html(mb_substr($f['name'], 0, 1)) . '</span>'; ?></span>
+          <span class="fr-txt"><b><?php echo esc_html($f['name']); ?><?php echo !empty($f['verified']) ? ' <span class="vbadge sm" title="' . esc_attr(ae_t('of_verified_t')) . '">✔</span>' : ''; ?><?php echo !empty($f['kurucu']) ? ' <span title="' . esc_attr(ae_t('agr_kurucu')) . '">🏅</span>' : ''; ?></b>
+            <span class="sub"><?php echo esc_html(implode(' · ', array_filter([ec_member_kinds()[$f['kind']]['name'][$lang] ?? '', $f['city'] ? ec_city_name($f['city'], $lang) : '']))); ?></span>
+            <?php if ($showJoined && $f['joined']) : ?><span class="sub fr-j"><?php ae_e('fh_joined', ae_date((int) strtotime($f['joined'] . ' UTC'))); ?></span><?php endif; ?></span>
+        </a>
+        <div class="fr-n">
+          <a href="<?php echo esc_url(ec_url_section('sale', $lang, null, ['agent' => $f['id']])); ?>"><b><?php echo (int) $f['n_sale']; ?></b> <?php ae_e('fh_sale'); ?></a>
+          <a href="<?php echo esc_url(ec_url_section('rent', $lang, null, ['agent' => $f['id']])); ?>"><b><?php echo (int) $f['n_rent']; ?></b> <?php ae_e('fh_rent'); ?></a>
+          <?php if ($f['n_daily']) : ?><a href="<?php echo esc_url(ec_url_section('daily', $lang, null, ['agent' => $f['id']])); ?>"><b><?php echo (int) $f['n_daily']; ?></b> <?php ae_e('fh_daily'); ?></a><?php endif; ?>
+        </div>
+      </div>
+  <?php };
+  $ae_fr_cta = function (string $h, string $p, string $url) { ?>
+      <a class="fr fr-cta" href="<?php echo esc_url($url); ?>"><span class="fr-logo"><span class="av">+</span></span><span class="fr-txt"><b><?php echo esc_html($h); ?></b><span class="sub"><?php echo esc_html($p); ?></span></span></a>
+  <?php };
+  $fh = function_exists('ec_firms_home') ? ec_firms_home(12) : ['mode' => 'top', 'items' => []];
+  if ($fh['items'] || $fh['mode'] === 'new') :
+      $fl = function_exists('ec_firma_lansman_left') ? ec_firma_lansman_left() : 0; ?>
     <section class="frhome" aria-labelledby="frh">
       <div class="sechead"><div><h2 class="sec" id="frh"><?php ae_e($fh['mode'] === 'new' ? 'fh_new_h' : 'fh_top_h'); ?></h2>
-        <p class="sub agr-sub"><?php echo esc_html($fh['mode'] === 'new' ? ae_t('fh_new_sub', $fh_joined_n, defined('EC_KURUCU_LIMIT') ? EC_KURUCU_LIMIT : 100) : ae_t('fh_top_sub')); ?></p></div>
+        <p class="sub agr-sub"><?php echo esc_html($fh['mode'] === 'new' ? ae_t('fh_new_sub', $fl, defined('EC_FIRMA_LANSMAN_LIMIT') ? EC_FIRMA_LANSMAN_LIMIT : 100) : ae_t('fh_top_sub')); ?></p></div>
         <a href="<?php echo esc_url(ec_url_section('offices')); ?>"><?php ae_e('firms_all'); ?> →</a></div>
       <div class="fr-grid">
-        <?php foreach ($fh['items'] as $f) :
-            $furl = $f['url'] ?: ec_url_section('sale', $lang, null, ['agent' => $f['id']]); ?>
-          <div class="fr">
-            <a class="fr-top" href="<?php echo esc_url($furl); ?>">
-              <span class="fr-logo"><?php echo $f['logo'] ? '<img src="' . esc_url($f['logo']['small']) . '" alt="" loading="lazy" width="56" height="56">' : '<span class="av">' . esc_html(mb_substr($f['name'], 0, 1)) . '</span>'; ?></span>
-              <span class="fr-txt"><b><?php echo esc_html($f['name']); ?><?php echo !empty($f['kurucu']) ? ' <span title="' . esc_attr(ae_t('agr_kurucu')) . '">🏅</span>' : ''; ?></b>
-                <span class="sub"><?php echo esc_html(implode(' · ', array_filter([ec_member_kinds()[$f['kind']]['name'][$lang] ?? '', $f['city'] ? ec_city_name($f['city'], $lang) : '']))); ?></span>
-                <?php if ($fh['mode'] === 'new' && $f['joined']) : ?><span class="sub fr-j"><?php ae_e('fh_joined', ae_date((int) strtotime($f['joined'] . ' UTC'))); ?></span><?php endif; ?></span>
-            </a>
-            <div class="fr-n">
-              <a href="<?php echo esc_url(ec_url_section('sale', $lang, null, ['agent' => $f['id']])); ?>"><b><?php echo (int) $f['n_sale']; ?></b> <?php ae_e('fh_sale'); ?></a>
-              <a href="<?php echo esc_url(ec_url_section('rent', $lang, null, ['agent' => $f['id']])); ?>"><b><?php echo (int) $f['n_rent']; ?></b> <?php ae_e('fh_rent'); ?></a>
-              <?php if ($f['n_daily']) : ?><a href="<?php echo esc_url(ec_url_section('daily', $lang, null, ['agent' => $f['id']])); ?>"><b><?php echo (int) $f['n_daily']; ?></b> <?php ae_e('fh_daily'); ?></a><?php endif; ?>
-            </div>
-          </div>
-        <?php endforeach; ?>
+        <?php foreach ($fh['items'] as $f) { $ae_fr_card($f, $fh['mode'] === 'new'); }
+        if ($fh['mode'] === 'new') { $ae_fr_cta(ae_t('fh_cta_h'), ae_t('fh_cta_p'), add_query_arg('tur', 'ofis', ec_url_section('register'))); } ?>
+      </div>
+    </section>
+  <?php endif;
+  $kh = function_exists('ec_kurucu_home') ? ec_kurucu_home(12) : [];
+  $kl = function_exists('ec_kurucu_left') ? ec_kurucu_left() : 0;
+  if ($kh || $kl > 0) : ?>
+    <section class="frhome khome" aria-labelledby="khh">
+      <div class="sechead"><div><h2 class="sec" id="khh"><?php ae_e('kh_h'); ?></h2>
+        <p class="sub agr-sub"><?php echo esc_html(ae_t('kh_sub', $kl, defined('EC_KURUCU_LIMIT') ? EC_KURUCU_LIMIT : 100)); ?></p></div></div>
+      <div class="fr-grid">
+        <?php foreach ($kh as $f) { $ae_fr_card($f, true); }
+        if ($kl > 0) { $ae_fr_cta(ae_t('kh_cta_h'), ae_t('kh_cta_p'), add_query_arg('tur', 'danisman', ec_url_section('register'))); } ?>
       </div>
     </section>
   <?php endif; ?>

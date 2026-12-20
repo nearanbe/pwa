@@ -6,6 +6,14 @@ Yeni oturumda **önce bu dosyayı oku**, sonra gerekirse `README.md`, `docs/kuru
 - **Paketleme:** `bash scripts/paketle.sh` → `dist/adacasa-core-X.zip`, `dist/adacasa-theme-X.zip`, `dist/ilan-aktarici-X.zip`. Sürüm numaraları dosya başlıklarından okunur.
 - Önceki ayrıntılı sürüm notları git geçmişinde: `git log`, `git show <commit>:docs/devam-notu.md`.
 
+## 0a15. Kurucu üyelik yalnız danışmanlara (20.12, core 1.58.0, tema 1.44.0, canlı; kullanıcı kararı)
+- 🏅 Kurucu (`ec_kurucu`, 100): yalnız Emlak Danışmanı. Ofis/inşaat: ilk 100 firma (`ec_lansman_firma`) aynı 12 ay ücretsiz Premium'u rozetsiz alır ("Lansman: Premium (12 ay ücretsiz)"); ✔ Doğrulanmış rozeti belge onayıyla. `ec_launch_member()`, `ec_launch_left_for()`, `ec_firma_lansman_left()`.
+- 30 gün kala hatırlatma Lansman paketlerini de kapsar. Proje hediyesi (ilk proje 3 ay) kurucu danışman + lansman firmalarına.
+- Ana sayfa: "Aramıza yeni katılan firmalar" yalnız ofis/inşaat (boşken "Firmanızı ekleyin" kartı); blogdan önce "Kurucu üyelerimiz" (`ec_kurucu_home()`, "Kurucu üye olun" kartı). Sayaçlar: "Kalan kurucu danışman kontenjanı · Kalan firma kontenjanı".
+- Metinler 5 dilde: Emlakçılar İçin, paketler, kayıt, SSS, yasal metinler (son güncelleme tarihi DEĞİŞMEDİ), asistan, tanıtım e-postası ("İlk 100 firma Premium paketi 12 ay ücretsiz…").
+- Rehber/broşür PDF'leri hâlâ eski ifade ("ilk 100 ofise kurucu") — güncellenmedi.
+- Testler: kurucu-kural-test.php 13; ücretli-ilan 60, proje-paket 41 (yeni kurala uyarlandı), ekip 32.
+
 ## 0a14. Üyelik türleri + ekip daveti (19.12, core 1.57.0 db 35, tema 1.43.0, canlı)
 - Türler (sıra): Bireysel (Sahibinden) · Emlak Danışmanı · Kurumsal Emlak Ofisi · İnşaat Firması (5 dil, `ec_member_kinds()`); kayıtta varsayılan seçim yok.
 - Ekip (includes/team.php): ofis → danışman daveti (e-posta, üye no "#12", ya da danışman profilindeki "Bu danışmanı ofisinize davet edin" → panel `?bolum=ekip&davet_uye=ID`); danışman → ofis isteği (ofis profilinde "Bu ofisin ekibine katılmak istiyorum" → panel `?katil=OFİS`), ofise e-posta + Telegram (tm:ok/tm:no). Karşılıklı davet+istek kendiliğinden birleşir.

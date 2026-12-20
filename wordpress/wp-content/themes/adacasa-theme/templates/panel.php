@@ -464,7 +464,7 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
       $showcase = array_filter(ec_packages(true), fn($pk) => !empty($pk['promos']) && (float) ($pk['amount'] ?? 0) > 0);
       ?>
       <h3><?php ae_e('pk_available'); ?></h3>
-      <?php if (!empty($agent['kind']) && $agent['kind'] !== 'sahibi' && function_exists('ec_is_kurucu') && !ec_is_kurucu((int) $agent['id']) && ec_kurucu_left() > 0 && !$subs) : ?>
+      <?php if (!empty($agent['kind']) && $agent['kind'] !== 'sahibi' && function_exists('ec_launch_member') && !ec_launch_member((int) $agent['id']) && ec_launch_left_for($agent) > 0 && !$subs) : ?>
         <p class="note"><?php ae_e('pk_kurucu_wait'); ?></p>
       <?php endif; ?>
       <?php echo ae_plans_html(['mode' => 'buy', 'methods' => $methods, 'current' => $curCodes, 'who' => ($agent['kind'] ?? '') === 'sahibi' ? 'owner' : 'agent', 'upgrade' => function_exists('ec_upgrade_eligible') && ec_upgrade_eligible($agent)]); ?>

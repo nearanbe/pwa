@@ -1403,3 +1403,8 @@ html[dir=rtl] .cmpb{right:auto;left:46px}
 .tmlink .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.tmlink input{flex:1 1 260px;min-width:0;font-size:13px}
 .tmask .row{display:flex;gap:8px;margin:8px 0 4px}.tmreq li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.tmreq .row{display:flex;gap:6px;margin-inline-start:auto}.tmreq .row button{white-space:nowrap}
 .memno{margin-top:10px}
+/* 1.44: firma/kurucu şeridi davet kartı */
+.fr-cta{border:2px dashed var(--line,#d8dee8);box-shadow:none;background:transparent;color:inherit;text-decoration:none;justify-content:center}
+.fr-cta:hover{border-color:var(--gold,#b08d3c)}
+.fr-cta .av{font-size:1.4em}
+.khome{margin-top:8px}

@@ -306,7 +306,7 @@ function ec_listing_gate(?array $agent, int $listing_id = 0, string $mode = '')
         return true; // sınırsız paketle yayına çıkmış ilan: paket bitse de yeniden yayına alınabilir
     }
     // Kurucu üye kontenjanı varsa yeni onaylanan üyeyi saatlik taramayı beklemeden kurucu yap
-    if (function_exists('ec_kurucu_sweep') && ec_kurucu_left() > 0 && !ec_is_kurucu((int) $agent['id']) && ($agent['status'] ?? '') === 'active') {
+    if (function_exists('ec_kurucu_sweep') && ec_launch_left_for($agent) > 0 && !ec_launch_member((int) $agent['id']) && ($agent['status'] ?? '') === 'active') {
         ec_kurucu_sweep();
         if (ec_subscription_for((int) $agent['id'], 'listing', $listing_id ?: null)) {
             return true;
@@ -438,7 +438,7 @@ add_action('ec_daily', function () {
     global $wpdb;
     $done = (array) get_option('ec_kurucu_uyari', []);
     $t = ec_table('subscriptions');
-    foreach ($wpdb->get_results("SELECT * FROM $t WHERE status = 'active' AND name LIKE 'Kurucu%' AND ends_at < DATE_ADD(UTC_TIMESTAMP(), INTERVAL 30 DAY) AND ends_at > UTC_TIMESTAMP()", ARRAY_A) ?: [] as $s) {
+    foreach ($wpdb->get_results("SELECT * FROM $t WHERE status = 'active' AND (name LIKE 'Kurucu%' OR name LIKE 'Lansman: Premium%') AND ends_at < DATE_ADD(UTC_TIMESTAMP(), INTERVAL 30 DAY) AND ends_at > UTC_TIMESTAMP()", ARRAY_A) ?: [] as $s) {
         if (isset($done[$s['id']])) {
             continue;
         }
@@ -448,10 +448,11 @@ add_action('ec_daily', function () {
             continue;
         }
         $p = ec_plans();
-        $msg = 'Kurucu üye paketiniz ' . wp_date('d.m.Y', strtotime($s['ends_at'] . ' UTC')) . ' tarihinde bitiyor. Devam etmek isterseniz Basic ' . ec_plan_money($p['basic']['amount']) . '/ay (aynı anda 10 ilan), Standart ' . ec_plan_money($p['standart']['amount']) . '/ay ya da Premium ' . ec_plan_money($p['premium']['amount']) . '/ay; yıllık alırsanız 2 ay ücretsiz. Devam etmezseniz mevcut ilanlarınız yayında kalır; yalnızca yeni ilan ekleme, başka sitelere aktarım ve sosyal medya paylaşımı durur. ' . add_query_arg('bolum', 'paket', ec_url_section('panel', 'tr'));
-        ec_notify_member($a, 'Kurucu üye paketiniz 30 gün sonra bitiyor', $msg);
+        $kur = str_starts_with((string) $s['name'], 'Kurucu');
+        $msg = ($kur ? 'Kurucu üye paketiniz ' : '12 ay ücretsiz Premium paketiniz ') . wp_date('d.m.Y', strtotime($s['ends_at'] . ' UTC')) . ' tarihinde bitiyor. Devam etmek isterseniz Basic ' . ec_plan_money($p['basic']['amount']) . '/ay (aynı anda 10 ilan), Standart ' . ec_plan_money($p['standart']['amount']) . '/ay ya da Premium ' . ec_plan_money($p['premium']['amount']) . '/ay; yıllık alırsanız 2 ay ücretsiz. Devam etmezseniz mevcut ilanlarınız yayında kalır; yalnızca yeni ilan ekleme, başka sitelere aktarım ve sosyal medya paylaşımı durur. ' . add_query_arg('bolum', 'paket', ec_url_section('panel', 'tr'));
+        ec_notify_member($a, ($kur ? 'Kurucu üye paketiniz' : '12 ay ücretsiz Premium paketiniz') . ' 30 gün sonra bitiyor', $msg);
         if (!empty($a['telegram_chat_id']) && function_exists('ec_tg_send') && ec_tg_ready()) {
-            ec_tg_send($a['telegram_chat_id'], '🏅 ' . $msg);
+            ec_tg_send($a['telegram_chat_id'], ($kur ? '🏅 ' : '⏳ ') . $msg);
         }
     }
     update_option('ec_kurucu_uyari', $done, false);
@@ -490,14 +491,14 @@ function ec_kurucu_project_gift(array $agent): bool
     if (isset($given[$aid])) {
         return false;
     }
-    $kurucu = function_exists('ec_is_kurucu') && ec_is_kurucu($aid);
+    $kurucu = function_exists('ec_launch_member') && ec_launch_member($aid);
     $lansman = count($given) < EC_LANSMAN_PROJE;
     if (!$kurucu && !$lansman) {
         return false;
     }
     $given[$aid] = 'verildi';
     update_option('ec_kurucu_proje', $given, false); // önce işaretle (grant kancası yeniden çağırırsa ikinci kez verilmesin)
-    $ad = $kurucu ? 'kurucu üye hediyesi' : 'lansman hediyesi';
+    $ad = (function_exists('ec_is_kurucu') && ec_is_kurucu($aid)) ? 'kurucu üye hediyesi' : 'lansman hediyesi';
     $sid = ec_subscription_grant($aid, ['name' => 'Proje Standart: ' . $ad . ' (3 ay)', 'days' => 90, 'quota' => 1, 'features' => ['project'], 'note' => ucfirst($ad) . ': ilk proje 3 ay ücretsiz']);
     if (is_wp_error($sid)) {
         unset($given[$aid]);
