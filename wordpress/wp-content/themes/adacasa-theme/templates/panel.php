@@ -426,11 +426,12 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
       <?php endforeach; ?>
       <?php if (!$subs) : ?><p class="note"><?php ae_e('pk_none'); ?></p><?php endif; ?>
       <?php if (function_exists('ec_points_on') && ec_points_on()) :
-        $ptS = ec_points_settings(); $ptW = ec_points_wallet($agent); $ptBal = ec_points_balance($ptW); $ptCan = ec_points_can_spend($agent); $ptOff = $ptCan ? null : ec_agent($ptW); $ptH = ec_points_history($ptW, 15); $ptC = $ptCan && ($agent['kind'] ?? '') !== 'sahibi' ? ec_points_contrib($ptW) : []; ?>
+        $ptS = ec_points_settings(); $ptW = ec_points_wallet($agent); $ptBal = ec_points_balance($ptW); $ptCan = ec_points_can_spend($agent); $ptGift = function_exists('ec_points_gift_balance') ? ec_points_gift_balance($agent) : 0; $ptOff = $ptW === (int) $agent['id'] ? null : ec_agent($ptW); $ptH = ec_points_history($ptW, 15); $ptC = $ptCan && ($agent['kind'] ?? '') !== 'sahibi' ? ec_points_contrib($ptW) : []; ?>
         <div class="pkcard ptbox" id="puan">
           <h3><?php ae_e('pt_h'); ?></h3>
           <p class="ptbal"><b><?php echo esc_html(ae_t('pt_bal', number_format_i18n($ptBal), ec_plan_money(ec_points_gbp($ptBal)))); ?></b></p>
           <?php if ($ptOff) : ?><p class="note"><?php ae_e('pt_office', $ptOff['name']); ?></p><?php endif; ?>
+          <?php if ($ptGift > 0) : ?><p class="note ok">🎁 <?php echo esc_html(ae_t('pt_gift', number_format_i18n($ptGift), ec_plan_money(ec_points_gbp($ptGift)))); ?></p><?php endif; ?>
           <p class="sub"><?php ae_e('pt_how', (int) $ptS['days'], (int) $ptS['earn'], (int) $ptS['bonus'], (int) $ptS['cap'], (int) $ptS['pkg_pct']); ?></p>
           <?php if (count($ptC) > 1) : ?>
             <details><summary><?php ae_e('pt_team'); ?></summary><table class="ordtable"><tbody><?php foreach ($ptC as $c) : ?><tr><td><?php echo esc_html((string) ($c['name'] ?: '—')); ?></td><td><?php echo (int) $c['n']; ?></td><td><b><?php echo (int) $c['pts']; ?></b></td></tr><?php endforeach; ?></tbody></table></details>
@@ -441,7 +442,7 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
             <?php endforeach; ?></tbody></table></details>
           <?php else : ?><p class="sub"><?php ae_e('pt_none', (int) $ptS['days']); ?></p><?php endif; ?>
           <?php $ptLock = function_exists('ec_ref_locked') ? ec_ref_locked($ptW) : 0; if ($ptLock > 0) : ?><p class="sub"><?php ae_e('pt_ref_locked', number_format_i18n($ptLock)); ?></p><?php endif; ?>
-          <?php if ($ptCan && $ptBal > 0) : ?><label class="chk ptuse"><input type="checkbox" id="usepts"> <?php ae_e('pt_use', (int) $ptS['pkg_pct']); ?></label><?php endif; ?>
+          <?php if ($ptCan && ($ptOff ? $ptGift : $ptBal) > 0) : ?><label class="chk ptuse"><input type="checkbox" id="usepts"> <?php ae_e('pt_use', (int) $ptS['pkg_pct']); ?></label><?php endif; ?>
         </div>
         <?php if (function_exists('ec_ref_on') && ec_ref_on() && ($agent['kind'] ?? '') !== 'sahibi') :
           $rf = ec_ref_summary($agent, $lang); $rs = $rf['settings']; ?>

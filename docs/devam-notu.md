@@ -11,7 +11,7 @@ Yeni oturumda **önce bu dosyayı oku**, sonra gerekirse `README.md`, `docs/kuru
 - 30 gün kala hatırlatma Lansman paketlerini de kapsar. Proje hediyesi (ilk proje 3 ay) kurucu danışman + lansman firmalarına.
 - Ana sayfa: "Aramıza yeni katılan firmalar" yalnız ofis/inşaat (boşken "Firmanızı ekleyin" kartı); blogdan önce "Kurucu üyelerimiz" (`ec_kurucu_home()`, "Kurucu üye olun" kartı). Sayaçlar: "Kalan kurucu danışman kontenjanı · Kalan firma kontenjanı".
 - Metinler 5 dilde: Emlakçılar İçin, paketler, kayıt, SSS, yasal metinler (son güncelleme tarihi DEĞİŞMEDİ), asistan, tanıtım e-postası ("İlk 100 firma Premium paketi 12 ay ücretsiz…").
-- 1.58.1 (kullanıcı 20.12): ofis/inşaat EKİBİNDEKİ danışmanlar da (bağlantıyla gelenler dahil) ilk 100 kurucuya girer, 12 ay Premium + 🏅. Kullanıcı bu danışmanlara ara ara puan/hediye gönderecek — DİKKAT: ec_points_wallet() ekip danışmanının puanını ofis cüzdanına yazar.
+- 1.58.1 (kullanıcı 20.12): ofis/inşaat EKİBİNDEKİ danışmanlar da (bağlantıyla gelenler dahil) ilk 100 kurucuya girer, 12 ay Premium + 🏅. Kullanıcı bu danışmanlara ara ara puan/hediye gönderecek — Kazanılan ilan puanı yine ofis cüzdanına; 1.58.2 (kullanıcı kararı): yöneticinin danışmana gönderdiği hediye puan (`/puan ID +N gerekçe` ya da Emlak → Puanlar) danışmanın KENDİ cüzdanına yazılır, danışman kendisi harcar (`ec_points_gift_balance()`, panelde 🎁 satırı, kullanım şartı 6a'ya 5 dilde cümle; tarih değişmedi). Test puan-hediye-test.php (10).
 - Rehber/broşür PDF'leri hâlâ eski ifade ("ilk 100 ofise kurucu") — güncellenmedi.
 - Testler: kurucu-kural-test.php 13; ücretli-ilan 60, proje-paket 41 (yeni kurala uyarlandı), ekip 32.
 
