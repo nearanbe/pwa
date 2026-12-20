@@ -83,6 +83,7 @@ $nFirm = (int) $wpdb->get_var("SELECT COUNT(*) FROM " . ec_table('agents') . " W
           <span class="cc-n">
             <span data-href="<?php echo esc_url(ec_url_section('sale', $lang, $ck)); ?>"><?php ae_e('city_sale_n', ae_plus((int) ($n['sale'] ?? 0))); ?></span>
             <span data-href="<?php echo esc_url(ec_url_section('rent', $lang, $ck)); ?>"><?php ae_e('city_rent_n', ae_plus((int) ($n['rent'] ?? 0))); ?></span>
+            <?php if (!empty($n['project'])) : ?><span data-href="<?php echo esc_url(ec_url_section('project', $lang, null, ['city' => $ck])); ?>"><?php ae_e((int) $n['project'] === 1 ? 'city_proj_1' : 'city_proj_n', ae_plus((int) $n['project'])); ?></span><?php endif; ?>
           </span>
         </span>
       </a>

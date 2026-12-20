@@ -203,13 +203,17 @@ function ae_city_counts(): array
     if (is_array($c)) {
         return $c;
     }
-    $c = get_transient('ae_city_counts');
+    $c = get_transient('ae_city_counts2');
     if (!is_array($c)) {
         $c = [];
         foreach ($wpdb->get_results('SELECT city, mode, COUNT(*) n FROM ' . ec_table('listings') . " WHERE status = 'published' GROUP BY city, mode", ARRAY_A) as $r) {
             $c[$r['city']][$r['mode']] = (int) $r['n'];
         }
-        set_transient('ae_city_counts', $c, 10 * MINUTE_IN_SECONDS);
+        // Projeler (yayındaki): şehir kartında "X proje"
+        foreach ($wpdb->get_results('SELECT city, COUNT(*) n FROM ' . ec_table('projects') . " WHERE status = 'published' GROUP BY city", ARRAY_A) as $r) {
+            $c[$r['city']]['project'] = (int) $r['n'];
+        }
+        set_transient('ae_city_counts2', $c, 10 * MINUTE_IN_SECONDS);
     }
     wp_cache_set('ae_city_counts', $c, 'adacasa-theme');
     return $c;
