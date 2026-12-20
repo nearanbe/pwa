@@ -4,3 +4,4 @@
 - sahne1–8.jpg: senaryodaki 8 sahne (senaryo: bu oturumda kullanıcıya verilen tablo)
 - ozet.jpg: hepsi tek sayfada
 Sıradaki: ElevenLabs ile iki Türkçe ses (kullanıcının sesi DEĞİL), dudak eşleme (Hedra/HeyGen), CapCut, Emlak → Reels.
+- 3d/: SEÇİLEN tarz (3D çizgi film). Video yapımı: 3d/FLOW-REHBERI.md (Google Flow / Veo 3.1 Lite, sahne başına İngilizce metin + Türkçe konuşma).
