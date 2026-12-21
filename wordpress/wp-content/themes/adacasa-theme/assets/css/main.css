@@ -1485,3 +1485,6 @@ html[lang=ar] .soldstamp{font-family:"Noto Sans Arabic",system-ui,sans-serif;let
 .dsel-x{margin-top:6px}
 /* 1.50.1: ilan satırı — düğmeler bilginin altında (çok düğmede bilgi sütunu ezilmesin) */
 @media(min-width:701px){.mylist:not(.leads) .myrow{grid-template-columns:120px minmax(0,1fr);align-items:start}.mylist:not(.leads) .myrow .mythumb{grid-row:span 2}.mylist:not(.leads) .myrow .myact{grid-column:2;justify-content:flex-start}}
+/* 1.50.2: Panelim sekmeleri — geniş ekranda alt satıra geçer (gizli kalmaz); telefonda kayar, kenarda solma ile devamı belli olur */
+@media(min-width:701px){.ptabs{flex-wrap:wrap;overflow:visible;row-gap:0}.ptabs a{margin-bottom:-1px}}
+@media(max-width:700px){.ptabs.more-r{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}.ptabs.more-l.more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 85%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 85%,transparent)}.ptabs.more-l:not(.more-r){-webkit-mask-image:linear-gradient(90deg,transparent,#000 15%);mask-image:linear-gradient(90deg,transparent,#000 15%)}}
