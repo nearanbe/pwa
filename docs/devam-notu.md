@@ -417,6 +417,8 @@ mkdir -p /tmp/wpdev && cd /tmp/wpdev && composer require -q johnpbloch/wordpress
 - adacasa-core 1.64.1: telefonda (≤560px) ana sayfa ilk ekranında Asistan düğmesi gizli, 160px kaydırınca görünür (RU'da "Найти" düğmesini örtüyordu).
 - Bilinen kabul edilenler: tam sayfa ekran görüntüsündeki sabit Asistan/çubuk çakışmaları, kasıtlı yatay kaydırmalı alanlar (tablo, kurucu üyeler), ilan başlıkları üye verisi (dokunulmadı).
 
+- 21.12 (kullanıcı onayı) adacasa-core 1.64.2: `ec_autotr_fill($id, true)` / `ec_autotr_missing($id, true)` örnek ve Deneme ilanlarında da çalışır (otomatik akış hâlâ atlar). 63 örnek ilan (10001–10063) + 3 Deneme ilanı (10074–10076) için yalnız eksik DE/AR metinleri eklendi; mevcut TR/EN/RU dokunulmadı. Yayında eksik dilli ilan: 0.
+
 ## 0a23 — Form sırası + bölge listesi (21.12, tema 1.50.0, canlı)
 - İlan formu sırası: Temel bilgiler → Başlık/açıklama → Fotoğraf/video/360° → Konum → Özellikler → Vitrin (kullanıcı isteği).
 - Bölge alanı datalist yerine `select` (şehre göre) + "Diğer (kendim yazayım)" (`__x`) → `district_x` metin kutusu; `distVal()` kaydeder, listede olmayan kayıtlı değer "Diğer"e düşer. Proje formunda da aynı. Formdaki kutular biraz küçültüldü (padding 8px 11px).

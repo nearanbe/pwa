@@ -16,11 +16,11 @@ if (!defined('ABSPATH')) {
 }
 
 /** İlanın eksik dilleri (yalnız yayındaki, demo olmayan ilanlar için) */
-function ec_autotr_missing(int $id): array
+function ec_autotr_missing(int $id, bool $force = false): array
 {
     global $wpdb;
     $row = ec_listing_row($id);
-    if (!$row || $row['status'] !== 'published' || ($row['source'] ?? '') === 'demo') {
+    if (!$row || $row['status'] !== 'published' || (!$force && ($row['source'] ?? '') === 'demo')) {
         return [];
     }
     $have = $wpdb->get_col($wpdb->prepare('SELECT lang FROM ' . ec_table('listing_i18n') . " WHERE listing_id = %d AND title <> ''", $id));
@@ -29,7 +29,7 @@ function ec_autotr_missing(int $id): array
     }
     // Deneme/test ilanlarına dokunulmaz (kullanıcı kararı 03.12)
     $tr = (string) $wpdb->get_var($wpdb->prepare('SELECT title FROM ' . ec_table('listing_i18n') . " WHERE listing_id = %d ORDER BY lang = 'tr' DESC LIMIT 1", $id));
-    if (preg_match('/\((deneme|test|тест)\)/iu', $tr)) {
+    if (!$force && preg_match('/\((deneme|test|тест)\)/iu', $tr)) {
         return [];
     }
     return array_values(array_diff(EC_LANGS, $have));
@@ -63,10 +63,11 @@ add_action('ec_alerts_hourly', function () {
  * Eksik dilleri çevirip kaydeder.
  * @return array|WP_Error eklenen diller
  */
-function ec_autotr_fill(int $id)
+/* $force: örnek/deneme ilanları da (yalnız yönetici komutuyla, 21.12 kullanıcı onayı) */
+function ec_autotr_fill(int $id, bool $force = false)
 {
     global $wpdb;
-    $need = ec_autotr_missing($id);
+    $need = ec_autotr_missing($id, $force);
     if (!$need) {
         return [];
     }
@@ -125,7 +126,7 @@ function ec_autotr_fill(int $id)
         }
     }
     // Arada ilan sahibi o dili kendisi eklediyse onunkini ezme
-    $save = array_intersect_key($save, array_flip(ec_autotr_missing($id)));
+    $save = array_intersect_key($save, array_flip(ec_autotr_missing($id, $force)));
     if (!$save) {
         update_option('ec_autotr_last', gmdate('Y-m-d H:i') . " #$id boş yanıt", false);
         return new WP_Error('ec_ai_json', 'Çeviri okunamadı');
