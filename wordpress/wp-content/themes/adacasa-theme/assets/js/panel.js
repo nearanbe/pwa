@@ -98,9 +98,27 @@
     sel.innerHTML = ''; sel.appendChild(opt('', '—'));
     Object.keys(D.cities).forEach(function (k) { sel.appendChild(opt(k, D.cities[k].name, k === value)); });
   }
-  function fillDistricts(list, city) {
-    list.innerHTML = '';
-    ((D.cities[city] || {}).districts || []).forEach(function (d) { list.appendChild(opt(d, d)); });
+  /* Bölge: şehre göre açılır liste + "Diğer (yazın)" (1.50) */
+  function fillDistricts(form, city, value) {
+    var sel = form.district, x = form.district_x;
+    if (value === undefined) value = distVal(form);
+    var list = (D.cities[city] || {}).districts || [];
+    sel.innerHTML = ''; sel.appendChild(opt('', '—'));
+    list.forEach(function (d) { sel.appendChild(opt(d, d, d === value)); });
+    sel.appendChild(opt('__x', T.f_dist_other || 'Diğer (yazın)'));
+    var other = !!value && list.indexOf(value) < 0;
+    if (other) { sel.value = '__x'; x.value = value; }
+    x.hidden = sel.value !== '__x';
+  }
+  function distVal(form) {
+    var sel = form.district;
+    return sel.value === '__x' ? form.district_x.value.trim() : sel.value;
+  }
+  function distInit(form) {
+    form.district.addEventListener('change', function () {
+      var x = form.district_x; x.hidden = form.district.value !== '__x';
+      if (!x.hidden) x.focus();
+    });
   }
 
   /* ---------- Harita (Leaflet + OpenStreetMap) ---------- */
@@ -234,7 +252,7 @@
     set('ptype', L0.ptype || 'konut'); fillSub(L0.subtype);
     set('price', L0.price_raw ? String(L0.price_raw).replace(/\.0+$/, '') : '');
     set('currency', L0.currency || 'GBP');
-    ['area_m2', 'rooms', 'baths', 'district', 'floor', 'total_floors', 'year_built', 'sea_distance_m', 'payment_plan', 'video_url', 'tour_url', 'lat', 'lng'].forEach(function (k) { set(k, L0[k]); });
+    ['area_m2', 'rooms', 'baths', 'floor', 'total_floors', 'year_built', 'sea_distance_m', 'payment_plan', 'video_url', 'tour_url', 'lat', 'lng'].forEach(function (k) { set(k, L0[k]); });
     ['furnished', 'vat_paid', 'transformer_paid'].forEach(function (k) { if (L0[k] !== undefined && L0[k] !== null) F[k].value = L0[k] ? '1' : '0'; });
     $$('input[name=deed_type]', F).forEach(function (r) { r.checked = r.value === L0.deed_type; });
     if (F.pc_village) { var P0 = L0.parcel || {}; ['village', 'sheet', 'block', 'parcel'].forEach(function (k) { F['pc_' + k].value = P0[k] || ''; }); }
@@ -251,7 +269,7 @@
     var owner = D.kind === 'sahibi'; // mülk sahibi ilanında emlak komisyonu yok
     $$('input[name=features]', F).forEach(function (c) { c.checked = (L0.features || []).indexOf(c.value) > -1; });
     ['tr', 'en', 'ru'].forEach(function (l) { var t = (L0.i18n || {})[l] || {}; set('title_' + l, t.title || ''); set('desc_' + l, t.description || ''); });
-    fillDistricts($('#distlist'), F.city.value);
+    fillDistricts(F, F.city.value, L0.district || ''); distInit(F);
 
     function mode() { var r = $('input[name=mode]:checked', F); return r ? r.value : 'sale'; }
     function syncMode() {
@@ -281,7 +299,7 @@
     F.commission.addEventListener('change', syncMode);
     F.fee_type.addEventListener('change', syncMode);
     $$('input[name=rent_term], input[name=min_nights]', F).forEach(function (r) { r.addEventListener('change', syncMode); });
-    F.city.addEventListener('change', function () { fillDistricts($('#distlist'), F.city.value); if (mapCtl) mapCtl.center(F.city.value); live(); });
+    F.city.addEventListener('change', function () { fillDistricts(F, F.city.value, ''); if (mapCtl) mapCtl.center(F.city.value); live(); });
     syncMode();
 
     // Canlı fiyat karşılığı + bölge karşılaştırması
@@ -321,7 +339,7 @@
         mode: mode(), ptype: F.ptype.value, subtype: F.subtype.value || null,
         price: num(F.price.value), currency: F.currency.value,
         area_m2: num(F.area_m2.value), rooms: F.rooms.value || null, baths: num(F.baths.value),
-        city: F.city.value, district: F.district.value.trim(), lat: num(F.lat.value), lng: num(F.lng.value),
+        city: F.city.value, district: distVal(F), lat: num(F.lat.value), lng: num(F.lng.value),
         deed_type: deed ? deed.value : null, furnished: tri('furnished'),
         vat_paid: mode() === 'sale' ? tri('vat_paid') : null, transformer_paid: mode() === 'sale' ? tri('transformer_paid') : null,
         floor: F.floor.value.trim(), total_floors: num(F.total_floors.value), year_built: num(F.year_built.value), sea_distance_m: num(F.sea_distance_m.value),
@@ -630,10 +648,10 @@
     var pmsg = $('#pmsg');
     var media = P0.media || { photo: [], plan: [], brochure: [] };
     fillCities(P.city, P0.city || '');
-    fillDistricts($('#pdistlist'), P.city.value);
-    P.city.addEventListener('change', function () { fillDistricts($('#pdistlist'), P.city.value); if (mapCtl) mapCtl.center(P.city.value); });
+    fillDistricts(P, P.city.value, P0.district || ''); distInit(P);
+    P.city.addEventListener('change', function () { fillDistricts(P, P.city.value, ''); if (mapCtl) mapCtl.center(P.city.value); });
     var set = function (n, v) { if (P[n] && v !== undefined && v !== null) P[n].value = v; };
-    ['name', 'developer', 'district', 'units', 'project_type', 'build_status', 'land_m2', 'price_min_gbp', 'price_max_gbp', 'payment_plan', 'down_payment_pct', 'installments', 'key_pct', 'post_months', 'dev_since', 'dev_delivered', 'permit_no', 'progress', 'video_url', 'lat', 'lng'].forEach(function (k) { set(k, P0[k]); });
+    ['name', 'developer', 'units', 'project_type', 'build_status', 'land_m2', 'price_min_gbp', 'price_max_gbp', 'payment_plan', 'down_payment_pct', 'installments', 'key_pct', 'post_months', 'dev_since', 'dev_delivered', 'permit_no', 'progress', 'video_url', 'lat', 'lng'].forEach(function (k) { set(k, P0[k]); });
     if (P.interest_free) P.interest_free.checked = !!P0.interest_free;
     (P0.nearby || []).forEach(function (n) { var i = $('[data-near="' + n.k + '"]', P); if (i) i.value = n.km; });
     if (P0.delivery_date) set('delivery_date', P0.delivery_date.slice(0, 7));
@@ -729,7 +747,7 @@
 
     function collect() {
       var d = {
-        name: P.name.value.trim(), developer: P.developer.value.trim(), city: P.city.value, district: P.district.value.trim(),
+        name: P.name.value.trim(), developer: P.developer.value.trim(), city: P.city.value, district: distVal(P),
         delivery_date: P.delivery_date.value, units: num(P.units.value), project_type: P.project_type.value, build_status: P.build_status.value, land_m2: num(P.land_m2.value), price_min_gbp: num(P.price_min_gbp.value), price_max_gbp: num(P.price_max_gbp.value),
         payment_plan: P.payment_plan.value.trim(), down_payment_pct: num(P.down_payment_pct.value), installments: num(P.installments.value),
         progress: num(P.progress.value), video_url: P.video_url.value.trim(), lat: num(P.lat.value), lng: num(P.lng.value),

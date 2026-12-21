@@ -408,6 +408,10 @@ mkdir -p /tmp/wpdev && cd /tmp/wpdev && composer require -q johnpbloch/wordpress
 - Dosyalar `assets/img/hero-{1280,1600,1920,m}-v3.webp` (75/111/149/43 KB; eski v2 152/223/332/120 KB). `inc/helpers.php` v3'e çevrildi.
 - Lighthouse ana sayfa: mobil 88 (önce 81), masaüstü 86 (önce 80). Kök yönlendirmesine kullanıcı isteğiyle dokunulmadı.
 
+## 0a23 — Form sırası + bölge listesi (21.12, tema 1.50.0, canlı)
+- İlan formu sırası: Temel bilgiler → Başlık/açıklama → Fotoğraf/video/360° → Konum → Özellikler → Vitrin (kullanıcı isteği).
+- Bölge alanı datalist yerine `select` (şehre göre) + "Diğer (kendim yazayım)" (`__x`) → `district_x` metin kutusu; `distVal()` kaydeder, listede olmayan kayıtlı değer "Diğer"e düşer. Proje formunda da aynı. Formdaki kutular biraz küçültüldü (padding 8px 11px).
+
 ## 0a22 — Tek sayfa formlar (21.12, tema 1.49.1, canlı)
 - İlan formu (`templates/parts/listing-form.php`, `panel.js` İLAN SİHİRBAZI): adımlar kaldırıldı; sıra Temel bilgiler → Konum → Fotoğraf/video/360° → Özellikler → Başlık/açıklama → Vitrin (doping) → altta yapışkan "Taslak kaydet / Yayına gönder". Önizleme adımı yok.
 - Sunucu taslak için fiyat+şehir+başlık ister: bunlar yokken seçilen fotoğraf/360°/video ekranda bekletilir (`qPhotos/qPanos/qVideo`, #qnote), kayıtta yüklenir. Yayınla: kuyruk varsa önce taslak + yükleme, sonra yayın (sosyal paylaşım fotoğrafsız gitmesin).

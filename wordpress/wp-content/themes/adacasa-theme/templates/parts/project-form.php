@@ -12,7 +12,7 @@ $P = $editProject ?? null;
       <label><?php ae_e('pf_name'); ?> *<input name="name" required></label>
       <label><?php ae_e('developer'); ?><input name="developer"></label>
       <label><?php ae_e('city'); ?> *<select name="city" required></select></label>
-      <label><?php ae_e('district'); ?><input name="district" list="pdistlist" autocomplete="off"><datalist id="pdistlist"></datalist></label>
+      <label><?php ae_e('district'); ?><select name="district" class="dsel"></select><input name="district_x" class="dsel-x" hidden maxlength="80" placeholder="<?php echo esc_attr(ae_t('f_dist_write')); ?>"></label>
       <label><?php ae_e('delivery_label'); ?><input name="delivery_date" type="month"></label>
       <label><?php ae_e('units_label'); ?><input name="units" inputmode="numeric"></label>
       <label><?php ae_e('pj_type'); ?><select name="project_type"><option value=""></option><?php foreach (ec_project_types() as $k => $n) : ?><option value="<?php echo esc_attr($k); ?>"><?php echo esc_html($n[ec_lang()]); ?></option><?php endforeach; ?></select></label>

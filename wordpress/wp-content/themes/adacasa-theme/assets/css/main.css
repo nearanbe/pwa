@@ -1480,3 +1480,6 @@ html[lang=ar] .soldstamp{font-family:"Noto Sans Arabic",system-ui,sans-serif;let
 .promopick .pp.off{opacity:.55;cursor:default}
 .promopick .pp small{color:var(--muted)}
 .qnote{margin-top:8px}.photos li.queued{opacity:.75;outline:2px dashed var(--gold)}.panolist li.queued{opacity:.75}
+/* 1.50: tek sayfa formda biraz daha küçük kutular; bölge "diğer" yazma kutusu */
+.wizard.tek input:not([type=checkbox]):not([type=radio]):not([type=file]),.wizard.tek select,#pform input:not([type=checkbox]):not([type=radio]):not([type=file]),#pform select{padding:8px 11px;font-size:.95em}
+.dsel-x{margin-top:6px}

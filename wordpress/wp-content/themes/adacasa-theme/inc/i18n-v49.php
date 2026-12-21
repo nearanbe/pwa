@@ -9,6 +9,8 @@ if (!defined('ABSPATH')) {
 
 add_filter('emlak_tema_strings_extra', function (array $s): array {
     return array_merge($s, [
+        'f_dist_other' => ['Diğer (kendim yazayım)', 'Other (type it)', 'Другой (ввести)', 'Andere (eingeben)', 'أخرى (اكتبها)'],
+        'f_dist_write' => ['Bölge adını yazın', 'Type the area name', 'Введите район', 'Gebiet eingeben', 'اكتب اسم المنطقة'],
         'f_step_media' => ['Fotoğraf, video ve 360°', 'Photos, video & 360°', 'Фото, видео и 360°', 'Fotos, Video & 360°', 'الصور والفيديو و360°'],
         'f_photos_queued' => [
             'Seçtiğiniz dosyalar hazır; fiyat, şehir ve başlık girildikten sonra ilanı kaydettiğinizde otomatik yüklenecek.',

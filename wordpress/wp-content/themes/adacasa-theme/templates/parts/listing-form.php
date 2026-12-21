@@ -27,15 +27,18 @@ $wsn = 0; $no = function () use (&$wsn) { return '<span class="wno">' . (++$wsn)
     <div class="live" id="live"><span class="sub"><?php ae_e('f_equivalents'); ?>:</span> <span id="equiv">—</span><div id="cmp" class="sub"></div></div>
   </section>
 
-  <section class="wstep panel on" data-step="location">
-    <h2><?php echo $no(); ae_e('f_step_location'); ?></h2>
-    <div class="fg two">
-      <label><?php ae_e('city'); ?> *<select name="city" required></select></label>
-      <label><?php ae_e('district'); ?><input name="district" list="distlist" autocomplete="off"><datalist id="distlist"></datalist></label>
+  <section class="wstep panel on" data-step="text">
+    <h2><?php echo $no(); ae_e('f_step_text'); ?></h2>
+    <p class="sub"><?php ae_e('f_lang_hint'); ?> <em><?php ae_e('f_ai_soon'); ?></em></p>
+    <div class="ltabs" role="tablist">
+      <?php foreach (['tr' => 'Türkçe', 'en' => 'English', 'ru' => 'Русский'] as $l => $n) : ?><button type="button" data-l="<?php echo $l; ?>" class="<?php echo $l === 'tr' ? 'on' : ''; ?>"><?php echo $n; ?></button><?php endforeach; ?>
     </div>
-    <p class="sub"><?php ae_e('f_map'); ?> · <?php ae_e('f_map_hint'); ?></p>
-    <div id="map" class="map"></div>
-    <input type="hidden" name="lat"><input type="hidden" name="lng">
+    <?php foreach (EC_LANGS as $l) : ?>
+      <div class="lpane" data-l="<?php echo $l; ?>" <?php echo $l === 'tr' ? '' : 'hidden'; ?>>
+        <label><?php ae_e('f_title'); ?><?php echo $l === 'tr' ? ' *' : ''; ?><input name="title_<?php echo $l; ?>" maxlength="200"></label>
+        <label><?php ae_e('f_desc'); ?><textarea name="desc_<?php echo $l; ?>" rows="8"></textarea></label>
+      </div>
+    <?php endforeach; ?>
   </section>
 
   <section class="wstep panel on" data-step="photos">
@@ -63,6 +66,17 @@ $wsn = 0; $no = function () use (&$wsn) { return '<span class="wno">' . (++$wsn)
       <label class="ghost filebtn sm">＋ <?php ae_e('pano_add'); ?><input type="file" id="panofiles" accept="image/jpeg,image/png,image/webp" multiple hidden></label>
       <ul class="panolist" id="panolist"></ul>
     </div>
+  </section>
+
+  <section class="wstep panel on" data-step="location">
+    <h2><?php echo $no(); ae_e('f_step_location'); ?></h2>
+    <div class="fg two">
+      <label><?php ae_e('city'); ?> *<select name="city" required></select></label>
+      <label><?php ae_e('district'); ?><select name="district" class="dsel"></select><input name="district_x" class="dsel-x" hidden maxlength="80" placeholder="<?php echo esc_attr(ae_t('f_dist_write')); ?>"></label>
+    </div>
+    <p class="sub"><?php ae_e('f_map'); ?> · <?php ae_e('f_map_hint'); ?></p>
+    <div id="map" class="map"></div>
+    <input type="hidden" name="lat"><input type="hidden" name="lng">
   </section>
 
   <section class="wstep panel on" data-step="details">
@@ -131,20 +145,6 @@ $wsn = 0; $no = function () use (&$wsn) { return '<span class="wno">' . (++$wsn)
     <div class="checks">
       <?php $landKeys = ec_feature_groups()['land']['keys']; foreach (ec_features() as $fk => $fn) : ?><label class="chip<?php echo in_array($fk, $landKeys, true) ? ' land-chip' : ($fk === 'takas' ? ' sale-only' : ''); ?>"><input type="checkbox" name="features" value="<?php echo esc_attr($fk); ?>"> <?php echo esc_html($fn[ec_lang()]); ?></label><?php endforeach; ?>
     </div>
-  </section>
-
-  <section class="wstep panel on" data-step="text">
-    <h2><?php echo $no(); ae_e('f_step_text'); ?></h2>
-    <p class="sub"><?php ae_e('f_lang_hint'); ?> <em><?php ae_e('f_ai_soon'); ?></em></p>
-    <div class="ltabs" role="tablist">
-      <?php foreach (['tr' => 'Türkçe', 'en' => 'English', 'ru' => 'Русский'] as $l => $n) : ?><button type="button" data-l="<?php echo $l; ?>" class="<?php echo $l === 'tr' ? 'on' : ''; ?>"><?php echo $n; ?></button><?php endforeach; ?>
-    </div>
-    <?php foreach (EC_LANGS as $l) : ?>
-      <div class="lpane" data-l="<?php echo $l; ?>" <?php echo $l === 'tr' ? '' : 'hidden'; ?>>
-        <label><?php ae_e('f_title'); ?><?php echo $l === 'tr' ? ' *' : ''; ?><input name="title_<?php echo $l; ?>" maxlength="200"></label>
-        <label><?php ae_e('f_desc'); ?><textarea name="desc_<?php echo $l; ?>" rows="8"></textarea></label>
-      </div>
-    <?php endforeach; ?>
   </section>
 
 
