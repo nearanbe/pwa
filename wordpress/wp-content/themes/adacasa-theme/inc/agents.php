@@ -8,14 +8,14 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-const AE_AGENTS_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Emlakci-Rehberi-v21.pdf';
-const AE_AGENTS_PDF_EN = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Agents-Guide-EN-v11.pdf';
-const AE_CRM_PDF = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-CRM-Pro-v2.pdf';
+const AE_AGENTS_PDF = 'https://adacasa.com/dosya/AdaCasa-Emlakci-Rehberi-v21.pdf';
+const AE_AGENTS_PDF_EN = 'https://adacasa.com/dosya/AdaCasa-Agents-Guide-EN-v11.pdf';
+const AE_CRM_PDF = 'https://adacasa.com/dosya/AdaCasa-CRM-Pro-v2.pdf';
 
 /** Emlakçı rehberi PDF'i: her dilin kendi dosyası ve düğme yazısı. */
 function ae_guide_pdf(string $lang): array
 {
-    $u = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Agents-Guide';
+    $u = 'https://adacasa.com/dosya/AdaCasa-Agents-Guide';
     $x = [
         'tr' => [AE_AGENTS_PDF, 'Rehberi indirin (PDF)'],
         'en' => [AE_AGENTS_PDF_EN, 'Download the guide (PDF)'],
@@ -29,9 +29,9 @@ function ae_guide_pdf(string $lang): array
 /** Z broşür (basılı tanıtım) PDF'i: her dilin kendi dosyası ve düğme yazısı. */
 function ae_brochure_pdf(string $lang): array
 {
-    $u = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Z-Brochure';
+    $u = 'https://adacasa.com/dosya/AdaCasa-Z-Brochure';
     $x = [
-        'tr' => ['https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Z-Brosur-v18.pdf', 'Broşür (PDF)'],
+        'tr' => ['https://adacasa.com/dosya/AdaCasa-Z-Brosur-v18.pdf', 'Broşür (PDF)'],
         'en' => [$u . '-EN-v11.pdf', 'Brochure (PDF)'],
         'ru' => [$u . '-RU-v11.pdf', 'Брошюра (PDF)'],
         'de' => [$u . '-DE-v11.pdf', 'Broschüre (PDF)'],
@@ -43,9 +43,9 @@ function ae_brochure_pdf(string $lang): array
 /** İnşaat firmaları (proje) rehberi PDF'i: her dilin kendi dosyası ve düğme yazısı. */
 function ae_dev_pdf(string $lang): array
 {
-    $u = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Developers-Guide';
+    $u = 'https://adacasa.com/dosya/AdaCasa-Developers-Guide';
     $x = [
-        'tr' => ['https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-Insaat-Firmalari-Rehberi.pdf', 'İnşaat firmaları rehberi (PDF)'],
+        'tr' => ['https://adacasa.com/dosya/AdaCasa-Insaat-Firmalari-Rehberi.pdf', 'İnşaat firmaları rehberi (PDF)'],
         'en' => [$u . '-EN.pdf', 'Guide for developers (PDF)'],
         'ru' => [$u . '-RU.pdf', 'Для застройщиков (PDF)'],
         'de' => [$u . '-DE.pdf', 'Für Bauträger (PDF)'],
@@ -57,7 +57,7 @@ function ae_dev_pdf(string $lang): array
 /** CRM Pro tanıtım PDF'i: her dilin kendi dosyası ve düğme yazısı. */
 function ae_crm_pdf(string $lang): array
 {
-    $u = 'https://adacasa.com/wp-content/uploads/2026/12/AdaCasa-CRM-Pro';
+    $u = 'https://adacasa.com/dosya/AdaCasa-CRM-Pro';
     $x = [
         'tr' => [AE_CRM_PDF, 'CRM Pro tanıtımı (PDF)'],
         'en' => [$u . '-EN-v2.pdf', 'CRM Pro overview (PDF)'],

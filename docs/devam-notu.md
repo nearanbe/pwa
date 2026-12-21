@@ -7,6 +7,12 @@ Yeni oturumda **önce bu dosyayı oku**, sonra gerekirse `README.md`, `docs/kuru
 - Önceki ayrıntılı sürüm notları git geçmişinde: `git log`, `git show <commit>:docs/devam-notu.md`.
 
 
+## 0a18 (21.12) Temiz PDF adresi + günde tek örnek mail (core 1.62.0, tema 1.47.2, mu-plugin tanıtım 1.11.0, canlı)
+- `includes/dosya.php`: `/dosya/<ad>.pdf` uploads içindeki en yeni aynı adlı PDF'i sunar (yalnız .pdf, uploads dışına çıkamaz, ETag/304, 1 gün tarayıcı / 7 gün CF önbellek). Tema `inc/agents.php` ve tanıtım mailleri artık /dosya/ kullanır; eski /wp-content/uploads/... adresleri çalışmaya devam eder (gönderilmiş mailler için).
+- Tanıtım maili örneği günde en çok 1 (`ec_tn_ornek_son`); 21.12 sabah Telegram isteğiyle gönderildi, akşam gitmez.
+- Şehir kartlarında proje sayısı + renkli çerçeveli sayaçlar (tema 1.47.0–1.47.1); Fiyat düştü rozeti lacivert/altın (1.46.1–1.46.2).
+- Reels: `docs/reels/hasan-bey/3d/FLOW-REHBERI.md` (Google Flow / Veo); kullanıcı 1. sahneyi deneyecek.
+
 ## 0a17 (20.12) Projeler: HangiEv/101evler eksikleri + proje asistanı + rehberler (core 1.59.0, tema 1.45.0, canlı)
 - Liste: süzgeç (şehir/fiyat/teslim/durum), sıralama, harita görünümü (`ec_projects_search`); SATILDI etiketi (`ec_project_sold_out`), gösterim/favori sayacı (100 gösterimden sonra görünür), proje takibi (push, 12 saatte bir), isimli yakın yerler (`includes/landmarks.php`, Overpass; hata olursa sabit noktalar + 6 saatte bir yeniden dener. 20.12'de overpass-api.de zaman aşımında, kumi/private.coffee kendi taraflarında arızalıydı).
 
