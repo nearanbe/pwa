@@ -7,6 +7,11 @@ Yeni oturumda **önce bu dosyayı oku**, sonra gerekirse `README.md`, `docs/kuru
 - Önceki ayrıntılı sürüm notları git geçmişinde: `git log`, `git show <commit>:docs/devam-notu.md`.
 
 
+## 0a19 (21.12) WordPress izlerini gizleme (core 1.63.0, canlı; kullanıcı kararı)
+- `includes/gizle.php`: kökte göreli sembolik bağlar `medya`→wp-content/uploads, `tema`→themes/adacasa-theme, `ek`→plugins/adacasa-core (nginx statik sunar). Ön yüz HTML/akış/site haritası çıktısı (ob, template_redirect 0) ve emlak REST yanıtları (`rest_pre_echo_response`) bu adlarla yazılır; `/wp-json/emlak/v1/`→`/api/v1/`, `data-wp-strategy` silinir, speculation rules kapalı, robots.txt'den wp-admin satırları çıkar.
+- Site haritası artık `/sitemap.xml` (+ `/sitemap-*.xml`); çekirdeğin wp-sitemap yönlendirmesi kapalı. GSC'de adacasa sitemap.xml gönderildi, wp-sitemap.xml kaydı silindi. Eski wp-sitemap.xml ve tüm eski /wp-content adresleri çalışmaya devam eder.
+- vitrin.js yeni adresi `/ek/assets/vitrin.js` (eski adresle verilmiş kodlar da çalışır). Kapatmak: seçenek `ec_gizle`=0. Hâlâ teknik iz: /wp-login.php, /wp-admin (CF korumalı).
+
 ## 0a18 (21.12) Temiz PDF adresi + günde tek örnek mail (core 1.62.0, tema 1.47.2, mu-plugin tanıtım 1.11.0, canlı)
 - `includes/dosya.php`: `/dosya/<ad>.pdf` uploads içindeki en yeni aynı adlı PDF'i sunar (yalnız .pdf, uploads dışına çıkamaz, ETag/304, 1 gün tarayıcı / 7 gün CF önbellek). Tema `inc/agents.php` ve tanıtım mailleri artık /dosya/ kullanır; eski /wp-content/uploads/... adresleri çalışmaya devam eder (gönderilmiş mailler için).
 - Tanıtım maili örneği günde en çok 1 (`ec_tn_ornek_son`); 21.12 sabah Telegram isteğiyle gönderildi, akşam gitmez.

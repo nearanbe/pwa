@@ -1,9 +1,9 @@
 /* AdaCasa ilan vitrini yerleştirme betiği. Kullanım:
    <div data-adacasa-vitrin="ofis-adi" data-dil="tr" data-tur="all" data-para="GBP" data-adet="12"></div>
-   <script async src="https://adacasa.com/wp-content/plugins/adacasa-core/assets/vitrin.js"></script> */
+   <script async src="https://adacasa.com/ek/assets/vitrin.js"></script> */
 (function () {
   var s = document.currentScript || document.querySelector('script[src*="adacasa-core/assets/vitrin.js"]');
-  var base = s ? s.src.replace(/wp-content\/plugins\/adacasa-core\/assets\/vitrin\.js.*$/, '') : 'https://adacasa.com/';
+  var base = s ? s.src.replace(/(wp-content\/plugins\/adacasa-core|ek)\/assets\/vitrin\.js.*$/, '') : 'https://adacasa.com/';
   var frames = [];
   function mount(el) {
     if (el.getAttribute('data-adacasa-yuklendi')) return;
