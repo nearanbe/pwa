@@ -195,6 +195,26 @@ function ae_city_photo(string $city): string
     return (string) $v;
 }
 
+/** Şehir kartı için küçük boyutlar (telefonda 768px yerine ~300px iner) */
+function ae_city_photo_srcset(string $city): string
+{
+    $v = ((array) get_option('ec_city_photos', []))[$city] ?? '';
+    return (is_int($v) || ctype_digit((string) $v)) ? (string) wp_get_attachment_image_srcset((int) $v, 'medium_large') : '';
+}
+
+/** Galeri görseli: orta boy (960px) varsa src o, srcset orta + büyük */
+function ae_gallery_srcset(array $p): array
+{
+    $m = $p['medium'] ?? '';
+    if (!$m || $m === ($p['large'] ?? '')) {
+        return ['src' => $p['large'] ?? '', 'srcset' => ''];
+    }
+    $w = (int) ($p['width'] ?? 0);
+    $h = (int) ($p['height'] ?? 0);
+    $mw = ($w && $h) ? (int) round($w * 960 / max($w, $h)) : 960;
+    return ['src' => $m, 'srcset' => $m . ' ' . $mw . 'w, ' . $p['large'] . ' ' . ($w ?: 1600) . 'w'];
+}
+
 /** Şehir başına yayındaki ilan sayıları: ['girne' => ['sale' => 120, 'rent' => 40, 'daily' => 3]] */
 function ae_city_counts(): array
 {

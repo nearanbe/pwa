@@ -106,7 +106,7 @@ echo ae_sticky_head(['logo' => !empty($agentRow['logo_path']) ? ec_image_urls($a
         <?php if ($n) : ?>
           <div class="gtrack">
             <?php foreach ($photos as $i => $ph) : ?>
-              <figure class="gslide<?php echo $i === 0 ? ' on' : ''; ?>"><img src="<?php echo esc_url($ph['large']); ?>" alt="<?php echo esc_attr($p['name'] . ' – ' . ($i + 1)); ?>" loading="<?php echo $i ? 'lazy' : 'eager'; ?>" decoding="async"></figure>
+              <figure class="gslide<?php echo $i === 0 ? ' on' : ''; ?>"><?php $gsz = ae_gallery_srcset($ph); ?><img src="<?php echo esc_url($gsz['src']); ?>"<?php if ($gsz['srcset']) : ?> srcset="<?php echo esc_attr($gsz['srcset']); ?>" sizes="(max-width: 600px) 80vw, (max-width: 1000px) 100vw, 860px"<?php endif; ?> alt="<?php echo esc_attr($p['name'] . ' – ' . ($i + 1)); ?>" loading="<?php echo $i ? 'lazy' : 'eager'; ?>" decoding="async"></figure>
             <?php endforeach; ?>
           </div>
           <?php if ($n > 1) : ?><button class="sarrow prev" type="button" aria-label="<?php ae_e('prev'); ?>">‹</button><button class="sarrow next" type="button" aria-label="<?php ae_e('next'); ?>">›</button><?php endif; ?>
@@ -121,7 +121,7 @@ echo ae_sticky_head(['logo' => !empty($agentRow['logo_path']) ? ec_image_urls($a
         <?php endif; ?>
       </div>
       <?php if ($n > 1) : ?>
-        <div class="thumbs" id="thumbs"><?php foreach ($photos as $i => $ph) : ?><button type="button" class="<?php echo $i ? '' : 'on'; ?>" data-go="<?php echo $i; ?>" aria-label="<?php echo esc_attr(ae_t('gallery', $i + 1, $n)); ?>"><img src="<?php echo esc_url($ph['small']); ?>" alt="" loading="lazy"></button><?php endforeach; ?></div>
+        <div class="thumbs" id="thumbs"><?php foreach ($photos as $i => $ph) : ?><button type="button" class="<?php echo $i ? '' : 'on'; ?>" data-go="<?php echo $i; ?>" aria-label="<?php echo esc_attr(ae_t('gallery', $i + 1, $n)); ?>"><img src="<?php echo esc_url($ph['thumb'] ?? $ph['small']); ?>" alt="" loading="lazy"></button><?php endforeach; ?></div>
       <?php endif; ?>
       <?php if ($n) : ?><script type="application/json" id="lb-data"><?php echo wp_json_encode(array_map(fn($x) => ['l' => $x['large'], 's' => $x['small'], 'w' => $x['width'] ?? null, 'h' => $x['height'] ?? null], $photos), JSON_UNESCAPED_SLASHES); ?></script><?php endif; ?>
     </div>

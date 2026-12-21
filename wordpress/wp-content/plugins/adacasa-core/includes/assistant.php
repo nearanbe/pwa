@@ -602,6 +602,15 @@ add_action('wp_enqueue_scripts', function () {
     $ts = function_exists('ec_turnstile_keys') ? ec_turnstile_keys()['site'] : '';
     $v = EC_VERSION;
     wp_enqueue_style('ec-asistan', plugins_url('assets/asistan.css', EC_FILE), [], $v);
+    // 21.12 hız: sohbet stili ayrı dosya olarak ilk görüntüyü bekletmesin; küçük olduğu için sayfaya gömülür
+    // (geç yüklenince ilan sayfasındaki asistan düğmesi yer değiştirip sayfayı kaydırıyordu)
+    $css = (string) @file_get_contents(EC_DIR . '/assets/asistan.css');
+    if ($css !== '') {
+        wp_dequeue_style('ec-asistan');
+        wp_register_style('ec-asistan-i', false, [], $v);
+        wp_enqueue_style('ec-asistan-i');
+        wp_add_inline_style('ec-asistan-i', preg_replace(['~/\*.*?\*/~s', '~\s*\n\s*~'], ['', ''], $css));
+    }
     wp_enqueue_script('ec-asistan', plugins_url('assets/asistan.js', EC_FILE), [], $v, ['strategy' => 'defer', 'in_footer' => true]);
     wp_localize_script('ec-asistan', 'EC_ASISTAN', [
         'api' => rest_url(EC_NS . '/assistant'),

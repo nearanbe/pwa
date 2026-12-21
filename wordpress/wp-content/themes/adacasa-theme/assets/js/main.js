@@ -152,7 +152,7 @@
   var gal = $('#gallery');
   if (gal) {
     var thumbs = $$('#thumbs button'), gs = $$('.gslide', gal);
-    var gload = function (k) { [k, k + 1].forEach(function (j) { var im = gs[(j + gs.length) % gs.length]; im = im && $('img[data-src]', im); if (im) { im.src = im.dataset.src; delete im.dataset.src; } }); };
+    var gload = function (k) { [k, k + 1].forEach(function (j) { var im = gs[(j + gs.length) % gs.length]; im = im && $('img[data-src]', im); if (im) { if (im.dataset.srcset) { im.srcset = im.dataset.srcset; delete im.dataset.srcset; } im.src = im.dataset.src; delete im.dataset.src; } }); };
     if (document.readyState === 'complete') setTimeout(function () { gload(0); }, 1500); else window.addEventListener('load', function () { setTimeout(function () { gload(0); }, 1500); });
     var g = slider(gal, {
       slide: '.gslide', keys: true,

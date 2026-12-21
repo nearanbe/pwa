@@ -75,7 +75,11 @@ function ec_wm_apply(string $rel)
     $ok = imagewebp($im, $tmp, 82);
     imagedestroy($im);
     imagedestroy($logo);
-    return $ok && @rename($tmp, $large);
+    $ok = $ok && @rename($tmp, $large);
+    if ($ok && function_exists('ec_photo_extras')) {
+        ec_photo_extras($rel, true); // orta boy da filigranlı olsun
+    }
+    return $ok;
 }
 
 /** Filigranı kaldırır: temiz kopyayı büyük görselin yerine koyar. */
@@ -83,7 +87,11 @@ function ec_wm_remove(string $rel): bool
 {
     $d = ec_photo_base()['dir'];
     $clean = $d . '/' . ec_wm_clean_rel($rel);
-    return file_exists($clean) && @rename($clean, $d . '/' . $rel . '-l.webp');
+    $ok = file_exists($clean) && @rename($clean, $d . '/' . $rel . '-l.webp');
+    if ($ok && function_exists('ec_photo_extras')) {
+        ec_photo_extras($rel, true);
+    }
+    return $ok;
 }
 
 /* Yeni eklenen her ilan fotoğrafına (panel, Telegram, REST, yönetim, sanal eşya) filigran */

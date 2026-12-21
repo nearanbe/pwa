@@ -75,9 +75,9 @@ $nFirm = (int) $wpdb->get_var("SELECT COUNT(*) FROM " . ec_table('agents') . " W
   <?php $cc = ae_city_counts(); ?>
   <h2 class="sec"><?php ae_e('cities_title'); ?></h2>
   <div class="citygrid">
-    <?php foreach (ec_cities() as $ck => $c) : $img = ae_city_photo($ck); $n = $cc[$ck] ?? []; ?>
+    <?php foreach (ec_cities() as $ck => $c) : $img = ae_city_photo($ck); $imgset = ae_city_photo_srcset($ck); $n = $cc[$ck] ?? []; ?>
       <a class="citycard<?php echo $img ? '' : ' noimg c-' . esc_attr($ck); ?>" href="<?php echo esc_url(ec_url_section('sale', $lang, $ck)); ?>">
-        <?php if ($img) : ?><img src="<?php echo esc_url($img); ?>" alt="" loading="lazy" decoding="async"><?php endif; ?>
+        <?php if ($img) : ?><img src="<?php echo esc_url($img); ?>"<?php if ($imgset) : ?> srcset="<?php echo esc_attr($imgset); ?>" sizes="(max-width: 600px) 48vw, 260px"<?php endif; ?> alt="" loading="lazy" decoding="async"><?php endif; ?>
         <span class="cc-in">
           <b><?php echo esc_html($c['name'][$lang]); ?></b>
           <span class="cc-n">

@@ -234,7 +234,7 @@ echo ae_sticky_head(['logo' => $a['agent']['logo']['small'] ?? '', 'title' => $a
           <div class="gtrack">
             <?php foreach ($a['photos'] as $i => $p) : ?>
               <figure class="gslide<?php echo $i === 0 ? ' on' : ''; ?>" role="group" aria-roledescription="slide" aria-label="<?php echo esc_attr(ae_t('gallery', $i + 1, $n)); ?>">
-                <img <?php echo $i === 0 ? 'src' : 'data-src'; /* 1.39: üst üste duran slaytların hepsi açılışta inmesin; JS sırası gelince yükler */ ?>="<?php echo esc_url($p['large']); ?>" alt="<?php echo esc_attr($a['title'] . ' – ' . ($i + 1)); ?>" loading="<?php echo $i === 0 ? 'eager' : 'lazy'; ?>" <?php echo $i === 0 ? 'fetchpriority="high"' : ''; ?> decoding="async" <?php if ($p['width']) : ?>width="<?php echo (int) $p['width']; ?>" height="<?php echo (int) $p['height']; ?>"<?php endif; ?>>
+                <?php $gsz = ae_gallery_srcset($p); /* 1.48: telefona orta boy (960px), büyük ekrana büyük */ ?><img <?php echo $i === 0 ? 'src' : 'data-src'; /* 1.39: üst üste duran slaytların hepsi açılışta inmesin; JS sırası gelince yükler */ ?>="<?php echo esc_url($gsz['src']); ?>"<?php if ($gsz['srcset']) : ?> <?php echo $i === 0 ? 'srcset' : 'data-srcset'; ?>="<?php echo esc_attr($gsz['srcset']); ?>" sizes="(max-width: 600px) 80vw, (max-width: 1000px) 100vw, 860px"<?php endif; ?> alt="<?php echo esc_attr($a['title'] . ' – ' . ($i + 1)); ?>" loading="<?php echo $i === 0 ? 'eager' : 'lazy'; ?>" <?php echo $i === 0 ? 'fetchpriority="high"' : ''; ?> decoding="async" <?php if ($p['width']) : ?>width="<?php echo (int) $p['width']; ?>" height="<?php echo (int) $p['height']; ?>"<?php endif; ?>>
                 <?php if (!empty($p['staged'])) : ?><figcaption class="stagecap">🛋 <?php ae_e('staged_cap'); ?></figcaption><?php endif; ?>
               </figure>
             <?php endforeach; ?>
@@ -257,7 +257,7 @@ echo ae_sticky_head(['logo' => $a['agent']['logo']['small'] ?? '', 'title' => $a
       <?php if ($n > 1) : ?>
         <div class="thumbs" id="thumbs">
           <?php foreach ($a['photos'] as $i => $p) : ?>
-            <button type="button" class="<?php echo $i === 0 ? 'on' : ''; ?>" data-go="<?php echo $i; ?>" aria-label="<?php echo esc_attr(ae_t('gallery', $i + 1, $n)); ?>"><img src="<?php echo esc_url($p['small']); ?>" alt="" loading="lazy"></button>
+            <button type="button" class="<?php echo $i === 0 ? 'on' : ''; ?>" data-go="<?php echo $i; ?>" aria-label="<?php echo esc_attr(ae_t('gallery', $i + 1, $n)); ?>"><img src="<?php echo esc_url($p['thumb'] ?? $p['small']); ?>" alt="" loading="lazy"></button>
           <?php endforeach; ?>
         </div>
       <?php endif; ?>

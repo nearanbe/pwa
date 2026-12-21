@@ -7,6 +7,13 @@ Yeni oturumda **önce bu dosyayı oku**, sonra gerekirse `README.md`, `docs/kuru
 - Önceki ayrıntılı sürüm notları git geçmişinde: `git log`, `git show <commit>:docs/devam-notu.md`.
 
 
+## 0a20 (21.12) Hız: orta boy fotoğraf, gömülü asistan stili, yedek yazı tipi ölçüleri (core 1.64.0, tema 1.48.1, canlı)
+- İlan/proje fotoğraflarına ek boyutlar: `-m` (en çok 960px, -l'den, filigranlı) ve `-t` (320px, -s'den). `ec_photo_extras()` (photos.php) `ec_image_variants` sonunda ve `ec_wm_apply/remove` sonrasında çalışır; `ec_photo_present`/`ec_image_urls` 'medium' ve 'thumb' döner (dosya yoksa ana boyut). Canlıda 270 fotoğraf için üretildi.
+- Tema: galeri `ae_gallery_srcset()` (src -m, srcset -m/-l, sizes telefonda 80vw → telefon orta boyu seçer), küçük resim şeridi -t, main.js data-srcset; şehir kartlarına `ae_city_photo_srcset()`.
+- Asistan stili artık sayfaya gömülü (`ec-asistan-i` satır içi; geç yüklenince ilan sayfasını kaydırıyordu). fonts.css'e "Cormorant Fallback" / "Inter Fallback" (size-adjust, ascent/descent-override; ölçüm Liberation Serif/Sans ile) → yazı tipi gelince sayfa kayması (CLS 0,56) giderildi.
+- CF önbellek kuralı "Statik dosyalar" /medya/, /tema/, /ek/, /dosya/ yollarını da kapsıyor ve sayfa kuralından sonra.
+- Lighthouse (bu ortamdan): mobil ana 65→81, ilan 74→84; masaüstü ana 76→80-87, ilan 78→85. Kök adres yönlendirmesi (/ → /tr/, ~0,4 sn) dil seçimi için bırakıldı.
+
 ## 0a19 (21.12) WordPress izlerini gizleme (core 1.63.0, canlı; kullanıcı kararı)
 - `includes/gizle.php`: kökte göreli sembolik bağlar `medya`→wp-content/uploads, `tema`→themes/adacasa-theme, `ek`→plugins/adacasa-core (nginx statik sunar). Ön yüz HTML/akış/site haritası çıktısı (ob, template_redirect 0) ve emlak REST yanıtları (`rest_pre_echo_response`) bu adlarla yazılır; `/wp-json/emlak/v1/`→`/api/v1/`, `data-wp-strategy` silinir, speculation rules kapalı, robots.txt'den wp-admin satırları çıkar.
 - Site haritası artık `/sitemap.xml` (+ `/sitemap-*.xml`); çekirdeğin wp-sitemap yönlendirmesi kapalı. GSC'de adacasa sitemap.xml gönderildi, wp-sitemap.xml kaydı silindi. Eski wp-sitemap.xml ve tüm eski /wp-content adresleri çalışmaya devam eder.
