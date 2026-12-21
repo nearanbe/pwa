@@ -1483,3 +1483,5 @@ html[lang=ar] .soldstamp{font-family:"Noto Sans Arabic",system-ui,sans-serif;let
 /* 1.50: tek sayfa formda biraz daha küçük kutular; bölge "diğer" yazma kutusu */
 .wizard.tek input:not([type=checkbox]):not([type=radio]):not([type=file]),.wizard.tek select,#pform input:not([type=checkbox]):not([type=radio]):not([type=file]),#pform select{padding:8px 11px;font-size:.95em}
 .dsel-x{margin-top:6px}
+/* 1.50.1: ilan satırı — düğmeler bilginin altında (çok düğmede bilgi sütunu ezilmesin) */
+@media(min-width:701px){.mylist:not(.leads) .myrow{grid-template-columns:120px minmax(0,1fr);align-items:start}.mylist:not(.leads) .myrow .mythumb{grid-row:span 2}.mylist:not(.leads) .myrow .myact{grid-column:2;justify-content:flex-start}}
