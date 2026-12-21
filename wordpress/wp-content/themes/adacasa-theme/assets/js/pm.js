@@ -391,27 +391,43 @@
         field(T.f_notes, area('notes', p.notes, 2), 'wide')
       ]),
       dailyBox,
-      h('p', { class: 'pm-acts' }, [h('button', { class: 'btn', type: 'submit', text: T.save, disabled: readonly() && !p.id })])
+      p.id ? h('p', { class: 'pm-acts' }, [h('button', { class: 'btn', type: 'submit', text: T.save, disabled: readonly() && !p.id })]) : null
     ]);
+    // 1.49: yeni mülkte kiracı ve kira bilgisi aynı ekranda (isteğe bağlı), tek "Kaydet"
+    var leaseF = null, leaseBox = null, newActs = null;
+    if (!p.id) {
+      leaseF = leaseForm({}, null, null, true);
+      leaseBox = h('div', { class: 'pm-box pm-newlease' }, [h('h3', { class: 'pm-h', text: '👤 ' + (T.l_add_opt || T.l_add) }), leaseF]);
+      newActs = h('p', { class: 'pm-acts' }, [h('button', { class: 'btn', type: 'button', text: T.save, disabled: readonly(), onclick: function () { if (f.requestSubmit) f.requestSubmit(); else f.onsubmit(new Event('submit')); } })]);
+    }
     var dl = h('datalist', { id: 'pm-groups' });
     Object.keys(S.d.props.reduce(function (o, x) { if (x.group) o[x.group] = 1; return o; }, {})).forEach(function (g) { dl.appendChild(h('option', { value: g })); });
     f.appendChild(dl);
-    function toggleDaily() { dailyBox.hidden = kind.value !== 'daily'; }
+    function toggleDaily() { dailyBox.hidden = kind.value !== 'daily'; if (leaseBox) leaseBox.hidden = kind.value !== 'long'; }
     kind.onchange = toggleDaily; toggleDaily();
     f.onsubmit = function (e) {
       e.preventDefault();
-      var d = formData(f); var b = f.querySelector('[type=submit]');
+      var d = formData(f); var b = f.querySelector('[type=submit]') || (newActs && newActs.querySelector('button'));
       if (!d.name.trim()) { toast(T.f_name, true); return; }
       if (d.kind !== 'daily') { delete d.ical_in; }
+      var ld = leaseF && d.kind === 'long' ? formData(leaseF) : null;
+      if (ld && !String(ld.rent || '').trim() && !String(ld.name || '').trim()) ld = null; // kiracı girilmediyse atla
+      if (ld && !String(ld.rent || '').trim()) { toast(T.l_rent, true); var ri = leaseF.querySelector('[name=rent]'); if (ri) ri.focus(); return; }
       busy(b, true);
       (p.id ? api('PUT', '/props/' + p.id, d) : api('POST', '/props', d)).then(function (r) {
+        if (!p.id) {
+          var after = ld ? api('POST', '/leases', Object.assign(ld, { prop_id: r.id })) : Promise.resolve();
+          return after.then(function () {
+            toast(T.saved);
+            return api('GET', '').then(function (dd) { S.d = dd; render(); openProp(r.id, d.kind === 'daily' ? 'book' : (ld ? 'pay' : 'tenant')); });
+          });
+        }
         toast(T.saved);
-        if (!p.id) return api('GET', '').then(function (dd) { S.d = dd; render(); openProp(r.id, d.kind === 'daily' ? 'book' : 'tenant'); });
         return refresh();
       }).catch(function (er) { busy(b, false); fail(er); });
     };
     box.appendChild(f);
-    if (!p.id) return;
+    if (!p.id) { box.appendChild(leaseBox); box.appendChild(newActs); toggleDaily(); return; }
     var lb = listingBox(p, false); if (lb) box.appendChild(lb);
     var extra = h('div', { class: 'pm-acts sep' }, [
       p.kind === 'daily' && p.ical_in ? btn('🔄 ' + T.ical_sync, function (e) { busy(e.target, true); api('POST', '/props/' + p.id + '/ical', {}).then(function () { toast(T.saved); return refresh(); }).catch(function (er) { busy(e.target, false); fail(er); }); }) : null,
@@ -454,7 +470,7 @@
     ]);
   }
 
-  function leaseForm(p, l, refresh) {
+  function leaseForm(p, l, refresh, embed) {
     l = l || { cur: 'GBP', every: 1, due_day: 1, lang: 'tr', deposit_status: 'held', bills_payer: 'tenant' };
     var f = h('form', { class: 'pm-form', novalidate: true }, [
       h('div', { class: 'pm-grid' }, [
@@ -478,8 +494,9 @@
         !l.id ? field(T.l_track, inp('track_from', C.today.slice(0, 7), 'month'), '', T.l_track_hint) : null,
         field(T.f_notes, area('notes', l.notes, 2), 'wide')
       ]),
-      h('p', { class: 'pm-acts' }, [h('button', { class: 'btn', type: 'submit', text: T.save, disabled: readonly() })])
+      embed ? null : h('p', { class: 'pm-acts' }, [h('button', { class: 'btn', type: 'submit', text: T.save, disabled: readonly() })])
     ]);
+    if (embed) { f.onsubmit = function (e) { e.preventDefault(); }; return f; }
     f.onsubmit = function (e) {
       e.preventDefault();
       var d = formData(f); var b = f.querySelector('[type=submit]');

@@ -202,6 +202,7 @@ function ae_pm_strings(): array
         'wl_plan' => ['Logolu sayfalar 100 mülk paketinde açılır.', 'Branded pages come with the 100-property plan.', 'Страницы с логотипом доступны в пакете на 100 объектов.', 'Seiten mit Ihrem Logo gibt es ab dem Paket für 100 Objekte.', 'الصفحات بشعارك متاحة في باقة 100 عقار.'],
         'l_none' => ['Bu mülkte aktif kiracı yok.', 'No active tenant for this property.', 'Активного арендатора нет.', 'Kein aktiver Mieter.', 'لا يوجد مستأجر نشط.'],
         'l_add' => ['Kiracı ekle', 'Add tenant', 'Добавить арендатора', 'Mieter hinzufügen', 'إضافة مستأجر'],
+        'l_add_opt' => ['Kiracı ve kira (isteğe bağlı — şimdi ya da sonra ekleyebilirsiniz)', 'Tenant & rent (optional — add now or later)', 'Арендатор и аренда (необязательно — сейчас или позже)', 'Mieter & Miete (optional — jetzt oder später)', 'المستأجر والإيجار (اختياري — الآن أو لاحقاً)'],
         'l_name' => ['Kiracı adı', 'Tenant name', 'Имя арендатора', 'Name des Mieters', 'اسم المستأجر'],
         'l_phone' => ['Telefon / WhatsApp', 'Phone / WhatsApp', 'Телефон / WhatsApp', 'Telefon / WhatsApp', 'الهاتف / واتساب'],
         'l_email' => ['E-posta', 'Email', 'Эл. почта', 'E-Mail', 'البريد الإلكتروني'],

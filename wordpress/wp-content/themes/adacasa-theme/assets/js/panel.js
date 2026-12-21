@@ -216,7 +216,7 @@
     var L0 = D.listing || {};
     var id = parseInt(F.dataset.id, 10) || 0;
     var steps = $$('.wstep', F).map(function (s) { return s.dataset.step; });
-    var cur = 0, mapCtl = null, photos = L0.photos || [];
+    var mapCtl = null, photos = L0.photos || [];
     var lmsg = $('#lmsg');
     if (F.mls_only && F.mls_owner_ok) F.mls_only.addEventListener('change', function () { var w = F.mls_owner_ok.closest('.mlsowner'); if (w) w.hidden = !F.mls_only.checked; });
 
@@ -269,6 +269,7 @@
       var dr = $('input[name=mode][value=daily]', F);
       if (dr) { dr.disabled = land; dr.closest('label').hidden = land; if (land && dr.checked) { $('input[name=mode][value=sale]', F).checked = true; return syncMode(); } } // arsada günlük kiralık yok
       $$('.land-only', F).forEach(function (n) { n.hidden = !land; });
+      $$('.no-land', F).forEach(function (n) { n.hidden = land; }); // arsada oda, banyo, eşya, kat, yıl yok
       $$('.land-chip', F).forEach(function (n) { n.hidden = !land && !$('input', n).checked; }); // arsa özellikleri yalnız arsada
       var inc = F.fee_type.querySelector('option[value=included]');
       if (inc) { inc.hidden = inc.disabled = sale; if (sale && F.fee_type.value === 'included') F.fee_type.value = ''; } // satılıkta "kiraya dahil" yok
@@ -412,7 +413,11 @@
       var file = vf.files[0]; vf.value = '';
       if (!file) return;
       if (T.videoMax && file.size > T.videoMax) { msg(vmsg, T.videoBig, false); return; }
-      (id ? Promise.resolve() : save('draft')).then(function () {
+      if (!id && !canDraft()) { qVideo = file; msg(vmsg, '🎬 ' + file.name + ' · ' + qnoteText(), true); return; }
+      ensureId().then(function () { return upVideo(file); });
+    });
+    function upVideo(file) {
+      return new Promise(function (done) {
         var fd = new FormData(); fd.append('video', file);
         var x = new XMLHttpRequest();
         x.open('POST', D.api + 'listings/' + id + '/video?lang=' + D.lang);
@@ -424,57 +429,65 @@
           var j = {}; try { j = JSON.parse(x.responseText); } catch (er) {}
           if (x.status >= 200 && x.status < 300 && j.url) { F.video_url.value = j.url; vdel.hidden = false; msg(vmsg, T.videoDone, true); }
           else msg(vmsg, (j.message || ('HTTP ' + x.status)), false);
+          done();
         };
-        x.onerror = function () { vprog.hidden = true; msg(vmsg, T.errSave, false); };
+        x.onerror = function () { vprog.hidden = true; msg(vmsg, T.errSave, false); done(); };
         x.send(fd);
       });
-    });
+    }
     if (vdel) vdel.addEventListener('click', function () {
       if (!id) { F.video_url.value = ''; vdel.hidden = true; return; }
       api('DELETE', 'listings/' + id + '/video').then(function () { F.video_url.value = ''; vdel.hidden = true; msg(vmsg, T.saved + ' ✓', true); });
     });
 
-    function show(i) {
-      cur = Math.max(0, Math.min(steps.length - 1, i));
-      $$('.wstep', F).forEach(function (s, k) { s.classList.toggle('on', k === cur); });
-      $$('.wsteps li', F).forEach(function (li, k) { li.classList.toggle('on', k === cur); li.classList.toggle('done', k < cur); });
-      $('#wprev').hidden = cur === 0;
-      $('#wnext').hidden = cur === steps.length - 1;
-      $('#wpublish').hidden = cur !== steps.length - 1;
-      if (steps[cur] === 'location') { if (!mapCtl) mapCtl = initMap(F, F.city.value); else mapCtl.refresh(); }
-      if (steps[cur] === 'preview') preview();
-      F.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-    function next() {
-      if (!validate(steps[cur])) return;
-      // Fotoğraf adımına geçmeden önce taslak olarak kaydet (fotoğraflar ilana bağlanır)
-      if (steps[cur + 1] === 'photos' && (!id || true)) {
-        var b = $('#wnext'); b.disabled = true;
-        save(id ? undefined : 'draft').then(function () { b.disabled = false; renderPhotos(); show(cur + 1); }).catch(function () { b.disabled = false; });
-        return;
+    // 1.49: tek sayfa form — tüm bölümler açık; harita hemen kurulur
+    mapCtl = initMap(F, F.city.value);
+    function validateAll() {
+      for (var s = 0; s < steps.length; s++) {
+        if (!validate(steps[s])) { var bad = $('.bad', F); if (bad) bad.scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; }
       }
-      show(cur + 1);
+      return true;
     }
-    $('#wnext').addEventListener('click', next);
-    $('#wprev').addEventListener('click', function () { show(cur - 1); });
-    $$('.wsteps li', F).forEach(function (li, k) {
-      li.addEventListener('click', function () {
-        if (k <= cur) { show(k); return; }
-        for (var s = cur; s < k; s++) { if (!validate(steps[s])) { show(s); return; } }
-        if (k >= steps.indexOf('photos') && !id) { save('draft').then(function () { renderPhotos(); show(k); }); return; }
-        show(k);
-      });
-    });
+    // Fotoğraf/360°/video yüklemeden önce ilan yoksa taslak olarak oluştur (dosyalar ilana bağlanır)
+    // Sunucu taslak için fiyat, şehir ve başlık ister: bunlar yoksa seçilen dosyalar ekranda bekletilir, kayıtta yüklenir
+    var drafting = null, qPhotos = [], qPanos = [], qVideo = null;
+    function canDraft() { return !!(num(F.price.value) && F.city.value && (F.title_tr.value.trim() || F.title_en.value.trim() || F.title_ru.value.trim())); }
+    function qnoteText() { var q = $('#qnote'); return q ? q.textContent : ''; }
+    function ensureId() {
+      if (id) return Promise.resolve();
+      if (!drafting) drafting = save('draft').finally(function () { drafting = null; });
+      return drafting;
+    }
+    function hasQueue() { return qPhotos.length || qPanos.length || qVideo; }
+    function flush() {
+      var ph = qPhotos, pn = qPanos, vd = qVideo; qPhotos = []; qPanos = []; qVideo = null;
+      renderPhotos(); renderPanos();
+      return (ph.length ? upload(ph) : Promise.resolve())
+        .then(function () { return pn.length ? uploadPanos(pn) : null; })
+        .then(function () { return vd ? upVideo(vd) : null; });
+    }
     $('#wdraft').addEventListener('click', function () {
-      if (!validate('text') && !F.title_tr.value.trim()) { show(steps.indexOf('text')); return; }
-      save('draft').then(function () { msg(lmsg, T.saved + ' ✓', true); });
+      if (!validate('basics') || !validate('location') || !validate('text')) { var bad = $('.bad', F); if (bad) bad.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+      save('draft').then(flush).then(function () { msg(lmsg, T.saved + ' ✓', true); });
     });
+    function applyPromos() {
+      var ks = $$('input[name=promo]:checked', F).map(function (c) { return c.value; });
+      var errs = [];
+      return ks.reduce(function (pr, k) {
+        return pr.then(function () { return api('POST', 'listings/' + id + '/promote', { kind: k }).catch(function (e) { errs.push(e.message); }); });
+      }, Promise.resolve()).then(function () { return errs; });
+    }
     $('#wpublish').addEventListener('click', function () {
-      for (var s = 0; s < steps.length; s++) { if (!validate(steps[s])) { show(s); return; } }
+      if (!validateAll()) return;
       var b = this; b.disabled = true;
-      save('published').then(function (r) {
-        msg(lmsg, r.status === 'published' ? T.liveAfter : r.status === 'mls' ? T.mlsAfter : T.pendingAfter, true);
-        setTimeout(function () { location.href = D.panel + (D.panel.indexOf('?') > -1 ? '&' : '?') + 'bolum=ilanlar'; }, 1400);
+      (hasQueue() ? save('draft').then(flush) : Promise.resolve()).then(function () { return save('published'); }).then(function (r) {
+        var done = function (errs) {
+          var t = r.status === 'published' ? T.liveAfter : r.status === 'mls' ? T.mlsAfter : T.pendingAfter;
+          if (errs && errs.length) t += ' · ' + errs.join(' · ');
+          msg(lmsg, t, !(errs && errs.length));
+          setTimeout(function () { location.href = D.panel + (D.panel.indexOf('?') > -1 ? '&' : '?') + 'bolum=ilanlar'; }, errs && errs.length ? 4000 : 1400);
+        };
+        if (r.status === 'published') applyPromos().then(done); else done([]);
       }).catch(function () { b.disabled = false; });
     });
 
@@ -489,9 +502,19 @@
           '<div class="pbtns"><button type="button" data-a="left" aria-label="◀">◀</button><button type="button" data-a="cover" aria-label="★">★</button><button type="button" data-a="right" aria-label="▶">▶</button><button type="button" data-a="del" aria-label="✕">✕</button></div>';
         list.appendChild(li);
       });
+      qPhotos.forEach(function (f, k) {
+        var li = document.createElement('li'); li.className = 'queued';
+        var im = document.createElement('img'); im.src = URL.createObjectURL(f); im.alt = ''; li.appendChild(im);
+        if (!photos.length && k === 0) { var c = document.createElement('span'); c.className = 'covertag'; c.textContent = T.cover; li.appendChild(c); }
+        var x = document.createElement('div'); x.className = 'pbtns'; x.innerHTML = '<button type="button" data-q="' + k + '" aria-label="✕">✕</button>'; li.appendChild(x);
+        list.appendChild(li);
+      });
+      var qn = $('#qnote'); if (qn) qn.hidden = !hasQueue();
     }
     function saveOrder() { return api('PUT', 'listings/' + id + '/photos/order', { order: photos.map(function (p) { return p.id; }) }); }
     list.addEventListener('click', function (e) {
+      var qb = e.target.closest('button[data-q]');
+      if (qb) { qPhotos.splice(+qb.dataset.q, 1); renderPhotos(); return; }
       var b = e.target.closest('button[data-a]'); if (!b) return;
       var li = b.closest('li'), i = photos.findIndex(function (p) { return String(p.id) === li.dataset.id; });
       var a = b.dataset.a;
@@ -526,6 +549,14 @@
         $('button', li).addEventListener('click', function () { if (!confirm(T.confirm)) return; api('DELETE', 'listings/' + id + '/panos/' + p.id).then(function () { panos.splice(panos.indexOf(p), 1); renderPanos(); }); });
         plist.appendChild(li);
       });
+      qPanos.forEach(function (f, k) {
+        var li = document.createElement('li'); li.className = 'queued';
+        var im = document.createElement('img'); im.src = URL.createObjectURL(f); im.alt = ''; li.appendChild(im);
+        var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'ghost sm'; bt.textContent = '✕';
+        bt.addEventListener('click', function () { qPanos.splice(k, 1); renderPanos(); }); li.appendChild(bt);
+        plist.appendChild(li);
+      });
+      var qn = $('#qnote'); if (qn) qn.hidden = !hasQueue();
     }
     function isPano(file) {
       return new Promise(function (res) {
@@ -537,7 +568,9 @@
     }
     function uploadPanos(files) {
       files = Array.prototype.slice.call(files).filter(function (f) { return /^image\/(jpeg|png|webp)$/.test(f.type); });
-      if (!files.length || !id) return Promise.resolve();
+      if (!files.length) return Promise.resolve();
+      if (!id && !canDraft()) { qPanos = qPanos.concat(files); renderPanos(); return Promise.resolve(); }
+      if (!id) return ensureId().then(function () { return uploadPanos(files); });
       var i = 0;
       return new Promise(function (done) {
         (function nextPano() {
@@ -555,24 +588,28 @@
 
     function upload(files) {
       files = Array.prototype.slice.call(files).filter(function (f) { return /^image\/(jpeg|png|webp)$/.test(f.type); });
-      if (!files.length || !id) return;
+      if (!files.length) return Promise.resolve();
+      if (!id && !canDraft()) { qPhotos = qPhotos.concat(files); renderPhotos(); return Promise.resolve(); }
+      if (!id) return ensureId().then(function () { return upload(files); }).catch(function () {});
       // 2:1 oranlı (360°) fotoğrafları normal galeriye değil 360° bölümüne gönder
-      Promise.all(files.map(isPano)).then(function (flags) {
+      return Promise.all(files.map(isPano)).then(function (flags) {
         var pn = files.filter(function (f, k) { return flags[k]; });
         var normal = files.filter(function (f, k) { return !flags[k]; });
-        (pn.length ? uploadPanos(pn) : Promise.resolve()).then(function () { if (normal.length) uploadNormal(normal); });
+        return (pn.length ? uploadPanos(pn) : Promise.resolve()).then(function () { if (normal.length) return uploadNormal(normal); });
       });
     }
     function uploadNormal(files) {
-      var i = 0;
+      var i = 0, done;
+      var pr = new Promise(function (r) { done = r; });
       (function nextFile() {
-        if (i >= files.length) { msg(lmsg, T.saved + ' ✓', true); checkDup(); return; }
+        if (i >= files.length) { msg(lmsg, T.saved + ' ✓', true); checkDup(); done(); return; }
         msg(lmsg, T.uploading + ' ' + (i + 1) + '/' + files.length, true);
         var fd = new FormData(); fd.append('photos[]', files[i++]);
         api('POST', 'listings/' + id + '/photos', fd, true)
           .then(function (r) { (r.added || []).forEach(function (p) { photos.push(p); }); renderPhotos(); nextFile(); })
           .catch(function (e) { msg(lmsg, T.errSave + e.message, false); nextFile(); });
       })();
+      return pr;
     }
     $('#photofiles').addEventListener('change', function () { upload(this.files); this.value = ''; });
     var drop = $('#drop');
@@ -580,32 +617,7 @@
     ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function () { drop.classList.remove('over'); }); });
     drop.addEventListener('drop', function (e) { if (e.dataTransfer.files.length) { e.preventDefault(); upload(e.dataTransfer.files); } });
 
-    // Önizleme
-    function preview() {
-      var d = collect(), pv = $('#pv');
-      var gbp = (d.price || 0) / (D.rates[d.currency] || 1);
-      var suffix = d.mode === 'rent' ? T.perMonth : d.mode === 'daily' ? T.perNight : '';
-      var title = (d.i18n[D.lang] || d.i18n.tr || d.i18n.en || d.i18n.ru || {}).title || '';
-      var rows = [
-        [T.mode[d.mode], ((D.types[d.ptype] || {}).sub || {})[d.subtype] || (D.types[d.ptype] || {}).name],
-        [D.cities[d.city] ? D.cities[d.city].name : '', d.district],
-        [d.area_m2 ? d.area_m2 + ' m²' : '', d.rooms || ''],
-        [d.deed_type ? D.deeds[d.deed_type].name : '', '']
-      ];
-      pv.innerHTML = '';
-      var img = document.createElement('div'); img.className = 'pvimg';
-      if (photos[0]) img.innerHTML = '<img src="' + photos[0].small + '" alt="">';
-      pv.appendChild(img);
-      var b = document.createElement('div');
-      var h = document.createElement('h3'); h.textContent = title; b.appendChild(h);
-      var pr = document.createElement('div'); pr.className = 'price'; pr.textContent = money(gbp, d.currency === 'TRY' ? 'TRY' : d.currency) + suffix; b.appendChild(pr);
-      rows.forEach(function (r) { var s = document.createElement('div'); s.className = 'sub'; s.textContent = r.filter(Boolean).join(' · '); if (s.textContent) b.appendChild(s); });
-      var n = document.createElement('div'); n.className = 'sub'; n.textContent = photos.length + ' 📷 · ' + Object.keys(d.i18n).join(' / ').toUpperCase(); b.appendChild(n);
-      pv.appendChild(b);
-    }
-
     if (id) { renderPhotos(); checkDup(); }
-    show(0);
   })();
 
   /* =====================================================================
@@ -730,34 +742,62 @@
       ['tr', 'en', 'ru', 'de', 'ar'].forEach(function (l) { d['desc_' + l] = P['desc_' + l].value.trim(); });
       return d;
     }
+    // 1.49: dosyalar kayıttan önce de seçilebilir; ilk kayıtta yüklenir (yayınla seçilirse önce taslak + yükleme, sonra yayın)
+    var pq = { cover: [], photo: [], plan: [], brochure: [] };
+    function pqHas() { return pq.cover.length || pq.photo.length || pq.plan.length || pq.brochure.length; }
+    function saveP(status) {
+      var d = collect(); d.status = status;
+      return (id ? api('PATCH', 'projects/' + id, d) : api('POST', 'projects', d)).then(function (r) {
+        id = r.id; P.dataset.id = id;
+        if (history.replaceState) history.replaceState(null, '', D.panel + (D.panel.indexOf('?') > -1 ? '&' : '?') + 'bolum=proje&id=' + id);
+        return r;
+      }).catch(function (e) {
+        if (e.data && e.data.id && !id) {
+          id = e.data.id; P.dataset.id = id;
+          if (history.replaceState) history.replaceState(null, '', D.panel + (D.panel.indexOf('?') > -1 ? '&' : '?') + 'bolum=proje&id=' + id);
+        }
+        throw e;
+      });
+    }
+    function flushP() {
+      var q = pq; pq = { cover: [], photo: [], plan: [], brochure: [] };
+      return ['cover', 'photo', 'plan', 'brochure'].reduce(function (pr, k) {
+        return pr.then(function () { return q[k].length ? uploadKind(k, q[k]) : null; });
+      }, Promise.resolve());
+    }
     $$('[data-save]', P).forEach(function (b) {
       b.addEventListener('click', function () {
         if (!P.name.value.trim()) { P.name.classList.add('bad'); P.name.focus(); msg(pmsg, T.required, false); return; }
         if (!P.city.value) { P.city.classList.add('bad'); P.city.focus(); msg(pmsg, T.required, false); return; }
-        var d = collect(); d.status = b.dataset.save;
+        var st = b.dataset.save;
         b.disabled = true;
-        (id ? api('PATCH', 'projects/' + id, d) : api('POST', 'projects', d)).then(function (r) {
-          id = r.id; P.dataset.id = id;
-          if (history.replaceState) history.replaceState(null, '', D.panel + (D.panel.indexOf('?') > -1 ? '&' : '?') + 'bolum=proje&id=' + id);
+        var pre = pqHas() ? saveP('draft').then(flushP) : Promise.resolve();
+        pre.then(function () { return saveP(st); }).then(function (r) {
           msg(pmsg, (r.status === 'pending' ? T.pPendingAfter : r.status === 'published' ? T.pLiveAfter : T.saved) + ' ✓', true);
           showMedia();
         }).catch(function (e) {
-          if (e.data && e.data.id && !id) {
-            id = e.data.id; P.dataset.id = id;
-            if (history.replaceState) history.replaceState(null, '', D.panel + (D.panel.indexOf('?') > -1 ? '&' : '?') + 'bolum=proje&id=' + id);
-            showMedia();
-          }
+          showMedia();
           if (!pkgMsg(pmsg, e)) msg(pmsg, T.errSave + e.message, false);
         }).finally(function () { b.disabled = false; });
       });
     });
 
-    // Medya (kayıttan sonra)
+    // Medya
+    function qItem(f, k, list) {
+      var li = document.createElement('li'); li.className = 'queued';
+      if (k === 'brochure') { li.appendChild(document.createTextNode('📄 ' + f.name + ' ')); }
+      else { var im = document.createElement('img'); im.src = URL.createObjectURL(f); im.alt = ''; li.appendChild(im); }
+      var x = document.createElement('button'); x.type = 'button'; x.className = k === 'brochure' ? 'ghost sm' : ''; x.textContent = '✕';
+      x.addEventListener('click', function () { pq[k].splice(pq[k].indexOf(f), 1); showMedia(); });
+      if (k === 'brochure') li.appendChild(x); else { var w = document.createElement('div'); w.className = 'pbtns'; w.appendChild(x); li.appendChild(w); }
+      list.appendChild(li);
+    }
     function showMedia() {
-      if (!id) return;
-      $('#pmedia-wait').hidden = true; $('#pmedia-body').hidden = false;
+      var wait = $('#pmedia-wait'); if (wait) wait.hidden = !pqHas();
+      $('#pmedia-body').hidden = false;
       var cov = $('#coverprev');
-      cov.innerHTML = P0.cover ? '<img src="' + P0.cover.small + '" alt="">' : '';
+      cov.innerHTML = pq.cover.length ? '' : (P0.cover ? '<img src="' + P0.cover.small + '" alt="">' : '');
+      if (pq.cover.length) { var ci = document.createElement('img'); ci.src = URL.createObjectURL(pq.cover[0]); ci.alt = ''; cov.appendChild(ci); }
       ['photo', 'plan'].forEach(function (k) {
         var ul = $('[data-list=' + k + ']', P); ul.innerHTML = '';
         (media[k] || []).forEach(function (m) {
@@ -765,6 +805,7 @@
           $('button', li).addEventListener('click', function () { if (confirm(T.confirm)) api('DELETE', 'projects/' + id + '/media/' + m.id).then(function () { media[k] = media[k].filter(function (x) { return x.id !== m.id; }); showMedia(); }); });
           ul.appendChild(li);
         });
+        pq[k].forEach(function (f) { qItem(f, k, ul); });
       });
       var fl = $('[data-list=brochure]', P); fl.innerHTML = '';
       (media.brochure || []).forEach(function (m) {
@@ -773,24 +814,33 @@
         x.addEventListener('click', function () { if (confirm(T.confirm)) api('DELETE', 'projects/' + id + '/media/' + m.id).then(function () { media.brochure = media.brochure.filter(function (y) { return y.id !== m.id; }); showMedia(); }); });
         li.appendChild(x); fl.appendChild(li);
       });
+      pq.brochure.forEach(function (f) { qItem(f, 'brochure', fl); });
     }
-    $$('#pmedia input[type=file]').forEach(function (inp) {
-      inp.addEventListener('change', function () {
-        var files = Array.prototype.slice.call(inp.files), kind = inp.dataset.kind, i = 0;
-        inp.value = '';
+    function uploadKind(kind, files) {
+      var i = 0;
+      return new Promise(function (done) {
         (function nextFile() {
-          if (i >= files.length) { msg(pmsg, T.saved + ' ✓', true); showMedia(); return; }
+          if (i >= files.length) { msg(pmsg, T.saved + ' ✓', true); showMedia(); done(); return; }
           msg(pmsg, T.uploading + ' ' + (i + 1) + '/' + files.length, true);
           var fd = new FormData();
           var f = files[i++];
           if (kind === 'cover') {
             fd.append('cover', f);
-            api('POST', 'projects/' + id + '/cover', fd, true).then(function (r) { P0.cover = r.cover; nextFile(); }).catch(function (e) { msg(pmsg, T.errSave + e.message, false); });
+            api('POST', 'projects/' + id + '/cover', fd, true).then(function (r) { P0.cover = r.cover; nextFile(); }).catch(function (e) { msg(pmsg, T.errSave + e.message, false); nextFile(); });
           } else {
             fd.append('file', f); fd.append('kind', kind); fd.append('title', f.name.replace(/\.[a-z]+$/i, ''));
             api('POST', 'projects/' + id + '/media', fd, true).then(function (r) { (media[kind] = media[kind] || []).push(r); nextFile(); }).catch(function (e) { msg(pmsg, T.errSave + e.message, false); nextFile(); });
           }
         })();
+      });
+    }
+    $$('#pmedia input[type=file]').forEach(function (inp) {
+      inp.addEventListener('change', function () {
+        var files = Array.prototype.slice.call(inp.files), kind = inp.dataset.kind;
+        inp.value = '';
+        if (!files.length) return;
+        if (!id) { pq[kind] = kind === 'cover' ? files.slice(0, 1) : pq[kind].concat(files); showMedia(); return; }
+        uploadKind(kind, files);
       });
     });
     showMedia();

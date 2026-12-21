@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('AE_VER', '1.48.2');
+define('AE_VER', '1.49.1');
 
 if (!function_exists('ec_table')) {
     // Eklenti kapalıysa: hiçbir eklenti fonksiyonu TANIMLANMAZ (aksi halde eklenti etkinleştirilirken
@@ -41,6 +41,7 @@ require_once __DIR__ . '/inc/i18n-v43.php';
 require_once __DIR__ . '/inc/i18n-v44.php';
 require_once __DIR__ . '/inc/i18n-v45.php';
 require_once __DIR__ . '/inc/i18n-v46.php';
+require_once __DIR__ . '/inc/i18n-v49.php';
 require_once __DIR__ . '/inc/stays.php';
 require_once __DIR__ . '/inc/i18n-adabook.php';
 require_once __DIR__ . '/inc/i18n-ref.php';

@@ -23,6 +23,19 @@ $P = $editProject ?? null;
     </div>
   </section>
 
+  <section class="panel" id="pmedia">
+    <h2><?php ae_e('pf_cover'); ?> · <?php ae_e('pf_gallery'); ?> · <?php ae_e('pf_plans'); ?> · <?php ae_e('pf_brochure'); ?></h2>
+    <div id="pmedia-body">
+      <div class="mediarow">
+        <div><h3><?php ae_e('pf_cover'); ?></h3><div class="logoprev wide" id="coverprev"></div><label class="ghost filebtn sm">＋<input type="file" data-kind="cover" accept="image/jpeg,image/png,image/webp" hidden></label></div>
+      </div>
+      <h3><?php ae_e('pf_gallery'); ?></h3><ul class="photos" data-list="photo"></ul><label class="ghost filebtn sm">＋ <?php ae_e('f_choose_photos'); ?><input type="file" data-kind="photo" accept="image/jpeg,image/png,image/webp" multiple hidden></label>
+      <h3><?php ae_e('pf_plans'); ?></h3><p class="sub"><?php ae_e('pf_plan_hint'); ?></p><ul class="photos" data-list="plan"></ul><label class="ghost filebtn sm">＋<input type="file" data-kind="plan" accept="image/jpeg,image/png,image/webp" multiple hidden></label>
+      <h3><?php ae_e('pf_brochure'); ?></h3><ul class="files" data-list="brochure"></ul><label class="ghost filebtn sm">＋ PDF<input type="file" data-kind="brochure" accept="application/pdf" hidden></label>
+      <p class="note qnote" id="pmedia-wait" hidden><?php ae_e('pf_files_queued'); ?></p>
+    </div>
+  </section>
+
   <section class="panel">
     <h2><?php ae_e('pf_units_table'); ?></h2>
     <div class="tablewrap"><table class="unittable" id="units">
@@ -111,18 +124,6 @@ $P = $editProject ?? null;
     <input type="hidden" name="lat"><input type="hidden" name="lng">
   </section>
 
-  <section class="panel" id="pmedia">
-    <h2><?php ae_e('pf_cover'); ?> · <?php ae_e('pf_gallery'); ?> · <?php ae_e('pf_plans'); ?> · <?php ae_e('pf_brochure'); ?></h2>
-    <p class="note" id="pmedia-wait"><?php ae_e('pf_save_first'); ?></p>
-    <div id="pmedia-body" hidden>
-      <div class="mediarow">
-        <div><h3><?php ae_e('pf_cover'); ?></h3><div class="logoprev wide" id="coverprev"></div><label class="ghost filebtn sm">＋<input type="file" data-kind="cover" accept="image/jpeg,image/png,image/webp" hidden></label></div>
-      </div>
-      <h3><?php ae_e('pf_gallery'); ?></h3><ul class="photos" data-list="photo"></ul><label class="ghost filebtn sm">＋ <?php ae_e('f_choose_photos'); ?><input type="file" data-kind="photo" accept="image/jpeg,image/png,image/webp" multiple hidden></label>
-      <h3><?php ae_e('pf_plans'); ?></h3><p class="sub"><?php ae_e('pf_plan_hint'); ?></p><ul class="photos" data-list="plan"></ul><label class="ghost filebtn sm">＋<input type="file" data-kind="plan" accept="image/jpeg,image/png,image/webp" multiple hidden></label>
-      <h3><?php ae_e('pf_brochure'); ?></h3><ul class="files" data-list="brochure"></ul><label class="ghost filebtn sm">＋ PDF<input type="file" data-kind="brochure" accept="application/pdf" hidden></label>
-    </div>
-  </section>
 
   <p class="formmsg" role="status" id="pmsg"></p>
   <div class="wnav">

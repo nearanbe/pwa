@@ -407,3 +407,12 @@ mkdir -p /tmp/wpdev && cd /tmp/wpdev && composer require -q johnpbloch/wordpress
 - Kullanıcı kararıyla sade Girne limanı fotoğrafı: Wikimedia "Kyrenia Harbour 2.JPG" (Julian Nyča, CC BY-SA 3.0; atıf `assets/hero-credit.json`).
 - Dosyalar `assets/img/hero-{1280,1600,1920,m}-v3.webp` (75/111/149/43 KB; eski v2 152/223/332/120 KB). `inc/helpers.php` v3'e çevrildi.
 - Lighthouse ana sayfa: mobil 88 (önce 81), masaüstü 86 (önce 80). Kök yönlendirmesine kullanıcı isteğiyle dokunulmadı.
+
+## 0a22 — Tek sayfa formlar (21.12, tema 1.49.1, canlı)
+- İlan formu (`templates/parts/listing-form.php`, `panel.js` İLAN SİHİRBAZI): adımlar kaldırıldı; sıra Temel bilgiler → Konum → Fotoğraf/video/360° → Özellikler → Başlık/açıklama → Vitrin (doping) → altta yapışkan "Taslak kaydet / Yayına gönder". Önizleme adımı yok.
+- Sunucu taslak için fiyat+şehir+başlık ister: bunlar yokken seçilen fotoğraf/360°/video ekranda bekletilir (`qPhotos/qPanos/qVideo`, #qnote), kayıtta yüklenir. Yayınla: kuyruk varsa önce taslak + yükleme, sonra yayın (sosyal paylaşım fotoğrafsız gitmesin).
+- Vitrin: `ec_promo_credits` kredisi olan türler seçilebilir; yayın `published` dönerse `POST listings/{id}/promote` ile uygulanır (pending/MLS'de uygulanmaz). Kredi yoksa "Vitrin / paket satın al" bağlantısı.
+- Mod alanları: tapu/parsel/takas/KDV/trafo/ödeme planı yalnız satılık; kira koşulları yalnız kiralık; min. gece yalnız günlük; arsada oda/banyo/eşya/kat/yıl gizli (`.no-land`).
+- Proje formu: medya bölümü üste taşındı, kayıttan önce dosya seçilebilir (`pq` kuyruğu, `flushP`).
+- Mülk Yönetimi: yeni mülkte (uzun dönem) kiracı + kira aynı ekranda, tek Kaydet (`leaseForm(..., embed)`, `.pm-newlease`), sonra Ödemeler sekmesi açılır.
+- Metinler `inc/i18n-v49.php`, `l_add_opt` (`i18n-pm.php`). AdaBook ayar ekranı zaten tek form.
