@@ -35,7 +35,7 @@ function emlak_tema_strings(): array
         'listing_no' => ['İlan No #', 'Ref. No #', '№ объявления'],
         'ref' => ['İlan No', 'Ref.', '№'],
         'favourites' => ['Favoriler', 'Favourites', 'Избранное'],
-        'register' => ['Kayıt Ol', 'Register', 'Регистрация'],
+        'register' => ['Kayıt olun', 'Register', 'Регистрация'],
         'add_listing' => ['İlan Ver', 'List Property', 'Разместить'],
         'sale' => ['Satılık', 'For Sale', 'Продажа'],
         'rent' => ['Kiralık', 'For Rent', 'Аренда'],

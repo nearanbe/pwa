@@ -1487,4 +1487,25 @@ html[lang=ar] .soldstamp{font-family:"Noto Sans Arabic",system-ui,sans-serif;let
 @media(min-width:701px){.mylist:not(.leads) .myrow{grid-template-columns:120px minmax(0,1fr);align-items:start}.mylist:not(.leads) .myrow .mythumb{grid-row:span 2}.mylist:not(.leads) .myrow .myact{grid-column:2;justify-content:flex-start}}
 /* 1.50.2: Panelim sekmeleri — geniş ekranda alt satıra geçer (gizli kalmaz); telefonda kayar, kenarda solma ile devamı belli olur */
 @media(min-width:701px){.ptabs{flex-wrap:wrap;overflow:visible;row-gap:0}.ptabs a{margin-bottom:-1px}}
-@media(max-width:700px){.ptabs.more-r{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}.ptabs.more-l.more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 85%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 85%,transparent)}.ptabs.more-l:not(.more-r){-webkit-mask-image:linear-gradient(90deg,transparent,#000 15%);mask-image:linear-gradient(90deg,transparent,#000 15%)}}
+/* kayan menü solmaları (sınıflar main.js'ten) */
+.navin.more-r,.ptabs.more-r,.cb-nav.more-r,.pm-nav.more-r,.tabs.more-r{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
+.navin.more-l,.ptabs.more-l,.cb-nav.more-l,.pm-nav.more-l,.tabs.more-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%);mask-image:linear-gradient(90deg,transparent,#000 14%)}
+.navin.more-l.more-r,.ptabs.more-l.more-r,.cb-nav.more-l.more-r,.pm-nav.more-l.more-r,.tabs.more-l.more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 82%,transparent)}
+/* 1.50.3: telefonda alt çubuk — iki düğme yan yana, eşit */
+@media(max-width:600px){.tekbar{flex-wrap:nowrap;padding:8px 0}.tekbar #wdraft{order:0;flex:1 1 0;flex-basis:auto}.tekbar #wpublish{flex:1.4 1 0;min-width:0}}
+/* 1.50.3: tablet başlığı — sosyal simgeler alt alta dizilmesin; dar ekranda yalnız alt bilgide */
+.navsocial{flex-wrap:nowrap}
+@media(max-width:1100px){.navsocial{display:none}}
+@media(min-width:721px) and (max-width:1000px){.bar .ino{display:none}}
+@media(min-width:721px) and (max-width:900px){.bar .ghost .hide-s{display:none}.bar .ghost,.bar .btn{padding-left:11px;padding-right:11px}.lgt small{display:none}}
+@media(max-width:420px){.sbox .tabs{gap:0}.sbox .tabs button{padding:10px 7px;font-size:13.5px;flex:1 1 auto}}
+/* 1.50.3: günlük kiralık filtresinde tarih kutuları sütunu genişletmesin */
+.sf-stay{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sf-stay label{min-width:0}.sf-stay input[type=date]{min-width:0;width:100%;font-size:13px;padding-left:8px;padding-right:6px}
+/* 1.50.4: mesafe tek satır; kayıt sayfasındaki kontenjan satırı normal boyutta */
+.pjnamed li>b,.pjnear li>b,.nearby li>b{white-space:nowrap}
+.agp-promo.kreg>b{display:inline;font-family:inherit;font-size:inherit;margin:0}
+
+/* 1.50.5 sayılar düz çizgide (Cormorant eski stil "1" → "ı" gibi görünüyordu) */
+html{font-variant-numeric:lining-nums}
+.pfb{white-space:nowrap}
+@media(max-width:400px){.pfact .pfb{padding:0 12px;font-size:14px;gap:6px}}

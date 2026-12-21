@@ -13,11 +13,6 @@
     var nav = $('.ptabs'); if (!nav) return;
     var on = $('a.on', nav);
     if (on && nav.scrollWidth > nav.clientWidth) { var a = on.getBoundingClientRect(), b = nav.getBoundingClientRect(); nav.scrollLeft += (a.left - b.left) - (b.width - a.width) / 2; }
-    function edge() {
-      nav.classList.toggle('more-r', nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 4);
-      nav.classList.toggle('more-l', nav.scrollLeft > 4);
-    }
-    nav.addEventListener('scroll', edge, { passive: true }); window.addEventListener('resize', edge); edge();
   })();
 
   function api(method, path, body, isForm) {

@@ -6,6 +6,18 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // 1.50.3: yana kayan menülerde (üst menü, Panelim sekmeleri, CRM/Mülk alt menüleri) devamı varsa kenarda solma
+  var SCR = '.navin,.ptabs,.cb-nav,.pm-nav,.tabs,.fr-grid';
+  function edge(n) {
+    n.classList.toggle('more-r', n.scrollLeft + n.clientWidth < n.scrollWidth - 4);
+    n.classList.toggle('more-l', n.scrollLeft > 4);
+  }
+  function edges() { $$(SCR).forEach(edge); }
+  document.addEventListener('scroll', function (e) { var t = e.target; if (t && t.matches && t.matches(SCR)) edge(t); }, true);
+  window.addEventListener('resize', edges); window.addEventListener('load', edges);
+  [0, 600, 1500, 3000].forEach(function (ms) { setTimeout(edges, ms); });
+  document.addEventListener('click', function () { setTimeout(edges, 300); });
+
   function setCookie(k, v) { document.cookie = k + '=' + encodeURIComponent(v) + ';path=/;max-age=31536000;SameSite=Lax'; }
   function getCookie(k) { var m = document.cookie.match('(?:^|; )' + k + '=([^;]*)'); return m ? decodeURIComponent(m[1]) : ''; }
   function store(k, v) { try { if (v === undefined) { var x = localStorage.getItem(k); return x ? JSON.parse(x) : null; } localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }

@@ -146,6 +146,10 @@
     }
     root.style.setProperty('--eca-up', Math.max(0, Math.round(up)) + 'px');
   }
+  // Telefonda ana sayfanın ilk ekranında arama kutusunun üstüne binmesin: biraz kaydırınca görünür
+  var hero = document.querySelector('.sbox');
+  function heroHide() { root.classList.toggle('eca-hide', !!hero && innerWidth <= 560 && scrollY < 160 && !root.classList.contains('open')); }
+  heroHide(); window.addEventListener('scroll', heroHide, { passive: true }); window.addEventListener('resize', heroHide);
   lift(); window.addEventListener('resize', lift);
   document.addEventListener('click', function () { setTimeout(lift, 80); }, true);
   window.addEventListener('load', lift);

@@ -129,3 +129,7 @@
 .eca-la-ch a:hover{border-color:var(--eca-blue)}
 .eca-chips .eca-ok{background:#1f8a4c;border-color:#1f8a4c;color:#fff;font-weight:600}
 .eca-m.a{white-space:normal}
+
+/* 1.64.1 telefonda ana sayfa ilk ekranında gizli (arama kutusunu örtmesin) */
+.eca-btn,.eca-tz{transition:opacity .25s ease,transform .25s ease}
+.eca.eca-hide .eca-btn,.eca.eca-hide .eca-tz{opacity:0;transform:translateY(16px);pointer-events:none}

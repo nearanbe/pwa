@@ -408,6 +408,15 @@ mkdir -p /tmp/wpdev && cd /tmp/wpdev && composer require -q johnpbloch/wordpress
 - Dosyalar `assets/img/hero-{1280,1600,1920,m}-v3.webp` (75/111/149/43 KB; eski v2 152/223/332/120 KB). `inc/helpers.php` v3'e çevrildi.
 - Lighthouse ana sayfa: mobil 88 (önce 81), masaüstü 86 (önce 80). Kök yönlendirmesine kullanıcı isteğiyle dokunulmadı.
 
+## 0a24 — Tanıtım öncesi görsel denetim (21.12, tema 1.50.1–1.50.5, adacasa-core 1.64.1, canlı)
+- Denetim aracı (scratchpad `denetim.js`): 32 genel sayfa + 19 panel ekranı, 360/390/768/1366/1536 genişlik; yatay taşma, ezilen/kesilen yazı, bozuk görsel, üst üste binen düğme, JS hatası.
+- 1.50.1 panel ilan listesinde düğmeler bilginin altında; 1.50.2 Panelim sekmeleri geniş ekranda alt satıra geçer, telefonda seçili sekme ortalanır; kayan menülere kenar soluklaştırma (`main.js` SCR, `.more-r/.more-l`).
+- 1.50.3 telefonda formun alt çubuğu (Taslak/Yayınla) yan yana; tablette başlık (sosyal simgeler ≤1100px gizli, "İlan Ver" tek satır); ana sayfa arama sekmeleri 360px'e sığar; günlük kiralık süzgecinde tarih kutuları taşmıyor.
+- 1.50.4 proje "yakınında" mesafeleri tek satır; kayıt sayfası kontenjan satırı normal yazı tipinde.
+- 1.50.5 `html{font-variant-numeric:lining-nums}` (Cormorant eski stil "1" → "ı" gibi görünüyordu; tüm fiyat/sayılar düz); "Kayıt Ol" → "Kayıt olun"; ofis sayfası düğmeleri tek satır.
+- adacasa-core 1.64.1: telefonda (≤560px) ana sayfa ilk ekranında Asistan düğmesi gizli, 160px kaydırınca görünür (RU'da "Найти" düğmesini örtüyordu).
+- Bilinen kabul edilenler: tam sayfa ekran görüntüsündeki sabit Asistan/çubuk çakışmaları, kasıtlı yatay kaydırmalı alanlar (tablo, kurucu üyeler), ilan başlıkları üye verisi (dokunulmadı).
+
 ## 0a23 — Form sırası + bölge listesi (21.12, tema 1.50.0, canlı)
 - İlan formu sırası: Temel bilgiler → Başlık/açıklama → Fotoğraf/video/360° → Konum → Özellikler → Vitrin (kullanıcı isteği).
 - Bölge alanı datalist yerine `select` (şehre göre) + "Diğer (kendim yazayım)" (`__x`) → `district_x` metin kutusu; `distVal()` kaydeder, listede olmayan kayıtlı değer "Diğer"e düşer. Proje formunda da aynı. Formdaki kutular biraz küçültüldü (padding 8px 11px).
