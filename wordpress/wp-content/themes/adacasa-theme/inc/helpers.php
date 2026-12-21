@@ -261,8 +261,8 @@ function ae_hero_photo(): array
     // Temanın Girne limanı fotoğrafı (Wikimedia Commons, özgür lisans: atıf zorunlu)
     $c = json_decode((string) @file_get_contents(get_theme_file_path('assets/hero-credit.json')), true) ?: [];
     $credit = $c ? '<a href="' . esc_url($c['page']) . '" rel="noopener" target="_blank">' . esc_html('Foto: ' . $c['artist'] . ' · ' . $c['lic'] . ' · Wikimedia Commons') . '</a>' : '';
-    // -v2: yeniden sıkıştırılmış (05.12, 1600w eklendi); yeni ad → 30 günlük tarayıcı önbelleği eskiyi göstermez
-    return ['src' => $u('hero-1920-v2.webp'), 'srcset' => $u('hero-1280-v2.webp') . ' 1280w, ' . $u('hero-1600-v2.webp') . ' 1600w, ' . $u('hero-1920-v2.webp') . ' 1920w', 'mobile' => $u('hero-m-v2.webp'), 'credit' => $credit];
+    // -v3: sade Girne limanı fotoğrafı (21.12, daha küçük dosya); yeni ad → 30 günlük tarayıcı önbelleği eskiyi göstermez
+    return ['src' => $u('hero-1920-v3.webp'), 'srcset' => $u('hero-1280-v3.webp') . ' 1280w, ' . $u('hero-1600-v3.webp') . ' 1600w, ' . $u('hero-1920-v3.webp') . ' 1920w', 'mobile' => $u('hero-m-v3.webp'), 'credit' => $credit];
 }
 
 /** Tarih, sayfanın diline göre: 17 Kasım 2026 / 17 November 2026 / 17 ноября 2026 */
