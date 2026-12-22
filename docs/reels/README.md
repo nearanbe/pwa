@@ -7,3 +7,4 @@ Kurallar: sahte ev gösterme (örnek ilan fotoğrafı "Örnek ilan" etiketiyle),
 önemli yazılar üstte 220 px ve altta 420 px dışında (Reels arayüzü kapatır).
 
 - deneme-1: "İlanını 5 dile 1 dakikada çevir" (emlakçılara), 24,5 sn, sessiz + yazılı. Medya 234. 06.12 önizleme gönderildi; kullanıcı 07.12 kendisi elle yayınladı (Reels sırasına eklenmedi).
+- tum-ozellikler: AdaCasa'nın tüm özellikleri, 89 sn, seslendirmeli. 22.12 kullanıcıya verildi, yayınlanmadı.

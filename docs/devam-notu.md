@@ -7,6 +7,11 @@ Yeni oturumda **önce bu dosyayı oku**, sonra gerekirse `README.md`, `docs/kuru
 - Önceki ayrıntılı sürüm notları git geçmişinde: `git log`, `git show <commit>:docs/devam-notu.md`.
 
 
+## 0a25 (22.12) Reels "tüm özellikler" + bulunan 2 site hatası (DÜZELTİLMEDİ, kullanıcıya soruldu)
+- Video: `docs/reels/tum-ozellikler/` (README, PAYLASIM.txt, kapak). Yayınlanmadı.
+- HATA 1: `templates/listing.php`: "Toplam maliyet" (`#maliyet`) ve "Fiyat geçmişi" (`#fiyatgecmisi`) bölümleri `if (count($series) >= 2)` (fiyat endeksi) koşulunun içinde; endeks verisi yokken ikisi de hiç görünmüyor. Koşulun dışına alınmalı. Emlakçılar İçin sayfası bu özelliği vaat ediyor.
+- HATA 2: `ai-search.php` satır 71: "havuzlu" yalnız `ortak_havuz` sayılıyor; "Girne'de havuzlu 3+1 villa" 0 sonuç veriyor, özel havuzlu ilan (10063) olduğu halde.
+
 ## 0a20 (21.12) Hız: orta boy fotoğraf, gömülü asistan stili, yedek yazı tipi ölçüleri (core 1.64.0, tema 1.48.1, canlı)
 - İlan/proje fotoğraflarına ek boyutlar: `-m` (en çok 960px, -l'den, filigranlı) ve `-t` (320px, -s'den). `ec_photo_extras()` (photos.php) `ec_image_variants` sonunda ve `ec_wm_apply/remove` sonrasında çalışır; `ec_photo_present`/`ec_image_urls` 'medium' ve 'thumb' döner (dosya yoksa ana boyut). Canlıda 270 fotoğraf için üretildi.
 - Tema: galeri `ae_gallery_srcset()` (src -m, srcset -m/-l, sizes telefonda 80vw → telefon orta boyu seçer), küçük resim şeridi -t, main.js data-srcset; şehir kartlarına `ae_city_photo_srcset()`.
