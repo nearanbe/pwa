@@ -570,7 +570,14 @@ function ec_listing_search(array $f, string $lang, int $page = 1, int $per = 24,
         $args[] = (int) $f['furnished'];
     }
     // Özellikler: hepsi olmalı
-    foreach (array_slice(array_intersect((array) ($f['feat'] ?? []), array_keys(ec_features())), 0, 12) as $fk) {
+    foreach (array_slice(array_intersect((array) ($f['feat'] ?? []), ec_search_feature_keys()), 0, 12) as $fk) {
+        if ($any = ec_feature_any()[$fk]['keys'] ?? null) { // 1.64.3: "havuzlu" = özel ya da ortak havuz
+            $where[] = '(' . implode(' OR ', array_fill(0, count($any), 'features LIKE %s')) . ')';
+            foreach ($any as $ak) {
+                $args[] = '%"' . $ak . '"%';
+            }
+            continue;
+        }
         $where[] = 'features LIKE %s';
         $args[] = '%"' . $fk . '"%';
     }

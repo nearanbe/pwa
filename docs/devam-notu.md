@@ -7,6 +7,7 @@ Yeni oturumda **önce bu dosyayı oku**, sonra gerekirse `README.md`, `docs/kuru
 - Önceki ayrıntılı sürüm notları git geçmişinde: `git log`, `git show <commit>:docs/devam-notu.md`.
 
 
+0a26. (22.12) **Eklenti 1.64.3, tema 1.50.6 canlıda.** (1) İlan sayfasında "Toplam maliyet" ve "Fiyat geçmişi" bölümleri fiyat endeksi koşulunun içindeydi, veri az olunca hiç görünmüyordu; dışarı alındı. (2) Aramada "havuzlu" artık özel ya da ortak havuzu bulur: `ec_feature_any()` ('havuz'), `ec_search_feature_keys()`; "Girne'de havuzlu 3+1 villa" 0 yerine 3 ilan. Reels sesi VoxCPM2 ile yenilendi (96 sn), kullanıcı onayladı; açıklama PAYLASIM.txt. Canlı yükleme: `scripts/canli-yukle.py` (web dışı yedek + md5), ardından Cloudflare purge. Aşağıdaki 0a25'teki iki hata KAPANDI.
 ## 0a25 (22.12) Reels "tüm özellikler" + bulunan 2 site hatası (DÜZELTİLMEDİ, kullanıcıya soruldu)
 - Video: `docs/reels/tum-ozellikler/` (README, PAYLASIM.txt, kapak). Yayınlanmadı.
 - HATA 1: `templates/listing.php`: "Toplam maliyet" (`#maliyet`) ve "Fiyat geçmişi" (`#fiyatgecmisi`) bölümleri `if (count($series) >= 2)` (fiyat endeksi) koşulunun içinde; endeks verisi yokken ikisi de hiç görünmüyor. Koşulun dışına alınmalı. Emlakçılar İçin sayfası bu özelliği vaat ediyor.

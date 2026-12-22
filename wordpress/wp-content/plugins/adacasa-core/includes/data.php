@@ -338,6 +338,20 @@ function ec_deed_desc(string $key, string $lang): string
     return isset($d[$key]) ? ec_i18n_pick($d[$key], $lang) : '';
 }
 
+/** Birden çok özelliği kapsayan arama seçenekleri: biri olması yeter (ilan formunda yer almaz) */
+function ec_feature_any(): array
+{
+    return [
+        'havuz' => ['keys' => ['ozel_havuz', 'ortak_havuz'], 'tr' => 'Havuz (özel ya da ortak)', 'en' => 'Pool (private or communal)', 'ru' => 'Бассейн (частный или общий)', 'de' => 'Pool (privat oder gemeinschaftlich)', 'ar' => 'مسبح (خاص أو مشترك)'],
+    ];
+}
+
+/** Aramada geçerli özellik anahtarları */
+function ec_search_feature_keys(): array
+{
+    return array_merge(array_keys(ec_features()), array_keys(ec_feature_any()));
+}
+
 /** İlan özellikleri (çoklu seçim) */
 function ec_features(): array
 {

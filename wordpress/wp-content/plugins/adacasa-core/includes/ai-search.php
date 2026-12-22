@@ -34,7 +34,7 @@ function ec_ai_search_schema(): array
         'max' => $n(['type' => 'number']),
         'currency' => ['type' => 'string', 'enum' => EC_CURRENCIES],
         'amin' => $n(['type' => 'integer']),
-        'feat' => ['type' => 'array', 'items' => ['type' => 'string', 'enum' => array_keys(ec_features())]],
+        'feat' => ['type' => 'array', 'items' => ['type' => 'string', 'enum' => ec_search_feature_keys()]],
         'furnished' => $n(['type' => 'boolean']),
         'deed_type' => $n(['type' => 'string', 'enum' => array_keys(ec_deed_types())]),
         'q' => $n(['type' => 'string']),
@@ -58,6 +58,9 @@ function ec_ai_search_prompt(): string
     foreach (ec_features() as $k => $f) {
         $feats[] = "$k = {$f['tr']} / {$f['en']}";
     }
+    foreach (ec_feature_any() as $k => $f) {
+        $feats[] = "$k = {$f['tr']} / {$f['en']}";
+    }
     $deeds = [];
     foreach (ec_deed_types() as $k => $d) {
         $deeds[] = "$k = {$d['tr']}";
@@ -68,7 +71,7 @@ function ec_ai_search_prompt(): string
         . "- Prices: 'X altı/under X/до X' → max; 'X üstü/over X' → min; '1,5 milyon' = 1500000, '200 bin' = 200000. Currency: £/sterlin/pound = GBP, €/euro = EUR, $/dolar = USD, TL = TRY; default GBP.\n"
         . "- rooms in Turkish format: '2 yatak odalı'/'2 bedroom' = 2+1, studio = 1+0. 'en az 3 oda' → 3+1, 4+1, 5+1, 5+2, 6+.\n"
         . "- 'denize sıfır/beachfront' → denize_sifir; 'deniz manzaralı/sea view' → deniz_manzarasi. Vague proximity ('denize yakın', 'near the sea', 'merkeze yakın') maps to no field: ignore it.\n"
-        . "- 'havuzlu' → ozel_havuz if 'özel/private', else ortak_havuz. 'eşyalı/furnished' → furnished true.\n"
+        . "- 'havuzlu/with pool/с бассейном' → havuz (any pool); ozel_havuz only if 'özel/private', ortak_havuz only if 'ortak/communal/shared'. Never combine them. 'eşyalı/furnished' → furnished true.\n"
         . "- district must be one of the listed districts for the city (exact spelling) or null. If only a district is named, set its city too.\n"
         . "- q: only a proper name the user gave (project / building / site name) or a listing number; otherwise null.\n\n"
         . "Cities and districts:\n" . implode("\n", $cities) . "\n\nProperty subtypes:\n" . implode("\n", $subs)
@@ -82,7 +85,7 @@ function ec_ai_search(string $q, string $lang = 'tr')
     if (mb_strlen($q) < 4) {
         return new WP_Error('ec_invalid', 'Lütfen ne aradığınızı birkaç kelimeyle yazın', ['status' => 400]);
     }
-    $ck = 'ec_ais2_' . md5(mb_strtolower($q));
+    $ck = 'ec_ais3_' . md5(mb_strtolower($q));
     if (is_array($c = get_transient($ck))) {
         return $c;
     }
@@ -171,7 +174,7 @@ function ec_ai_search_clean(array $f): array
     if (isset($out['min']) || isset($out['max'])) {
         $out['currency'] = in_array($f['currency'] ?? '', EC_CURRENCIES, true) ? $f['currency'] : 'GBP';
     }
-    $feat = array_values(array_intersect((array) ($f['feat'] ?? []), array_keys(ec_features())));
+    $feat = array_values(array_intersect((array) ($f['feat'] ?? []), ec_search_feature_keys()));
     if ($feat) {
         $out['feat'] = $feat;
     }

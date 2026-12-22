@@ -30,7 +30,7 @@ $f = [
     'amax' => $g('amax'),
     'baths' => $g('baths'),
     'furnished' => in_array($g('furnished'), ['0', '1'], true) ? $g('furnished') : '',
-    'feat' => array_values(array_intersect($ga('feat'), array_keys(ec_features()))),
+    'feat' => array_values(array_intersect($ga('feat'), ec_search_feature_keys())),
     'kind' => array_values(array_intersect($ga('kind'), array_keys(ec_member_kinds()))),
     'days' => in_array((int) $g('days'), [1, 3, 7, 30], true) ? (int) $g('days') : '',
     'q' => $g('q'),
@@ -182,7 +182,7 @@ get_header();
         <div class="sf-seg" role="radiogroup"><?php foreach (['' => ae_t('all'), '1' => ae_t('furnished_yes'), '0' => ae_t('furnished_no')] as $v => $n) : ?><label><input type="radio" name="furnished" value="<?php echo $v; ?>" <?php checked((string) $f['furnished'], (string) $v); ?>><span><?php echo esc_html($n); ?></span></label><?php endforeach; ?></div>
       </details>
       <details <?php echo $f['feat'] ? 'open' : ''; ?>><summary><?php ae_e('f_features'); ?></summary>
-        <div class="sf-chips"><?php foreach ($topFeats as $fk) : ?><label class="chip"><input type="checkbox" name="feat[]" value="<?php echo esc_attr($fk); ?>" <?php checked(in_array($fk, $f['feat'], true)); ?>> <?php echo esc_html(ec_features()[$fk][$lang]); ?></label><?php endforeach; ?></div>
+        <div class="sf-chips"><?php foreach (array_merge(array_intersect(array_keys(ec_feature_any()), $f['feat']), $topFeats) as $fk) : ?><label class="chip"><input type="checkbox" name="feat[]" value="<?php echo esc_attr($fk); ?>" <?php checked(in_array($fk, $f['feat'], true)); ?>> <?php echo esc_html((ec_features()[$fk] ?? ec_feature_any()[$fk])[$lang]); ?></label><?php endforeach; ?></div>
       </details>
       <details <?php echo $f['kind'] ? 'open' : ''; ?>><summary><?php ae_e('sf_from'); ?></summary>
         <div class="sf-chips"><?php foreach (ec_member_kinds() as $k => $m) : ?><label class="chip"><input type="checkbox" name="kind[]" value="<?php echo esc_attr($k); ?>" <?php checked(in_array($k, $f['kind'], true)); ?>> <?php echo esc_html($m['name'][$lang]); ?></label><?php endforeach; ?></div>

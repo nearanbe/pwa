@@ -53,8 +53,9 @@ function ec_request_filters_text(array $f): string
     if (!empty($f['feat'])) {
         $names = [];
         foreach ((array) $f['feat'] as $k) {
-            if (is_string($k) && isset(ec_features()[$k])) {
-                $names[] = ec_features()[$k]['tr'];
+            $fn = is_string($k) ? (ec_features()[$k] ?? ec_feature_any()[$k] ?? null) : null;
+            if ($fn) {
+                $names[] = $fn['tr'];
             }
         }
         if ($names) {

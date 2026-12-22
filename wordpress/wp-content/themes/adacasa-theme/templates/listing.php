@@ -463,7 +463,6 @@ echo ae_sticky_head(['logo' => $a['agent']['logo']['small'] ?? '', 'title' => $a
       </section>
       <?php endif; ?>
 
-      <?php if (count($series) >= 2) : $cmp = ec_index_compare($a); ?>
         <?php if ($showCosts) : $isNew = !empty($a['project_id']) || ((int) ($a['year_built'] ?? 0) >= (int) wp_date('Y') - 1); ?>
         <section class="panel" id="maliyet"><h2><?php ae_e('co_title'); ?></h2>
           <p class="sub"><?php ae_e('co_sub'); ?></p>
@@ -487,6 +486,7 @@ echo ae_sticky_head(['logo' => $a['agent']['logo']['small'] ?? '', 'title' => $a
           </ol>
         </section>
         <?php endif; ?>
+      <?php if (count($series) >= 2) : $cmp = ec_index_compare($a); ?>
         <section class="panel" id="trend"><h2><?php ae_e('trend_title', $seriesCity); ?></h2>
           <p class="sub"><?php ae_e($a['mode'] === 'rent' ? 'trend_sub_rent' : 'trend_sub'); ?><?php if (!empty(end($series)['demo'])) : ?> · <b><?php ae_e('demo_data'); ?></b><?php endif; ?></p>
           <?php echo ae_chart($series, ae_t('trend_title', $seriesCity)); ?>
