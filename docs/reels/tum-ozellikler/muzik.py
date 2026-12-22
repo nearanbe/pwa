@@ -5,7 +5,7 @@ def oku(f):
     return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-f','f32le','-ac','1','-ar',str(R),'-'],capture_output=True,check=True).stdout,np.float32)
 ses=np.zeros(N)
 for z in Z:
-    x=oku(f"ses/{z['ad']}.wav");i=int((z['t']+.22)*R);x=x[:N-i];ses[i:i+len(x)]+=x
+    x=oku(f"ses/{z['ad']}.wav");i=int((z['t']+.22)*R);x=x*(.09/np.sqrt((x[np.abs(x)>.01]**2).mean()));x=x[:N-i];ses[i:i+len(x)]+=x
 v=np.zeros((2,N+R*4));B=60/104;f=lambda m:440*2**((m-69)/12);rng=np.random.default_rng(4)
 def ekle(s,t,g,pan=.5):
     i=int(t*R);s=s[:v.shape[1]-i]
