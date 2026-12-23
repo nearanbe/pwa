@@ -54,8 +54,10 @@ get_header();
 ?>
 <?php
 global $wpdb;
-$nList = (int) $wpdb->get_var("SELECT COUNT(*) FROM " . ec_table('listings') . " WHERE status = 'published'");
-$nFirm = (int) $wpdb->get_var("SELECT COUNT(*) FROM " . ec_table('agents') . " WHERE status = 'active'");
+// 1.50.11: yalnız gerçek ilanlar sayılır (örnek/deneme hariç); 20 gerçek ilana ulaşınca satır kendiliğinden görünür
+$real = ec_index_real_where('l');
+$nList = (int) $wpdb->get_var("SELECT COUNT(*) FROM " . ec_table('listings') . " l WHERE l.status = 'published'" . $real);
+$nFirm = $nList >= 20 ? (int) $wpdb->get_var("SELECT COUNT(DISTINCT l.agent_id) FROM " . ec_table('listings') . " l WHERE l.status = 'published'" . $real) : 0;
 ?>
 <section class="hero hs">
   <picture class="hbg">
