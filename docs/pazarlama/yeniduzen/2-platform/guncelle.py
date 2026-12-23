@@ -19,6 +19,12 @@ ekle(P[11],N,"Evini kendisi kiralamak isteyen mülk sahipleri de aynı anda iki 
 yaz(P[11],"İlk üyelere 1 yıl ücretsiz")
 yaz(P[12],P[12].text.replace("ilk 100 emlak ofisine 12 ay","ilk 100 emlak danışmanına ve ilk 100 emlak ofisi ile inşaat firmasına 12 ay"))
 yaz(P[17],P[17].text.replace("müşteri takibi, mülk","müşteri takibi, ofisler arası paylaşım, mülk"))
+# 23.12 ölçümü: taslak ~30-40 sn; yayın emlakçı onayından sonra
+def deg(i,a,b):
+    assert P[i].text.count(a)==1,(i,a); yaz(P[i],P[i].text.replace(a,b))
+yaz(P[0],"KKTC'de emlak ilanı artık 1 dakikada hazır, 5 dilde yayında: Yerli platform AdaCasa")
+deg(1,"fotoğraf ve sesli mesajla 1 dakikada yayımlayabildiği, ilanları Türkçe, İngilizce, Rusça, Almanca ve Arapça olarak aynı anda yayına alan","fotoğraf ve sesli mesajla 1 dakikada hazırlayabildiği, onaylanan ilanları Türkçe, İngilizce, Rusça, Almanca ve Arapça yayına alan")
+deg(14,"bir dakika sonra ilanı beş dilde yayında oluyor.","bir dakika içinde ilanı onayına hazır oluyor; onayladığında beş dilde yayına giriyor.")
 for r in d.part.rels.values():
     if r.reltype.endswith('/image'):r.target_part._blob=open('kapak.jpg','rb').read()
 d.save('Yeniduzen-AdaCasa-platform-haber.docx')
