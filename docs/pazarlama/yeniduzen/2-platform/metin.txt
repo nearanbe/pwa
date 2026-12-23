@@ -5,7 +5,7 @@ SPOT
 Kuzey Kıbrıs merkezli emlak platformu AdaCasa, emlakçıların ilanlarını fotoğraf ve sesli mesajla 1 dakikada hazırlayabildiği, onaylanan ilanları Türkçe, İngilizce, Rusça, Almanca ve Arapça yayına alan sistemini hizmete açtı. Platform, ilk 100 emlak danışmanına ve ilk 100 firmaya 1 yıl ücretsiz kullanım sunuyor.
 
 METİN
-Kuzey Kıbrıs'ta emlak alıcılarının önemli bir bölümü Türkiye'nin yanı sıra İngiltere, Rusya, Almanya ve Orta Doğu'dan geliyor. Ancak emlak ofisleri için aynı ilanı birkaç dilde hazırlamak, farklı sitelere tek tek girmek ve sosyal medyada paylaşmak ciddi zaman alıyor. KKTC'de geliştirilen AdaCasa (adacasa.com), bu işi tek adıma indirmeyi hedefliyor.
+Kuzey Kıbrıs'ta emlak alıcılarının önemli bir bölümü Türkiye'nin yanı sıra İngiltere, Rusya, Almanya ve Orta Doğu'dan geliyor. Ancak emlak ofisleri için aynı ilanı birkaç dilde hazırlamak, farklı sitelere tek tek girmek ve sosyal medyada paylaşmak ciddi zaman alıyor. Kuzey Kıbrıs'ta satılık ve kiralık ev ilanlarını yayımlayan yerli platform AdaCasa, bu işi tek adıma indirmeyi hedefliyor.
 
 Fotoğraf at, anlat, yayınla
 
@@ -19,7 +19,7 @@ Ofisler, sistemdeki paylaşım havuzu (MLS) sayesinde ilanlarını ve müşteri 
 
 Alıcı ve kiracı için akıllı arama
 
-Ev arayanlar ne istediklerini günlük dille yazarak ya da söyleyerek arama yapabiliyor; sitedeki yapay zekâ asistanı beş dilde soruları yanıtlıyor. İlan sayfalarında fiyat geçmişi, yaklaşık toplam maliyet, kredi ve kira getirisi hesaplayıcıları ile yakındaki okul, hastane ve market gibi noktalar yer alıyor. Kullanıcılar fiyatı düşen ya da aradıkları özelliklere uyan ilanlar için bildirim alabiliyor.
+Girne, Lefkoşa, Gazimağusa ya da İskele'de satılık veya kiralık ev arayanlar, ne istediklerini günlük dille yazarak ya da söyleyerek arama yapabiliyor; sitedeki yapay zekâ asistanı beş dilde soruları yanıtlıyor. İlan sayfalarında fiyat geçmişi, yaklaşık toplam maliyet, kredi ve kira getirisi hesaplayıcıları ile yakındaki okul, hastane ve market gibi noktalar yer alıyor. Kullanıcılar fiyatı düşen ya da aradıkları özelliklere uyan ilanlar için bildirim alabiliyor.
 
 İnşaat firmalarına proje sayfası
 
@@ -44,4 +44,9 @@ AdaCasa kurucusu Umut Demir Özdemir, platformla ilgili şunları söyledi:
 Platforma adacasa.com adresinden ulaşılabiliyor. Emlak ofislerine yönelik ayrıntılı bilgi adacasa.com/tr/emlakcilar-icin/ sayfasında yer alıyor.
 
 AdaCasa hakkında
-AdaCasa (adacasa.com), Kuzey Kıbrıs için satılık, kiralık ve günlük kiralık konut ilanlarını beş dilde (Türkçe, İngilizce, Rusça, Almanca, Arapça) yayımlayan bir emlak platformudur. Emlak ofislerine ilan yönetimi, müşteri takibi, ofisler arası paylaşım, mülk yönetimi ve rezervasyon araçları sunar. Platform 2026 yılında yayına başlamıştır.
+AdaCasa (adacasa.com), KKTC emlak ilanlarını (satılık, kiralık ve günlük kiralık) beş dilde (Türkçe, İngilizce, Rusça, Almanca, Arapça) yayımlayan bir emlak platformudur. Emlak ofislerine ilan yönetimi, müşteri takibi, ofisler arası paylaşım, mülk yönetimi ve rezervasyon araçları sunar. Platform 2026 yılında yayına başlamıştır.
+
+BAĞLANTILAR (haberde tıklanabilir olmalı)
+1) Metnin ilk paragrafındaki "AdaCasa" -> https://adacasa.com/tr/
+2) "adacasa.com/tr/emlakcilar-icin/" -> https://adacasa.com/tr/emlakcilar-icin/
+3) "AdaCasa hakkında" bölümündeki "adacasa.com" -> https://adacasa.com/tr/
