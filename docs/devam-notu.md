@@ -7,6 +7,7 @@ Yeni oturumda **önce bu dosyayı oku**, sonra gerekirse `README.md`, `docs/kuru
 - Önceki ayrıntılı sürüm notları git geçmişinde: `git log`, `git show <commit>:docs/devam-notu.md`.
 
 
+0a28. (23.12) **Tema 1.50.8 canlıda.** Ana sayfa üst alanı ≥1000px'de daha da kısaldı (1366x768'de 441 px; geniş ekranda 50vh, en çok 560). Şehir kartları: uzun etiketli dillerde (RU/EN/DE) kart uzar, şehir adı kesilmez, aynı satırdaki kartlar eşit boyda.
 0a27. (23.12) **Tema 1.50.7 canlıda.** Ana sayfa üst alanı bilgisayarda kısaltıldı (1366x768'de 584→498 px), fotoğraf üstü karartma artırıldı. Kullanıcı düz renk arka planı sordu, fotoğrafın kalmasına karar verdi.
 0a26. (22.12) **Eklenti 1.64.3, tema 1.50.6 canlıda.** (1) İlan sayfasında "Toplam maliyet" ve "Fiyat geçmişi" bölümleri fiyat endeksi koşulunun içindeydi, veri az olunca hiç görünmüyordu; dışarı alındı. (2) Aramada "havuzlu" artık özel ya da ortak havuzu bulur: `ec_feature_any()` ('havuz'), `ec_search_feature_keys()`; "Girne'de havuzlu 3+1 villa" 0 yerine 3 ilan. Reels sesi VoxCPM2 ile yenilendi (96 sn), kullanıcı onayladı; açıklama PAYLASIM.txt. Canlı yükleme: `scripts/canli-yukle.py` (web dışı yedek + md5), ardından Cloudflare purge. Aşağıdaki 0a25'teki iki hata KAPANDI.
 ## 0a25 (22.12) Reels "tüm özellikler" + bulunan 2 site hatası (DÜZELTİLMEDİ, kullanıcıya soruldu)

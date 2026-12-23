@@ -571,13 +571,14 @@ html{scroll-padding-top:130px}
 .av.xs{width:28px;height:28px;flex-basis:28px;font-size:14px;margin:0;border-width:1px}
 .aglogo{width:58px;height:58px;object-fit:contain;margin:0 auto 10px;border-radius:12px;background:#fff;border:1px solid var(--line)}
 /* şehir kartları */
-.citygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
-.citycard{position:relative;display:block;aspect-ratio:4/3;border-radius:18px;overflow:hidden;text-decoration:none;color:#fff;background:linear-gradient(150deg,#14284b,#24477a)}
+.citygrid{display:grid;align-items:stretch;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+/* içerik (uzun etiketli diller) 4:3'e sığmazsa kart uzar, şehir adı kesilmez */
+.citycard{position:relative;width:100%;display:flex;align-items:flex-end;aspect-ratio:4/3;border-radius:18px;overflow:hidden;overflow:clip;text-decoration:none;color:#fff;background:linear-gradient(150deg,#14284b,#24477a)}
 .citycard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
 .citycard:hover img{transform:scale(1.05)}
 .citycard::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(8,18,38,.82))}
 .citycard.noimg.c-girne{background:linear-gradient(150deg,#1d4e5a,#2d7a83)}.citycard.noimg.c-iskele{background:linear-gradient(150deg,#7a5a2c,#b8893f)}.citycard.noimg.c-gazimagusa{background:linear-gradient(150deg,#2b3f73,#4a63a8)}.citycard.noimg.c-lefkosa{background:linear-gradient(150deg,#14284b,#3b5d63)}.citycard.noimg.c-guzelyurt{background:linear-gradient(150deg,#2f6b3f,#5d9a56)}.citycard.noimg.c-lefke{background:linear-gradient(150deg,#5b3f63,#8e6a96)}
-.cc-in{position:absolute;left:12px;right:12px;bottom:12px;z-index:1;display:flex;flex-direction:column;gap:4px}
+.cc-in{position:relative;width:100%;padding:12px;z-index:1;display:flex;flex-direction:column;gap:4px}
 .cc-in b{font-family:"Cormorant Garamond","Cormorant Fallback",Georgia,serif;font-size:26px;line-height:1}
 .cc-n{display:flex;gap:6px;flex-wrap:wrap;font-size:12.5px}.cc-n span{border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:3px 9px;white-space:nowrap;font-weight:600;line-height:1.25;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:filter .15s}.cc-n span:hover{filter:brightness(1.12)}.cc-n .cn-sale{background:#3f8fd8;color:#fff}.cc-n .cn-rent{background:#d9b56b;color:#15233f}.cc-n .cn-daily{background:#f1dfb4;color:#15233f}.cc-n .cn-proj{background:#1f5f9e;color:#fff}
 /* firmalar */
@@ -777,6 +778,8 @@ input[type=checkbox],input[type=radio]{width:18px;height:18px;padding:0;margin:0
 .hstats{margin:20px 0 0;color:#eef2f7;font-size:14.5px;letter-spacing:.3px;text-shadow:0 1px 8px rgba(0,0,0,.5)}
 .main.home{margin-top:8px}
 @media(max-width:720px){.hero.hs{min-height:0}.hero-in{padding:30px 16px 26px}.hsub{font-size:15px;margin-bottom:18px}.hero-in h1{font-size:29px}}
+
+@media(min-width:1000px){.hero.hs{min-height:clamp(0px,50vh,560px)}.hero-in{padding-top:26px;padding-bottom:22px}.hsub{max-width:none;font-size:16.5px;margin-bottom:18px}.hstats{margin-top:14px}}
 
 /* Arama kutusu (101evler düzeni): üst satır Konut · Şehir · Bölge · [Ara] sabit; alt satır diğer filtreler */
 .sf-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.3fr) 176px;gap:10px}
