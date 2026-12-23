@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('AE_VER', '1.50.8');
+define('AE_VER', '1.50.9');
 
 if (!function_exists('ec_table')) {
     // Eklenti kapalıysa: hiçbir eklenti fonksiyonu TANIMLANMAZ (aksi halde eklenti etkinleştirilirken
@@ -167,7 +167,19 @@ add_action('wp_head', function () {
     // 1.39: dilin özel harfleri (ş ğ ı / ä ö / кириллица) ayrı dosyada; o dosya da önden gelsin ki yazı sonradan değişip sayfa kaymasın
     $l = function_exists('ec_lang') ? ec_lang() : 'tr';
     $extra = ['tr' => ['inter-latin-ext-400-normal.woff2', 'cormorant-garamond-latin-ext-600-normal.woff2'], 'de' => [], 'ru' => ['inter-cyrillic-400-normal.woff2', 'cormorant-garamond-cyrillic-600-normal.woff2']][$l] ?? [];
-    foreach (array_merge(['inter-latin-400-normal.woff2', 'cormorant-garamond-latin-600-normal.woff2'], $extra) as $f) {
+    $fonts = array_merge(['inter-latin-400-normal.woff2', 'cormorant-garamond-latin-600-normal.woff2'], $extra);
+    // 1.50.9: logo artık çizim; ana sayfa ve arama sayfası başlığı 500 kalınlıkta → 600 yerine onu öne al
+    $pg = ec_page();
+    if ($pg === 'home' || $pg === 'search') {
+        if ($pg === 'home') { // TR başlığı latin dosyasındaki harflerle yazılıyor (ı dahil), ek dosya gerekmez
+            $fonts = array_diff($fonts, ['cormorant-garamond-latin-ext-600-normal.woff2']);
+        }
+        if ($l === 'ar') {
+            $fonts = array_filter($fonts, fn($x) => !str_contains($x, 'cormorant'));
+        }
+        $fonts = str_replace(['latin-600', 'latin-ext-600', 'cyrillic-600'], ['latin-500', 'latin-ext-500', 'cyrillic-500'], $fonts);
+    }
+    foreach ($fonts as $f) {
         echo '<link rel="preload" href="' . esc_url(wp_make_link_relative(get_theme_file_uri('assets/fonts/' . $f))) . '" as="font" type="font/woff2" crossorigin>' . "\n";
     }
     // Yazı tipi tanımları sayfaya gömülü (ayrı CSS isteği yok). Adresler köke göre: ofis alt alan adlarında (ad.adacasa.com) yazı tipleri aynı kaynaktan gelir, CORS engeli olmaz.

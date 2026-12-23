@@ -223,7 +223,10 @@ table.facts{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
 .lgm .lgl{fill:none;stroke:var(--lgn);stroke-linejoin:miter}.lgm .lgf{fill:var(--lgn)}.lgm .lgs{stop-color:var(--lgn)}
 .lgt{display:flex;flex-direction:column;line-height:1}
 .lgw{color:var(--lgn);font-weight:600;letter-spacing:.3px}.lgw em{font-style:normal;color:var(--gold)}
-.lgt small{font-family:Inter,"Inter Fallback",system-ui,sans-serif;font-size:8.5px;font-weight:600;letter-spacing:2.1px;color:var(--lgn);margin-top:3px;opacity:.85;white-space:nowrap}
+svg.lgw{display:block;height:1em;width:3.568em;fill:var(--lgn)}.lgw .lgc{fill:var(--gold)}
+.lgt small{font-family:Inter,"Inter Fallback",system-ui,sans-serif;font-size:.25em;font-weight:600;color:var(--lgn);margin-top:.4em;opacity:.9;white-space:nowrap}
+/* alt yazı genişliği = "AdaCasa" genişliği (dile göre boy ve harf aralığı) */
+.lgt .lg-tr{font-size:0.2577em;letter-spacing:0.08em;margin-right:-0.08em}.lgt .lg-en{font-size:0.2585em;letter-spacing:0.05em;margin-right:-0.05em}.lgt .lg-ru{font-size:0.2610em;letter-spacing:0.13em;margin-right:-0.13em}.lgt .lg-de{font-size:0.2601em;letter-spacing:0.05em;margin-right:-0.05em}.lgt .lg-ar{font-size:.32em;letter-spacing:0}
 .logo{gap:6px;font-size:32px}
 .flogo{--lgn:#fff}
 @media(max-width:720px){.logo{font-size:27px}.logo .lgm{width:44px;height:auto}.lgt small{display:none}}
