@@ -472,7 +472,7 @@ function ae_org_ld(): array
     $same = array_values(array_filter((array) get_option('ec_social', []), fn($u, $k) => $k !== 'whatsapp' && is_string($u) && preg_match('~^https?://~', $u), ARRAY_FILTER_USE_BOTH));
     $tel = !empty($c['phone']) ? ae_tel_intl((string) $c['phone']) : '';
     return array_filter([
-        '@type' => 'Organization', '@id' => home_url('/#org'), 'name' => ae_brand(), 'url' => home_url('/'), 'logo' => $logo,
+        '@type' => 'Organization', '@id' => home_url('/#org'), 'name' => ae_brand(), 'alternateName' => ['Ada Casa', 'AdaCasa Kıbrıs'], 'url' => home_url('/'), 'logo' => $logo,
         'email' => $c['email'] ?? '' ?: null,
         'telephone' => $tel ?: null,
         'address' => !empty($c['address']) ? ['@type' => 'PostalAddress', 'streetAddress' => (string) $c['address'], 'addressCountry' => 'CY'] : null,

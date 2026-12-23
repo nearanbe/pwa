@@ -9,7 +9,7 @@ foreach (EC_LANGS as $l) {
     $alts[$l] = ec_url_home($l);
 }
 ae_seo([
-    'title' => ae_t('seo_home_title'),
+    'title' => ae_brand() . ' | ' . ae_t('seo_home_title'), // 1.50.10: marka aramasında ana sayfa öne çıksın diye ad başta
     'description' => ae_t('seo_home_desc'),
     'canonical' => ec_url_home(),
     'alternates' => $alts,
@@ -21,7 +21,8 @@ ae_seo([
                 '@type' => 'WebSite',
                 '@id' => home_url('/#website'),
                 'name' => ae_brand(),
-                'url' => ec_url_home(),
+                'alternateName' => ['Ada Casa', 'AdaCasa Kıbrıs', 'adacasa.com'],
+                'url' => home_url('/'), // Google site adı kök adresten okunur
                 'inLanguage' => $lang,
                 'publisher' => ['@id' => home_url('/#org')],
                 'potentialAction' => [
