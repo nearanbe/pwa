@@ -8,6 +8,19 @@ $wsn = 0; $no = function () use (&$wsn) { return '<span class="wno">' . (++$wsn)
 ?>
 <form class="wizard tek" id="lform" novalidate data-id="<?php echo (int) ($L['id'] ?? 0); ?>">
 
+  <?php /* 1.53: telefonda fotoğraf ekleme en üstte; aşağıdaki 3. bölümle aynı listeyi kullanır */ ?>
+  <section class="panel fhizli" id="fhizli">
+    <h2>📷 <?php ae_e('fh_title'); ?> <span class="fhsay" id="fhsay" hidden></span></h2>
+    <p class="sub"><?php ae_e('fh_hint'); ?></p>
+    <ul class="fhkucuk" id="fhkucuk" hidden></ul>
+    <div class="fhbtn">
+      <label class="btn filebtn" for="photofiles">🖼️ <?php ae_e('fh_gallery'); ?></label>
+      <label class="ghost filebtn">📷 <?php ae_e('fh_camera'); ?><input type="file" class="photocam" accept="image/*" capture="environment" hidden></label>
+    </div>
+    <p class="formmsg" role="status" id="fhmsg"></p>
+    <a class="fhgit" id="fhgit" href="#fotobolum" hidden><?php ae_e('fh_order'); ?> ↓</a>
+  </section>
+
   <section class="wstep panel on" data-step="basics">
     <h2><?php echo $no(); ae_e('f_step_basics'); ?></h2>
     <div class="segs" role="radiogroup">
@@ -41,11 +54,13 @@ $wsn = 0; $no = function () use (&$wsn) { return '<span class="wno">' . (++$wsn)
     <?php endforeach; ?>
   </section>
 
-  <section class="wstep panel on" data-step="photos">
+  <section class="wstep panel on" data-step="photos" id="fotobolum">
     <h2><?php echo $no(); ae_e('f_step_media'); ?></h2>
     <div class="drop" id="drop">
-      <p><?php ae_e('f_photos_hint'); ?></p>
+      <p class="fmasa"><?php ae_e('f_photos_hint'); ?></p>
+      <p class="ftel"><?php ae_e('fh_hint2'); ?></p>
       <label class="btn filebtn"><?php ae_e('f_choose_photos'); ?><input type="file" id="photofiles" accept="image/jpeg,image/png,image/webp" multiple hidden></label>
+      <label class="ghost filebtn ftel">📷 <?php ae_e('fh_camera'); ?><input type="file" class="photocam" accept="image/*" capture="environment" hidden></label>
     </div>
     <ul class="photos" id="photos"></ul>
     <p class="note qnote" id="qnote" hidden><?php ae_e('f_photos_queued'); ?></p>

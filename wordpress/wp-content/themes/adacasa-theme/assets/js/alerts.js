@@ -142,22 +142,8 @@
       .catch(function (x) { m.textContent = (x && x.message) || T.err; b.disabled = false; });
   });
 
-  /* Sesli arama: 🎤 → kayıt → sunucuda yazıya çevirme + akıllı arama → kısa sesli cevap (yalnızca sesle aranınca) */
+  /* Sesli arama: 🎤 → kayıt → sunucuda yazıya çevirme + akıllı arama → kısa yazılı cevap (sesli okunmaz) */
   var micOk = window.isSecureContext && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder;
-  var SPK = { tr: 'tr-TR', en: 'en-GB', ru: 'ru-RU', de: 'de-DE', ar: 'ar-SA' };
-  function speak(text, done) {
-    var fin = false, end = function () { if (!fin) { fin = true; done(); } };
-    if (!text || !window.speechSynthesis) return end();
-    try {
-      var u = new SpeechSynthesisUtterance(text), lang = SPK[(window.AE && AE.lang) || 'tr'] || 'tr-TR';
-      u.lang = lang;
-      var vs = speechSynthesis.getVoices().filter(function (v) { return v.lang && v.lang.replace('_', '-').toLowerCase().indexOf(lang.slice(0, 2).toLowerCase()) === 0; });
-      if (vs.length) u.voice = vs.filter(function (v) { return v.lang.replace('_', '-') === lang; })[0] || vs[0];
-      u.onend = end; u.onerror = end;
-      speechSynthesis.cancel(); speechSynthesis.speak(u);
-      setTimeout(end, 1500 + text.length * 110); // ses bitmezse yine de devam et
-    } catch (x) { end(); }
-  }
   $$('[data-ai-search] .aimic').forEach(function (btn) {
     if (!micOk) return;
     btn.hidden = false;
@@ -177,7 +163,7 @@
         .then(function (r) {
           f.q.value = r.text; m.textContent = r.say;
           try { sessionStorage.setItem('ec_aiq', r.text); } catch (x) {}
-          speak(r.say, function () { location.href = r.url; });
+          setTimeout(function () { location.href = r.url; }, 1800); // yazılı cevap okunabilsin
         })
         .catch(function (x) {
           if (x && x.data && x.data.text) f.q.value = x.data.text;
@@ -186,8 +172,6 @@
     }
     btn.addEventListener('click', function () {
       if (rec && rec.state === 'recording') return stop();
-      // iOS: konuşmayı kullanıcı dokunuşunda açmak için sessiz boş cümle
-      try { if (window.speechSynthesis) { speechSynthesis.getVoices(); var w = new SpeechSynthesisUtterance(' '); w.volume = 0; speechSynthesis.speak(w); } } catch (x) {}
       navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(function (s) {
         stream = s;
         var type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].filter(function (t) { return MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t); })[0];

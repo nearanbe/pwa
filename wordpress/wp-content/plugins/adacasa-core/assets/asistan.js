@@ -77,7 +77,7 @@
   var st = { msgs: [], open: false, prev: null };
   try { var raw = sessionStorage.getItem(KEY); if (raw) st = JSON.parse(raw) || st; } catch (e) {}
   if (!Array.isArray(st.msgs)) st.msgs = [];
-  function save() { try { sessionStorage.setItem(KEY, JSON.stringify({ msgs: st.msgs.slice(-30), open: st.open, prev: st.prev ? st.prev.slice(-30) : null, ilan: st.ilan || 0, ses: st.ses || 0 })); } catch (e) {} }
+  function save() { try { sessionStorage.setItem(KEY, JSON.stringify({ msgs: st.msgs.slice(-30), open: st.open, prev: st.prev ? st.prev.slice(-30) : null, ilan: st.ilan || 0 })); } catch (e) {} }
   // Sorunu yöneticiye bildir (sunucu yanıt veremediğinde ya da yanıt bozuk geldiğinde)
   function report(where, status) {
     try { fetch(C.api + '/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ where: where, status: status || 0, lang: L, page: location.pathname, listing_id: C.listing || 0 }), credentials: 'same-origin', keepalive: true }).catch(function () {}); } catch (e) {}
@@ -101,8 +101,6 @@
     return out.replace(/\n/g, '<br>');
   }
   var I = {
-    vol: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
-    mute: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>',
     mic: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
     stop: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
     chat: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',
@@ -121,7 +119,6 @@
   var head = h('div', 'eca-head', '<span class="eca-av">' + I.house + '</span><span class="eca-ht"><b>' + esc(t.title) + '</b><small>' + esc(t.sub) + '</small></span>');
   if (C.wa) { var wa = h('a', '', I.wa); wa.href = 'https://wa.me/' + C.wa; wa.target = '_blank'; wa.rel = 'noopener'; wa.title = wa.ariaLabel = t.wa; wa.setAttribute('aria-label', t.wa); head.appendChild(wa); }
   var ub = h('button', 'eca-undo'); ub.type = 'button';
-  var spb = h('button', 'eca-spb', ''); spb.type = 'button'; head.appendChild(spb);
   var rs = h('button', '', I.rs); rs.type = 'button'; rs.title = t.reset; rs.setAttribute('aria-label', t.reset); head.appendChild(rs);
   var xb = h('button', '', I.x); xb.type = 'button'; xb.title = t.close; xb.setAttribute('aria-label', t.close); head.appendChild(xb);
   var log = h('div', 'eca-log'); log.setAttribute('aria-live', 'polite');
@@ -297,7 +294,6 @@
         st.msgs.push(m); save();
         if (r.j.form) addForm(r.j.form);
         if (r.j.listing && C.uye) { st.ilan = 1; save(); laText = r.j.listing; }
-        else speak(sesOzet(m.content, m.cards));
       })
       .catch(function () { typing.remove(); addMsg('assistant', t.busy, 'err'); st.msgs.pop(); save(); report('chat', 0); })
       .then(function () { busy = false; sb.disabled = false; scroll(); upd(); if (laText) laSend(laText, true); });
@@ -322,11 +318,11 @@
 
   /* 1.50.0 görünürlük: tanıtım kartı (sesli tanıtım), dikkat animasyonu, ilan sayfası düğmesi, data-eca-open */
   var Z = {
-    tr: { s: 'Asistan', ses: 'Sesli yanıt', sesK: 'Sesli yanıtı kapat', spC: 'Sonuçları ekranda görebilirsiniz.', onay: '✅ Onaylıyorum', onayT: 'Onaylıyorum', foto: '📷 Fotoğraf ekle', vaz: 'İlan eklemeyi bırak', vazM: 'Tamam. Taslağınız Panelim → İlan Asistanı bölümünde duruyor; istediğiniz zaman devam edebilirsiniz.', laErr: 'İlan asistanına şu an ulaşılamadı. Panelim → İlan Asistanı bölümünden devam edebilirsiniz.', lis: 'Sesli mesajı dinle', mic: 'Sesli mesaj gönder', micS: 'Kaydı bitir ve gönder', micW: 'Sesiniz yazıya çevriliyor…', micNo: 'Mikrofon izni verilmedi. Tarayıcı ayarlarından izin verip tekrar deneyin ya da yazın.',  w: "AdaCasa.com'a hoş geldiniz!", q: 'Merhaba, ben AdaCasa Asistan. Size nasıl yardımcı olabilirim?', play: 'Sesli mesaj', stop: 'Durdur', ara: 'İlan ara', ver: 'İlan ver', ask: 'Bu ilan hakkında asistana sorun', x: 'Kapat' },
-    en: { s: 'Assistant', ses: 'Voice replies', sesK: 'Turn off voice replies', spC: 'You can see the results on screen.', onay: '✅ I confirm', onayT: 'I confirm', foto: '📷 Add photos', vaz: 'Stop adding the listing', vazM: 'OK. Your draft is waiting in My Panel → Listing Assistant; you can continue any time.', laErr: 'The listing assistant cannot be reached right now. You can continue in My Panel → Listing Assistant.', lis: 'Listen to voice message', mic: 'Send a voice message', micS: 'Stop and send', micW: 'Transcribing your voice…', micNo: 'Microphone access was not allowed. Allow it in your browser settings and try again, or type.',  w: 'Welcome to AdaCasa.com!', q: "Hello, I'm the AdaCasa Assistant. How can I help you?", play: 'Voice message', stop: 'Stop', ara: 'Find a property', ver: 'List a property', ask: 'Ask the assistant about this property', x: 'Close' },
-    ru: { s: 'Ассистент', ses: 'Голосовые ответы', sesK: 'Выключить голосовые ответы', spC: 'Результаты на экране.', onay: '✅ Подтверждаю', onayT: 'Подтверждаю', foto: '📷 Добавить фото', vaz: 'Прекратить добавление', vazM: 'Хорошо. Черновик сохранён в разделе «Мой кабинет → Помощник объявлений», продолжить можно в любое время.', laErr: 'Помощник объявлений сейчас недоступен. Продолжите в разделе «Мой кабинет → Помощник объявлений».', lis: 'Прослушать голосовое сообщение', mic: 'Отправить голосовое сообщение', micS: 'Остановить и отправить', micW: 'Распознаём вашу речь…', micNo: 'Доступ к микрофону не разрешён. Разрешите его в настройках браузера или напишите текстом.',  w: 'Добро пожаловать на AdaCasa.com!', q: 'Здравствуйте, я ассистент AdaCasa. Чем могу помочь?', play: 'Голосовое сообщение', stop: 'Стоп', ara: 'Найти объявление', ver: 'Подать объявление', ask: 'Спросить ассистента об этом объекте', x: 'Закрыть' },
-    de: { s: 'Assistent', ses: 'Sprachantworten', sesK: 'Sprachantworten aus', spC: 'Die Ergebnisse sehen Sie auf dem Bildschirm.', onay: '✅ Ich bestätige', onayT: 'Ich bestätige', foto: '📷 Fotos hinzufügen', vaz: 'Inserat abbrechen', vazM: 'In Ordnung. Ihr Entwurf liegt unter Mein Bereich → Inserat-Assistent; Sie können jederzeit weitermachen.', laErr: 'Der Inserat-Assistent ist gerade nicht erreichbar. Weiter unter Mein Bereich → Inserat-Assistent.', lis: 'Sprachnachricht anhören', mic: 'Sprachnachricht senden', micS: 'Beenden und senden', micW: 'Ihre Sprache wird erkannt…', micNo: 'Kein Mikrofonzugriff. Bitte in den Browsereinstellungen erlauben oder tippen.',  w: 'Willkommen bei AdaCasa.com!', q: 'Hallo, ich bin der AdaCasa Assistent. Wie kann ich Ihnen helfen?', play: 'Sprachnachricht', stop: 'Stopp', ara: 'Immobilie suchen', ver: 'Inserat aufgeben', ask: 'Den Assistenten zu diesem Objekt fragen', x: 'Schließen' },
-    ar: { s: 'المساعد', ses: 'الردود الصوتية', sesK: 'إيقاف الردود الصوتية', spC: 'يمكنك رؤية النتائج على الشاشة.', onay: '✅ أوافق', onayT: 'أوافق', foto: '📷 أضف صورًا', vaz: 'إيقاف إضافة الإعلان', vazM: 'حسنًا. مسودتك محفوظة في لوحتي ← مساعد الإعلانات، ويمكنك المتابعة في أي وقت.', laErr: 'تعذر الوصول إلى مساعد الإعلانات الآن. تابع من لوحتي ← مساعد الإعلانات.', lis: 'استمع إلى الرسالة الصوتية', mic: 'أرسل رسالة صوتية', micS: 'إيقاف وإرسال', micW: 'جارٍ تحويل صوتك إلى نص…', micNo: 'لم يُسمح بالوصول إلى الميكروفون. اسمح به من إعدادات المتصفح أو اكتب رسالتك.',  w: 'أهلاً بك في AdaCasa.com!', q: 'مرحباً، أنا مساعد أداكاسا. كيف يمكنني مساعدتك؟', play: 'رسالة صوتية', stop: 'إيقاف', ara: 'ابحث عن عقار', ver: 'أضف إعلاناً', ask: 'اسأل المساعد عن هذا العقار', x: 'إغلاق' }
+    tr: { s: 'Asistan', fUp: 'Fotoğraf yükleniyor: %1/%2', fOk: '✅ %1 fotoğraf eklendi. İlanı yazarak ya da 🎤 ile anlatmaya devam edebilirsiniz.', fTy: 'Yalnız JPG, PNG ve WebP fotoğraflar yüklenebilir. Telefonunuz HEIC çekiyorsa kamera ayarından JPEG seçin.', onay: '✅ Onaylıyorum', onayT: 'Onaylıyorum', foto: '📷 Fotoğraf ekle', vaz: 'İlan eklemeyi bırak', vazM: 'Tamam. Taslağınız Panelim → İlan Asistanı bölümünde duruyor; istediğiniz zaman devam edebilirsiniz.', laErr: 'İlan asistanına şu an ulaşılamadı. Panelim → İlan Asistanı bölümünden devam edebilirsiniz.', lis: 'Sesli mesajı dinle', mic: 'Sesli mesaj gönder', micS: 'Kaydı bitir ve gönder', micW: 'Sesiniz yazıya çevriliyor…', micNo: 'Mikrofon izni verilmedi. Tarayıcı ayarlarından izin verip tekrar deneyin ya da yazın.',  w: "AdaCasa.com'a hoş geldiniz!", q: 'Merhaba, ben AdaCasa Asistan. Size nasıl yardımcı olabilirim?', play: 'Sesli mesaj', stop: 'Durdur', ara: 'İlan ara', ver: 'İlan ver', ask: 'Bu ilan hakkında asistana sorun', x: 'Kapat' },
+    en: { s: 'Assistant', fUp: 'Uploading photo %1/%2', fOk: '✅ %1 photo(s) added. You can keep describing the property by typing or with 🎤.', fTy: 'Only JPG, PNG and WebP photos can be uploaded. If your phone saves HEIC, choose JPEG in the camera settings.', onay: '✅ I confirm', onayT: 'I confirm', foto: '📷 Add photos', vaz: 'Stop adding the listing', vazM: 'OK. Your draft is waiting in My Panel → Listing Assistant; you can continue any time.', laErr: 'The listing assistant cannot be reached right now. You can continue in My Panel → Listing Assistant.', lis: 'Listen to voice message', mic: 'Send a voice message', micS: 'Stop and send', micW: 'Transcribing your voice…', micNo: 'Microphone access was not allowed. Allow it in your browser settings and try again, or type.',  w: 'Welcome to AdaCasa.com!', q: "Hello, I'm the AdaCasa Assistant. How can I help you?", play: 'Voice message', stop: 'Stop', ara: 'Find a property', ver: 'List a property', ask: 'Ask the assistant about this property', x: 'Close' },
+    ru: { s: 'Ассистент', fUp: 'Загрузка фото: %1/%2', fOk: '✅ Добавлено фото: %1. Продолжайте описывать объект текстом или голосом 🎤.', fTy: 'Можно загрузить только JPG, PNG и WebP. Если телефон снимает в HEIC, выберите JPEG в настройках камеры.', onay: '✅ Подтверждаю', onayT: 'Подтверждаю', foto: '📷 Добавить фото', vaz: 'Прекратить добавление', vazM: 'Хорошо. Черновик сохранён в разделе «Мой кабинет → Помощник объявлений», продолжить можно в любое время.', laErr: 'Помощник объявлений сейчас недоступен. Продолжите в разделе «Мой кабинет → Помощник объявлений».', lis: 'Прослушать голосовое сообщение', mic: 'Отправить голосовое сообщение', micS: 'Остановить и отправить', micW: 'Распознаём вашу речь…', micNo: 'Доступ к микрофону не разрешён. Разрешите его в настройках браузера или напишите текстом.',  w: 'Добро пожаловать на AdaCasa.com!', q: 'Здравствуйте, я ассистент AdaCasa. Чем могу помочь?', play: 'Голосовое сообщение', stop: 'Стоп', ara: 'Найти объявление', ver: 'Подать объявление', ask: 'Спросить ассистента об этом объекте', x: 'Закрыть' },
+    de: { s: 'Assistent', fUp: 'Foto wird hochgeladen: %1/%2', fOk: '✅ Fotos hinzugefügt: %1. Beschreiben Sie das Objekt weiter per Text oder mit 🎤.', fTy: 'Nur JPG, PNG und WebP sind möglich. Falls Ihr Handy HEIC speichert, wählen Sie in den Kameraeinstellungen JPEG.', onay: '✅ Ich bestätige', onayT: 'Ich bestätige', foto: '📷 Fotos hinzufügen', vaz: 'Inserat abbrechen', vazM: 'In Ordnung. Ihr Entwurf liegt unter Mein Bereich → Inserat-Assistent; Sie können jederzeit weitermachen.', laErr: 'Der Inserat-Assistent ist gerade nicht erreichbar. Weiter unter Mein Bereich → Inserat-Assistent.', lis: 'Sprachnachricht anhören', mic: 'Sprachnachricht senden', micS: 'Beenden und senden', micW: 'Ihre Sprache wird erkannt…', micNo: 'Kein Mikrofonzugriff. Bitte in den Browsereinstellungen erlauben oder tippen.',  w: 'Willkommen bei AdaCasa.com!', q: 'Hallo, ich bin der AdaCasa Assistent. Wie kann ich Ihnen helfen?', play: 'Sprachnachricht', stop: 'Stopp', ara: 'Immobilie suchen', ver: 'Inserat aufgeben', ask: 'Den Assistenten zu diesem Objekt fragen', x: 'Schließen' },
+    ar: { s: 'المساعد', fUp: 'جارٍ رفع الصورة %1/%2', fOk: '✅ تمت إضافة %1 من الصور. يمكنك متابعة وصف العقار كتابةً أو عبر 🎤.', fTy: 'يمكن رفع صور JPG وPNG وWebP فقط. إذا كان هاتفك يحفظ بصيغة HEIC فاختر JPEG من إعدادات الكاميرا.', onay: '✅ أوافق', onayT: 'أوافق', foto: '📷 أضف صورًا', vaz: 'إيقاف إضافة الإعلان', vazM: 'حسنًا. مسودتك محفوظة في لوحتي ← مساعد الإعلانات، ويمكنك المتابعة في أي وقت.', laErr: 'تعذر الوصول إلى مساعد الإعلانات الآن. تابع من لوحتي ← مساعد الإعلانات.', lis: 'استمع إلى الرسالة الصوتية', mic: 'أرسل رسالة صوتية', micS: 'إيقاف وإرسال', micW: 'جارٍ تحويل صوتك إلى نص…', micNo: 'لم يُسمح بالوصول إلى الميكروفون. اسمح به من إعدادات المتصفح أو اكتب رسالتك.',  w: 'أهلاً بك في AdaCasa.com!', q: 'مرحباً، أنا مساعد أداكاسا. كيف يمكنني مساعدتك؟', play: 'رسالة صوتية', stop: 'إيقاف', ara: 'ابحث عن عقار', ver: 'أضف إعلاناً', ask: 'اسأل المساعد عن هذا العقار', x: 'إغلاق' }
   };
   var z = Z[L] || Z.tr;
   btn.insertBefore(h('span', 'eca-lbs', esc(z.s)), btn.querySelector('.eca-dot'));
@@ -341,7 +337,6 @@
     if (!C.audio) return;
     if (!au) { au = new Audio(C.audio); au.preload = 'auto'; au.onended = function () { var f = auFrom; stopAu(); if (f === 'tz') openWith(''); else ta.focus(); }; }
     if (!au.paused) return stopAu();
-    if (sesVar()) speechSynthesis.cancel();
     auFrom = from;
     au.play().then(function () { b.classList.add('on'); b.lastChild.textContent = z.stop; }).catch(function () {});
   }
@@ -397,40 +392,38 @@
   });
   window.ecAsistanAc = openWith;
 
-  /* 1.52.0 sesli yanıt (tarayıcının kendi konuşma özelliği, cihazda) ve ilan modu (İlan Asistanı'na bağlanır) */
+  /* İlan modu (İlan Asistanı'na bağlanır). 1.67: yanıtlar yalnız yazılı; sesli okuma kaldırıldı. */
   function hdr() { var o = { 'Content-Type': 'application/json' }; if (C.uye && C.nonce) o['X-WP-Nonce'] = C.nonce; return o; }
-  var SL = { tr: 'tr-TR', en: 'en-GB', ru: 'ru-RU', de: 'de-DE', ar: 'ar-SA' }[L] || 'tr-TR';
-  function sesVar() { return !!(window.speechSynthesis && window.SpeechSynthesisUtterance); }
-  function sesTemiz(x) {
-    return String(x || '').replace(/https?:\/\/\S+/g, '').replace(/\*\*/g, '').replace(/[:;]\s*\n/g, '.\n')
-      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/gu, '').replace(/^[\s•\-–#>]+/gm, '')
-      .replace(/\s*·\s*/g, ', ').replace(/\s*\n+\s*/g, '. ').replace(/([.!?])\s*\.+/g, '$1').replace(/\s{2,}/g, ' ').trim();
-  }
-  function sesOzet(reply, cards) {
-    var c = sesTemiz(reply);
-    if (cards && cards.length) { var m = c.match(/^.*?[.!?](\s|$)/); return (m ? m[0] : c.slice(0, 160)).trim() + ' ' + z.spC; }
-    if (c.length > 420) { var cut = c.slice(0, 420), k = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '), cut.lastIndexOf('! ')); c = k > 80 ? cut.slice(0, k + 1) : cut; }
-    return c;
-  }
-  function speak(text) {
-    if (!st.ses || !sesVar() || !text) return;
-    try {
-      stopAu(); speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(text); u.lang = SL;
-      var vs = speechSynthesis.getVoices().filter(function (v) { return (v.lang || '').replace('_', '-').toLowerCase().indexOf(SL.slice(0, 2)) === 0; });
-      if (vs.length) u.voice = vs.filter(function (v) { return v.lang.replace('_', '-') === SL; })[0] || vs[0];
-      speechSynthesis.speak(u);
-    } catch (e) {}
-  }
-  function sesAc() { try { if (sesVar()) { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) {} } /* iOS: dokunuşla kilidi aç */
-  function spUpd() { spb.innerHTML = st.ses ? I.vol : I.mute; spb.title = st.ses ? z.sesK : z.ses; spb.setAttribute('aria-label', spb.title); spb.setAttribute('aria-pressed', st.ses ? 'true' : 'false'); }
-  if (sesVar()) { spUpd(); spb.onclick = function () { st.ses = st.ses ? 0 : 1; save(); spUpd(); if (st.ses) sesAc(); else speechSynthesis.cancel(); }; } else spb.remove();
-  var xo = xb.onclick; xb.onclick = function () { if (sesVar()) speechSynthesis.cancel(); xo(); };
-
   function pushA(text) {
     var last = st.msgs[st.msgs.length - 1];
     if (last && last.role === 'assistant' && !last.cards) last.content += '\n\n' + text; else st.msgs.push({ role: 'assistant', content: text });
     save();
+  }
+  /* 1.67: ilan modunda fotoğraf doğrudan sohbetten yüklenir (İlan Asistanı ucu) */
+  var fi = h('input'); fi.type = 'file'; fi.accept = 'image/jpeg,image/png,image/webp'; fi.multiple = true; fi.hidden = true; fi.className = 'eca-fi';
+  root.appendChild(fi);
+  fi.onchange = function () { var l = [].slice.call(fi.files || []); fi.value = ''; laFoto(l); };
+  function laFoto(files) {
+    if (!files.length || busy) return;
+    var ok = files.filter(function (x) { return /^image\/(jpeg|png|webp)$/.test(x.type) || (!x.type && /\.(jpe?g|png|webp)$/i.test(x.name)); });
+    if (ok.length < files.length) addMsg('assistant', z.fTy, 'err');
+    if (!ok.length) { scroll(); return; }
+    busy = true; sb.disabled = true; upd();
+    var m = addMsg('assistant', ''), i = 0, n = 0, S = null;
+    scroll();
+    (function next() {
+      if (i >= ok.length) {
+        busy = false; sb.disabled = false; m.remove();
+        if (n) { var tx = z.fOk.replace('%1', n); addMsg('assistant', tx); pushA(tx); }
+        if (S && S.state !== 'processing') laChips(S);
+        scroll(); upd(); return;
+      }
+      m.textContent = z.fUp.replace('%1', i + 1).replace('%2', ok.length);
+      var fd = new FormData(); fd.append('photo', ok[i++]);
+      fetch(C.la + '/photo?lang=' + encodeURIComponent(L), { method: 'POST', headers: C.nonce ? { 'X-WP-Nonce': C.nonce } : {}, body: fd, credentials: 'same-origin' })
+        .then(readJ).then(function (r) { if (r.ok) { n++; S = r.j; } else addMsg('assistant', (r.j && r.j.message) || z.laErr, 'err'); })
+        .catch(function () { addMsg('assistant', z.laErr, 'err'); }).then(next);
+    })();
   }
   function rmLaChips() { [].forEach.call(log.querySelectorAll('.eca-la-ch'), function (e) { e.remove(); }); }
   function laChips(S) {
@@ -439,7 +432,7 @@
     if (S.card && (S.state === 'preview' || S.state === 'editing')) {
       var ok = h('button', 'eca-ok', esc(z.onay)); ok.type = 'button'; ok.onclick = function () { laSend(z.onayT); }; w.appendChild(ok);
     }
-    if (C.laPanel) { var f = h('a', '', esc(z.foto)); f.href = C.laPanel; w.appendChild(f); }
+    var f = h('button', 'eca-foto', esc(z.foto)); f.type = 'button'; f.onclick = function () { fi.click(); }; w.appendChild(f);
     var v = h('button', '', esc(z.vaz)); v.type = 'button';
     v.onclick = function () { st.ilan = 0; save(); rmLaChips(); addMsg('assistant', z.vazM); pushA(z.vazM); scroll(); };
     w.appendChild(v); log.appendChild(w); scroll();
@@ -465,7 +458,7 @@
         var key = (l.at || '') + '|' + l.t;
         if (seen[key] || /^⏳/.test(l.t)) return;
         seen[key] = 1;
-        addMsg('assistant', l.t, l.k === 'err' ? 'err' : ''); pushA(l.t); speak(sesTemiz(l.t));
+        addMsg('assistant', l.t, l.k === 'err' ? 'err' : ''); pushA(l.t);
       });
       if (S.state === 'processing' && ++tries < 120) {
         setTimeout(function () {
@@ -508,8 +501,6 @@
       if (mr && mr.state === 'recording') { mr.stop(); return; }
       if (busy) return;
       stopAu();
-      if (sesVar() && !st.ses) { st.ses = 1; save(); spUpd(); }
-      sesAc();
       navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
         mst = stream; chunks = [];
         try { mr = MIME ? new MediaRecorder(stream, { mimeType: MIME }) : new MediaRecorder(stream); } catch (e) { mr = new MediaRecorder(stream); }

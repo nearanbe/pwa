@@ -3,7 +3,7 @@
  * Sesli arama: ana sayfadaki akıllı arama kutusunun 🎤 düğmesi.
  * Tarayıcı kısa bir ses kaydını gövde olarak gönderir → Cloudflare Whisper ile yazıya çevrilir
  * → mevcut akıllı arama (ec_ai_search) filtreleri çıkarır → sonuç sayısı ve en uygun fiyatla
- * kısa bir cevap cümlesi döner (tarayıcı bunu yalnızca sesli aramada okur).
+ * kısa bir cevap cümlesi döner (ekranda yazılı gösterilir, sesli okunmaz).
  * Ses dosyası sunucuda saklanmaz; yalnızca yazıya çevirmek için Cloudflare'e gönderilir.
  */
 defined('ABSPATH') || exit;
@@ -70,7 +70,7 @@ function ec_voice_price(float $p, string $cur, string $lang): string
     return $n . ' ' . ($w[$cur][$i] ?? $cur);
 }
 
-/** Kısa sesli cevap cümlesi */
+/** Sesli aramanın kısa yazılı cevabı */
 function ec_voice_answer(int $total, ?array $best, string $mode, string $lang): string
 {
     $i = (int) array_search($lang, ['tr', 'en', 'ru', 'de', 'ar'], true);

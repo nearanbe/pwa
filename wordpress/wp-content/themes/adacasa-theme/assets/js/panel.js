@@ -588,6 +588,16 @@
         list.appendChild(li);
       });
       var qn = $('#qnote'); if (qn) qn.hidden = !hasQueue();
+      renderQuick();
+    }
+    // Fotoğraf iletileri hem formun altında hem telefondaki üst kartta görünür
+    function fmsg(t, ok) { msg(lmsg, t, ok); msg($('#fhmsg'), t, ok); }
+    function renderQuick() {
+      var n = photos.length + qPhotos.length, k = $('#fhkucuk');
+      if (!k) return;
+      $('#fhsay').textContent = n; $('#fhsay').hidden = $('#fhgit').hidden = k.hidden = !n;
+      k.innerHTML = '';
+      $$('#photos li > img').forEach(function (im) { var li = document.createElement('li'), c = document.createElement('img'); c.src = im.src; c.alt = ''; li.appendChild(c); k.appendChild(li); });
     }
     function saveOrder() { return api('PUT', 'listings/' + id + '/photos/order', { order: photos.map(function (p) { return p.id; }) }); }
     list.addEventListener('click', function (e) {
@@ -665,9 +675,11 @@
     renderPanos();
 
     function upload(files) {
-      files = Array.prototype.slice.call(files).filter(function (f) { return /^image\/(jpeg|png|webp)$/.test(f.type); });
+      var all = files.length;
+      files = Array.prototype.slice.call(files).filter(function (f) { return /^image\/(jpeg|png|webp)$/.test(f.type) || (!f.type && /\.(jpe?g|png|webp)$/i.test(f.name)); });
+      if (files.length < all) fmsg(T.photoTypes, false);
       if (!files.length) return Promise.resolve();
-      if (!id && !canDraft()) { qPhotos = qPhotos.concat(files); renderPhotos(); return Promise.resolve(); }
+      if (!id && !canDraft()) { qPhotos = qPhotos.concat(files); renderPhotos(); if (files.length === all) msg($('#fhmsg'), qnoteText(), true); return Promise.resolve(); }
       if (!id) return ensureId().then(function () { return upload(files); }).catch(function () {});
       // 2:1 oranlı (360°) fotoğrafları normal galeriye değil 360° bölümüne gönder
       return Promise.all(files.map(isPano)).then(function (flags) {
@@ -680,16 +692,19 @@
       var i = 0, done;
       var pr = new Promise(function (r) { done = r; });
       (function nextFile() {
-        if (i >= files.length) { msg(lmsg, T.saved + ' ✓', true); checkDup(); done(); return; }
-        msg(lmsg, T.uploading + ' ' + (i + 1) + '/' + files.length, true);
+        if (i >= files.length) { fmsg( T.saved + ' ✓', true); checkDup(); done(); return; }
+        fmsg( T.uploading + ' ' + (i + 1) + '/' + files.length, true);
         var fd = new FormData(); fd.append('photos[]', files[i++]);
         api('POST', 'listings/' + id + '/photos', fd, true)
           .then(function (r) { (r.added || []).forEach(function (p) { photos.push(p); }); renderPhotos(); nextFile(); })
-          .catch(function (e) { msg(lmsg, T.errSave + e.message, false); nextFile(); });
+          .catch(function (e) { fmsg( T.errSave + e.message, false); nextFile(); });
       })();
       return pr;
     }
-    $('#photofiles').addEventListener('change', function () { upload(this.files); this.value = ''; });
+    // Dosyalar kutu boşaltılmadan önce diziye alınır (canlı FileList boşalınca bazı telefonlarda kayboluyor)
+    function pick() { var l = Array.prototype.slice.call(this.files); this.value = ''; upload(l); }
+    $('#photofiles').addEventListener('change', pick);
+    $$('.photocam').forEach(function (c) { c.addEventListener('change', pick); });
     var drop = $('#drop');
     ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { if (e.dataTransfer && e.dataTransfer.types.indexOf('Files') > -1) { e.preventDefault(); drop.classList.add('over'); } }); });
     ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function () { drop.classList.remove('over'); }); });

@@ -25,6 +25,7 @@ function ae_la_strings(): array
         'ph' => ['İlanı yazın ya da değişikliği söyleyin…', 'Describe the listing or say what to change…', 'Опишите объект или что изменить…', 'Inserat beschreiben oder Änderung nennen…', 'صف الإعلان أو اذكر التغيير…'],
         'send' => ['Gönder', 'Send', 'Отправить', 'Senden', 'إرسال'],
         'photo' => ['Fotoğraf ekle', 'Add photos', 'Добавить фото', 'Fotos hinzufügen', 'إضافة صور'],
+        'cam' => ['Fotoğraf çek', 'Take a photo', 'Снять фото', 'Foto aufnehmen', 'التقاط صورة'],
         'mic' => ['Sesle anlat', 'Speak', 'Сказать голосом', 'Sprechen', 'تحدّث'],
         'mic_stop' => ['Kaydı bitir', 'Stop recording', 'Остановить запись', 'Aufnahme beenden', 'إيقاف التسجيل'],
         'mic_cancel' => ['Kaydı iptal et', 'Cancel recording', 'Отменить запись', 'Aufnahme abbrechen', 'إلغاء التسجيل'],
@@ -91,7 +92,7 @@ function ae_la_strings(): array
         'st_rejected' => ['Reddedildi', 'Rejected', 'Отклонено', 'Abgelehnt', 'مرفوض'],
         'st_sold' => ['Satıldı / kiralandı', 'Sold / rented', 'Продано / сдано', 'Verkauft / vermietet', 'مباع / مؤجر'],
         'st_passive' => ['Yayında değil', 'Offline', 'Не опубликовано', 'Offline', 'غير منشور'],
-        'photo_types' => ['Yalnız JPG, PNG, WebP fotoğraflar.', 'Only JPG, PNG, WebP photos.', 'Только JPG, PNG, WebP.', 'Nur JPG, PNG, WebP.', 'صور JPG وPNG وWebP فقط.'],
+        'photo_types' => ['Yalnız JPG, PNG ve WebP fotoğraflar yüklenebilir. Telefonunuz HEIC çekiyorsa kamera ayarından JPEG seçin.', 'Only JPG, PNG and WebP photos can be uploaded. If your phone saves HEIC, choose JPEG in the camera settings.', 'Можно загрузить только JPG, PNG и WebP. Если телефон снимает в HEIC, выберите JPEG в настройках камеры.', 'Nur JPG, PNG und WebP sind möglich. Falls Ihr Handy HEIC speichert, wählen Sie in den Kameraeinstellungen JPEG.', 'يمكن رفع صور JPG وPNG وWebP فقط. إذا كان هاتفك يحفظ بصيغة HEIC فاختر JPEG من إعدادات الكاميرا.'],
     ];
     $lang = function_exists('ec_lang') ? ec_lang() : 'tr';
     $out = [];

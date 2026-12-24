@@ -119,3 +119,15 @@
   .la-msg{max-width:92%}
   .la-photos{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}
 }
+
+/* 1.53: telefonda yazı kutusu üstte, altında yazılı Fotoğraf ekle / Fotoğraf çek / Sesle anlat düğmeleri */
+.la-ic-l,.la-cam{display:none}
+@media (max-width:899px){
+  .la-comp{flex-wrap:wrap;gap:8px}
+  .la-comp .la-input{order:1;flex:1 1 calc(100% - 60px)}
+  .la-comp .la-send{order:2}
+  .la-comp .la-tool{order:3;display:flex;flex:1 1 0;min-width:0;width:auto;height:auto;min-height:54px;border-radius:14px;flex-direction:column;gap:2px;padding:6px 4px}
+  .la-ic-i{line-height:1.2}
+  .la-ic-l{display:block;font-size:12px;font-weight:600;line-height:1.2;text-align:center}
+}
+.la-input::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

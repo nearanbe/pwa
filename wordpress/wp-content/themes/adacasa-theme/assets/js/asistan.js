@@ -81,10 +81,14 @@
   var recBar = h('div', { class: 'la-rec', hidden: true });
   var ta = h('textarea', { class: 'la-input', rows: 1, placeholder: T.ph, 'aria-label': T.ph, maxlength: 4000 });
   var fileIn = h('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', multiple: true, hidden: true });
-  var bPhoto = btn('📷', function () { fileIn.click(); }, 'la-ic', { title: T.photo, 'aria-label': T.photo });
-  var bMic = btn('🎤', function () { startRec(); }, 'la-ic', { title: T.mic, 'aria-label': T.mic });
+  var camIn = h('input', { type: 'file', accept: 'image/*', capture: 'environment', hidden: true });
+  function icl(ic, l) { return [h('span', { class: 'la-ic-i', 'aria-hidden': 'true', text: ic }), h('span', { class: 'la-ic-l', text: l })]; }
+  function tool(ic, l, fn, cls) { return h('button', { type: 'button', class: 'la-ic la-tool' + (cls || ''), title: l, 'aria-label': l, onclick: fn }, icl(ic, l)); }
+  var bPhoto = tool('🖼️', T.photo, function () { fileIn.click(); });
+  var bCam = tool('📷', T.cam, function () { camIn.click(); }, ' la-cam'); // yalnız telefonda görünür
+  var bMic = tool('🎤', T.mic, function () { startRec(); });
   var bSend = btn('➤', function () { send(); }, 'la-ic la-send', { title: T.send, 'aria-label': T.send });
-  var comp = h('div', { class: 'la-comp' }, [bPhoto, bMic, ta, bSend, fileIn]);
+  var comp = h('div', { class: 'la-comp' }, [bPhoto, bCam, bMic, ta, bSend, fileIn, camIn]);
   var foot = h('p', { class: 'la-priv', text: T.privacy });
   chat.appendChild(log);
   chat.appendChild(tmpBar);
@@ -101,6 +105,7 @@
     if (e.key === 'Enter' && !e.shiftKey && !mobile.matches && !e.isComposing) { e.preventDefault(); send(); }
   });
   fileIn.addEventListener('change', function () { var f = Array.prototype.slice.call(fileIn.files || []); fileIn.value = ''; uploadPhotos(f); });
+  camIn.addEventListener('change', function () { var f = Array.prototype.slice.call(camIn.files || []); camIn.value = ''; uploadPhotos(f); });
   // Sürükle-bırak
   chat.addEventListener('dragover', function (e) { if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types, 'Files') > -1) { e.preventDefault(); chat.classList.add('drop'); } });
   chat.addEventListener('dragleave', function (e) { if (e.target === chat) chat.classList.remove('drop'); });
@@ -117,7 +122,7 @@
   function lockUi() {
     var p = processing() || busyUp || !!rec;
     bSend.disabled = p; bMic.disabled = p; ta.disabled = processing();
-    bPhoto.disabled = busyUp || !!rec;
+    bPhoto.disabled = bCam.disabled = busyUp || !!rec;
   }
 
   /* ---------- çizim ---------- */
@@ -314,8 +319,10 @@
 
   /* ---------- fotoğraf ---------- */
   function uploadPhotos(files) {
-    files = files.filter(function (f) { return /^image\/(jpeg|png|webp)$/.test(f.type); });
-    if (!files.length) { toast(T.photo_types, true); return; }
+    var all = files.length;
+    files = files.filter(function (f) { return /^image\/(jpeg|png|webp)$/.test(f.type) || (!f.type && /\.(jpe?g|png|webp)$/i.test(f.name)); });
+    if (files.length < all) toast(T.photo_types, true);
+    if (!files.length) return;
     var tooBig = files.filter(function (f) { return f.size > C.maxPhotoMb * 1048576; });
     if (tooBig.length) toast(tooBig.length + ' × > ' + C.maxPhotoMb + ' MB', true);
     files = files.filter(function (f) { return f.size <= C.maxPhotoMb * 1048576; });
@@ -397,11 +404,13 @@
     var ext = /mp4/.test(blob.type) ? 'm4a' : (/ogg/.test(blob.type) ? 'ogg' : 'webm');
     fd.append('audio', blob, 'ses.' + ext);
     api('POST', '/voice', fd, true).then(function (r) {
-      ta.value = (ta.value.trim() ? ta.value.trim() + ' ' : '') + r.text;
+      var had = ta.value.trim();
+      ta.value = (had ? had + ' ' : '') + r.text;
       autosize();
-      ta.focus();
-      toast(T.voice_check);
-    }).catch(fail).then(function () { line.remove(); lockUi(); });
+      line.remove(); lockUi();
+      // 1.53: sesli mesaj doğrudan gönderilir, cevap yazılı gelir. Kutuda yarım yazı varsa üye kontrol edip gönderir.
+      if (had) { ta.focus(); toast(T.voice_check); } else send();
+    }).catch(function (e) { line.remove(); lockUi(); fail(e); });
   }
 
   /* ---------- ilan seçici ---------- */

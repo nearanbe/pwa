@@ -146,11 +146,10 @@ const temizle = () => wp(`global $wpdb; $p=$wpdb->prefix; foreach($wpdb->get_col
     await p2.waitForTimeout(2200);
     await p2.screenshot({ path: `${SHOT}/12-kayit.png` });
     await p2.locator('.la-rec .btn').click();
-    await p2.waitForFunction(() => document.querySelector('.la-input').value.length > 10, null, { timeout: 15000 });
-    t('ses yazıya çevrilip kutuya kondu', (await p2.inputValue('.la-input')).includes('Gönyeli'));
+    await p2.waitForFunction(() => [...document.querySelectorAll('.la-msg.me')].some(e => e.textContent.includes('Gönyeli')), null, { timeout: 15000 });
+    t('ses yazıya çevrilip mesaj olarak gönderildi', (await p2.inputValue('.la-input')) === '');
     const wl = require('fs').readFileSync('/home/user/adatest/site/wp-content/whisper.log', 'utf8').trim().split(' ');
     t('ses sunucuya gitti, dil zorlanmadı', +wl[0] > 1000 && wl[1] === '-', wl.join(' '));
-    await p2.locator('.la-send').click();
     await bekleKart(p2, () => document.querySelector('.la-card'), 15000);
     const id2 = +(await p2.locator('.la-card').getAttribute('data-id'));
     const r3 = row(id2);
@@ -175,12 +174,9 @@ const temizle = () => wp(`global $wpdb; $p=$wpdb->prefix; foreach($wpdb->get_col
     await p2.waitForSelector('.la-rec:not([hidden])', { timeout: 5000 });
     await p2.waitForTimeout(2000);
     await p2.locator('.la-rec .btn').click();
-    await p2.waitForFunction(() => document.querySelector('.la-input').value.includes('nolu'), null, { timeout: 15000 });
-    t('sesli numara: konuşma kutuya yazıldı', (await p2.inputValue('.la-input')).includes(vlid + ' nolu'));
-    t('sesli numara: göndermeden önce ilan değişmedi', +row(vlid).price === vfiyat);
-    await p2.locator('.la-send').click();
     await p2.waitForSelector('.la-prop', { timeout: 15000 });
     t('sesli numara: doğru ilan açıldı', (await p2.locator('.la-card').first().innerText()).includes('#' + vlid));
+    t('sesli numara: onaydan önce ilan değişmedi', +row(vlid).price === vfiyat);
     t('sesli numara: öneride £272.000', (await p2.locator('.la-prop').innerText()).includes('£272.000'));
     t('sesli numara: yeni taslak açılmadı', +wp(`global $wpdb; echo $wpdb->get_var("SELECT COUNT(*) FROM ".ec_table("listings")." WHERE agent_id=${O.id}");`) === vsay0);
     await p2.screenshot({ path: `${SHOT}/12-ses-numara.png` });
