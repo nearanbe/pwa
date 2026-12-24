@@ -41,16 +41,23 @@ add_action('wp_head', function () {
     $skip = current_user_can('edit_posts') || !empty($GLOBALS['ec_preview']);
     $ads = (array) get_option('ec_ads', []);
     $cfg = ['ga4' => $skip ? '' : $t['ga4'], 'pixel' => $skip ? '' : $t['pixel'], 'ads' => $skip ? '' : (string) ($ads['client'] ?? '')];
+    // AC-003: ekip tarayıcısı ölçülmez. Yönetici girişi bu tarayıcıyı işaretler (çıkış yapsa da geçerli);
+    // elle: herhangi bir sayfanın sonuna ?olcum=kapat / ?olcum=ac
+    $cfg['ekip'] = current_user_can('edit_posts') ? 1 : 0;
     // Onay okuyucu ve yükleyici (izin gelince GA4 / Pixel yüklenir)
     echo '<script>window.EC_TRK=' . wp_json_encode($cfg) . ";(function(){"
         . "function c(){var m=document.cookie.match(/(?:^|; )ac_consent=([^;]+)/);return m?m[1]:'';}"
         . "window.ecConsent=function(){var v=c();return{set:!!v,a:v.indexOf('a1')>-1,m:v.indexOf('m1')>-1};};"
-        . "var L={};window.ecLoadTrackers=function(){var k=ecConsent(),T=window.EC_TRK;"
+        . "var S='ec_olcum_yok';try{var q=(location.search.match(/[?&]olcum=(ac|kapat)\\b/)||[])[1];if(q==='ac')localStorage.removeItem(S);else if(q==='kapat'||EC_TRK.ekip)localStorage.setItem(S,'1');}catch(e){}"
+        . "window.ecTeam=function(){try{return !!EC_TRK.ekip||localStorage.getItem(S)==='1';}catch(e){return !!EC_TRK.ekip;}};"
+        . "var L={};window.ecLoadTrackers=function(){if(ecTeam())return;var k=ecConsent(),T=window.EC_TRK;"
         . "if(k.a&&T.ga4&&!L.ga){L.ga=1;var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id='+T.ga4;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};gtag('js',new Date());gtag('config',T.ga4,{anonymize_ip:true});}"
         . "if(k.m&&T.pixel&&!L.px){L.px=1;!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init',T.pixel);fbq('track','PageView');}"
         // Google AdSense: yalnızca pazarlama izniyle; izin yoksa reklam alanında kendi "reklam verebilirsiniz" görselimiz kalır
         . "if(k.m&&T.ads&&!L.ad){L.ad=1;document.documentElement.classList.add('ec-ads-on');var a=document.createElement('script');a.async=1;a.crossOrigin='anonymous';a.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(T.ads);document.head.appendChild(a);}};"
-        . "window.ecTrack=function(ev,p){try{p=p||{};if(window.gtag&&L.ga)gtag('event',ev==='lead'?'generate_lead':ev,p);if(window.fbq&&L.px)fbq('track',ev==='lead'?'Lead':(ev==='view_item'?'ViewContent':ev),p);}catch(e){}};"
+        // ecTrack(olay, parametre, yalnızGA): izin o anda da aranır; ilanın sahibi sayılmaz; gerçek/örnek bilgisi eklenir
+        . "window.ecTrack=function(ev,p,ga){try{if(ecTeam())return;p=Object.assign({},p||{});var k=ecConsent(),m=document.querySelector('main[data-lk]');if(m){if(m.dataset.own==='1')return;if(p.item_id&&!p.listing_kind)p.listing_kind=m.dataset.lk;}"
+        . "if(k.a&&window.gtag&&L.ga)gtag('event',ev==='lead'?'generate_lead':ev,p);if(!ga&&k.m&&window.fbq&&L.px)fbq('track',ev==='lead'?'Lead':(ev==='view_item'?'ViewContent':ev),p);}catch(e){}};"
         . "ecLoadTrackers();})();</script>\n";
 }, 3);
 

@@ -159,6 +159,18 @@ function ae_enqueue_leaflet(): void
     wp_enqueue_script('leaflet', get_theme_file_uri('assets/vendor/leaflet/leaflet.js'), [], '1.9.4', ['in_footer' => true]);
 }
 
+/**
+ * AC-003: ölçüm bilgisi — data-lk real|sample|copy, data-own=1 (bakan kişi ilanın sahibi ya da yönetici: hiç ölçülmez).
+ * Oturum açmış ziyaretçinin sayfası önbelleğe girmediği için data-own başkasına gitmez.
+ */
+function ae_measure_attrs(int $id): string
+{
+    $proj = $id >= 3000000000;
+    $kind = $proj ? (ec_seo_is_demo('project', $id - 3000000000) ? 'sample' : 'real') : (function_exists('ec_stats_listing_kind') ? ec_stats_listing_kind($id) : 'real');
+    $own = is_user_logged_in() && function_exists('ec_stats_is_insider') && ec_stats_is_insider($id);
+    return ' data-lk="' . esc_attr($kind) . '"' . ($own ? ' data-own="1"' : '');
+}
+
 /** Bölüm menüsü + kaydırınca beliren sabit başlık */
 function ae_sticky_head(array $o): string
 {
@@ -167,8 +179,8 @@ function ae_sticky_head(array $o): string
   <div class="sh-in">
     <?php if (!empty($o['logo'])) : ?><img class="sh-logo" src="<?php echo esc_url($o['logo']); ?>" alt=""><?php endif; ?>
     <div class="sh-t"><b><?php echo esc_html($o['title']); ?></b><span class="sub"><?php echo $o['price']; ?></span></div>
-    <?php if (!empty($o['tel'])) : ?><a class="btn sm" href="tel:<?php echo esc_attr(preg_replace('/[^0-9+]/', '', $o['tel'])); ?>"><?php echo ae_icon('phone', 16); ?> <span class="hide-s"><?php ae_e('call'); ?></span></a><?php endif; ?>
-    <?php if (!empty($o['wa'])) : ?><a class="wa sm" href="<?php echo esc_url($o['wa']); ?>" target="_blank" rel="noopener">WhatsApp</a><?php endif; ?>
+    <?php if (!empty($o['tel'])) : ?><a class="btn sm" data-ct="tel" data-cs="sticky" href="tel:<?php echo esc_attr(preg_replace('/[^0-9+]/', '', $o['tel'])); ?>"><?php echo ae_icon('phone', 16); ?> <span class="hide-s"><?php ae_e('call'); ?></span></a><?php endif; ?>
+    <?php if (!empty($o['wa'])) : ?><a class="wa sm" data-ct="wa" data-cs="sticky" href="<?php echo esc_url($o['wa']); ?>" target="_blank" rel="noopener">WhatsApp</a><?php endif; ?>
   </div>
   <nav class="secnav" aria-label="<?php ae_e('sections'); ?>">
     <?php foreach ($o['sections'] as $id => $label) : ?><a href="#<?php echo esc_attr($id); ?>"><?php echo esc_html($label); ?></a><?php endforeach; ?>
@@ -176,8 +188,8 @@ function ae_sticky_head(array $o): string
 </div>
 <?php if (!empty($o['tel']) || !empty($o['wa'])) : ?>
 <div class="mbar" role="group" aria-label="<?php ae_e('sec_contact'); ?>">
-  <?php if (!empty($o['tel'])) : ?><a class="btn" href="tel:<?php echo esc_attr(preg_replace('/[^0-9+]/', '', $o['tel'])); ?>"><?php echo ae_icon('phone', 16); ?> <?php ae_e('call'); ?></a><?php endif; ?>
-  <?php if (!empty($o['wa'])) : ?><a class="wa" href="<?php echo esc_url($o['wa']); ?>" target="_blank" rel="noopener">WhatsApp</a><?php endif; ?>
+  <?php if (!empty($o['tel'])) : ?><a class="btn" data-ct="tel" data-cs="mobile_bar" href="tel:<?php echo esc_attr(preg_replace('/[^0-9+]/', '', $o['tel'])); ?>"><?php echo ae_icon('phone', 16); ?> <?php ae_e('call'); ?></a><?php endif; ?>
+  <?php if (!empty($o['wa'])) : ?><a class="wa" data-ct="wa" data-cs="mobile_bar" href="<?php echo esc_url($o['wa']); ?>" target="_blank" rel="noopener">WhatsApp</a><?php endif; ?>
   <a class="ghost" href="#iletisim"><?php ae_e('lead_title'); ?></a>
 </div>
 <?php endif; ?>
@@ -317,8 +329,8 @@ function ae_gallery_view(array $o): string
       <?php echo $o['agentHtml']; // phpcs:ignore -- ae_agent_card çıktısı ?>
       <div class="gv-acts">
         <a class="ghost" href="#iletisim" data-gv-close>✉ <?php ae_e('lead_title'); ?></a>
-        <?php if (!empty($o['tel'])) : ?><a class="btn" href="tel:<?php echo esc_attr(preg_replace('/[^0-9+]/', '', $o['tel'])); ?>"><?php echo ae_icon('phone', 16); ?> <?php ae_e('call'); ?></a><?php endif; ?>
-        <?php if (!empty($o['wa'])) : ?><a class="wa" href="<?php echo esc_url($o['wa']); ?>" target="_blank" rel="noopener">WhatsApp</a><?php endif; ?>
+        <?php if (!empty($o['tel'])) : ?><a class="btn" data-ct="tel" data-cs="gallery" href="tel:<?php echo esc_attr(preg_replace('/[^0-9+]/', '', $o['tel'])); ?>"><?php echo ae_icon('phone', 16); ?> <?php ae_e('call'); ?></a><?php endif; ?>
+        <?php if (!empty($o['wa'])) : ?><a class="wa" data-ct="wa" data-cs="gallery" href="<?php echo esc_url($o['wa']); ?>" target="_blank" rel="noopener">WhatsApp</a><?php endif; ?>
       </div>
     </aside>
   </div>

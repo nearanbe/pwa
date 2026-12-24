@@ -81,7 +81,7 @@ get_header();
 $priceShort = $priceFrom ? ae_t('price_from_x', ae_money($priceFrom)) : '';
 echo ae_sticky_head(['logo' => !empty($agentRow['logo_path']) ? ec_image_urls($agentRow['logo_path'])['small'] : '', 'title' => $p['name'], 'price' => $priceShort, 'tel' => $tel, 'wa' => $waLink, 'sections' => $sections]);
 ?>
-<main id="main" class="main detail project-detail" data-listing="<?php echo (int) (3000000000 + $p['id']); ?>">
+<main id="main" class="main detail project-detail" data-listing="<?php echo (int) (3000000000 + $p['id']); ?>"<?php echo ae_measure_attrs(3000000000 + (int) $p['id']); ?>>
   <?php if (!empty($GLOBALS['ec_preview'])) : ?><p class="note warn">👁 <?php ae_e('st_' . $p['status']); ?></p><?php endif; ?>
   <nav class="crumbs" aria-label="breadcrumb">
     <a href="<?php echo esc_url(ec_url_home()); ?>"><?php ae_e('home'); ?></a> ›
@@ -296,7 +296,7 @@ echo ae_sticky_head(['logo' => !empty($agentRow['logo_path']) ? ec_image_urls($a
         <?php echo ae_agent_card($agentRow, ['count' => null]); ?>
         <div class="row">
           <?php if ($tel) : ?><button class="btn" type="button" id="telbtn" data-tel="<?php echo esc_attr($tel); ?>"><?php echo ae_icon('phone', 16); ?> <?php ae_e('show_phone'); ?></button><?php endif; ?>
-          <?php if ($waLink) : ?><a class="wa" href="<?php echo esc_url($waLink); ?>" target="_blank" rel="noopener"><?php ae_e('ask_project'); ?></a><?php endif; ?>
+          <?php if ($waLink) : ?><a class="wa" data-ct="wa" data-cs="side" href="<?php echo esc_url($waLink); ?>" target="_blank" rel="noopener"><?php ae_e('ask_project'); ?></a><?php endif; ?>
         </div>
         <?php if ($p['status'] === 'published') {
             echo ae_lead_form('project', $p['id'], $p['name']);

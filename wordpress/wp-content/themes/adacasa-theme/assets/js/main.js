@@ -291,18 +291,31 @@
       .catch(function () { alert(AE.msg.notFoundNo); });
   });
 
-  /* ---- İlan istatistiği: görüntülenme, telefon, WhatsApp, paylaş (emlakçının aylık raporu) ---- */
+  /* ---- İlan istatistiği (AC-003) ----
+     Yalnız ilan sahibinin iletişim düğmeleri ([data-ct] ve #telbtn) sayılır; alt bilgi, yardım ve paylaşım bağlantıları sayılmaz.
+     Üç ayrı olay: numarayı gösterme · arama başlatma · WhatsApp açma. Bunlar tıklamadır, talep (generate_lead) değildir.
+     Telefon numarası, bağlantı adresi ya da mesaj metni hiçbir ölçüme yazılmaz. */
   var dmain = document.querySelector('main.detail[data-listing]');
+  var mOff = !dmain || dmain.dataset.own === '1' || (window.ecTeam && window.ecTeam());
+  var stat = function (ev) { if (!mOff) statSend(+dmain.dataset.listing, ev); };
+  var CT = { reveal: ['telshow', 'phone_reveal', 'phone'], tel: ['tel', 'phone_call_start', 'phone'], wa: ['wa', 'whatsapp_start', 'whatsapp'] };
+  var contact = function (kind, src) {
+    if (mOff) return;
+    var c = CT[kind]; stat(c[0]);
+    if (window.ecTrack) window.ecTrack(c[1], { item_id: dmain.dataset.listing, channel: c[2], source: src, listing_kind: dmain.dataset.lk }, true);
+  };
   if (dmain) {
-    var stat = function (ev) { statSend(+dmain.dataset.listing, ev); };
     stat('view');
+    $$('[data-ct]').forEach(function (el) {
+      el.addEventListener('click', function (e) {
+        contact(el.dataset.ct, el.dataset.cs);
+        // GA4'ün otomatik "outbound click" olayı bağlantı adresini (numara + mesaj) gönderir ve aynı tıklamayı ikinci kez sayar:
+        // tıklama document'a ulaşmasın. Bağlantının açılması etkilenmez.
+        if (el.dataset.ct === 'wa') e.stopPropagation();
+      });
+    });
     document.addEventListener('click', function (e) {
-      var el = e.target.closest && e.target.closest('a,button');
-      if (!el) return;
-      var h = el.getAttribute('href') || '';
-      if (el.id === 'telbtn' || h.indexOf('tel:') === 0) stat('tel');
-      else if (h.indexOf('wa.me/') > -1 || h.indexOf('whatsapp') > -1) stat('wa');
-      else if (el.id === 'sharebtn') stat('share');
+      if (e.target.closest && e.target.closest('#sharebtn,.sharebar .sh')) stat('share');
     }, true);
   }
 
@@ -311,8 +324,8 @@
   if (tel) tel.addEventListener('click', function () {
     var t = tel.dataset.tel;
     if (!t) { tel.textContent = AE.msg.noPhone; return; }
-    if (tel.dataset.shown) { location.href = 'tel:' + t; return; }
-    tel.textContent = t; tel.dataset.shown = '1';
+    if (tel.dataset.shown) { contact('tel', 'side'); location.href = 'tel:' + t; return; }
+    tel.textContent = t; tel.dataset.shown = '1'; contact('reveal', 'side');
   });
   var share = $('#sharebtn');
   if (share) share.addEventListener('click', function () {

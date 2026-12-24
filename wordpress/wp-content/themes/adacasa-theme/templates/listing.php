@@ -199,7 +199,7 @@ get_header();
 $priceHtml = ae_price($a['price_gbp'], $a['mode']);
 echo ae_sticky_head(['logo' => $a['agent']['logo']['small'] ?? '', 'title' => $a['title'], 'price' => ae_money($a['price_gbp']) . esc_html(ae_price_suffix($a['mode'])), 'tel' => $tel, 'wa' => $waLink, 'sections' => $sections]);
 ?>
-<main id="main" class="main detail" data-listing="<?php echo (int) $a['id']; ?>">
+<main id="main" class="main detail" data-listing="<?php echo (int) $a['id']; ?>"<?php echo ae_measure_attrs((int) $a['id']); ?>>
   <?php if (!empty($GLOBALS['ec_preview']) && $a['status'] === 'mls') : ?><p class="note"><?php ae_e('mls_preview'); ?></p><?php elseif (!empty($GLOBALS['ec_preview'])) : ?><p class="note warn">👁 <?php ae_e('st_' . $a['status']); ?><?php if ($a['reject_reason']) : ?> — <?php echo esc_html($a['reject_reason']); ?><?php endif; ?></p><?php endif; ?>
   <nav class="crumbs" aria-label="breadcrumb">
     <a href="<?php echo esc_url(ec_url_home()); ?>"><?php ae_e('home'); ?></a> ›
@@ -508,7 +508,7 @@ echo ae_sticky_head(['logo' => $a['agent']['logo']['small'] ?? '', 'title' => $a
         <?php echo ae_agent_card($agentRow, ['count' => $agentCount > 1 ? $agentCount : null]); ?>
         <div class="row">
           <button class="btn" type="button" id="telbtn" data-tel="<?php echo esc_attr($tel); ?>"><?php echo ae_icon('phone', 16); ?> <?php ae_e('show_phone'); ?></button>
-          <?php if ($wa) : ?><a class="wa" href="<?php echo esc_url($waLink); ?>" target="_blank" rel="noopener"><?php ae_e('whatsapp'); ?></a><?php endif; ?>
+          <?php if ($wa) : ?><a class="wa" data-ct="wa" data-cs="side" href="<?php echo esc_url($waLink); ?>" target="_blank" rel="noopener"><?php ae_e('whatsapp'); ?></a><?php endif; ?>
         </div>
         <?php if ($a['status'] === 'published' && $a['mode'] !== 'daily') : ?>
           <button type="button" class="ghost alertbtn" data-alert-price="<?php echo (int) $a['id']; ?>" aria-pressed="false">🔔 <span class="allbl"><?php ae_e('al_price_btn'); ?></span></button>

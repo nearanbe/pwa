@@ -405,6 +405,7 @@ function ec_install_schema(): void
   listing_id bigint(20) unsigned NOT NULL,
   day date NOT NULL,
   views int(10) unsigned NOT NULL DEFAULT 0,
+  telshow int(10) unsigned NOT NULL DEFAULT 0,
   tel int(10) unsigned NOT NULL DEFAULT 0,
   wa int(10) unsigned NOT NULL DEFAULT 0,
   share int(10) unsigned NOT NULL DEFAULT 0,

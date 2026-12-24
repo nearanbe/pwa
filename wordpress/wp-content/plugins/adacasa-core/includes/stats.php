@@ -3,7 +3,9 @@
  * İlan etkileşim istatistiği ve emlakçıya aylık rapor (1.19.0).
  *
  * - İlan sayfası tarayıcıdan bir "beacon" gönderir: POST /api/v1/stats {id, ev}
- *   ev: view (sayfa açıldı) · tel (telefon göster/ara) · wa (WhatsApp) · share (paylaş)
+ *   ev: view (sayfa açıldı) · telshow (numara gösterildi) · tel (arama başlatıldı) · wa (WhatsApp açıldı) · share (paylaş)
+ *   AC-003: yalnız ilan sahibinin iletişim düğmeleri sayılır; site yöneticisi ve ilanın sahibi sayılmaz.
+ *   1.71.0 öncesi satırlarda tel = gösterme + arama (ayrılamaz). Tıklama talep değildir; talep = leads tablosu.
  *   Sayfa önbellekten gelse de sayılır; robotlar (User-Agent) sayılmaz; aynı IP aynı ilanda
  *   aynı olayı 12 saatte bir kez sayar. IP saklanmaz (yalnız geçici, tuzlu özet).
  * - Günlük toplam wp_ec_stats tablosunda (listing_id, day). Talepler (form) leads tablosundan sayılır.
@@ -16,7 +18,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-const EC_STATS_EVENTS = ['view', 'tel', 'wa', 'share', 'fav'];
+const EC_STATS_EVENTS = ['view', 'telshow', 'tel', 'wa', 'share', 'fav'];
 /** Projeler aynı tabloda bu taban + proje no ile tutulur (ilan numaralarıyla çakışmaz) */
 const EC_PROJECT_STAT_BASE = 3000000000;
 
@@ -43,6 +45,41 @@ function ec_stats_is_bot(): bool
 {
     $ua = (string) ($_SERVER['HTTP_USER_AGENT'] ?? '');
     return $ua === '' || (bool) preg_match('~bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|headless|lighthouse|curl|wget|python|monitor~i', $ua);
+}
+
+/**
+ * Tıklayan site yöneticisi/editör ya da bu ilanın (projenin) sahibi mi? Tarayıcı beacon'ı nonce taşımadığı için
+ * oturum çerezi doğrudan doğrulanır; yalnız "sayma" kararı için kullanılır, yetki vermez.
+ */
+function ec_stats_is_insider(int $id): bool
+{
+    global $wpdb;
+    $uid = (int) wp_validate_auth_cookie('', 'logged_in');
+    if (!$uid) {
+        return false;
+    }
+    if (user_can($uid, 'edit_posts')) {
+        return true;
+    }
+    $me = ec_agent_by_user($uid);
+    if (!$me) {
+        return false;
+    }
+    if ($id >= EC_PROJECT_STAT_BASE) {
+        return (int) $wpdb->get_var($wpdb->prepare('SELECT agent_id FROM ' . ec_table('projects') . ' WHERE id = %d', $id - EC_PROJECT_STAT_BASE)) === (int) $me['id'];
+    }
+    $r = $wpdb->get_row($wpdb->prepare('SELECT agent_id, office_id FROM ' . ec_table('listings') . ' WHERE id = %d', $id), ARRAY_A);
+    return $r && in_array((int) $me['id'], [(int) $r['agent_id'], (int) $r['office_id']], true);
+}
+
+/** Ölçümdeki ilan türü: real | sample | copy (GA4 listing_kind) */
+function ec_stats_listing_kind(int $id): string
+{
+    global $wpdb;
+    if (ec_seo_real_listing_ids([$id])) {
+        return 'real';
+    }
+    return $wpdb->get_var($wpdb->prepare('SELECT l.id FROM ' . ec_table('listings') . ' l WHERE l.id = %d', $id) . ec_index_real_where('l', true)) ? 'copy' : 'sample';
 }
 
 function ec_stats_add(int $id, string $ev): bool
@@ -78,7 +115,7 @@ add_action('rest_api_init', function () {
             $ok = $id >= EC_PROJECT_STAT_BASE
                 ? (bool) $wpdb->get_var($wpdb->prepare('SELECT 1 FROM ' . ec_table('projects') . " WHERE id = %d AND status = 'published'", $id - EC_PROJECT_STAT_BASE))
                 : ($id && (bool) $wpdb->get_var($wpdb->prepare('SELECT 1 FROM ' . ec_table('listings') . " WHERE id = %d AND status IN ('published','sold')", $id)));
-            if ($ok) {
+            if ($ok && !ec_stats_is_insider($id)) {
                 ec_stats_add($id, $ev);
             }
             return new WP_REST_Response(null, 204);
@@ -98,7 +135,7 @@ function ec_stats_for_agent(int $agent_id, string $from, string $to, bool $skip_
     $Ld = ec_table('leads');
     $demo = $skip_demo ? " AND l.source <> 'demo'" : '';
     $rows = $wpdb->get_results($wpdb->prepare(
-        "SELECT l.id, COALESCE(SUM(s.views),0) views, COALESCE(SUM(s.tel),0) tel, COALESCE(SUM(s.wa),0) wa, COALESCE(SUM(s.share),0) share
+        "SELECT l.id, COALESCE(SUM(s.views),0) views, COALESCE(SUM(s.telshow),0) telshow, COALESCE(SUM(s.tel),0) tel, COALESCE(SUM(s.wa),0) wa, COALESCE(SUM(s.share),0) share
          FROM $L l LEFT JOIN $S s ON s.listing_id = l.id AND s.day >= %s AND s.day < %s
          WHERE l.agent_id = %d$demo GROUP BY l.id",
         $from, $to, $agent_id
@@ -109,7 +146,7 @@ function ec_stats_for_agent(int $agent_id, string $from, string $to, bool $skip_
          WHERE l.agent_id = %d$demo AND ld.created_at >= %s AND ld.created_at < %s GROUP BY ld.listing_id",
         $agent_id, $from . ' 00:00:00', $to . ' 00:00:00'
     ), OBJECT_K);
-    $total = ['views' => 0, 'tel' => 0, 'wa' => 0, 'share' => 0, 'leads' => 0];
+    $total = ['views' => 0, 'telshow' => 0, 'tel' => 0, 'wa' => 0, 'share' => 0, 'leads' => 0];
     $out = [];
     foreach ($rows as $r) {
         $r = array_map('intval', $r);
@@ -152,12 +189,12 @@ function ec_stats_report_text(array $agent, string $month): ?array
 
     // En çok ilgi gören 3 ilan
     $rows = $st['rows'];
-    uasort($rows, fn($a, $b) => ($b['tel'] + $b['wa'] + $b['leads']) * 100 + $b['views'] <=> ($a['tel'] + $a['wa'] + $a['leads']) * 100 + $a['views']);
+    uasort($rows, fn($a, $b) => ($b['telshow'] + $b['tel'] + $b['wa'] + $b['leads']) * 100 + $b['views'] <=> ($a['telshow'] + $a['tel'] + $a['wa'] + $a['leads']) * 100 + $a['views']);
     $top = array_slice(array_filter($rows, fn($r) => $r['views'] > 0), 0, 3, true);
     $titles = $top ? $wpdb->get_results('SELECT listing_id, title, slug FROM ' . ec_table('listing_i18n') . " WHERE lang = 'tr' AND listing_id IN (" . implode(',', array_map('intval', array_keys($top))) . ')', OBJECT_K) : [];
 
     $head = "📊 AdaCasa aylık raporu · $ay";
-    $sum = "👁 İlan görüntülenme: {$t['views']}\n📞 Telefon gösterme/arama: {$t['tel']}\n💬 WhatsApp tıklaması: {$t['wa']}\n✉️ Mesaj formu (talep): {$t['leads']}\n🔗 Paylaşım: {$t['share']}\n🏠 Yayındaki ilan: $live";
+    $sum = "👁 İlan görüntülenme: {$t['views']}\n🔎 Numaranızı görme: {$t['telshow']}\n📞 Arama başlatma: {$t['tel']}\n💬 WhatsApp'ı açma: {$t['wa']}\n✉️ Mesaj formu (talep): {$t['leads']}\n🔗 Paylaşım: {$t['share']}\n🏠 Yayındaki ilan: $live";
     // 1.40: ofisler arası havuz
     $mls = function_exists('ec_mls_month_stats') ? ec_mls_month_stats($agent, $from, $to) : null;
     if ($mls) {
@@ -170,11 +207,11 @@ function ec_stats_report_text(array $agent, string $month): ?array
     foreach ($top as $id => $r) {
         $ti = $titles[$id]->title ?? ('#' . $id);
         $u = isset($titles[$id]) ? ec_url_listing((int) $id, $titles[$id]->slug, 'tr') : '';
-        $s = "#$id $ti — 👁 {$r['views']} · 📞 {$r['tel']} · 💬 {$r['wa']} · ✉️ {$r['leads']}";
+        $s = "#$id $ti — 👁 {$r['views']} · 🔎 {$r['telshow']} · 📞 {$r['tel']} · 💬 {$r['wa']} · ✉️ {$r['leads']}";
         $topTxt .= "• $s\n  $u\n";
         $topHtml .= '• ' . ec_tg_esc($s) . ($u ? "\n  " . $u : '') . "\n";
     }
-    $note = "Sayılar gerçek ziyaretçilerdir: arama motoru robotları ve aynı kişinin tekrar tıklamaları (12 saat içinde) sayılmaz. Facebook/Instagram paylaşımlarının erişimi bu rakamlara dahil değildir.";
+    $note = "Sayılar gerçek ziyaretçilerdir: arama motoru robotları ve aynı kişinin tekrar tıklamaları (12 saat içinde) sayılmaz. Numara görme, arama ve WhatsApp rakamları tıklamadır; görüşmenin gerçekleştiği anlamına gelmez. Facebook/Instagram paylaşımlarının erişimi bu rakamlara dahil değildir.";
     $tip = $t['views'] === 0
         ? 'İpucu: İlanlarınıza fotoğraf ve kısa bir video eklemek ilgiyi artırır. Yeni ilanı Telegram\'dan 1 dakikada gönderebilirsiniz.'
         : 'İpucu: En çok ilgi gören ilanınızın fiyatını ve fotoğraflarını güncel tutun; fiyat düşünce takip eden alıcılara otomatik bildirim gider.';
@@ -215,19 +252,19 @@ function ec_stats_send_reports(string $month = '', int $only = 0, bool $dry = fa
         if (!empty($agent['telegram_chat_id']) && function_exists('ec_tg_send') && ec_tg_ready()) {
             ec_tg_send($agent['telegram_chat_id'], $rep['html'], [[['text' => '📋 Panelim', 'url' => $rep['panel']]]]);
         }
-        ec_notify_push($agent, '📊 ' . $rep['subject'], $rep['total']['views'] . ' görüntülenme · ' . $rep['total']['wa'] . ' WhatsApp · ' . $rep['total']['tel'] . ' telefon · ' . $rep['total']['leads'] . ' talep', $rep['panel'], 'ec-rapor');
+        ec_notify_push($agent, '📊 ' . $rep['subject'], $rep['total']['views'] . ' görüntülenme · ' . $rep['total']['wa'] . ' WhatsApp · ' . $rep['total']['tel'] . ' arama · ' . $rep['total']['leads'] . ' talep', $rep['panel'], 'ec-rapor');
         if (ec_notify_mail_ok($agent)) {
             wp_mail($agent['email'], 'AdaCasa: ' . $rep['subject'], $rep['plain']);
         }
     }
     if (!$dry && !$only && $sent) {
-        $t = ['views' => 0, 'tel' => 0, 'wa' => 0, 'leads' => 0];
+        $t = ['views' => 0, 'telshow' => 0, 'tel' => 0, 'wa' => 0, 'leads' => 0];
         foreach ($sent as $r) {
             foreach ($t as $k => $_) {
                 $t[$k] += $r['total'][$k];
             }
         }
-        ec_notify_admin("📊 $month aylık raporları " . count($sent) . " üyeye gönderildi.\nToplam: 👁 {$t['views']} · 📞 {$t['tel']} · 💬 {$t['wa']} · ✉️ {$t['leads']}");
+        ec_notify_admin("📊 $month aylık raporları " . count($sent) . " üyeye gönderildi.\nToplam: 👁 {$t['views']} · 🔎 {$t['telshow']} · 📞 {$t['tel']} · 💬 {$t['wa']} · ✉️ {$t['leads']}");
     }
     return $sent;
 }
