@@ -169,3 +169,7 @@ button.pm-tile:hover{border-color:var(--acc)}
 
 .bk.s-adacasa,.pm-cal td.bk.s-adacasa button{background:#b8862f}
 .pm-ab{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line,#e3e6ee)}.pm-ab .sub{margin:0 0 6px}
+
+/* 1.51: temizlik / tamir WhatsApp */
+.pm-svcbar{margin:0 0 12px}.pm-svcbar.on{background:var(--soft,#fdf8ec);border:1px solid #e2c98a;border-radius:12px;padding:12px 14px}.pm-svcbar.on b{display:block;margin-bottom:8px}.pm-svcbar .pm-ract{display:flex;flex-wrap:wrap;gap:8px}.pm-svcpre{white-space:pre-line;overflow-wrap:anywhere}
+.pm-svcset .pm-h,.pm-svcset>.sub{margin:0}

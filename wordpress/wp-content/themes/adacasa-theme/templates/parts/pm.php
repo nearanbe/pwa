@@ -28,6 +28,8 @@ $pm = [
     'digest' => empty(((array) get_option('ec_pm_digest_off', []))[(int) $agent['id']]),
     'tgUrl' => add_query_arg('bolum', 'telegram', ec_url_section('panel')),
     'abUrl' => add_query_arg('bolum', 'rezervasyon', ec_url_section('panel')),
+    'svc' => ae_pm_svc_msgs(),
+    'me' => (string) $agent['name'],
     't' => $pmT,
 ];
 wp_enqueue_style('ae-pm', get_theme_file_uri('assets/css/pm.css'), ['ae-main'], AE_VER);

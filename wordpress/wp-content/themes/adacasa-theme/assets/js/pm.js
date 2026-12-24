@@ -60,7 +60,7 @@
     if (e && e.status === 402) { toast(e.message, true); var pk = document.getElementById('pm-paket'); if (pk) pk.scrollIntoView({ behavior: 'smooth' }); return; }
     toast((e && e.message) || T.err, true);
   }
-  function waUrl(phone, text) { var d = String(phone || '').replace(/\D/g, ''); if (!d) return ''; if (d.indexOf('00') === 0) d = d.slice(2); if (d.charAt(0) === '0') d = '90' + d.slice(1); return 'https://wa.me/' + d + (text ? '?text=' + encodeURIComponent(text) : ''); }
+  function waUrl(phone, text) { var d = String(phone || '').replace(/\D/g, ''); if (!d) return ''; if (d.indexOf('00') === 0) d = d.slice(2); if (d.charAt(0) === '0') d = '90' + d.slice(1); else if (/^5\d{9}$/.test(d)) d = '90' + d; if (d.length < 10) return ''; return 'https://wa.me/' + d + (text ? '?text=' + encodeURIComponent(text) : ''); }
   function dateL(s) { if (!s) return ''; var p = String(s).slice(0, 10).split('-'); return p[2] + '.' + p[1] + '.' + p[0]; }
   function addDays(s, n) { var d = new Date(s + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
   function daysBetween(a, b) { return Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 86400000); }
@@ -133,6 +133,71 @@
     return box;
   }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+
+  /* ---------- 1.51: Temizlik / tamir kişisine tek dokunuşla WhatsApp ----------
+     Kişiyi ve numarayı mülkü yöneten yazar; mesaj onun telefonundan gider, otomatik gönderim yoktur. */
+  function svcAddr(p) {
+    var a = (p.address || label(p)).trim().replace(/[\s,.]+$/, ''), c = C.cities[p.city] || '';
+    return c && a.toLocaleLowerCase('tr').indexOf(c.toLocaleLowerCase('tr')) < 0 ? a + ' / ' + c : a;
+  }
+  function svcWho(p, kind, personId) {
+    var pick = function (id) { return (S.d.people || []).filter(function (x) { return x.id === id && x.phone; })[0]; };
+    var x = personId ? pick(personId) : null;
+    if (x) return { name: x.name, phone: x.phone, lang: x.lang };
+    if (p[kind + '_phone']) return { name: p[kind + '_name'] || '', phone: p[kind + '_phone'], lang: p.svc_lang };
+    x = kind === 'clean' && p.cleaner_id ? pick(p.cleaner_id) : null;
+    return x ? { name: x.name, phone: x.phone, lang: x.lang } : { name: '', phone: '', lang: p.svc_lang };
+  }
+  function svcText(p, kind, who, o) {
+    var m = C.svc[who.lang] || C.svc.tr;
+    return [m.hi + (who.name ? ' ' + who.name : '') + ',', m[kind].split('%1').join(svcAddr(p)), o.text ? m.problem + ': ' + o.text : '', o.date ? m.date + ': ' + dateL(o.date) : '', m.ask, C.me].filter(Boolean).join('\n');
+  }
+  /** Bilgi tamamsa doğrudan WhatsApp bağlantısı; numara ya da sorun eksikse kısa pencere */
+  function svcBtn(p, kind, o, back, cls) {
+    o = o || {};
+    var who = svcWho(p, kind, o.person), txt = (kind === 'clean' ? '🧹 ' : '🛠 ') + T['sv_' + kind];
+    if (waUrl(who.phone) && (kind === 'clean' || o.text)) return linkBtn(txt, waUrl(who.phone, svcText(p, kind, who, o)), (cls || 'ghost sm') + ' pm-svc');
+    return btn(txt, function () { svcModal(p, kind, o, who, back); }, (cls || 'ghost sm') + ' pm-svc');
+  }
+  function svcModal(p, kind, o, who, back) {
+    var need = !waUrl(who.phone);
+    var nm = inp('name', who.name, 'text', { maxlength: 120 }), ph = inp('phone', who.phone, 'tel', { inputmode: 'tel', maxlength: 40, placeholder: '0533 123 45 67' });
+    var lg = select('lang', langOpts(), who.lang || 'tr'), all = h('input', { type: 'checkbox', checked: true });
+    var tx = area('text', o.text, 3); tx.placeholder = T.sv_problem_ph; tx.maxLength = 1000;
+    var tk = h('input', { type: 'checkbox', checked: true });
+    var pre = h('p', { class: 'pm-note pm-svcpre' });
+    var a = h('a', { class: 'btn', target: '_blank', rel: 'noopener', text: '💬 ' + T.sv_send });
+    function draw() {
+      var w = need ? { name: nm.value.trim(), phone: ph.value, lang: lg.value } : who;
+      var t = svcText(p, kind, w, { text: kind === 'repair' ? tx.value.trim() : '', date: o.date });
+      pre.textContent = t; a.href = waUrl(w.phone, t) || '#';
+    }
+    [nm, ph, lg, tx].forEach(function (x) { x.addEventListener('input', draw); });
+    a.addEventListener('click', function (e) {
+      if (need && !waUrl(ph.value)) { e.preventDefault(); toast(T.sv_phone_bad, true); ph.focus(); return; }
+      if (kind === 'repair' && !tx.value.trim()) { e.preventDefault(); toast(T.sv_problem, true); tx.focus(); return; }
+      if (readonly()) { setTimeout(closeModal, 300); return; }
+      var jobs = [];
+      if (need) { var d = { svc_lang: lg.value, svc_all: all.checked ? 1 : 0 }; d[kind + '_name'] = nm.value; d[kind + '_phone'] = ph.value; jobs.push(api('PUT', '/props/' + p.id, d)); }
+      if (kind === 'repair' && !o.task && tk.checked) { var s = tx.value.trim(); jobs.push(api('POST', '/tasks', { prop_id: p.id, kind: 'repair', title: s.split('\n')[0].slice(0, 120), body: s, due: C.today, status: 'open' })); }
+      Promise.all(jobs).then(function () { if (jobs.length) toast(T.saved); closeModal(); }).catch(fail);
+    });
+    var f = h('form', { class: 'pm-form', novalidate: true, onsubmit: function (e) { e.preventDefault(); a.click(); } }, [
+      h('div', { class: 'pm-grid' }, [
+        need ? field(kind === 'clean' ? T.sv_cn : T.sv_rn, nm) : null,
+        need ? field(kind === 'clean' ? T.sv_cp : T.sv_rp, ph) : h('p', { class: 'wide', text: '👤 ' + [who.name, who.phone].filter(Boolean).join(' · ') }),
+        need ? field(T.sv_lang, lg) : null,
+        need && !readonly() ? h('label', { class: 'chk wide' }, [all, ' ' + T.sv_all]) : null,
+        kind === 'repair' ? field(T.sv_problem, tx, 'wide') : null,
+        kind === 'repair' && !o.task && !readonly() ? h('label', { class: 'chk wide' }, [tk, ' ' + T.sv_task]) : null
+      ]),
+      h('p', { class: 'sub', text: T.sv_preview }), pre,
+      p.address ? null : h('p', { class: 'pm-warn', text: T.sv_noaddr }),
+      h('p', { class: 'pm-acts' }, [a])
+    ]);
+    draw();
+    modal((kind === 'clean' ? '🧹 ' : '🛠 ') + T['sv_' + kind] + ' · ' + label(p), f, false, after(back));
+  }
 
   /* ---------- Yükleme ve gezinme ---------- */
   function load() {
@@ -226,7 +291,8 @@
         h('div', { class: 'pm-rmain' }, [h('b', { text: label(p) }), h('span', { class: 'sub', text: a[2] + (p.lease ? ' · ' + (p.lease.name || '') : '') })]),
         h('div', { class: 'pm-ract' }, [
           p.rent_now && p.rent_now.state !== 'paid' && a[0] <= 0 && !readonly() ? btn('✅ ' + T.mark_paid, function (e) { markPaid(p.rent_now, e.target); }, 'btn sm') : null,
-          a[3] ? linkBtn('💬 ' + T.remind, a[3]) : null
+          a[3] ? linkBtn('💬 ' + T.remind, a[3]) : null,
+          a[0] === 1 ? svcBtn(p, 'clean', { date: S.d.today }) : null
         ])
       ]));
     });
@@ -244,7 +310,7 @@
         l2.appendChild(h('div', { class: 'pm-row', onclick: function (e) { if (e.target.closest('a,button')) return; bookingForm(p, b); } }, [
           h('div', { class: 'pm-rmain' }, [h('b', { text: (isIn ? '🟢 ' + T.b_in : '🔵 ' + T.b_out) + ' · ' + dateL(isIn ? b['in'] : b.out) + ' · ' + label(p) }),
             h('span', { class: 'sub', text: (b.guest || '') + (b.guests ? ' (' + b.guests + ')' : '') + (isIn && b.time ? ' · ' + b.time : '') + (isIn ? ' · 🧹 ' + T['cl_' + p.clean_status] : '') })]),
-          h('div', { class: 'pm-ract' }, [isIn && b.guest_wa ? linkBtn('💬 ' + T.b_wa, b.guest_wa) : null])
+          h('div', { class: 'pm-ract' }, [isIn && b.guest_wa ? linkBtn('💬 ' + T.b_wa, b.guest_wa) : null, !isIn ? svcBtn(p, 'clean', { date: b.out }) : null])
         ]));
       });
       box.appendChild(l2);
@@ -319,10 +385,13 @@
       h('div', { class: 'pm-ract' }, [
         p.rent_now && p.rent_now.state !== 'paid' && !readonly() ? btn('✅ ' + T.mark_paid, function (e) { markPaid(p.rent_now, e.target); }, 'btn sm') : null,
         p.rent_wa ? linkBtn('💬 ' + T.remind, p.rent_wa) : null,
-        p.lease && p.lease.phone ? linkBtn('📞', 'tel:' + p.lease.phone.replace(/[^\d+]/g, '')) : null
+        p.lease && p.lease.phone ? linkBtn('📞', 'tel:' + p.lease.phone.replace(/[^\d+]/g, '')) : null,
+        svcNeed(p) ? svcBtn(p, 'clean') : null,
+        svcNeed(p) ? svcBtn(p, 'repair') : null
       ])
     ]);
   }
+  function svcNeed(p) { return !p.archived && (p.status === 'empty' || (p.kind === 'daily' && p.clean_status !== 'ready')); }
   function csvCell(v) { v = v === null || v === undefined ? '' : String(v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
   function download(name, rows) {
     var csv = '﻿' + rows.map(function (r) { return r.map(csvCell).join(';'); }).join('\r\n');
@@ -347,9 +416,17 @@
     if (p && p.kind === 'empty' && !tab) cur = 'tenant';
     var nav = h('div', { class: 'pm-tabs', role: 'tablist' });
     var body = h('div', { class: 'pm-tbody' });
-    var wrap = h('div', {}, [p ? h('div', { class: 'pm-ptop' }, [stTag(p.status), p.group ? h('span', { class: 'sub', text: p.group }) : null, p.address ? h('span', { class: 'sub', text: '📍 ' + p.address }) : null]) : null, nav, body]);
+    var svc = h('div', { class: 'pm-svcbar' });
+    var wrap = h('div', {}, [p ? h('div', { class: 'pm-ptop' }, [stTag(p.status), p.group ? h('span', { class: 'sub', text: p.group }) : null, p.address ? h('span', { class: 'sub', text: '📍 ' + p.address }) : null]) : null, svc, nav, body]);
     function show(t) {
       cur = t;
+      clear(svc);
+      if (p && !p.archived) {
+        var vac = p.status === 'empty';
+        svc.className = 'pm-svcbar' + (vac ? ' on' : '');
+        if (vac) svc.appendChild(h('b', { text: '🏠 ' + T.sv_empty }));
+        svc.appendChild(h('div', { class: 'pm-ract' }, [svcBtn(p, 'clean', {}, [p.id, t], vac ? 'btn sm' : ''), svcBtn(p, 'repair', {}, [p.id, t], vac ? 'btn sm' : '')]));
+      }
       clear(nav); tabs.forEach(function (x) { nav.appendChild(h('button', { type: 'button', role: 'tab', class: x[0] === t ? 'on' : '', 'aria-selected': x[0] === t ? 'true' : 'false', text: T[x[1]], onclick: function () { show(x[0]); } })); });
       clear(body);
       ({ general: tGeneral, tenant: tTenant, pay: tPay, exp: tExp, book: tBook, tasks: tTasksP, checks: tChecks, files: tFiles }[t])(body, p, refresh);
@@ -361,7 +438,8 @@
   }
 
   function tGeneral(box, p, refresh) {
-    p = p || { kind: 'long', aidat_cur: 'GBP', aidat_payer: 'owner', aidat_day: 1 };
+    var last = S.d.props.filter(function (x) { return x.clean_phone || x.repair_phone; }).pop() || {};
+    p = p || { kind: 'long', aidat_cur: 'GBP', aidat_payer: 'owner', aidat_day: 1, clean_name: last.clean_name, clean_phone: last.clean_phone, repair_name: last.repair_name, repair_phone: last.repair_phone, svc_lang: last.svc_lang };
     var owners = [['', T.f_owner_me]].concat(people('owner').map(function (o) { return [o.id, o.name]; }));
     var cleaners = [['', '—']].concat(people('cleaner').map(function (o) { return [o.id, o.name]; }));
     var kind = select('kind', [['long', T.k_long], ['daily', T.k_daily], ['empty', T.k_empty], ['own', T.k_own]], p.kind);
@@ -379,7 +457,7 @@
         field(T.f_group, inp('group', p.group, 'text', { maxlength: 120, list: 'pm-groups' })),
         field(T.f_kind, kind),
         field(T.f_city, select('city', cityOpts(), p.city)),
-        field(T.f_address, inp('address', p.address, 'text', { maxlength: 255 }), 'wide'),
+        field(T.f_address, inp('address', p.address, 'text', { maxlength: 255, placeholder: T.sv_addr_ph }), 'wide'),
         field(T.f_owner, select('owner_id', owners, p.owner_id)),
         field(T.f_fee, inp('fee_pct', p.fee_pct, 'text', { inputmode: 'decimal' }), '', T.f_fee_hint),
         field(T.f_aidat, inp('aidat', p.aidat, 'text', { inputmode: 'decimal' })),
@@ -391,6 +469,14 @@
         field(T.f_notes, area('notes', p.notes, 2), 'wide')
       ]),
       dailyBox,
+      h('div', { class: 'pm-box pm-svcset' }, [h('h3', { class: 'pm-h', text: '🧹🛠 ' + T.sv_h }), h('p', { class: 'sub', text: T.sv_hint }), h('div', { class: 'pm-grid' }, [
+        field(T.sv_cn, inp('clean_name', p.clean_name, 'text', { maxlength: 120 })),
+        field(T.sv_cp, inp('clean_phone', p.clean_phone, 'tel', { inputmode: 'tel', maxlength: 40, placeholder: '0533 123 45 67' })),
+        field(T.sv_rn, inp('repair_name', p.repair_name, 'text', { maxlength: 120 })),
+        field(T.sv_rp, inp('repair_phone', p.repair_phone, 'tel', { inputmode: 'tel', maxlength: 40, placeholder: '0533 123 45 67' })),
+        field(T.sv_lang, select('svc_lang', langOpts(), p.svc_lang || 'tr')),
+        h('label', { class: 'chk wide' }, [h('input', { type: 'checkbox', name: 'svc_all' }), ' ' + T.sv_all])
+      ])]),
       p.id ? h('p', { class: 'pm-acts' }, [h('button', { class: 'btn', type: 'submit', text: T.save, disabled: readonly() && !p.id })]) : null
     ]);
     // 1.49: yeni mülkte kiracı ve kira bilgisi aynı ekranda (isteğe bağlı), tek "Kaydet"
@@ -409,6 +495,7 @@
       e.preventDefault();
       var d = formData(f); var b = f.querySelector('[type=submit]') || (newActs && newActs.querySelector('button'));
       if (!d.name.trim()) { toast(T.f_name, true); return; }
+      if ((d.clean_phone && !waUrl(d.clean_phone)) || (d.repair_phone && !waUrl(d.repair_phone))) { toast(T.sv_phone_bad, true); return; }
       if (d.kind !== 'daily') { delete d.ical_in; }
       var ld = leaseF && d.kind === 'long' ? formData(leaseF) : null;
       if (ld && !String(ld.rent || '').trim() && !String(ld.name || '').trim()) ld = null; // kiracı girilmediyse atla
@@ -540,7 +627,7 @@
       ]);
       ef.onsubmit = function (e) {
         e.preventDefault(); var b = ef.querySelector('[type=submit]'); busy(b, true);
-        api('POST', '/leases/' + l.id + '/end', formData(ef)).then(function () { toast(T.saved); return refresh(); }).catch(function (er) { busy(b, false); fail(er); });
+        api('POST', '/leases/' + l.id + '/end', formData(ef)).then(function () { toast(T.saved); return refresh(); }).then(function () { var mb = box.closest('.pm-mbody'); if (mb) mb.scrollTop = 0; }).catch(function (er) { busy(b, false); fail(er); });
       };
       box.appendChild(h('details', { class: 'pm-det' }, [h('summary', { text: '🚪 ' + T.l_end_btn }), ef]));
     }
@@ -748,6 +835,7 @@
       ]),
       h('div', { class: 'pm-ract' }, [
         late ? h('span', { class: 'pm-tag t-late', text: T.st_late }) : h('span', { class: 'pm-tag tk-' + t.status, text: T['tks_' + t.status] }),
+        p && (t.kind === 'clean' || t.kind === 'repair') && (t.status === 'new' || t.status === 'open') ? svcBtn(p, t.kind, { person: t.person_id, date: t.kind === 'clean' ? t.due : '', text: t.kind === 'repair' ? (t.body && t.title && t.body.indexOf(t.title) !== 0 ? t.title + ' — ' + t.body : t.body || t.title || '') : '', task: t.id }, back) : null,
         (t.status === 'new' || t.status === 'open') && !readonly() ? btn(T.tk_done_btn, function (e) { busy(e.target, true); api('PUT', '/tasks/' + t.id, { status: 'done', prop_id: t.prop_id }).then(function () { toast(T.saved); after(back)(); }).catch(function (er) { busy(e.target, false); fail(er); }); }, 'btn sm') : null
       ])
     ]);

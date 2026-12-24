@@ -528,6 +528,7 @@ function ec_pm_dataset(array $agent, string $lang): array
             'fee_pct' => $p['fee_pct'] !== null ? (float) $p['fee_pct'] : null, 'aidat' => $p['aidat'] !== null ? (float) $p['aidat'] : null,
             'aidat_cur' => $p['aidat_cur'], 'aidat_payer' => $p['aidat_payer'], 'aidat_day' => (int) $p['aidat_day'], 'aidat_to' => $p['aidat_to'],
             'cleaner_id' => $p['cleaner_id'] ? (int) $p['cleaner_id'] : null, 'clean_status' => $p['clean_status'], 'checkin_time' => $p['checkin_time'],
+            'clean_name' => $p['clean_name'], 'clean_phone' => $p['clean_phone'], 'repair_name' => $p['repair_name'], 'repair_phone' => $p['repair_phone'], 'svc_lang' => $p['svc_lang'],
             'access_info' => $p['access_info'], 'meters' => $p['meters'], 'notes' => $p['notes'], 'archived' => (int) $p['archived'],
             'status' => $status, 'arrears' => round($late, 2), 'late_days' => $lateDays, 'aidat_state' => $aidatState, 'bills_unpaid' => $billsUnpaid,
             'rent_now' => $rentNow, 'lease' => $ln,
@@ -718,7 +719,7 @@ function ec_pm_prop_save(array $agent, array $in, ?array $row = null)
         return new WP_Error('ec_invalid', ec_pm_t('name_req', ec_pm_lang($agent)), ['status' => 400]);
     }
     $f = ['name' => $name, 'updated_at' => ec_now()];
-    foreach (['code' => 40, 'group_name' => 120, 'address' => 255, 'aidat_to' => 190, 'meters' => 255] as $k => $len) {
+    foreach (['code' => 40, 'group_name' => 120, 'address' => 255, 'aidat_to' => 190, 'meters' => 255, 'clean_name' => 120, 'clean_phone' => 40, 'repair_name' => 120, 'repair_phone' => 40] as $k => $len) {
         if (array_key_exists($k, $in)) {
             $f[$k] = ec_pm_str($in[$k], $len);
         }
@@ -768,6 +769,9 @@ function ec_pm_prop_save(array $agent, array $in, ?array $row = null)
     if (isset($in['clean_status']) && in_array($in['clean_status'], ['ready', 'dirty', 'cleaning', 'issue'], true)) {
         $f['clean_status'] = $in['clean_status'];
     }
+    if (isset($in['svc_lang'])) {
+        $f['svc_lang'] = ec_pm_lng($in['svc_lang']);
+    }
     if (isset($in['archived'])) {
         $f['archived'] = $in['archived'] ? 1 : 0;
     }
@@ -777,6 +781,19 @@ function ec_pm_prop_save(array $agent, array $in, ?array $row = null)
     } else {
         $wpdb->insert(ec_table('pm_props'), $f + ['account_id' => $aid, 'created_at' => ec_now()]);
         $id = (int) $wpdb->insert_id;
+    }
+    // 1.65: "Bu kişileri tüm mülklerime uygula" (yalnız numarası yazılmış olan; boş alan diğer mülklerdekini silmez)
+    if (!empty($in['svc_all'])) {
+        $all = [];
+        foreach (['clean', 'repair'] as $k) {
+            if (!empty($f[$k . '_phone'])) {
+                $all[$k . '_phone'] = $f[$k . '_phone'];
+                $all[$k . '_name'] = $f[$k . '_name'] ?? null;
+            }
+        }
+        if ($all) {
+            $wpdb->update(ec_table('pm_props'), $all + (isset($f['svc_lang']) ? ['svc_lang' => $f['svc_lang']] : []), ['account_id' => $aid]);
+        }
     }
     $p = ec_pm_row('pm_props', $id, $aid);
     // Günlük kiralık: takvim birimi (units) oluştur / güncelle

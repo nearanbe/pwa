@@ -389,6 +389,26 @@ function ae_pm_strings(): array
         'r_print' => ['Yazdır / PDF', 'Print / PDF', 'Печать / PDF', 'Drucken / PDF', 'طباعة / PDF'],
         'r_gbp' => ['Tutarlar güncel kurla sterline (GBP) çevrilmiştir. Gelir: o ay yapılan kira tahsilatları + o ay çıkışı olan günlük kiralık rezervasyonlar.', 'Amounts converted to GBP at current rates. Income: rent received that month + holiday bookings checking out that month.', 'Суммы в GBP по текущему курсу. Доход: полученная аренда + посуточные брони с выездом в этом месяце.', 'Beträge zum aktuellen Kurs in GBP. Einnahmen: im Monat erhaltene Miete + Ferienbuchungen mit Abreise im Monat.', 'المبالغ محوّلة إلى GBP بالسعر الحالي. الدخل: الإيجار المحصّل في الشهر + حجوزات الإيجار اليومي المغادرة في الشهر.'],
         'r_owner_link' => ['Ev sahibinin sayfası', 'Owner’s page', 'Страница владельца', 'Seite des Eigentümers', 'صفحة المالك'],
+        // 1.51: temizlik / tamir kişisi ve tek dokunuşla WhatsApp
+        'sv_h' => ['Temizlik ve tamir kişileri', 'Cleaning and repair contacts', 'Контакты: уборка и ремонт', 'Kontakte für Reinigung und Reparatur', 'جهات اتصال التنظيف والإصلاح'],
+        'sv_hint' => ['Kişiyi ve WhatsApp numarasını siz yazarsınız. Ev boşalınca ya da bir sorun çıkınca adresli hazır mesajı tek dokunuşla gönderirsiniz.', 'Enter the person and their WhatsApp number yourself. When the home is vacated or something breaks, send a ready message with the address in one tap.', 'Укажите человека и его номер WhatsApp. Когда жильё освободится или что-то сломается, отправьте готовое сообщение с адресом одним касанием.', 'Tragen Sie Person und WhatsApp-Nummer selbst ein. Bei Auszug oder Schaden senden Sie mit einem Tipp eine fertige Nachricht mit Adresse.', 'أدخل اسم الشخص ورقم واتساب بنفسك. عند إخلاء المنزل أو حدوث عطل أرسل رسالة جاهزة بالعنوان بلمسة واحدة.'],
+        'sv_cn' => ['Temizlik: ilgili kişi', 'Cleaning: contact name', 'Уборка: контактное лицо', 'Reinigung: Kontaktperson', 'التنظيف: الشخص المسؤول'],
+        'sv_cp' => ['Temizlik: WhatsApp numarası', 'Cleaning: WhatsApp number', 'Уборка: номер WhatsApp', 'Reinigung: WhatsApp-Nummer', 'التنظيف: رقم واتساب'],
+        'sv_rn' => ['Tamir / tadilat: ilgili kişi', 'Repairs: contact name', 'Ремонт: контактное лицо', 'Reparatur: Kontaktperson', 'الإصلاح: الشخص المسؤول'],
+        'sv_rp' => ['Tamir / tadilat: WhatsApp numarası', 'Repairs: WhatsApp number', 'Ремонт: номер WhatsApp', 'Reparatur: WhatsApp-Nummer', 'الإصلاح: رقم واتساب'],
+        'sv_lang' => ['Mesajın dili', 'Message language', 'Язык сообщения', 'Sprache der Nachricht', 'لغة الرسالة'],
+        'sv_all' => ['Bu kişileri tüm mülklerime uygula', 'Use these contacts for all my properties', 'Использовать для всех моих объектов', 'Für alle meine Immobilien übernehmen', 'استخدام هذه الجهات لكل عقاراتي'],
+        'sv_clean' => ['Temizlik iste', 'Request cleaning', 'Заказать уборку', 'Reinigung anfragen', 'طلب تنظيف'],
+        'sv_repair' => ['Tamir / tadilat iste', 'Request repair', 'Вызвать мастера', 'Reparatur anfragen', 'طلب إصلاح'],
+        'sv_empty' => ['Ev boş. Temizlik ya da tamir gerekiyor mu?', 'The home is vacant. Does it need cleaning or repairs?', 'Жильё свободно. Нужна уборка или ремонт?', 'Die Wohnung ist leer. Reinigung oder Reparatur nötig?', 'المنزل شاغر. هل يحتاج إلى تنظيف أو إصلاح؟'],
+        'sv_problem' => ['Sorun nedir?', 'What is the problem?', 'В чём проблема?', 'Was ist das Problem?', 'ما المشكلة؟'],
+        'sv_problem_ph' => ['ör. Banyo musluğu akıtıyor, salon duvarı boyanacak', 'e.g. Bathroom tap is leaking, living room needs painting', 'напр. течёт кран в ванной, нужно покрасить стену', 'z. B. Wasserhahn im Bad tropft, Wohnzimmer streichen', 'مثلاً: صنبور الحمام يسرّب، جدار الصالة يحتاج دهاناً'],
+        'sv_task' => ['İşler listeme de ekle', 'Also add to my jobs list', 'Добавить и в мои задачи', 'Auch in meine Auftragsliste', 'أضف أيضاً إلى قائمة مهامي'],
+        'sv_send' => ['WhatsApp’ta aç', 'Open in WhatsApp', 'Открыть в WhatsApp', 'In WhatsApp öffnen', 'فتح في واتساب'],
+        'sv_preview' => ['Gidecek mesaj', 'Message preview', 'Текст сообщения', 'Nachricht', 'نص الرسالة'],
+        'sv_noaddr' => ['Bu mülkün adresi yazılı değil; mesajda mülkün adı görünür. Adresi Genel sekmesinden ekleyebilirsiniz.', 'No address saved for this property, so its name is used. Add the address in the General tab.', 'Адрес не указан, в сообщении будет название объекта. Добавьте адрес во вкладке «Общее».', 'Keine Adresse hinterlegt; in der Nachricht steht der Name. Adresse unter „Allgemein“ ergänzen.', 'لا يوجد عنوان لهذا العقار، لذلك يظهر اسمه. أضف العنوان من تبويب «عام».'],
+        'sv_phone_bad' => ['WhatsApp numarasını yazın (ör. 0533 123 45 67)', 'Enter the WhatsApp number (e.g. 0533 123 45 67)', 'Введите номер WhatsApp (напр. 0533 123 45 67)', 'WhatsApp-Nummer eingeben (z. B. 0533 123 45 67)', 'أدخل رقم واتساب (مثلاً 0533 123 45 67)'],
+        'sv_addr_ph' => ['Örnek Sok. Falanca Apt. No: 5, Çatalköy', 'Example St, Building name No: 5, Catalkoy', 'Ул. Örnek, дом/квартира 5, Чаталкёй', 'Örnek Sok., Gebäude, Nr. 5, Catalkoy', 'شارع، مبنى، رقم 5، تشاتالكوي'],
         // Toplu yükleme
         'im_hint' => ['Excel’de listenizi seçip kopyalayın (Ctrl+C) ve aşağıya yapıştırın (Ctrl+V). İlk satır başlık olmalı. Tanınan başlıklar:', 'Select your list in Excel, copy (Ctrl+C) and paste it below (Ctrl+V). The first row must be headers. Recognised headers:', 'Выделите список в Excel, скопируйте (Ctrl+C) и вставьте ниже (Ctrl+V). Первая строка — заголовки. Распознаются:', 'Markieren Sie Ihre Liste in Excel, kopieren (Strg+C) und unten einfügen (Strg+V). Erste Zeile = Überschriften. Erkannt werden:', 'حدد قائمتك في Excel وانسخها (Ctrl+C) ثم الصقها أدناه (Ctrl+V). يجب أن يكون الصف الأول عناوين. العناوين المعروفة:'],
         'im_cols' => ['Ad, Kod, Site, Bölge, Adres, Aidat, Para birimi, Ev sahibi, Ev sahibi tel, Kiracı, Kiracı tel, Kira, Ödeme günü, Başlangıç, Bitiş, Depozito, Dil, Tür (uzun / günlük / boş / kendi)', 'Name, Code, Complex, Area, Address, Service charge, Currency, Owner, Owner phone, Tenant, Tenant phone, Rent, Due day, Start, End, Deposit, Language, Type (long / daily / empty / own)', 'Название, Код, Комплекс, Район, Адрес, Обслуживание, Валюта, Владелец, Тел. владельца, Арендатор, Тел. арендатора, Аренда, День оплаты, Начало, Конец, Депозит, Язык, Тип', 'Name, Code, Anlage, Region, Adresse, Hausgeld, Währung, Eigentümer, Tel. Eigentümer, Mieter, Tel. Mieter, Miete, Zahltag, Beginn, Ende, Kaution, Sprache, Typ', 'الاسم، الرمز، المجمع، المنطقة، العنوان، رسوم الخدمة، العملة، المالك، هاتف المالك، المستأجر، هاتف المستأجر، الإيجار، يوم الدفع، البداية، النهاية، التأمين، اللغة، النوع'],
@@ -409,4 +429,16 @@ function ae_pm_strings(): array
         $out[$k] = function_exists('ec_i18n_pick') ? ec_i18n_pick($v, $lang) : $v[0];
     }
     return $out;
+}
+
+/** 1.51: temizlikçiye / tamirciye giden hazır WhatsApp mesajları (mesaj dili panel dilinden bağımsız seçilir). %1 adres, %2 sorun */
+function ae_pm_svc_msgs(): array
+{
+    return [
+        'tr' => ['hi' => 'Merhaba', 'clean' => '%1 adresinde temizlik ihtiyacı var.', 'repair' => '%1 adresinde tamir / tadilat ihtiyacı var.', 'problem' => 'Sorun', 'date' => 'Tarih', 'ask' => 'Ne zaman müsait olursunuz?'],
+        'en' => ['hi' => 'Hello', 'clean' => 'Cleaning is needed at: %1.', 'repair' => 'A repair is needed at: %1.', 'problem' => 'Problem', 'date' => 'Date', 'ask' => 'When would you be available?'],
+        'ru' => ['hi' => 'Здравствуйте', 'clean' => 'Нужна уборка по адресу: %1.', 'repair' => 'Нужен ремонт по адресу: %1.', 'problem' => 'Проблема', 'date' => 'Дата', 'ask' => 'Когда вы сможете приехать?'],
+        'de' => ['hi' => 'Hallo', 'clean' => 'Reinigung benötigt, Adresse: %1.', 'repair' => 'Reparatur benötigt, Adresse: %1.', 'problem' => 'Problem', 'date' => 'Datum', 'ask' => 'Wann hätten Sie Zeit?'],
+        'ar' => ['hi' => 'مرحباً', 'clean' => 'مطلوب تنظيف في العنوان: %1.', 'repair' => 'مطلوب إصلاح في العنوان: %1.', 'problem' => 'المشكلة', 'date' => 'التاريخ', 'ask' => 'متى يمكنكم الحضور؟'],
+    ];
 }
