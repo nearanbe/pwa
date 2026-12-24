@@ -177,7 +177,9 @@ if (class_exists('WP_Sitemaps_Provider')) {
                 $modes[$p['mode']] = max($modes[$p['mode']] ?? '', $p['m']);
             }
             foreach (EC_LANGS as $l) {
-                $out[] = ['loc' => ec_url_home($l)];
+                if ($l !== 'tr') { // /tr/ zaten sayfalar haritasında (ön sayfa girişi)
+                    $out[] = ['loc' => ec_url_home($l)];
+                }
                 foreach (ec_modes() as $m) {
                     $out[] = ['loc' => ec_url_section($m, $l)] + (!empty($modes[$m]) ? ['lastmod' => gmdate('c', strtotime($modes[$m] . ' UTC'))] : []);
                 }
@@ -192,9 +194,7 @@ if (class_exists('WP_Sitemaps_Provider')) {
                 if ($l !== EC_DEFAULT_LANG && function_exists('ec_blog_lang_has_posts') && ec_blog_lang_has_posts($l)) {
                     $out[] = ['loc' => ec_blog_url($l)]; // dil blog listesi (yalnız yazı varsa)
                 }
-                if (in_array($l, ['tr', 'en'], true)) { // Emlakçılar İçin: şimdilik yalnız TR ve EN
-                    $out[] = ['loc' => ec_url_section('agents', $l)];
-                }
+                $out[] = ['loc' => ec_url_section('agents', $l)]; // Emlakçılar İçin: beş dilde de özgün metin var (1.71.1)
                 if (function_exists('ec_areas_all') && ($areas = ec_areas_all())) {
                     $out[] = ['loc' => ec_url_area(null, $l)];
                     foreach ($areas as $slug => $t) {

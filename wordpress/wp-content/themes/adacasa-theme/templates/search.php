@@ -52,6 +52,10 @@ if ($f['subtype'] && !isset($types[$f['ptype']]['sub'][$f['subtype']])) {
 $view = in_array($g('gorunum'), ['liste', 'harita'], true) ? $g('gorunum') : 'izgara';
 $pg = max(1, (int) $g('sayfa'));
 $res = ec_listing_search($f, $lang, $pg, $view === 'harita' ? 60 : 24);
+if ($pg > 1 && $pg > max(1, (int) $res['pages'])) { // olmayan sayfa numarası boş sayfa olarak dizine girmesin
+    status_header(404);
+    header('Cache-Control: private, no-store, max-age=0');
+}
 
 // Başlık: "Girne Satılık Villa İlanları"
 $what = $f['subtype'] ? ec_subtype_name($f['ptype'], $f['subtype'], $lang) : ($f['ptype'] ? ec_type_name($f['ptype'], $lang) : '');
@@ -61,7 +65,8 @@ $alts = [];
 foreach (EC_LANGS as $l) {
     $alts[$l] = ec_url_section($mode, $l, $city ?: null, $keep + ($pg > 1 ? ['sayfa' => $pg] : []));
 }
-$filtered = array_filter(array_diff_key($f, array_flip(['mode', 'city', 'ptype', 'subtype', 'district', 'currency', 'sort'])));
+// '0' geçerli değerdir (furnished=0: eşyasız)
+$filtered = array_filter(array_diff_key($f, array_flip(['mode', 'city', 'ptype', 'subtype', 'district', 'currency', 'sort'])), fn($v) => $v === '0' || !empty($v));
 // SEO başlığı (uzun kuyruk): "Girne Satılık Ev, Daire ve Villa İlanları"
 $seoPlace = trim(($city ? ec_city_name($city, $lang) : ae_t('seo_place_all')) . ($f['district'] ? ' ' . $f['district'] : ''));
 $seoTitle = ae_t('seo_title_' . (in_array($mode, ['sale', 'rent', 'daily'], true) ? $mode : 'sale'), $seoPlace, $what ?: ae_t('seo_what_' . $mode));
