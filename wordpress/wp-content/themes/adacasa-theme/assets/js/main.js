@@ -393,8 +393,8 @@
       groups.forEach(function (g) {
         if (g.items.length === 1) {
           var p = g.items[0];
-          L.marker([p.lat, p.lng], { icon: L.divIcon({ className: 'pricepin' + (p.s ? ' pin-s' : ''), html: '<span>' + esc(p.p) + '</span>', iconSize: null }), title: p.t }).addTo(layer)
-            .bindPopup('<a class="mpop" href="' + esc(p.u) + '">' + (p.i ? '<img src="' + esc(p.i) + '" alt="">' : '') + '<b>' + esc(p.p) + '</b>' + (p.s ? '<em>' + esc(rm.dataset.sample) + '</em> ' : '') + '<span>' + esc(p.t) + '</span></a>');
+          L.marker([p.lat, p.lng], { icon: L.divIcon({ className: 'pricepin', html: '<span>' + esc(p.p) + '</span>', iconSize: null }), title: p.t }).addTo(layer)
+            .bindPopup('<a class="mpop" href="' + esc(p.u) + '">' + (p.i ? '<img src="' + esc(p.i) + '" alt="">' : '') + '<b>' + esc(p.p) + '</b><span>' + esc(p.t) + '</span></a>');
         } else {
           var b = L.latLngBounds(g.items.map(function (p) { return [p.lat, p.lng]; }));
           L.marker(b.getCenter(), { icon: L.divIcon({ className: 'clusterpin', html: '<span>' + g.items.length + '</span>', iconSize: null }), title: g.items.length + '' }).addTo(layer)

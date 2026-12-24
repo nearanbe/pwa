@@ -538,7 +538,6 @@ function ec_alerts_search_run(): int
         $q = json_decode((string) $al['query'], true) ?: [];
         $f = (array) ($q['f'] ?? []);
         $f['since'] = $al['last_check'] ?: $al['created_at'];
-        $f['kesim'] = 'gercek'; // AC-002: örnek/deneme/kopya ilan için "yeni ilan" bildirimi gitmez
         $res = ec_listing_search($f, $al['lang'], 1, 1);
         $upd = ['last_check' => ec_now()];
         if ($res['total'] > 0) {

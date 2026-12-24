@@ -132,7 +132,7 @@ add_action('rest_api_init', function () {
                 $f->add_data(array_merge((array) $f->get_error_data(), ['text' => $text]));
                 return $f;
             }
-            $res = ec_listing_search(['kesim' => 'gercek'] + $f + ['sort' => 'price_asc'], $lang, 1, 1); // AC-002: söylenen sayı = sayfadaki gerçek ilan sayısı
+            $res = ec_listing_search($f + ['sort' => 'price_asc'], $lang, 1, 1);
             $total = (int) ($res['total'] ?? 0);
             return [
                 'text' => $text,

@@ -25,7 +25,7 @@ function ae_rent_guide(string $city): ?array
             ],
             'faq' => [
                 ['Girne’de kiralık ev ararken hangi bölgeye bakmalıyım?', 'Okula ya da işe yakınlık önemliyse Merkez ve Karaoğlanoğlu, bahçeli ve sakin bir ev istiyorsanız Alsancak, Lapta ya da Çatalköy uygundur. Bölge rehberlerimizde her mahallenin genel özelliklerini anlattık.'],
-                ['Girne’de eşyalı kiralık daire bulunur mu?', 'Girne’de eşyalı, yarı eşyalı ve eşyasız daireler kiraya verilir. İlan sayfasındaki “Eşya durumu” bilgisine bakın; neyin dahil olduğunu (beyaz eşya, klima, mobilya) ev sahibine yazılı olarak teyit ettirin.'],
+                ['Girne’de eşyalı kiralık daire bulunur mu?', 'Evet, Girne’deki kiralık ilanların önemli bir kısmı eşyalı ya da yarı eşyalıdır. İlan sayfasındaki “Eşya durumu” bilgisine bakın; neyin dahil olduğunu (beyaz eşya, klima, mobilya) ev sahibine yazılı olarak teyit ettirin.'],
                 ['Kira ve depozito ne kadar?', 'Kira; bölgeye, evin büyüklüğüne, eşyaya ve sözleşme süresine göre çok değişir. Her ilanda aylık kira, ödeme dönemi (aylık, 6 aylık ya da yıllık peşin) ve isteniyorsa depozito ayrı ayrı yazar. Karşılaştırmak için aynı bölgedeki birkaç ilana birlikte bakın.'],
             ],
         ],
@@ -124,7 +124,7 @@ function ae_rent_guide_ld(array $gd): array
 }
 
 /** Sayfa altındaki rehber bölümü */
-function ae_rent_guide_html(string $city, array $gd, bool $stock = true): string
+function ae_rent_guide_html(string $city, array $gd): string
 {
     $name = ec_city_name($city, 'tr');
     $loc = ae_tr_loc($name);
@@ -135,16 +135,12 @@ function ae_rent_guide_html(string $city, array $gd, bool $stock = true): string
   <h3>Bölgeler</h3>
   <ul>
     <?php foreach ($gd['areas'] as $d => $txt) : ?>
-      <?php // Stok varken semt araması; stok yokken boş aramaya değil, varsa bölge rehberine götürür (AC-002)
-      $ar = function_exists('ec_area_for') ? ec_area_for($city, $d === 'Merkez' ? null : $d) : null;
-      $dn = esc_html($d === 'Merkez' ? $name . ' merkez' : $d);
-      $du = $stock ? ec_url_section('rent', 'tr', $city, ['district' => $d]) : ($ar ? ec_url_area($ar, 'tr') : ''); ?>
-      <li><?php echo $du ? '<a href="' . esc_url($du) . '">' . $dn . '</a>' : '<b>' . $dn . '</b>'; ?>: <?php echo esc_html($txt); ?><?php if ($stock && $ar) : ?> · <a href="<?php echo esc_url(ec_url_area($ar, 'tr')); ?>">Bölge rehberi</a><?php endif; ?></li>
+      <li><a href="<?php echo esc_url(ec_url_section('rent', 'tr', $city, ['district' => $d])); ?>"><?php echo esc_html($d === 'Merkez' ? $name . ' merkez' : $d); ?></a>: <?php echo esc_html($txt); ?></li>
     <?php endforeach; ?>
   </ul>
   <h3>Kiralamadan önce 5 kontrol</h3>
   <ol><?php foreach ($gd['tips'] as $tp) : ?><li><?php echo esc_html($tp); ?></li><?php endforeach; ?></ol>
-  <p>Kısa süreli konaklama için <a href="<?php echo esc_url(ec_url_section('daily', 'tr', $city)); ?>"><?php echo esc_html($name); ?> günlük kiralık</a> ilanlarına, satın almayı düşünüyorsanız <a href="<?php echo esc_url(ec_url_section('sale', 'tr', $city)); ?>"><?php echo esc_html($name); ?> satılık</a> ilanlarına<?php if (function_exists('ec_index_live') && ec_index_live()) : ?> ve <a href="<?php echo esc_url(ec_url_section('index', 'tr')); ?>">fiyat endeksine</a><?php endif; ?> bakabilirsiniz.</p>
+  <p>Kısa süreli konaklama için <a href="<?php echo esc_url(ec_url_section('daily', 'tr', $city)); ?>"><?php echo esc_html($name); ?> günlük kiralık</a> ilanlarına, satın almayı düşünüyorsanız <a href="<?php echo esc_url(ec_url_section('sale', 'tr', $city)); ?>"><?php echo esc_html($name); ?> satılık</a> ilanlarına ve <a href="<?php echo esc_url(home_url('/tr/fiyat-endeksi/')); ?>">fiyat endeksine</a> bakabilirsiniz.</p>
   <h2>Sık sorulan sorular</h2>
   <?php foreach ($gd['faq'] as $q) : ?><h3><?php echo esc_html($q[0]); ?></h3><p><?php echo esc_html($q[1]); ?></p><?php endforeach; ?>
   <p class="rent-guide-owner"><b>Evinizi kiraya mı veriyorsunuz?</b> Ev sahipleri kiralık ve günlük kiralık ilanlarından aynı anda 2 tanesini 180 gün ücretsiz yayınlar. <a href="<?php echo esc_url(ec_url_section('register', 'tr')); ?>">Mülk sahibi olarak kaydolun →</a></p>

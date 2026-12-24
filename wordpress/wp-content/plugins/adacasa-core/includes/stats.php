@@ -79,7 +79,9 @@ function ec_stats_listing_kind(int $id): string
     if (ec_seo_real_listing_ids([$id])) {
         return 'real';
     }
-    return $wpdb->get_var($wpdb->prepare('SELECT l.id FROM ' . ec_table('listings') . ' l WHERE l.id = %d', $id) . ec_index_real_where('l', true)) ? 'copy' : 'sample';
+    // Kopya = gerçek ilan kuralını yalnız dup_of yüzünden geçemeyen ilan (dizin kuralı dosyası değiştirilmez)
+    $rule = str_replace(' AND l.dup_of IS NULL', '', ec_index_real_where('l'));
+    return $wpdb->get_var($wpdb->prepare('SELECT l.id FROM ' . ec_table('listings') . ' l WHERE l.id = %d', $id) . $rule) ? 'copy' : 'sample';
 }
 
 function ec_stats_add(int $id, string $ev): bool

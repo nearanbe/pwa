@@ -536,7 +536,7 @@ function ec_listing_get(int $id, string $lang, bool $only_public = true): ?array
 
 /**
  * Arama. Filtreler: mode, ptype, subtype, city, district, rooms, min, max (seçili para biriminde),
- * currency, ids (favoriler), sort (new|latest|price_asc|price_desc), agent_id, kesim (gercek|ornek|kopya).
+ * currency, ids (favoriler), sort (new|latest|price_asc|price_desc), agent_id.
  */
 function ec_listing_search(array $f, string $lang, int $page = 1, int $per = 24, bool $with_mls = false): array
 {
@@ -605,10 +605,6 @@ function ec_listing_search(array $f, string $lang, int $page = 1, int $per = 24,
             $where[] = "$k = %s";
             $args[] = (string) $f[$k];
         }
-    }
-    // AC-002: gercek (doğrulanmış stok) · ornek (demo/deneme) · kopya (aynı mülkün başka ilanı). Verilmezse hepsi.
-    if (!empty($f['kesim']) && is_string($f['kesim']) && ($ks = ec_seo_kesim_sql($f['kesim'])) !== '') {
-        $where[] = str_replace('%', '%%', $ks); // sorgu prepare'den geçer; LIKE işaretleri kaçışlanır
     }
     if (function_exists('ec_stay_search_sql')) {
         ec_stay_search_sql($f, $where, $args); // günlük kiralık: tarih, kişi, online rezervasyon
