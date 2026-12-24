@@ -1099,6 +1099,7 @@ html[dir=rtl] .price,html[dir=rtl] .ctbl td:last-child,html[dir=rtl] .phlist b{u
 .gtable thead th{font-size:13px;color:var(--muted);font-weight:600}
 .gtable td small{color:var(--muted);font-size:12px}
 .gtable .dim{color:var(--muted)}
+.gtable.gwrap th,.gtable.gwrap td{white-space:normal;vertical-align:top}
 .gbody .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .gnote{color:var(--muted);font-size:14px}
 .gdeeds dt{font-weight:600;margin-top:12px}

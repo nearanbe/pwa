@@ -184,7 +184,7 @@ if ($showCosts) {
     $cr = ec_cost_rules();
     wp_enqueue_script('ae-costs', get_theme_file_uri('assets/js/costs.js'), ['ae-main'], AE_VER, ['in_footer' => true, 'strategy' => 'defer']);
     $ct = [];
-    foreach (['deed' => 'co_deed', 'deedNote' => 'co_deed_note', 'promoNote' => 'co_promo_note', 'vat' => 'co_vat', 'vatNote' => 'co_vat_note', 'stamp' => 'co_stamp', 'stampNote' => 'co_stamp_note', 'lawyer' => 'co_lawyer', 'lawyerNote' => 'co_lawyer_note', 'trafo' => 'co_trafo', 'trafoNote' => 'co_trafo_note', 'util' => 'co_util', 'permit' => 'co_permit', 'permitNote' => 'co_permit_note', 'extra' => 'co_extra', 'total' => 'co_total'] as $k => $key) {
+    foreach (['deed' => 'co_deed', 'deedNote' => 'co_deed_note', 'promoNote' => 'co_promo_note', 'onceNote' => 'co_once_note', 'limitNote' => 'co_limit_note', 'vat' => 'co_vat', 'vatNote' => 'co_vat_note', 'stamp' => 'co_stamp', 'stampNote' => 'co_stamp_note', 'lawyer' => 'co_lawyer', 'lawyerNote' => 'co_lawyer_note', 'trafo' => 'co_trafo', 'trafoNote' => 'co_trafo_note', 'util' => 'co_util', 'permit' => 'co_permit', 'permitNote' => 'co_permit_note', 'extra' => 'co_extra', 'total' => 'co_total'] as $k => $key) {
         $ct[$k] = ae_t($key);
     }
     if ($cr['promo']) {
@@ -192,7 +192,7 @@ if ($showCosts) {
     }
     wp_enqueue_script('ae-calc', get_theme_file_uri('assets/js/calc.js'), ['ae-main'], AE_VER, ['in_footer' => true, 'strategy' => 'defer']);
     wp_localize_script('ae-calc', 'AECALC', ['t' => ['loan' => ae_t('mg_loan'), 'monthly' => ae_t('mg_monthly'), 'total' => ae_t('mg_total'), 'interest' => ae_t('mg_interest'), 'gross' => ae_t('yl_gross'), 'net' => ae_t('yl_net'), 'payback' => ae_t('yl_payback'), 'years' => ae_t('yl_years', '%s')]]);
-    wp_localize_script('ae-costs', 'AECOST', ['r' => $cr, 'price' => (float) $a['price_gbp'], 'area' => (int) $a['area_m2'], 't' => $ct]);
+    wp_localize_script('ae-costs', 'AECOST', ['r' => $cr, 'price' => (float) $a['price_gbp'], 'area' => (int) $a['area_m2'], 'ptype' => $a['ptype'], 't' => $ct]);
 }
 $cfDays = $a['confirmed_at'] ? max(0, (int) floor((time() - strtotime($a['confirmed_at'] . ' UTC')) / DAY_IN_SECONDS)) : null;
 get_header();

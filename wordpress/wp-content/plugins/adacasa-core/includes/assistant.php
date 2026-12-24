@@ -250,7 +250,7 @@ function ec_asistan_arac_calistir(string $ad, array $in, string $lang, ?array &$
 
         case 'buying_costs':
             $r = ec_cost_rules();
-            $r['note'] = 'deed: transfer fee % by buyer group (kktc = TRNC citizen, tr = Turkish citizen, foreign = other), n-th property → rate (last applies after). Paid on the declared value. Ranges are market estimates. Site calculator is on every sale listing page.';
+            $r['note'] = 'deed: transfer fee % by buyer group (kktc = TRNC citizen, tr = Turkish citizen, foreign = other), n-th property → rate; only for kktc the last rate also applies to later purchases. deed_max = maximum number of apartments (Turkish citizens 6, other foreigners 3; or two-storey villas in a development 3 / 2; TRNC citizens no limit), never quote a rate beyond it. The first kktc rate is a one-off right limited by kktc_once_m2. exempt_until: TRNC citizens buying a first home with an approved low-interest TL housing loan pay no deed fee on the first GBP 100,000. During promo the fee is based on the market value (declared first, finalised by the Land Registry within 3 months). Foreigners must register the stamped contract and apply for the permit within 1 month, pay the fee within 75 working days of the permit and transfer within 1 year. Ranges are market estimates. Site calculator is on every sale listing page.';
             return [wp_json_encode($r, JSON_UNESCAPED_UNICODE), []];
 
         case 'offer_contact_form':

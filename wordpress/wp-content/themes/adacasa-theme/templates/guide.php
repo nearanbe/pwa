@@ -41,7 +41,7 @@ $deedTable = function (array $deed) use ($g, $p, $lang) {
         $h .= '<tr><th scope="row">' . esc_html($p($g[$lbl])) . '</th>';
         for ($i = 0; $i < $n; $i++) {
             if (isset($row[$i])) {
-                $h .= '<td>%' . esc_html($fmt($row[$i])) . (($i === count($row) - 1 && $i < $n - 1) ? ' <small>' . esc_html($p($g['col_later'])) . '</small>' : '') . '</td>';
+                $h .= '<td>%' . esc_html($fmt($row[$i])) . (($k === 'kktc' && $i === count($row) - 1 && $i < $n - 1) ? ' <small>' . esc_html($p($g['col_later'])) . '</small>' : '') . '</td>';
             } else {
                 $h .= '<td class="dim">—</td>';
             }
@@ -77,7 +77,7 @@ get_header();
         <p><?php echo esc_html($p($g['cost_intro'])); ?></p>
         <?php if ($r) : ?>
           <h3><?php echo esc_html($p($g['deed_h'])); ?></h3>
-          <p><?php echo esc_html($p($g['deed_p'])); ?></p>
+          <p><?php echo esc_html($p($g[$r['promo'] ? 'deed_p' : 'deed_p_std'])); ?></p>
           <?php if ($r['promo']) :
               $until = wp_date('d.m.Y', strtotime($r['promo_until'] . ' 12:00'));
               $after = function_exists('ec_cost_rules') ? ec_cost_rules(strtotime($r['promo_until'] . ' 12:00') + 2 * DAY_IN_SECONDS) : null; ?>
@@ -93,6 +93,7 @@ get_header();
           <?php endif; ?>
           <p class="gnote"><?php echo esc_html($p($g['deed_foreign_pay'])); ?></p>
           <?php if ($r['promo']) : ?><p><?php echo esc_html($p($g['gift_p'])); ?></p><?php endif; ?>
+          <?php if (!empty($r['exempt_until'])) : ?><p><?php echo esc_html(sprintf($p($g['exempt_p']), wp_date('d.m.Y', strtotime($r['exempt_until'] . ' 12:00')))); ?></p><?php endif; ?>
           <h3><?php echo esc_html($p($g['vat_h'])); ?></h3>
           <p><?php echo esc_html($f($g['vat_p'])); ?></p>
           <h3><?php echo esc_html($p($g['stamp_h'])); ?></h3>
@@ -111,8 +112,20 @@ get_header();
         <h3><?php echo esc_html($p($g['for_lim_h'])); ?></h3>
         <ul><?php foreach ($g['for_lim'] as $it) : ?><li><?php echo esc_html($p($it)); ?></li><?php endforeach; ?></ul>
         <p><?php echo esc_html($p($g['for_tr'])); ?></p>
+        <h3><?php echo esc_html($p($g['for_dl_h'])); ?></h3>
+        <ul><?php foreach ($g['for_dl'] as $it) : ?><li><?php echo esc_html($p($it)); ?></li><?php endforeach; ?></ul>
         <h3><?php echo esc_html($p($g['for_watch_h'])); ?></h3>
         <ul><?php foreach ($g['for_watch'] as $it) : ?><li><?php echo esc_html($p($it)); ?></li><?php endforeach; ?></ul>
+      </section>
+
+      <section class="panel" id="ikamet">
+        <h2><?php echo esc_html($p($g['toc']['ikamet'])); ?></h2>
+        <p><?php echo esc_html($p($g['ik_p'])); ?></p>
+        <div class="tw"><table class="gtable gwrap"><thead><tr><?php foreach (['ik_c0', 'ik_c1', 'ik_c2'] as $k) : ?><th><?php echo esc_html($p($g[$k])); ?></th><?php endforeach; ?></tr></thead><tbody>
+          <?php foreach (['ik_r1', 'ik_r2'] as $k) : ?><tr><th scope="row"><?php echo esc_html($p($g[$k])); ?></th><td><?php echo esc_html($p($g[$k . 'a'])); ?></td><td><?php echo esc_html($p($g[$k . 'b'])); ?></td></tr><?php endforeach; ?>
+        </tbody></table></div>
+        <ul><?php foreach ($g['ik_items'] as $it) : ?><li><?php echo esc_html($p($it)); ?></li><?php endforeach; ?></ul>
+        <p class="gnote"><?php echo esc_html($p($g['ik_note'])); ?></p>
       </section>
 
       <section class="panel" id="tapu">

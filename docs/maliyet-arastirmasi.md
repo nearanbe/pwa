@@ -1,12 +1,12 @@
-# KKTC konut alımı masrafları — hesaplayıcı kaynakları (26.11.2026)
+# KKTC konut alımı masrafları — hesaplayıcı kaynakları (24.12.2026)
 
 Hesaplayıcı kuralları: `wordpress/wp-content/plugins/adacasa-core/includes/costs.php` (`ec_cost_rules()`).
 Oranlar değişince yalnızca bu dosya güncellenir.
 
-## Tapu devir harcı (alıcı öder; matrah: satış bedeli ile rayiç değerden yüksek olan)
+## Tapu devir harcı (alıcı öder; matrah: indirim döneminde rayiç kıymet; 2025 tüzüğünde satış bedeli ile rayiç değerden yüksek olan)
 | Dönem | Yabancı (KKTC'yi tanımayan ülke) | Türkiye vatandaşı | KKTC vatandaşı | Kaynak / güven |
 |---|---|---|---|---|
-| 07.10.2026 – 05.01.2027 (geçici) | 1.: %4, 2.: %5,5, 3.: %6 | 1–2: %4, 3–4: %5,5, 5–6: %6 | bir kez %2, sonra %4 | Resmî Gazete 2026/196–197 (PDF açılamadı); Haber Kıbrıs 07.10.2026, Özyalçın 09.10.2026, Satış Ofisi — orta |
+| 07.10.2026 – 05.01.2027 (geçici) | 1.: %4, 2.: %5,5, 3.: %6 | 1–2: %4, 3–4: %5,5, 5–6: %6 | bir kez %2 (≤200 m² ev + 1 dönüm arsa / ≤100 m² iş yeri), sonra %3 | Resmî Gazete 197, 07.10.2026 (asıl metin; RG 196'daki %4 ertesi gün %3 oldu) — yüksek |
 | 15.05.2025 tüzüğü (diğer) | %9 (sözleşmede %6 + devirde %3) | 1.: %6, 2.: %8, 3–6: %9 | bir kez %3, sonra %6 | Resmî Gazete (KTTO yayını) — yüksek; KKTC orta |
 
 5 Ocak 2027'den sonrası belirsiz: uzatılmazsa büyük olasılıkla 2025 tablosuna dönülür (doğrulanmadı). Yabancılar harcı izin yayımından itibaren 75 iş günü içinde öder.
@@ -35,3 +35,10 @@ Oranlar değişince yalnızca bu dosya güncellenir.
 - https://www.kibrispostasi.com/c35-KIBRIS_HABERLERI/n601628-yabancilarin-tasinmaz-mal-edinimine-iliskin-yasa-gucunde-kararname
 - https://tekce.com/north-cyprus/purchase-costs
 - https://spointconstruction.com/kesfet/kktc-tapu-devir-harci
+
+## Resmî metin kontrolü (24.12.2026)
+- RG 196 (06.10.2026): 119/2026 yabancıların taşınmaz edinimi kararnamesi (89/2026'yı kaldırır). Sınırlar, 1 ay kayıt+başvuru, 75 iş günü harç, 1 yıl devir, %80 proje sınırı. Süresi Ocak 2027 başında dolar → yeniden kontrol.
+- RG 197 (07.10.2026): harç tablosu, 05.01.2027 dahil.
+- RG 193 (02.10.2026) / RG 194 (05.10.2026): taşınmaza dayalı ikamet izni (£300.000 eşiği).
+- RG 36 (19.02.2026): düşük faizli TL kredili ilk konutta £100.000'e kadar harç muafiyeti, 31.12.2026'ya kadar.
+- KDV ve stopaj oranları bu kontrolde resmî metinden yeniden doğrulanmadı.

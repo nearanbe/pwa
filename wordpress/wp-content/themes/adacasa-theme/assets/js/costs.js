@@ -17,8 +17,15 @@
     var who = f.who.value, nth = Math.max(1, parseInt(f.nth.value, 10) || 1), isNew = f.seller.value === 'new';
     var price = C.price, rows = [], lo = 0, hi = 0;
     function add(label, a, b, note) { b = b === undefined ? a : b; rows.push([label, range(a, b), note || '']); lo += a; hi += b; }
-    var tbl = R.deed[who] || R.deed.foreign, pct = tbl[Math.min(nth, tbl.length) - 1];
-    add(T.deed + ' (%' + String(pct).replace('.', ',') + ')', price * pct / 100, price * pct / 100, R.promo ? T.promoNote : T.deedNote);
+    var tbl = R.deed[who] || R.deed.foreign, dnote = R.promo ? T.promoNote : T.deedNote;
+    var once = who === 'kktc' && nth === 1 && R.kktc_once_m2 ? Number(R.kktc_once_m2[C.ptype]) || 0 : 0;
+    if (once) { // KKTC vatandaşının bir defalık düşük oranı büyüklük sınırına bağlı
+      if (C.area > once) nth = 2;
+      dnote = T.onceNote + ' ' + dnote;
+    }
+    if (R.deed_max && R.deed_max[who] && nth > R.deed_max[who]) dnote = T.limitNote + ' ' + dnote;
+    var pct = tbl[Math.min(nth, tbl.length) - 1];
+    add(T.deed + ' (%' + String(pct).replace('.', ',') + ')', price * pct / 100, price * pct / 100, dnote);
     if (isNew) {
       var big = C.area && C.area >= R.vat_limit_m2, v = big ? R.vat_large : R.vat_small;
       add(T.vat + ' (%' + v + ')', price * v / 100, price * v / 100, T.vatNote);
