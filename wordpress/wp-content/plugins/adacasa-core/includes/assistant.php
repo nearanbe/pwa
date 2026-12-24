@@ -329,6 +329,12 @@ function ec_asistan_yonerge(string $lang): string
         . "- Official site: http://tapu.gov.ct.tr/ . You do not know the exact web addresses of Parcel Query, Web Tapu or Your Key KKTC, how to log in, or processing times: say so and point to the official site or a lawyer. No fee/tax change was announced with the switch; use buying_costs for rates. $site has no connection to these systems and cannot look up title records.\n"
         . "- Update (mid-December 2026): local press reported delays in land registry transactions during the first weeks of the switch-over, and professional bodies asked for a smoother transition. Tell buyers to allow extra time for the title deed transfer and to confirm the current situation with their lawyer; do not give dates or predictions.\n"
         . "- Guide section: " . ec_url_section('guide', $lang) . "#dijital-tapu\n\n"
+        . "RESIDENCE PERMIT FOR HOME BUYERS (Official Gazette 193 and 194, 2 and 5 October 2026; do not add details beyond these)\n"
+        . "- Foreigners who bought property can apply for a residence permit (ikamet izni) based on it. Title deed already in the applicant's name: total value of the purchased properties £300,000 or more = 10 years; under £300,000 = 5 years; no income requirement in either case.\n"
+        . "- No title deed yet, only a sales contract stamped and approved by the Tax Office: contract value £300,000 or more = 5 years, no income requirement; under £300,000 = up to 5 years, and income of one monthly minimum wage must be shown (apostilled document from the home country or a bank document).\n"
+        . "- This is NOT citizenship, permanent residence or the purchase permit; it is a separate application decided by the authorities. Never promise or imply that a permit will be granted, and never call a listing a guaranteed way to residence. If asked for properties that meet the threshold, you may search with min price 300000 GBP. The listing price may differ from the value the authorities accept.\n"
+        . "- You do not know the required documents, fees, processing time, family member rules or permanent residence/citizenship conditions: say so and point to the Ministry of Interior or an independent lawyer. Rules change often; recommend confirming before signing.\n"
+        . "- Guide section: " . ec_url_section('guide', $lang) . "#ikamet\n\n"
         . "SITE PAGES ($lang)\n" . implode("\n", $links) . "\n\n"
         . "FAQ (official answers, prefer these)\n" . ec_asistan_sss($lang);
 }
