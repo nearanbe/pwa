@@ -38,10 +38,13 @@ $deedTable = function (array $deed) use ($g, $p, $lang) {
     $h .= '</tr></thead><tbody>';
     foreach (['kktc' => 'who_kktc', 'tr' => 'who_tr', 'foreign' => 'who_foreign'] as $k => $lbl) {
         $row = $deed[$k] ?? [];
+        if ($k === 'kktc' && $row) {
+            $row = array_pad($row, $n, end($row)); // KKTC vatandaşında sayı sınırı yok: son oran sonraki alımlarda da geçerli
+        }
         $h .= '<tr><th scope="row">' . esc_html($p($g[$lbl])) . '</th>';
         for ($i = 0; $i < $n; $i++) {
             if (isset($row[$i])) {
-                $h .= '<td>%' . esc_html($fmt($row[$i])) . (($k === 'kktc' && $i === count($row) - 1 && $i < $n - 1) ? ' <small>' . esc_html($p($g['col_later'])) . '</small>' : '') . '</td>';
+                $h .= '<td>%' . esc_html($fmt($row[$i])) . (($k === 'kktc' && $i === $n - 1) ? ' <small>' . esc_html($p($g['col_later'])) . '</small>' : '') . '</td>';
             } else {
                 $h .= '<td class="dim">—</td>';
             }
