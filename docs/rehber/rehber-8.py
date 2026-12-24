@@ -74,6 +74,7 @@ tab(['Ne yapmak istiyorsunuz?','Nasıl'],[
 ['Fotoğraf','📷 Fotoğraflar düğmesiyle silin, sıralayın ya da kapak yapın; yeni fotoğraf ekleyin.'],
 ['Satıldı / kiralandı','🏷 Satıldı ya da Kiralandı düğmesi. İlan “satıldı” olarak görünür.'],
 ['Yayından kaldırmak','🗑 İlanı kaldır. Daha sonra geri açılabilir.'],
+['Tamamen silmek','Panelim → İlanlarım’da ya da İlan Asistanı’nda <b>🗑 Tamamen sil</b>. Asistana “ilanı tamamen sil” de diyebilirsiniz. Önce onayınız istenir. Bilgiler ve fotoğraflar silinir, <b>geri alınamaz</b>. Rezervasyon kaydı olan ilan silinmez.'],
 ['Bilgisayardan','Panelim → <b>🤖 İlan Asistanı</b>: yazarak ya da 🎤 konuşarak yeni ilan verin, ilanınızı değiştirin. Form isteyene Panelim → İlanlarım: <b>tek sayfalık form</b>, başlık ve fotoğraftan özelliklere hepsi bir ekranda.']]),
 iki(b('Boş odaya sanal eşya','Fotoğrafta boş oda varsa bot sorar: “Eşyalı hâlini de göstermek ister misiniz?” Eşyalı görsel önce size gösterilir; beğenirseniz ilana eklenir. Asıl fotoğraf yerinde kalır, eşyalı görselde “Temsili eşyalı görünüm” yazar.'),
 b('“✔ Doğrulanmış” ilan ve ofis','İlan için tapu fotokopisini ya da mal sahibi yetki belgesini, ofis için ruhsat, birlik üyelik belgesi ya da şirket kaydını yükleyin. Onaylanınca rozet ilanlarınızda ve ofis sayfanızda çıkar. Belgeler sitede yayınlanmaz.'),
