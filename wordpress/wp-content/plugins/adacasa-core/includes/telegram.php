@@ -18,7 +18,7 @@
  *
  * Mevcut ilanı düzenleme (0.5): /duzenle 123 ya da /ilanlarim → ✏️. Taslak satırı data.existing=1 ile açılır;
  * doğal dille düzeltme (bilgi ekleme/çıkarma), fotoğraf ekleme, fotoğraf silme / kapak yapma, satıldı,
- * yayından kaldırma (sitede silme = pasif; panelden geri açılır). İptal mevcut ilanı silmez.
+ * yayından kaldırma (⏸ İlanı kaldır = pasif; panelden geri açılır), 🗑 Tamamen sil (1.69: onaylı, geri alınamaz; ec_listing_member_delete). İptal mevcut ilanı silmez.
  * Yetki: yalnızca ilanın sahibi olan üye (ec_tg_can_edit), yönetici sohbeti de dahil.
  */
 
@@ -345,6 +345,10 @@ function ec_tg_handle_update(array $u): void
             ec_tg_send($chat, '⏳ Önceki değişiklik uygulanıyor, birkaç saniye sonra tekrar gönderin.');
             return;
         }
+        if ($kmt = ec_la_komut($text)) { // "11017 nolu ilanı tamamen sil / yayından kaldır": yapay zekâya gitmez, onay düğmesi çıkar
+            ec_tg_edit_callback($open, $kmt === 'delete' ? 'sil' : 'del', '', fn() => null);
+            return;
+        }
         ec_tg_send($chat, "✏️ #$ref: değişiklik hazırlanıyor, onayınıza sunacağım…");
         $oid = (int) $open['id'];
         ec_tg_defer(fn() => ec_tg_correct($oid, $text));
@@ -362,6 +366,10 @@ function ec_tg_handle_update(array $u): void
     }
     if (in_array($d['state'], ['preview', 'editing'], true)) {
         $ddata = ec_tg_j($d['data']);
+        if ($text !== '' && !empty($ddata['existing']) && function_exists('ec_la_komut') && ($kmt = ec_la_komut($text))) {
+            ec_tg_edit_callback($d, $kmt === 'delete' ? 'sil' : 'del', '', fn() => null); // düzenlenen ilan için numarasız komut
+            return;
+        }
         if (!empty($ddata['awaiting_doc']) && (!empty($m['photo']) || !empty($m['document'])) && function_exists('ec_verify_submit')) {
             unset($ddata['awaiting_doc']);
             ec_tg_draft_save((int) $d['id'], ['data' => $ddata]);
@@ -1328,11 +1336,12 @@ function ec_tg_edit_keyboard(int $id, array $it, string $panel): array
         $row2[] = ['text' => '▶️ Yayınla', 'callback_data' => 'repub:' . $id];
     }
     if ($it['status'] !== 'passive') {
-        $row2[] = ['text' => '🗑 İlanı kaldır', 'callback_data' => 'del:' . $id];
+        $row2[] = ['text' => '⏸ İlanı kaldır', 'callback_data' => 'del:' . $id];
     }
     if ($row2) {
         $kb[] = $row2;
     }
+    $kb[] = [['text' => '🗑 Tamamen sil', 'callback_data' => 'sil:' . $id]];
     $kb[] = [['text' => '🖥 Panelde aç', 'url' => $panel]];
     return $kb;
 }
@@ -1389,13 +1398,27 @@ function ec_tg_edit_callback(array $d, string $act, string $sub, callable $ack):
             return;
         case 'del':
             $ack();
-            ec_tg_send($chat, "🗑 #$lid ilanı yayından kaldırılsın mı?\nİlan sitede görünmez olur. Fotoğraflar ve bilgiler saklanır; istediğinizde buradan ya da panelden yeniden yayınlayabilirsiniz.", [[['text' => '🗑 Evet, kaldır', 'callback_data' => 'delok:' . $id], ['text' => '↩️ Vazgeç', 'callback_data' => 'delno:' . $id]]]);
+            ec_tg_send($chat, "⏸ #$lid ilanı yayından kaldırılsın mı?\nİlan sitede görünmez olur. Fotoğraflar ve bilgiler saklanır; istediğinizde buradan ya da panelden yeniden yayınlayabilirsiniz.", [[['text' => '⏸ Evet, kaldır', 'callback_data' => 'delok:' . $id], ['text' => '↩️ Vazgeç', 'callback_data' => 'delno:' . $id]]]);
             return;
         case 'delok':
             $r = ec_listing_update($lid, ['status' => 'passive']);
             $ack(is_wp_error($r) ? 'Olmadı' : 'Kaldırıldı');
             $close();
-            ec_tg_send($chat, is_wp_error($r) ? '⚠️ ' . ec_tg_esc($r->get_error_message()) : "🗑 #$lid yayından kaldırıldı. Geri açmak için: <i>/duzenle $lid</i> → ▶️ Yayınla.");
+            ec_tg_send($chat, is_wp_error($r) ? '⚠️ ' . ec_tg_esc($r->get_error_message()) : "⏸ #$lid yayından kaldırıldı. Geri açmak için: <i>/duzenle $lid</i> → ▶️ Yayınla.");
+            return;
+        case 'sil':
+            $ack();
+            $it = ec_listings_present([$row], 'tr')[0];
+            ec_tg_send($chat, "🗑 <b>#$lid tamamen silinsin mi?</b>\n" . ec_tg_esc((string) $it['title']) . "\n\nBilgiler, fotoğraflar ve varsa kalan vitrin süresi kalıcı olarak silinir. <b>Geri alınamaz.</b>\nYalnız siteden gizlemek için <b>⏸ İlanı kaldır</b> yeterlidir.",
+                [[['text' => '🗑 Evet, tamamen sil', 'callback_data' => 'silok:' . $id], ['text' => '↩️ Vazgeç', 'callback_data' => 'delno:' . $id]]]);
+            return;
+        case 'silok':
+            $r = ec_listing_member_delete($lid, 'tr');
+            $ack(is_wp_error($r) ? 'Silinemedi' : 'Silindi');
+            if (!is_wp_error($r)) {
+                $close();
+            }
+            ec_tg_send($chat, is_wp_error($r) ? '⚠️ ' . ec_tg_esc($r->get_error_message()) : "🗑 #$lid tamamen silindi.");
             return;
         case 'delno':
             $ack('Vazgeçildi');

@@ -234,6 +234,38 @@ try {
     $out = $say("#$lid fiyatı 1 sterlin");
     $t('yarım taslak varken: uyarı, ilan değişmedi', str_contains($all($out), 'Yarım kalmış') && $price($lid) === 281000.0, wp_strip_all_tags($all($out)));
     $clear();
+
+    /* 8) Yayından kaldır / tamamen sil (1.69) */
+    $say('/iptal');
+    $d1 = $mkListing($A['id'], 90000);
+    $wpdb->update(ec_table('listings'), ['status' => 'published'], ['id' => $d1]);
+    $st = fn(int $l) => ec_listing_row($l)['status'] ?? 'YOK';
+    $out = $say("/duzenle $d1");
+    $sil = $btn($out, 'Tamamen sil');
+    $t('düzenleme kartında Tamamen sil düğmesi', (bool) $sil && (bool) $btn($out, 'İlanı kaldır'));
+    $out = $tap($sil);
+    $t('önce onay ister, silmez', str_contains($all($out), 'Geri alınamaz') && $st($d1) === 'published', $all($out));
+    $tap($btn($out, 'Vazgeç'));
+    $t('Vazgeç: ilan durur', $st($d1) === 'published');
+    $calls = $GLOBALS['tg_ai_calls'];
+    $out = $say('ilanı yayından kaldır');
+    $t('numarasız komut: kaldırma onayı', str_contains($all($out), 'yayından kaldırılsın mı') && $st($d1) === 'published', $all($out));
+    $tap($btn($out, 'Evet, kaldır'));
+    $t('onayla yayından kalkar', $st($d1) === 'passive', $st($d1));
+    $out = $voice("$d1 nolu ilanı tamamen sil");
+    $t('sesli komut: silme onayı', str_contains($all($out), 'tamamen silinsin mi') && $st($d1) === 'passive', $all($out));
+    $ev = $btn($out, 'Evet, tamamen sil');
+    $wpdb->insert(ec_table('stays'), ['ref' => 'TT' . $d1, 'listing_id' => $d1, 'agent_id' => $A['id'], 'status' => 'confirmed', 'check_in' => '2027-01-01', 'check_out' => '2027-01-03', 'token' => md5((string) $d1)]);
+    $out = $tap($ev);
+    $t('rezervasyonlu ilan silinmez, nedeni yazar', str_contains($all($out), 'rezervasyon') && $st($d1) === 'passive', $all($out));
+    $wpdb->delete(ec_table('stays'), ['listing_id' => $d1]);
+    $out = $tap($ev);
+    $t('onayla tamamen silinir', str_contains($all($out), 'tamamen silindi') && $st($d1) === 'YOK', $all($out));
+    $tap($ev);
+    $t('eski düğmeye ikinci basış sorun çıkarmaz', $st($lid) !== 'YOK' && $st($foreign) !== 'YOK');
+    $say("$foreign nolu ilanı tamamen sil");
+    $t('başkasının ilanı için onay çıkmaz', !$btn($GLOBALS['tg_out'], 'Evet') && $st($foreign) !== 'YOK');
+    $t('komutlar yapay zekâ harcamaz', $GLOBALS['tg_ai_calls'] === $calls);
 } finally {
     foreach ([$lid, $foreign] as $l) {
         $wpdb->delete(ec_table('listing_i18n'), ['listing_id' => $l]);
