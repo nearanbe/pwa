@@ -51,7 +51,18 @@ if ($f['subtype'] && !isset($types[$f['ptype']]['sub'][$f['subtype']])) {
 }
 $view = in_array($g('gorunum'), ['liste', 'harita'], true) ? $g('gorunum') : 'izgara';
 $pg = max(1, (int) $g('sayfa'));
-$res = ec_listing_search($f, $lang, $pg, $view === 'harita' ? 60 : 24);
+// AC-002: sonuç = yalnız gerçek ilanlar. Örnek/deneme ve kopyalar silinmez; ilk sayfada ayrı, etiketli bölümde gösterilir ve sayılmaz.
+$perPage = $view === 'harita' ? 60 : 24;
+$res = ec_listing_search(['kesim' => 'gercek'] + $f, $lang, $pg, $perPage);
+$badPage = $pg > 1 && $pg > $res['pages']; // olmayan sayfa numarası → 404
+$none = ['items' => [], 'total' => 0];
+$copies = $pg === 1 ? ec_listing_search(['kesim' => 'kopya'] + $f, $lang, 1, $perPage) : $none;
+$samples = $pg === 1 ? ec_listing_search(['kesim' => 'ornek'] + $f, $lang, 1, $perPage) : $none;
+if ($badPage) {
+    status_header(404);
+    header('Cache-Control: private, no-store, max-age=0');
+    header('X-Accel-Expires: 0');
+}
 
 // Başlık: "Girne Satılık Villa İlanları"
 $what = $f['subtype'] ? ec_subtype_name($f['ptype'], $f['subtype'], $lang) : ($f['ptype'] ? ec_type_name($f['ptype'], $lang) : '');
@@ -61,7 +72,8 @@ $alts = [];
 foreach (EC_LANGS as $l) {
     $alts[$l] = ec_url_section($mode, $l, $city ?: null, $keep + ($pg > 1 ? ['sayfa' => $pg] : []));
 }
-$filtered = array_filter(array_diff_key($f, array_flip(['mode', 'city', 'ptype', 'subtype', 'district', 'currency', 'sort'])));
+// '0' geçerli bir değerdir (furnished=0: eşyasız); yalnız gerçekten boş olanlar süzgeç sayılmaz
+$filtered = array_filter(array_diff_key($f, array_flip(['mode', 'city', 'ptype', 'subtype', 'district', 'currency', 'sort'])), fn($v) => $v !== '' && $v !== null && $v !== [] && $v !== 0);
 // SEO başlığı (uzun kuyruk): "Girne Satılık Ev, Daire ve Villa İlanları"
 $seoPlace = trim(($city ? ec_city_name($city, $lang) : ae_t('seo_place_all')) . ($f['district'] ? ' ' . $f['district'] : ''));
 $seoTitle = ae_t('seo_title_' . (in_array($mode, ['sale', 'rent', 'daily'], true) ? $mode : 'sale'), $seoPlace, $what ?: ae_t('seo_what_' . $mode));
@@ -69,22 +81,24 @@ $crumbs = [[ae_t('home'), ec_url_home()], [ae_t($mode), ec_url_section($mode)]];
 if ($city) {
     $crumbs[] = [ec_city_name($city, $lang), ec_url_section($mode, $lang, $city)];
 }
-// 1.39: yapısal listeye yalnız gerçek ilanlar (örnek/deneme ilanları ziyaretçi görür, arama motoruna bildirilmez)
-$realIds = function_exists('ec_seo_real_listing_ids') ? ec_seo_real_listing_ids(array_column($res['items'], 'id')) : array_column($res['items'], 'id');
+// Yapısal liste: gerçek ilanlar; konum ve toplam sayfalamaya göre
 $ldItems = [];
-foreach (array_slice(array_values(array_filter($res['items'], fn($it) => in_array((int) $it['id'], $realIds, true))), 0, 24) as $i => $it) {
-    $ldItems[] = ['@type' => 'ListItem', 'position' => $i + 1, 'url' => $it['url'], 'name' => $it['title']];
+foreach ($view === 'harita' ? [] : $res['items'] as $i => $it) {
+    $ldItems[] = ['@type' => 'ListItem', 'position' => ($pg - 1) * $perPage + $i + 1, 'url' => $it['url'], 'name' => $it['title']];
 }
 // 1.35: kiralık şehir rehberi (yalnız TR, süzgeçsiz şehir sayfasının ilk sayfası)
 $rentGuide = ($lang === 'tr' && $mode === 'rent' && $city && !$f['district'] && !$f['ptype'] && !$filtered && $pg === 1 && $view === 'izgara' && function_exists('ae_rent_guide')) ? ae_rent_guide($city) : null;
-// Dizine kapalı: süzgeçli/harita/liste görünümü, boş sonuç ve şehir/tür sayfasında gerçek ilan yoksa (ince içerik)
-$noindex = $filtered || $view !== 'izgara' || !$res['total'] || (($city || $keep) && !$realIds);
+// Dizine kapalı: süzgeçli, harita/liste görünümü, olmayan sayfa ve ortak kuralın (ec_seo_search_indexable) izin vermediği adres
+$plain = !$filtered && $view === 'izgara' && !$badPage;
+$idxOk = fn(string $l): bool => $plain && ec_seo_search_indexable($mode, $city, $l, $res['total'], (bool) $keep) && ($pg === 1 || $res['items']);
+$noindex = !$idxOk($lang);
 ae_seo([
     'noindex' => $noindex,
     'title' => $seoTitle,
-    'description' => ae_t('seo_search_desc', $seoTitle, number_format_i18n($res['total'])),
+    'description' => $res['total'] ? ae_t('seo_search_desc', $seoTitle, number_format_i18n($res['total'])) : ($rentGuide ? ae_t('sr_zero_desc_guide', ae_tr_loc($seoPlace)) : ae_t('sr_zero_desc', $seoPlace)),
     'canonical' => $alts[$lang],
     'alternates' => $alts,
+    'hreflang' => array_filter($alts, $idxOk, ARRAY_FILTER_USE_KEY),
     'jsonld' => [
         '@context' => 'https://schema.org',
         '@graph' => array_values(array_filter([
@@ -226,14 +240,20 @@ get_header();
     </div>
 
     <?php if ($view === 'harita') :
-        $pts = array_values(array_filter(array_map(fn($a) => $a['lat'] ? ['lat' => $a['lat'], 'lng' => $a['lng'], 't' => $a['title'], 'u' => $a['url'], 'p' => ae_format_money($a['price_gbp']) . ae_price_suffix($a['mode']), 'i' => $a['cover']['small'] ?? ''] : null, $res['items']))); ?>
-      <div class="resmap" id="resmap" data-pts="<?php echo esc_attr(wp_json_encode($pts, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)); ?>"></div>
-      <p class="sub"><?php ae_e('sf_map_note', count($pts), count($res['items'])); ?></p>
+        $sampleIds = array_flip(array_column($samples['items'], 'id'));
+        $mapItems = array_merge($res['items'], $copies['items'], $samples['items']);
+        $pts = array_values(array_filter(array_map(fn($a) => $a['lat'] ? ['s' => isset($sampleIds[$a['id']]) ? 1 : 0, 'lat' => $a['lat'], 'lng' => $a['lng'], 't' => $a['title'], 'u' => $a['url'], 'p' => ae_format_money($a['price_gbp']) . ae_price_suffix($a['mode']), 'i' => $a['cover']['small'] ?? ''] : null, $mapItems))); ?>
+      <div class="resmap" id="resmap" data-sample="<?php ae_e('demo_badge'); ?>" data-pts="<?php echo esc_attr(wp_json_encode($pts, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)); ?>"></div>
+      <p class="sub"><?php ae_e('sf_map_note', count($pts), count($mapItems)); ?></p>
     <?php endif; ?>
 
     <?php
     // Kategori vitrini: sadece ilk sayfada, aynı tür (satılık/kiralık/günlük) ve şehirde
-    $catVit = ($pg === 1 && $view !== 'harita' && function_exists('ec_listing_showcase')) ? ec_listing_showcase('cat', $lang, ['mode' => $mode, 'city' => $f['city'] ?? '', 'ptype' => $f['ptype'] ?? ''], 4) : [];
+    $catVit = ($pg === 1 && $view !== 'harita' && function_exists('ec_listing_showcase')) ? ec_listing_showcase('cat', $lang, ['mode' => $mode, 'city' => $f['city'] ?? '', 'ptype' => $f['ptype'] ?? ''], 24) : [];
+    if ($catVit) { // yalnız gerçek ilanlar
+        $rv = array_flip(ec_seo_real_listing_ids(array_column($catVit, 'id')));
+        $catVit = array_slice(array_values(array_filter($catVit, fn($c) => isset($rv[$c['id']]))), 0, 4);
+    }
     if ($catVit) : ?>
       <div class="catvit"><div class="catvit-h">✦ <?php echo esc_html(ae_t('showcase_cat', $heading)); ?></div>
         <div class="grid"><?php foreach ($catVit as $cv) {
@@ -241,7 +261,7 @@ get_header();
         } ?></div>
       </div>
     <?php endif; ?>
-    <div class="grid <?php echo $view === 'liste' ? 'list' : ''; ?> <?php echo $view === 'harita' ? 'compact' : ''; ?>">
+    <div class="grid <?php echo $view === 'liste' ? 'list' : ''; ?> <?php echo $view === 'harita' ? 'compact' : ''; ?>" id="srgrid">
       <?php $stq = $mode === 'daily' ? array_filter(['giris' => $f['din'], 'cikis' => $f['dout'], 'kisi' => $f['guests']]) : [];
       foreach ($res['items'] as $i => $a) {
           if ($stq && !empty($a['bookable'])) {
@@ -252,7 +272,12 @@ get_header();
               echo ae_ad_card();
           }
       } ?>
-      <?php if (!$res['items']) : ?><div class="empty"><?php ae_e('no_results'); ?> <a href="<?php echo esc_url(ec_url_section($mode)); ?>"><?php ae_e('sf_clear'); ?> →</a></div><?php endif; ?>
+      <?php if ($badPage) : ?>
+        <div class="empty"><b><?php ae_e('sr_badpage'); ?></b> <a href="<?php echo esc_url($pageUrl(1)); ?>"><?php ae_e('sr_badpage_go'); ?> →</a></div>
+      <?php elseif (!$res['items'] && !$filtered) : ?>
+        <div class="empty srzero"><b><?php ae_e('sr_zero_' . $mode, $seoPlace); ?></b><p><?php ae_e('sr_zero_tip'); ?></p>
+          <button type="button" class="btn alertbtn" data-alert-search data-url="<?php echo esc_attr($alUrl); ?>" data-q="<?php echo esc_attr(wp_json_encode($alQ, JSON_UNESCAPED_UNICODE)); ?>" data-label="<?php echo esc_attr($heading); ?>" aria-pressed="false">🔔 <span class="allbl"><?php ae_e('al_search_btn'); ?></span></button></div>
+      <?php elseif (!$res['items']) : ?><div class="empty"><?php ae_e('no_results'); ?> <a href="<?php echo esc_url(ec_url_section($mode)); ?>"><?php ae_e('sf_clear'); ?> →</a></div><?php endif; ?>
     </div>
     <?php if (!empty($_GET['ai'])) { // Emlak talebi yalnızca yapay zekâ aramasından sonra
         get_template_part('templates/parts/request-form', null, ['filters' => ['mode' => $mode, 'city' => $city] + array_diff_key($f, ['sort' => 1, 'agent_id' => 1, 'din' => 1, 'dout' => 1, 'guests' => 1, 'book' => 1]), 'heading' => $heading, 'url' => $alUrl, 'empty' => !$res['items']]);
@@ -269,7 +294,22 @@ get_header();
         <?php if ($pg < $res['pages']) : ?><a class="ghost" href="<?php echo esc_url($pageUrl($pg + 1)); ?>" rel="next" aria-label="<?php ae_e('next'); ?>">›</a><?php endif; ?>
       </nav>
     <?php endif; ?>
-    <?php if ($rentGuide) { echo ae_rent_guide_html($city, $rentGuide); } ?>
+    <?php if ($rentGuide) { echo ae_rent_guide_html($city, $rentGuide, $res['total'] > 0); } ?>
+    <?php if ($view !== 'harita') { // haritada ayrı renkte iğne
+        foreach (['copies' => $copies, 'samples' => $samples] as $sk => $box) {
+            if (!$box['items']) {
+                continue;
+            } ?>
+      <section class="srbox srbox-<?php echo $sk; ?>" data-kesim="<?php echo $sk === 'copies' ? 'kopya' : 'ornek'; ?>">
+        <h2><?php ae_e('sr_' . $sk . '_h'); ?></h2>
+        <p class="sub"><?php ae_e('sr_' . $sk . '_note'); ?></p>
+        <div class="grid <?php echo $view === 'liste' ? 'list' : ''; ?>"><?php foreach ($box['items'] as $a) {
+            $a['demo'] = $sk === 'samples'; // kartta "Örnek ilan" etiketi
+            echo ae_card($a);
+        } ?></div>
+      </section>
+    <?php }
+    } ?>
     <?php echo ae_ad('mid'); ?>
   </section>
   <div class="sf-backdrop" data-sf-close hidden></div>

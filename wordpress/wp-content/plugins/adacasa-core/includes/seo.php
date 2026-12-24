@@ -49,6 +49,68 @@ function ec_seo_real_listing_ids(array $ids): array
     return $memo[$key];
 }
 
+/* ---------------- AC-002: ortak dizine girme kuralı ---------------- */
+
+/**
+ * İlanları üç kümeye ayıran SQL koşulu (her ilan tam olarak bir kümededir):
+ * gercek = ec_index_real_where · kopya = gerçek ama dup_of dolu · ornek = geri kalan (demo, demo firma, deneme/test başlıklı)
+ */
+function ec_seo_kesim_sql(string $kesim): string
+{
+    $L = ec_table('listings');
+    $real = "SELECT l.id FROM $L l WHERE 1=1" . ec_index_real_where('l');
+    $copy = "SELECT l.id FROM $L l WHERE 1=1" . ec_index_real_where('l', true);
+    return [
+        'gercek' => "id IN ($real)",
+        'kopya' => "id IN ($copy)",
+        'ornek' => "(id NOT IN ($real) AND id NOT IN ($copy))",
+    ][$kesim] ?? '';
+}
+
+/** Yayındaki gerçek ilanlar, tür + şehir bazında. @return array<string, array<string, array{n:int, m:string}>> */
+function ec_seo_real_stock(): array
+{
+    global $wpdb;
+    $out = [];
+    foreach ($wpdb->get_results('SELECT mode, city, COUNT(*) AS n, MAX(updated_at) AS m FROM ' . ec_table('listings') . " l WHERE l.status = 'published'" . ec_index_real_where('l') . ' GROUP BY mode, city', ARRAY_A) ?: [] as $r) {
+        $out[$r['mode']][$r['city']] = ['n' => (int) $r['n'], 'm' => (string) $r['m']];
+    }
+    return $out;
+}
+
+/**
+ * Gerçek ilanı olmasa da özgün rehberi sayesinde dizine açılan sayfalar ("tür:şehir:dil").
+ * İçeriği onaylanan sayfa eklenir; kapatmak için seçenek boş diziye çekilir (dosya değişmez):
+ *   wp option update ec_seo_pilot '[]' --format=json
+ */
+function ec_seo_pilot_pages(): array
+{
+    return array_values(array_filter((array) get_option('ec_seo_pilot', ['rent:girne:tr']), 'is_string'));
+}
+
+/** Sayfa pilot listesinde ve rehberi gerçekten var mı? */
+function ec_seo_is_pilot(string $mode, string $city, string $lang): bool
+{
+    return $city !== '' && $mode === 'rent' && $lang === 'tr' // rehber metinleri yalnız Türkçe kiralık sayfalarda
+        && in_array("$mode:$city:$lang", ec_seo_pilot_pages(), true)
+        && function_exists('ae_rent_guide') && ae_rent_guide($city) !== null;
+}
+
+/**
+ * TEK KURAL: süzgeçsiz arama sayfası dizine girer mi? robots, canonical dilleri (hreflang) ve site haritası bunu kullanır.
+ * Şehir sayfası: yayında en az 1 gerçek ilan ya da onaylı pilot rehber. Şehirsiz ana bölüm (/tr/satilik/): yayında ilan varsa.
+ * $real: o sayfanın gerçek ilan sayısı biliniyorsa verilir (tür/semt daraltmasında daraltılmış sayı).
+ */
+function ec_seo_search_indexable(string $mode, string $city, string $lang, ?int $real = null, bool $narrowed = false): bool
+{
+    global $wpdb;
+    if ($city === '' && !$narrowed) {
+        return (bool) $wpdb->get_var($wpdb->prepare('SELECT 1 FROM ' . ec_table('listings') . " WHERE status = 'published' AND mode = %s LIMIT 1", $mode));
+    }
+    $real ??= ec_seo_real_stock()[$mode][$city]['n'] ?? 0;
+    return $real > 0 || (!$narrowed && ec_seo_is_pilot($mode, $city, $lang));
+}
+
 /** Firmanın yayında gerçek ilanı var mı (vitrini dizine girsin mi) — 1.53 */
 function ec_seo_office_has_real(int $agentId): bool
 {
@@ -168,22 +230,22 @@ if (class_exists('WP_Sitemaps_Provider')) {
         /** Sabit sayfalar ve ilan bulunan şehir arama sayfaları */
         private function pages(): array
         {
-            global $wpdb;
             $out = [];
-            // İlan bulunan (demo hariç) mod + şehir çiftleri; boş arama sayfası haritaya girmez
-            $pairs = $wpdb->get_results('SELECT mode, city, MAX(updated_at) AS m FROM ' . ec_table('listings') . " l WHERE l.status = 'published'" . ec_index_real_where('l') . ' GROUP BY mode, city', ARRAY_A);
-            $modes = [];
-            foreach ($pairs as $p) {
-                $modes[$p['mode']] = max($modes[$p['mode']] ?? '', $p['m']);
-            }
+            // Gerçek stok; hangi arama sayfasının haritaya gireceğine ec_seo_search_indexable() karar verir
+            $stock = ec_seo_real_stock();
+            $modes = array_map(fn($c) => max(array_column($c, 'm')), $stock);
+            $roots = array_filter(ec_modes(), fn($m) => ec_seo_search_indexable($m, '', EC_DEFAULT_LANG)); // dile bağlı değil
             foreach (EC_LANGS as $l) {
                 $out[] = ['loc' => ec_url_home($l)];
-                foreach (ec_modes() as $m) {
+                foreach ($roots as $m) {
                     $out[] = ['loc' => ec_url_section($m, $l)] + (!empty($modes[$m]) ? ['lastmod' => gmdate('c', strtotime($modes[$m] . ' UTC'))] : []);
                 }
-                foreach ($pairs as $p) {
-                    if (isset(ec_cities()[$p['city']]) && in_array($p['mode'], ec_modes(), true)) {
-                        $out[] = ['loc' => ec_url_section($p['mode'], $l, $p['city']), 'lastmod' => gmdate('c', strtotime($p['m'] . ' UTC'))];
+                foreach (ec_modes() as $m) { // AC-002: arama sayfasındaki robots kuralıyla aynı fonksiyon
+                    foreach (array_keys(ec_cities()) as $c) {
+                        $st = $stock[$m][$c] ?? null;
+                        if (ec_seo_search_indexable($m, $c, $l, $st['n'] ?? 0)) {
+                            $out[] = ['loc' => ec_url_section($m, $l, $c)] + ($st ? ['lastmod' => gmdate('c', strtotime($st['m'] . ' UTC'))] : []);
+                        }
                     }
                 }
                 foreach (array_diff(['project', 'offices', 'index', 'faq', 'guide', 'pm', 'stay'], ec_index_live() ? [] : ['index']) as $s) { // endeks yalnız yayındayken

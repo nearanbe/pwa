@@ -149,9 +149,10 @@ function ec_index_real_from(): string
     return preg_match('/^\d{4}-\d{2}$/', $v) ? $v : gmdate('Y-m');
 }
 
-function ec_index_real_where(string $a = 'l'): string
+/** $copies = true: aynı koşullar, ama yalnız kopya (dup_of dolu) kayıtlar — AC-002 */
+function ec_index_real_where(string $a = 'l', bool $copies = false): string
 {
-    $w = " AND $a.source <> 'demo' AND $a.dup_of IS NULL";
+    $w = " AND $a.source <> 'demo' AND $a.dup_of IS " . ($copies ? 'NOT NULL' : 'NULL');
     $demo = array_filter(array_map('intval', (array) get_option('ec_demo_agents', [])));
     if ($demo) {
         $w .= " AND $a.agent_id NOT IN (" . implode(',', $demo) . ')';

@@ -430,11 +430,16 @@ add_action('wp_head', function () {
     if (!empty($s['noindex'])) {
         $isCanon = false;
     }
-    foreach ($isCanon ? ($s['alternates'] ?? []) : [] as $l => $u) {
+    // AC-002: 'hreflang' verilmişse yalnız dizine açık dil eşdeğerleri basılır ('alternates' dil düğmeleri içindir).
+    $hl = $s['hreflang'] ?? ($s['alternates'] ?? []);
+    if (isset($s['hreflang']) && count($hl) < 2) {
+        $hl = []; // karşılıklı eşdeğeri yok
+    }
+    foreach ($isCanon ? $hl : [] as $l => $u) {
         echo '<link rel="alternate" hreflang="' . esc_attr($l) . '" href="' . esc_url($u) . "\">\n";
     }
-    if ($isCanon && !empty($s['alternates']['tr'])) {
-        echo '<link rel="alternate" hreflang="x-default" href="' . esc_url($s['alternates']['tr']) . "\">\n";
+    if ($isCanon && !empty($hl['tr'])) {
+        echo '<link rel="alternate" hreflang="x-default" href="' . esc_url($hl['tr']) . "\">\n";
     }
     echo '<meta property="og:site_name" content="' . esc_attr(ae_brand()) . "\">\n";
     echo '<meta property="og:title" content="' . esc_attr($s['title'] ?? ae_brand()) . "\">\n";

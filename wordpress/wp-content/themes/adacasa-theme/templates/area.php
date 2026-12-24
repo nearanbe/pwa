@@ -51,8 +51,8 @@ foreach (EC_LANGS as $l) {
 $cityName = ec_city_name($a['city'], $lang);
 $place = $a['district'] ?: $cityName;
 $base = array_filter(['city' => $a['city'], 'district' => $a['district']]);
-$nSale = ec_listing_search($base + ['mode' => 'sale'], $lang, 1, 1)['total'];
-$nRent = ec_listing_search($base + ['mode' => 'rent'], $lang, 1, 1)['total'];
+$nSale = ec_listing_search($base + ['mode' => 'sale', 'kesim' => 'gercek'], $lang, 1, 1)['total'];
+$nRent = ec_listing_search($base + ['mode' => 'rent', 'kesim' => 'gercek'], $lang, 1, 1)['total'];
 $latest = ec_listing_search($base + ['mode' => 'sale'], $lang, 1, 6)['items'];
 if (!$latest) {
     $latest = ec_listing_search($base + ['mode' => 'rent'], $lang, 1, 6)['items'];
@@ -96,8 +96,8 @@ get_header();
 </div></div>
 <main id="main" class="main area">
   <div class="arstats">
-    <a class="arstat" href="<?php echo esc_url($saleUrl); ?>"><b><?php echo (int) $nSale; ?></b><span><?php ae_e('ar_sale_n', $place); ?></span></a>
-    <a class="arstat" href="<?php echo esc_url($rentUrl); ?>"><b><?php echo (int) $nRent; ?></b><span><?php ae_e('ar_rent_n', $place); ?></span></a>
+    <a class="arstat" href="<?php echo esc_url($saleUrl); ?>"><b><?php echo $nSale ?: '→'; ?></b><span><?php ae_e('ar_sale_n', $place); ?></span></a>
+    <a class="arstat" href="<?php echo esc_url($rentUrl); ?>"><b><?php echo $nRent ?: '→'; ?></b><span><?php ae_e('ar_rent_n', $place); ?></span></a>
     <?php if ($idxLast && !empty($idxLast['m2'])) : ?><a class="arstat" href="<?php echo esc_url(add_query_arg('sehir', $a['city'], ec_url_section('index'))); ?>"><b><?php echo ae_money((float) $idxLast['m2']); ?></b><span><?php ae_e('ar_m2', $cityName); ?></span></a><?php endif; ?>
     <?php if ($idxRLast && !empty($idxRLast['m2'])) : ?><a class="arstat" href="<?php echo esc_url(add_query_arg(['sehir' => $a['city'], 'tur' => 'rent'], ec_url_section('index'))); ?>"><b><?php echo ae_money((float) $idxRLast['m2']); ?></b><span><?php ae_e('ar_m2_rent', $cityName); ?></span></a><?php endif; ?>
   </div>

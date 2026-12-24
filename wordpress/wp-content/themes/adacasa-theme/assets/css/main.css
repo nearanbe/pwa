@@ -1553,3 +1553,12 @@ label.ftel{display:inline-flex;margin-inline-start:8px}
 .fhizli{padding:14px}.fhizli h2{font-size:24px}.fhizli .sub{margin:0;font-size:14px}
 }
 .myact .danger{color:#c0392b}
+
+/* AC-002: arama — stok yok kutusu, ayrı örnek/kopya bölümü, haritada örnek iğnesi */
+.srzero b{display:block;color:var(--ink,inherit);font-size:18px}
+.srzero p{margin:8px 0 14px}
+.srbox{margin-top:34px;padding:18px 16px;border:1px dashed var(--line);border-radius:16px}
+.srbox h2{margin:0 0 4px;font-size:20px}
+.srbox .grid{margin-top:14px}
+.pricepin.pin-s span{background:#6b7280;color:#fff}
+.srzero .btn{display:inline-flex;width:auto}
