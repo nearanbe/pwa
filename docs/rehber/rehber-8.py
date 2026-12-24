@@ -83,13 +83,14 @@ b('360° tur','Telefonun “Fotoğraf küresi” moduyla ya da 360° kamerayla �
 b('Kopya ilan denetimi','Fotoğraf ve açıklamalar otomatik karşılaştırılır; başkasının fotoğrafını kullanan ilan incelemeye alınır. Dürüst ilan öne çıkar.')),
 '<div class="kutu"><b>⭐ İlan girdikçe puan kazanın.</b> 14 gün yayında kalan ilana <b>10 puan</b>, kaliteli ilana <b>+5</b>. <b>1 puan = £0,10:</b> vitrinin tamamı, paketin yarısına kadarı puanla ödenir. Ofis ekibinin puanı ofis hesabında toplanır.<br><b>🤝 Meslektaşınızı davet edin:</b> davet ettiğiniz ofis kayıttan 14 gün sonra 5 gerçek ilanla yayındaysa iki tarafa da <b>500 puan (£50)</b>, vitrin ve dopingde kullanılır. Davet bağlantınız: Panelim → Paketim ya da Telegram’da /davet.</div>']
 
-s4=[bas(4,'Müşteri, talepler ve ofis ekibi','Her talep anında telefonunuza (bildirim), Telegram’ınıza ve e-postanıza gelir; panelde tek listede toplanır.'),
+s4=[bas(4,'Müşteri, talepler ve ofis ekibi','Her talep telefonunuza, Telegram’ınıza ve e-postanıza gelir; panelde tek listede toplanır.'),
 tab(['Talep türü','Nereden gelir, size ne ulaşır'],[
 ['Mesaj formu','İlan sayfasındaki form. Alıcının adı, telefonu, e-postası ve mesajı.'],
 ['WhatsApp','İlan numarası yazılı hazır mesajla doğrudan sizin WhatsApp’ınıza.'],
 ['Görüntülü gezi','Yurt dışındaki alıcı gün, saat ve uygulama seçer (WhatsApp, Google Meet, Zoom, FaceTime). Arayıp teyit edersiniz.'],
 ['Emlak talebi','Aradığını bulamayan alıcı ne aradığını ve bütçesini bırakır; talep tüm kayıtlı ofislere aynı anda gider. Hızlı dönen kazanır.'],
 ['Site asistanı','Yapay zekâ asistanı alıcının sorusunu kendi dilinde yanıtlar, uygun ilanları bulur. Alıcı iletişim isterse bilgisi ve ne aradığının Türkçe özeti size iletilir.']]),
+'<div class="kutu" style="padding:1.6mm 3.5mm"><b>📱 Bildirimler telefonunuza gelsin:</b> Panelim → <b>Bildirimler</b> → <b>Bildirimleri aç</b>. Yeni talep, hatırlatma, rezervasyon ve geciken kira ekranınıza düşer. <b>Telegram şart değil;</b> ikisi de kapalıysa önemli bilgiler e-postayla gelir. iPhone’da önce AdaCasa’yı Safari’den ana ekrana ekleyin.</div>',
 iki(b('Müşteri takibi','Telefonla arayanı <b>＋ Müşteri ekle</b> ile siz girersiniz. Her müşteriye durum (Yeni, Arandı, Görüşme, Teklif, Satış oldu, Olumsuz), not ve hatırlatma. Bildirim 1 gün, 1 saat ve 5 dakika önce gelir. Alıcı, bilgisinin paylaşımına formda onay verir (KVKK).','Panelim → Talepler'),
 b('Ofis ekibi','Danışmanlarınızı e-postayla davet edin; ilanları onay beklemeden yayına girer. Paketinizi aylık sınırlarla paylaşın; herkes yalnız kendi ilanını düzenler. Danışman ayrılırsa ilanlar sizin seçtiğiniz kişiye geçer.','Panelim → Ekip')),
 bas(5,'Görünürlük ve rapor','AdaCasa yeni bir site; Google’da yerimizi her gün büyütüyoruz. Bu yüzden ilanınızı yalnız siteye değil, alıcının olduğu her yere taşıyoruz ve sonucu size rakamla gösteriyoruz.'),
@@ -124,7 +125,7 @@ b('🛠 Arıza ve tamir','Kiracı kendi bağlantısından fotoğraflı arıza bi
 b('📄 Belgeler','Depozito, fotoğraflı giriş/çıkış tutanağı, sözleşme ve belgeler korumalı alanda saklanır; ilanlarda görünmez.'),
 b('📊 Ev sahibine rapor','Her ay gelir, gider ve net tutar; bağlantıyla ya da PDF olarak. Yurt dışındaki ev sahibi evinin durumunu kendisi görür.')),
 '<div class="uclu"><div><b>1 · Evlerinizi ekleyin</b>Tek tek girin ya da Excel listenizi yapıştırın.</div><div><b>2 · Kiracıyı yazın</b>Kira günü ve aidatı girin; sistem her ay hatırlatır.</div><div><b>3 · Kişileri yazın</b>Temizlikçi ve ustanın WhatsApp numarası; kontrol sizde.</div></div>',
-'<p>Sabah özeti Telegram’a gelir; günlük kiralık takvimi diğer rezervasyon siteleriyle eşitlenir. <b>Ücret:</b> 25 mülke kadar £50/ay, 100 mülke kadar £100/ay; daha fazlası için bize yazın.</p>',
+'<p>Sabah özeti telefonunuza ya da Telegram’a gelir; günlük kiralık takvimi diğer rezervasyon siteleriyle eşitlenir. <b>Ücret:</b> 25 mülke kadar £50/ay, 100 mülke kadar £100/ay; daha fazlası için bize yazın.</p>',
 bas(8,'İlan havuzu (MLS): ofisler arası paylaşım '+Y%'EK ÜCRET YOK','Alıcısı sizde, evi başka ofiste; ya da tam tersi. İlan havuzu iki ofisi buluşturur. Yalnız onaylı emlak ofisleri, inşaat firmaları ve danışmanlar görür; halka kapalıdır. <span class="yol" style="margin:0">Panelim → Ofisler Arası</span>'),
 '<div class="adimlar">'+adim(1,'Portföyünüzü paylaşın','İlanı havuza açın','Yayındaki ilanınızı seçin, karşı emlakçıya vereceğiniz komisyon payını baştan yazın (ör. %50). Pay herkes için nettir.')+
 adim(2,'Ya da talep bırakın','Müşterinizin aradığını yazın','Bölge, oda, bütçe. Müşterinizin adı ve telefonu istenmez; nota yazılan telefon ve e-posta otomatik silinir. Talep 90 gün açık kalır.')+
@@ -167,7 +168,7 @@ iki(b('Google’da üst sırada değilsiniz, neden ilan vereyim?','Haklısınız
 b('Başka sitelerdeki ilanlarımı bırakmam gerekir mi?','Hayır. Aynı ilan, eklentiyle diğer sitelere de aktarılır; AdaCasa ek bir vitrin olur.'),
 b('12 ay sonra ne olacak?','30 gün önce haber veririz. Devam ederseniz Basic £19, Standart £39 ya da Premium £59; etmezseniz ilanlarınız yayında kalır, yalnızca yeni ilan ekleme ve paket özellikleri durur.'),
 b('Müşterilerim başkasına gider mi?','Hayır. Kayıtlar yalnız sizin panelinizdedir. İlan havuzunda da müşterinizin adı ve telefonu paylaşılmaz.')),
-'''<div><div class="iletisim"><div><h3>Bugün başlayın</h3><p>1. adacasa.com → Kayıt ol · 2. Panelim → Telegram’ı bağla · 3. İlk ilanı Telegram’dan gönderin · 4. Panelim → Talepler → 🔔 Hatırlatmaları aç. Zamanınız yoksa ofisinize gelip ilk kurulumu birlikte yaparız.</p><p style="margin-top:2mm"><b>Umut Demir Özdemir</b> · AdaCasa Kurucu<br>WhatsApp: <b>+90 548 857 01 07</b> · bilgi@adacasa.com · adacasa.com</p></div><img src="qr-whatsapp.svg" alt="WhatsApp QR kodu"></div>
+'''<div><div class="iletisim"><div><h3>Bugün başlayın</h3><p>1. adacasa.com → Kayıt ol · 2. Panelim → Telegram’ı bağla · 3. İlk ilanı Telegram’dan gönderin · 4. Panelim → Bildirimler → Bildirimleri aç. Zamanınız yoksa ofisinize gelip ilk kurulumu birlikte yaparız.</p><p style="margin-top:2mm"><b>Umut Demir Özdemir</b> · AdaCasa Kurucu<br>WhatsApp: <b>+90 548 857 01 07</b> · bilgi@adacasa.com · adacasa.com</p></div><img src="qr-whatsapp.svg" alt="WhatsApp QR kodu"></div>
 <p class="not">Ekran adları sitenin Türkçe arayüzüne göredir. Maliyet hesabı ve tapu bilgileri genel bilgidir; alıcılarınızı bağımsız bir avukata yönlendirin.</p></div>''']
 
 def sayfa(i,x):return f'<section class="sayfa s{i}"><div class="ust"><span class="w">Ada<em>Casa</em></span><span>Emlakçı Rehberi</span></div><div class="govde">'+'\n'.join(x)+f'</div><div class="alt"><span>AdaCasa Emlakçı Rehberi</span><span>{i}</span></div></section>'
