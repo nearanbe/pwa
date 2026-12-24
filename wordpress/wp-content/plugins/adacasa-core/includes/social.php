@@ -616,6 +616,9 @@ function ec_social_process(array $p): array
         return ['id' => $p['id'], 'status' => 'failed', 'error' => $err];
     }
     $set(['status' => 'done', 'remote_id' => $res['id'], 'permalink' => $res['permalink'], 'error' => null, 'attempts' => (int) $p['attempts'] + 1]);
+    if ($owner) {
+        ec_notify_push($owner, '📣 #' . $row['id'] . ' sosyal medyada paylaşıldı', 'İlanınız ' . ($p['network'] === 'instagram' ? 'Instagram' : 'Facebook') . '’da yayında.', ec_notify_panel_url($owner, 'ilanlar'), 'ec-sosyal-' . $row['id']);
+    }
     if ($owner && !empty($owner['telegram_chat_id']) && function_exists('ec_tg_send') && ec_tg_ready()) {
         ec_tg_send($owner['telegram_chat_id'], '📣 #' . $row['id'] . ' ' . ($p['network'] === 'instagram' ? 'Instagram' : 'Facebook') . '’da paylaşıldı.' . ($res['permalink'] ? "\n" . $res['permalink'] : ''));
     }

@@ -116,8 +116,11 @@ function ec_kurucu_sweep(): array
             update_option($g['opt'], $list, false);
             $new[] = $id;
             $a = ec_agent($id);
-            if ($a && !empty($a['telegram_chat_id']) && function_exists('ec_tg_send') && ec_tg_ready()) {
-                ec_tg_send($a['telegram_chat_id'], ($g['kurucu'] ? "🏅 <b>AdaCasa Kurucu Üyesi oldunuz</b> (#$no)\n\n" : "🎉 <b>AdaCasa'ya hoş geldiniz</b>\n\nİlk 100 firmadansınız: ") . "12 ay boyunca Premium paket ücretsiz: sınırsız ilan, diğer ilan sitelerine aktarım, Facebook/Instagram otomatik paylaşım ve Telegram'dan ilan. Taahhüt yok, kart istenmez. Süre bitmeden 30 gün önce haber veririz; devam etmek isterseniz o gün geçerli paket fiyatları uygulanır." . ($g['kurucu'] ? '' : "\n\nFirmanızın ✔ Doğrulanmış rozeti için Panelim → Profil bölümünden belgenizi yükleyebilirsiniz."));
+            if ($a) {
+                $kTxt = ($g['kurucu'] ? "🏅 <b>AdaCasa Kurucu Üyesi oldunuz</b> (#$no)\n\n" : "🎉 <b>AdaCasa'ya hoş geldiniz</b>\n\nİlk 100 firmadansınız: ") . "12 ay boyunca Premium paket ücretsiz: sınırsız ilan, diğer ilan sitelerine aktarım, Facebook/Instagram otomatik paylaşım ve Telegram'dan ilan. Taahhüt yok, kart istenmez. Süre bitmeden 30 gün önce haber veririz; devam etmek isterseniz o gün geçerli paket fiyatları uygulanır." . ($g['kurucu'] ? '' : "\n\nFirmanızın ✔ Doğrulanmış rozeti için Panelim → Profil bölümünden belgenizi yükleyebilirsiniz.");
+                // e-posta yedeği yok: "Paketiniz tanımlandı" e-postası zaten gidiyor
+                ec_notify_push($a, $g['kurucu'] ? "🏅 AdaCasa Kurucu Üyesi oldunuz (#$no)" : "🎉 AdaCasa'ya hoş geldiniz", (string) preg_replace('/^.*?\n+/', '', $kTxt), ec_notify_panel_url($a, 'paket'), 'ec-kurucu');
+                ec_notify_tg($a, $kTxt);
             }
             ec_notify_admin(($g['kurucu'] ? '🏅 Yeni kurucu danışman #' : '🎉 Yeni lansman firması #') . $no . ': ' . ($a['name'] ?? $id) . ' (kalan ' . ($g['limit'] - count($list)) . ')', '', false);
         }

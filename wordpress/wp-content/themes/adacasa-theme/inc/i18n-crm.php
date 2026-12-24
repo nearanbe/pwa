@@ -251,7 +251,7 @@ function ae_crm_strings(): array
         'r_agents_h' => ['Kim hızlı dönüyor, kim satıyor, kimin müşterisi bekliyor?', 'Who replies fast, who sells, whose clients are waiting?', 'Кто быстро отвечает, кто продаёт, у кого клиенты ждут?'],
         'agent' => ['Danışman', 'Agent', 'Агент'],
         'settings' => ['Ayarlar', 'Settings', 'Настройки'],
-        'set_digest' => ['Her sabah günlük özet gönder (Telegram / bildirim)', 'Send a daily morning summary (Telegram / notification)', 'Утренняя сводка (Telegram / уведомление)'],
+        'set_digest' => ['Her sabah günlük özet gönder (bildirim / Telegram / e-posta)', 'Send a daily morning summary (notification / Telegram / email)', 'Утренняя сводка (уведомление / Telegram / e-mail)', 'Tägliche Morgenübersicht (Mitteilung / Telegram / E-Mail)', 'ملخص صباحي يومي (إشعار / تيليغرام / بريد)'],
         'set_rr' => ['Ofise gelen yeni talepleri danışmanlara sırayla dağıt (her biri bildirim alır)', 'Distribute new office enquiries to agents in turn (each gets notified)', 'Распределять новые заявки офиса по агентам по очереди'],
         // Kiralar
         'k_add' => ['Kira sözleşmesi ekle', 'Add rental contract', 'Добавить договор аренды'],

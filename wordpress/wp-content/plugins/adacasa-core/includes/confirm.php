@@ -62,7 +62,7 @@ function ec_confirm_is_demo(array $row, ?array $agent): bool
 }
 
 /** Teyit sorusunu gönderir */
-function ec_confirm_ask(array $row): bool
+function ec_confirm_ask(array $row, bool $push = true): bool
 {
     global $wpdb;
     $agent = $row['agent_id'] ? ec_agent((int) $row['agent_id']) : null;
@@ -83,6 +83,9 @@ function ec_confirm_ask(array $row): bool
         $sent = !is_wp_error($r);
     }
     $tgSent = $sent;
+    if ($push) {
+        ec_confirm_push($agent, [(int) $row['id'] => $it['title']]);
+    }
     if (!empty($agent['email'])) {
         $sent = (bool) wp_mail($agent['email'], get_bloginfo('name') . ": #{$row['id']} nolu ilanınız aktif mi?",
             "Merhaba {$agent['name']},\n\n#{$row['id']} {$it['title']}\n{$it['url']}\n\nAlıcılara yalnızca güncel ilanları gösteriyoruz. Lütfen tek tıkla cevap verin:\n\n"
@@ -93,6 +96,14 @@ function ec_confirm_ask(array $row): bool
     }
     $wpdb->update(ec_table('listings'), ['confirm_asked_at' => ec_now()], ['id' => $row['id']]);
     return $sent || $tgSent;
+}
+
+/** Telefon bildirimi: üyeye tek bildirim; dokununca İlanlarım açılır ("Hâlâ güncel" düğmesi orada) */
+function ec_confirm_push(array $agent, array $items): void
+{
+    $one = count($items) === 1;
+    ec_notify_push($agent, $one ? '🔎 #' . array_key_first($items) . ' nolu ilanınız aktif mi?' : '🔎 ' . count($items) . ' ilanınız hâlâ aktif mi?',
+        ($one ? reset($items) . '. ' : '') . 'Dokunup “Hâlâ güncel” deyin. ' . EC_CONFIRM_GRACE . ' gün içinde cevap gelmezse pasife alınır.', ec_notify_panel_url($agent, 'ilanlar'), 'ec-teyit');
 }
 
 /** Saatlik: soruları gönder, süresi geçenleri pasife al. @return array [sorulan, pasife alınan] */
@@ -106,8 +117,17 @@ function ec_confirm_run(): array
         "SELECT * FROM $t WHERE status IN ('published','mls') AND confirm_asked_at IS NULL AND COALESCE(confirmed_at, published_at, created_at) < DATE_SUB(UTC_TIMESTAMP(), INTERVAL %d DAY) ORDER BY id LIMIT 100",
         EC_CONFIRM_DAYS
     ), ARRAY_A);
+    $push = [];
     foreach ($due as $row) {
-        $asked += ec_confirm_ask($row) ? 1 : 0;
+        if (ec_confirm_ask($row, false)) {
+            $asked++;
+            $push[(int) $row['agent_id']][(int) $row['id']] = (string) (ec_listings_present([$row], 'tr')[0]['title'] ?? '');
+        }
+    }
+    foreach ($push as $aid => $items) {
+        if ($a = ec_agent($aid)) {
+            ec_confirm_push($a, $items);
+        }
     }
     $late = $wpdb->get_results($wpdb->prepare(
         "SELECT * FROM $t WHERE status IN ('published','mls') AND confirm_asked_at IS NOT NULL AND confirm_asked_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL %d DAY) ORDER BY id LIMIT 100",
@@ -124,7 +144,8 @@ function ec_confirm_run(): array
             if (!empty($agent['telegram_chat_id']) && function_exists('ec_tg_send') && ec_tg_ready()) {
                 ec_tg_send($agent['telegram_chat_id'], $tgMsg, [[['text' => '✅ İlan aktif, yeniden yayınla', 'callback_data' => 'cfy:' . $row['id']]], [['text' => '🏷 Satıldı / Kiralandı', 'callback_data' => 'cfs:' . $row['id']]]]);
             }
-            ec_notify_member($agent, "#{$row['id']} nolu ilanınız pasif duruma alınmıştır", $msg);
+            ec_notify_member($agent, "#{$row['id']} nolu ilanınız pasif duruma alınmıştır", $msg, false);
+            ec_notify_push($agent, "⏸ #{$row['id']} nolu ilanınız pasife alındı", $it['title'] . '. İlan hâlâ aktifse dokunup “Yayına gönder” düğmesine basın.', ec_notify_panel_url($agent, 'ilanlar'), 'ec-pasif-' . $row['id']);
         }
     }
     return [$asked, $off];

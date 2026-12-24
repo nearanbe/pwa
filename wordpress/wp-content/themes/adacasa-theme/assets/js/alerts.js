@@ -7,8 +7,8 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var LS = 'ec_push';
   function store(v) { try { if (v) localStorage.setItem(LS, JSON.stringify(v)); return JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { return null; } }
-  function req(method, path, body) {
-    return fetch(api + path, { method: method, headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: body ? JSON.stringify(body) : undefined })
+  function req(method, path, body, nonce) {
+    return fetch(api + path, { method: method, headers: nonce ? { 'Content-Type': 'application/json', 'X-WP-Nonce': nonce } : { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: body ? JSON.stringify(body) : undefined })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw j; return j; }); });
   }
   function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 3200); }
@@ -23,7 +23,7 @@
     return out;
   }
   /** Bu cihazı bildirim için kaydet; {id,k} döner */
-  function ensurePush(asAgent) {
+  function ensurePush(asAgent, nonce) {
     if (!pushOk) return Promise.reject({ message: T.noPush });
     return Notification.requestPermission().then(function (p) {
       if (p !== 'granted') throw { message: T.denied };
@@ -34,10 +34,14 @@
         return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key) });
       });
     }).then(function (sub) {
-      return req('POST', 'push/sub', { sub: sub.toJSON(), lang: (window.AE && AE.lang) || 'tr', agent: asAgent ? 1 : 0 });
+      return req('POST', 'push/sub', { sub: sub.toJSON(), lang: (window.AE && AE.lang) || 'tr', agent: asAgent ? 1 : 0 }, asAgent ? nonce : null);
     }).then(function (r) { store(r); return r; });
   }
   window.ecEnsurePush = ensurePush;
+  /** ok: bildirim açılabilir · needInstall: iPhone, önce ana ekrana eklenmeli */
+  window.ecPushState = function () { return { ok: pushOk, needInstall: ios && !standalone }; };
+  /** Bu cihazda üye bildirimlerini kapat (fiyat/arama uyarıları kalır) */
+  window.ecPushOff = function () { var s = store(); return s && s.id ? req('POST', 'push/off', { id: s.id, k: s.k }) : Promise.resolve(); };
 
   /* ---- Pencere: bu cihaz ya da e-posta ---- */
   var ov;

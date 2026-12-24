@@ -215,7 +215,8 @@ function ec_stats_send_reports(string $month = '', int $only = 0, bool $dry = fa
         if (!empty($agent['telegram_chat_id']) && function_exists('ec_tg_send') && ec_tg_ready()) {
             ec_tg_send($agent['telegram_chat_id'], $rep['html'], [[['text' => '📋 Panelim', 'url' => $rep['panel']]]]);
         }
-        if (!empty($agent['email'])) {
+        ec_notify_push($agent, '📊 ' . $rep['subject'], $rep['total']['views'] . ' görüntülenme · ' . $rep['total']['wa'] . ' WhatsApp · ' . $rep['total']['tel'] . ' telefon · ' . $rep['total']['leads'] . ' talep', $rep['panel'], 'ec-rapor');
+        if (ec_notify_mail_ok($agent)) {
             wp_mail($agent['email'], 'AdaCasa: ' . $rep['subject'], $rep['plain']);
         }
     }

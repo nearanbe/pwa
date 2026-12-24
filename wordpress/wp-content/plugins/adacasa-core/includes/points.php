@@ -270,9 +270,7 @@ function ec_points_notify(array $won): void
         $panel = add_query_arg('bolum', 'paket', ec_url_section('panel', ec_member_lang((int) ($a['wp_user_id'] ?? 0))));
         $txt = '⭐ +' . $sum . ' puan: ' . count($items) . ' ilanınız ' . (int) ec_points_settings()['days'] . " gün yayında kaldı (#" . implode(', #', array_keys($items)) . ").\n"
             . 'Bakiye: ' . $bal . ' puan (≈ £' . number_format(ec_points_gbp($bal), 2, '.', '') . "). Puanla vitrin ve paket alabilirsiniz.";
-        if (!empty($a['telegram_chat_id']) && function_exists('ec_tg_send') && ec_tg_ready()) {
-            ec_tg_send($a['telegram_chat_id'], ec_tg_esc($txt), [[['text' => '⭐ Puanlarım', 'url' => $panel]]]);
-        }
+        ec_notify_all($a, '⭐ +' . $sum . ' puan kazandınız', $txt, $panel, [[['text' => '⭐ Puanlarım', 'url' => $panel]]], 'ec-puan', ec_tg_esc($txt));
     }
 }
 

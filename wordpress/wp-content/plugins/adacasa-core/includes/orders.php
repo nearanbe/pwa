@@ -185,7 +185,7 @@ function ec_order_create(array $agent, int $package_id, string $method, bool $us
             . ($b['bank'] ? 'Banka: ' . $b['bank'] . "\n" : '') . 'Alıcı: ' . $b['holder'] . "\nIBAN: " . $b['iban'] . "\n\n"
             . "EFT / havale AÇIKLAMASINA yalnızca şu kodu yazın: " . $ref . "\n\n"
             . "Ödemeden sonra Panelim → Paketim → Siparişlerim bölümünden dekontu yükleyebilirsiniz. Ödeme hesabımıza geçince paketiniz tanımlanır.\n\n"
-            . add_query_arg('bolum', 'paket', ec_url_section('panel', ec_member_lang((int) ($agent['wp_user_id'] ?? 0)))));
+            . add_query_arg('bolum', 'paket', ec_url_section('panel', ec_member_lang((int) ($agent['wp_user_id'] ?? 0)))), false); // banka bilgisi telefon ekranına düşmesin
     }
     return $o;
 }

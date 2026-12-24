@@ -49,16 +49,11 @@ function ec_pm_hourly_run(): void
     }
 }
 
-/** Bildirim: anlık bildirim (varsa) + Telegram */
+/** Bildirim: telefon + Telegram (ulaşmazsa e-posta) */
 function ec_pm_notify(array $agent, string $title, string $body, array $buttons = [], string $tag = ''): void
 {
     $url = ec_pm_panel_url('', ec_pm_lang($agent));
-    if (function_exists('ec_push_agent')) {
-        ec_push_agent((int) $agent['id'], ['title' => $title, 'body' => mb_substr($body, 0, 180), 'url' => $url, 'tag' => $tag ?: 'ec-pm-' . md5($title)]);
-    }
-    if (!empty($agent['telegram_chat_id']) && function_exists('ec_tg_send') && ec_tg_ready()) {
-        ec_tg_send($agent['telegram_chat_id'], '<b>' . ec_tg_esc($title) . "</b>\n" . ec_tg_esc($body), $buttons ?: [[['text' => '🏢 Mülk Yönetimi', 'url' => $url]]]);
-    }
+    ec_notify_all($agent, $title, $body, $url, $buttons ?: [[['text' => '🏢 Mülk Yönetimi', 'url' => $url]]], $tag ?: 'ec-pm-' . md5($title));
 }
 
 function ec_pm_prop_label(array $p): string
@@ -147,8 +142,10 @@ function ec_pm_daily_run(): void
         }
         $url = ec_pm_panel_url('', ec_pm_lang($a));
         // Sabah özeti
-        if (empty($off[(int) $aid]) && !empty($a['telegram_chat_id']) && function_exists('ec_tg_send') && ec_tg_ready() && ($txt = ec_pm_digest($a))) {
-            ec_tg_send($a['telegram_chat_id'], $txt, [[['text' => '🏢 Mülk Yönetimi', 'url' => $url]]]);
+        ec_notify_hold(); // özet + gecikmeler + girişler: e-posta yedeği tek mesajda
+        if (empty($off[(int) $aid]) && ($txt = ec_pm_digest($a))) {
+            [$dHead, $dBody] = array_pad(explode("\n", html_entity_decode(wp_strip_all_tags($txt), ENT_QUOTES, 'UTF-8'), 2), 2, '');
+            ec_notify_all($a, $dHead, trim($dBody), $url, [[['text' => '🏢 Mülk Yönetimi', 'url' => $url]]], 'ec-pm-ozet', $txt);
         }
         // 3+ gün geciken kira: bir kez, düğmeli (günde en çok 10)
         $n = 0;
@@ -182,6 +179,7 @@ function ec_pm_daily_run(): void
             ec_pm_notify($a, '🛬 Yarın giriş: ' . ec_pm_prop_label($p), ($b['guest_name'] ?: ucfirst((string) $b['source'])) . ($b['guests'] ? ' · ' . (int) $b['guests'] . ' kişi' : '') . ' · ' . ec_pm_date($b['check_in']) . ' – ' . ec_pm_date($b['check_out'])
                 . ($p['clean_status'] !== 'ready' ? "\n⚠️ Ev henüz hazır değil." : ''), $wa ? [[['text' => '💬 Misafire karşılama mesajı', 'url' => $wa]]] : [], 'ec-pm-in-' . $b['id']);
         }
+        ec_notify_flush('Mülk Yönetimi: bugünkü özetiniz');
         // Ayın 1–3'ü: ev sahiplerine geçen ayın raporu
         if ((int) wp_date('j') <= 3) {
             ec_pm_owner_reports($a);

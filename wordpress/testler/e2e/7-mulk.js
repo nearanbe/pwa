@@ -74,7 +74,8 @@ const q = (sql) => wp(`global $wpdb; echo json_encode($wpdb->get_results("${sql}
     { const h = k.p.hatalar.filter(e => !/turnstile|challenges/i.test(e)); t('kiracı sayfası JS hatası yok', h.length === 0, h.join(' | ')); }
     await k.b.close();
   }
-  // günlük kiralık → rezervasyon + çakışma
+  // günlük kiralık → rezervasyon + çakışma (önceki koşunun rezervasyonları sayılmasın)
+  wp(`global $wpdb; $wpdb->query("DELETE b FROM wp_ec_bookings b JOIN wp_ec_pm_props pp ON pp.unit_id = b.unit_id WHERE pp.id = ${A6.id}"); $wpdb->query("DELETE FROM wp_ec_pm_tasks WHERE prop_id = ${A6.id}"); echo 1;`);
   await p.goto(BASE + `/tr/panelim/?bolum=mulk&r=${Date.now()}#p${A6.id}`); await p.waitForTimeout(1500);
   const rez = async (inn, out, ad) => {
     await p.locator('.pm-tbody .pm-acts button.btn').first().click(); await p.waitForTimeout(500);
@@ -84,10 +85,11 @@ const q = (sql) => wp(`global $wpdb; echo json_encode($wpdb->get_results("${sql}
     await bf.locator('button[type=submit]').click(); await p.waitForTimeout(1800);
     return bf;
   };
-  await rez('2026-12-20', '2026-12-24', 'Anna Gast');
+  const g = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10); // bugünden uzak tarihler (temizlik işi testini etkilemesin)
+  await rez(g(20), g(24), 'Anna Gast');
   const bk1 = JSON.parse(q(`SELECT b.id FROM wp_ec_bookings b JOIN wp_ec_pm_props pp ON pp.unit_id = b.unit_id WHERE pp.id = ${A6.id}`));
   t('rezervasyon kaydedildi', bk1.length === 1, JSON.stringify(bk1));
-  const bf2 = await rez('2026-12-22', '2026-12-26', 'Çakışan Misafir');
+  const bf2 = await rez(g(22), g(26), 'Çakışan Misafir');
   t('çakışan rezervasyonda uyarı', await p.locator('.pm-conf').count() === 1);
   await p.locator('.pm-conf button').click(); await p.waitForTimeout(1800);
   const bk2 = JSON.parse(q(`SELECT b.id FROM wp_ec_bookings b JOIN wp_ec_pm_props pp ON pp.unit_id = b.unit_id WHERE pp.id = ${A6.id}`));

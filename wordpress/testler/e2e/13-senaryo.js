@@ -2,7 +2,7 @@
 //   Ofis A: satılık daire (sihirbaz + 3 foto) → doğrudan yayın → ilan sayfası, arama, talep formu
 //   Ofis B: uzun dönem kiralık villa + günlük kiralık villa → AdaBook aç → misafir rezervasyonu → onay → kapora ödendi → takvim dolu
 //   Ofis B: Mülk Yönetimi → 3 daire (toplu yükleme) → kira ödendi / gecikti → aylık özet
-const { BASE, SHOT, t, wp, mailSon, tarayici, tasma, sonuc, kurucuTara } = require('./ortak');
+const { BASE, SHOT, t, wp, mailSon, tarayici, tasma, sonuc, kurucuTara, bolge, fotolar, yayinla } = require('./ortak');
 const R = Date.now().toString().slice(-6);
 const q = (sql) => JSON.parse(wp(`global $wpdb; echo json_encode($wpdb->get_results("${sql}"), JSON_UNESCAPED_UNICODE);`) || '[]');
 const ofisler = {
@@ -48,27 +48,12 @@ async function ilanVer(p, k, o) {
   await p.selectOption('select[name=subtype]', o.sub).catch(async () => { console.log('alt tür seçenekleri:', await p.locator('select[name=subtype] option').allInnerTexts()); });
   await p.fill('input[name=price]', o.price); await p.fill('input[name=area_m2]', o.m2);
   await p.selectOption('select[name=rooms]', o.rooms).catch(() => {}); await p.fill('input[name=baths]', '2').catch(() => {});
-  const msgs = [];
-  for (let i = 0; i < 8; i++) {
-    const step = await p.locator('.wstep.on').getAttribute('data-step');
-    if (step === 'location') { await p.selectOption('select[name=city]', o.city); await p.fill('input[name=district]', o.district); }
-    if (step === 'details' && o.extra) await o.extra(p);
-    if (step === 'text') { await p.fill('input[name=title_tr]', o.title); await p.fill('textarea[name=desc_tr]', o.desc); }
-    if (step === 'photos') {
-      await p.setInputFiles('#photofiles', ['/tmp/e2e/foto1.jpg', '/tmp/e2e/foto2.jpg', '/tmp/e2e/foto3.jpg']);
-      await p.waitForFunction(() => document.querySelectorAll('#photos li').length >= 3 && !document.querySelector('#photos li.up, #photos .uploading'), null, { timeout: 60000 }).catch(() => {});
-      await p.waitForTimeout(1200);
-      t(`${o.title}: 3 foto yüklendi`, await p.locator('#photos li').count() >= 3);
-    }
-    if (!(await p.locator('#wnext').isVisible())) break;
-    await p.click('#wnext');
-    await p.waitForFunction((st) => document.querySelector('.wstep.on').dataset.step !== st || (document.querySelector('#lmsg').innerText || '').trim(), step, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(200);
-    const m = (await p.locator('#lmsg').innerText().catch(() => '')).trim();
-    if (m && (await p.locator('.wstep.on').getAttribute('data-step')) === step) { msgs.push(step + ': ' + m); if (msgs.length > 3) break; }
-  }
-  if (msgs.length) console.log('  sihirbaz uyarıları:', msgs.join(' | '));
+  await bolge(p, o.city, o.district);
+  if (o.extra) await o.extra(p);
+  await p.fill('input[name=title_tr]', o.title); await p.fill('textarea[name=desc_tr]', o.desc);
+  await fotolar(p); t(`${o.title}: 3 foto eklendi`, await p.locator('#photos li').count() >= 3);
   await p.screenshot({ path: `${SHOT}/13-${o.mode}-${o.sub}-onizleme.png`, fullPage: true });
-  await p.click('#wpublish'); await p.waitForTimeout(2500);
+  await yayinla(p);
   const lmsg = await p.locator('#lmsg').innerText().catch(() => '');
   const lid = parseInt(wp(`global $wpdb; echo (int) $wpdb->get_var("SELECT id FROM " . ec_table('listings') . " WHERE agent_id = ${k.id} ORDER BY id DESC LIMIT 1");`));
   const row = JSON.parse(wp(`echo json_encode(ec_listing_row(${lid}));`));
@@ -196,7 +181,7 @@ Senaryo Palm D3 ${R}\tD3\tPalm Residence\tGirne\t\t35\tGBP\tKemal Bey\t053311122
   // D1 kirası ödendi (panelden)
   await p.goto(BASE + `/tr/panelim/?bolum=mulk&r=${Date.now()}#p${props[0].id}`); await p.waitForTimeout(1500);
   await p.locator('.pm-tabs button').nth(2).click(); await p.waitForTimeout(600);
-  await p.locator('.pm-tbody button', { hasText: '✏️' }).first().click(); await p.waitForTimeout(600);
+  { const kira = p.locator('.pm-tbody tr, .pm-tbody li, .pm-tbody .pm-row').filter({ hasText: 'Kira' }).filter({ has: p.locator('button', { hasText: '✏️' }) }).first(); await kira.locator('button', { hasText: '✏️' }).first().click(); await p.waitForTimeout(600); }
   const cf = p.locator('form.pm-form').last();
   await cf.locator('input[name=paid]').fill('600'); await cf.locator('button[type=submit]').click(); await p.waitForTimeout(1800);
   t('D1 kirası ödendi', +q(`SELECT COUNT(*) n FROM wp_ec_pm_charges WHERE prop_id = ${props[0].id} AND kind = 'rent' AND paid >= amount`)[0].n >= 1);

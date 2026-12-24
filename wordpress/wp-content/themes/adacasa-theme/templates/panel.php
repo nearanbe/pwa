@@ -50,7 +50,7 @@ if ($canProjects) {
 }
 $unread = ec_leads_unread((int) $agent['id']);
 $canSocial = ec_member_can($agent, 'social');
-$tabs += ['talepler' => 'p_leads', 'crm' => 'crm_tab'] + (in_array($agent['kind'], ['ofis', 'insaat', 'danisman'], true) && function_exists('ec_mls_dataset') ? ['mls' => 'mls_tab'] : []) + ['rezervasyon' => 'sy_tab', 'mulk' => 'pm_tab', 'paket' => 'p_package', 'sosyal' => 'p_social', 'sitem' => 'p_site', 'profil' => 'p_profile', 'telegram' => 'p_telegram'];
+$tabs += ['talepler' => 'p_leads', 'crm' => 'crm_tab'] + (in_array($agent['kind'], ['ofis', 'insaat', 'danisman'], true) && function_exists('ec_mls_dataset') ? ['mls' => 'mls_tab'] : []) + ['rezervasyon' => 'sy_tab', 'mulk' => 'pm_tab', 'paket' => 'p_package', 'sosyal' => 'p_social', 'sitem' => 'p_site', 'profil' => 'p_profile'] + (function_exists('ec_notify_devices') ? ['bildirim' => 'nt_tab'] : []) + ['telegram' => 'p_telegram'];
 if (function_exists('ec_team_can_lead') && ec_team_can_lead($agent)) {
     $tabs = array_slice($tabs, 0, array_search('paket', array_keys($tabs), true), true) + ['ekip' => 'team_tab'] + array_slice($tabs, array_search('paket', array_keys($tabs), true), null, true);
 }
@@ -105,6 +105,7 @@ $data = [
     'listing' => $editListing,
     'kind' => $agent['kind'] ?? '',
     'project' => $editProject,
+    'nt' => ['aid' => (int) $agent['id'], 'on' => ae_t('nt_dev_on'), 'off' => ae_t('nt_dev_off'), 'denied' => ae_t('nt_denied'), 'nosup' => ae_t('nt_nosup'), 'testOk' => ae_t('nt_test_ok'), 'testNo' => ae_t('nt_test_no'), 'devs' => ae_t('nt_ch_devs', '%s'), 'none' => ae_t('nt_ch_none'), 'err' => ae_t('al_err')],
     't' => [
         'required' => ae_t('f_required'), 'f_dist_other' => ae_t('f_dist_other'), 'deedRequired' => ae_t('f_deed_required'), 'rentTermRequired' => ae_t('rt_term_required'), 'minStayRequired' => ae_t('ms_required'), 'saved' => ae_t('f_saved'), 'errSave' => ae_t('f_err_save'), 'getPkg' => ae_t('pk_get'), 'stockAdded' => ae_t('pf_stock_added', '%s'),
         'pendingAfter' => ae_t('f_status_pending_after'), 'liveAfter' => ae_t('f_status_live_after'), 'mlsAfter' => ae_t('f_status_mls_after'), 'pPendingAfter' => ae_t('pf_status_pending_after'), 'pLiveAfter' => ae_t('pf_status_live_after'), 'uploading' => ae_t('f_uploading'), 'teamInvited' => ae_t('team_invited_ok', '%s'), 'prDone' => ae_t('pr_done'), 'payRef' => ae_t('pay_ref'), 'payAmount' => ae_t('pay_amount'), 'payIban' => ae_t('pay_iban'), 'payHolder' => ae_t('pay_holder'), 'payBankHint' => ae_t('pay_bank_hint2'), 'paySend' => ae_t('pay_send'), 'payRate' => ae_t('pay_rate', '%1$s', '%2$s'), 'payRefCode' => ae_t('pay_ref_code'), 'payRefHint' => ae_t('pay_ref_hint'), 'payCopied' => ae_t('pay_copied'), 'payRedirect' => ae_t('pay_redirect'), 'payReceiptOk' => ae_t('pay_receipt_ok'), 'ptDone' => ae_t('pt_done'), 'videoDone' => ae_t('f_video_done'), 'videoBig' => ae_t('f_video_big', size_format(wp_max_upload_size())), 'videoMax' => wp_max_upload_size(),
@@ -140,6 +141,13 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
       <a href="<?php echo $url($t); ?>" class="<?php echo $t === $tab ? 'on' : ''; ?>"><?php ae_e($t === 'ilan' && $editListing ? 'p_edit_listing' : ($t === 'proje' && $editProject ? 'p_edit_project' : $label)); ?><?php if ($t === 'talepler' && $unread) : ?> <span class="count"><?php echo (int) $unread; ?></span><?php endif; ?></a>
     <?php endforeach; ?>
   </nav>
+
+  <?php if (function_exists('ec_notify_devices') && in_array($tab, ['ozet', 'talepler', 'crm', 'mulk', 'rezervasyon'], true)) : // JS yalnız bu cihazda kapalıysa gösterir ?>
+    <div class="note ntban" id="ntban" hidden>
+      <span class="ntbt"><b>🔔 <?php ae_e('nt_ban_h'); ?></b> <?php ae_e('nt_ban_p'); ?></span>
+      <span class="row"><button type="button" class="btn sm" data-nt="on"><?php ae_e('nt_on_btn'); ?></button><a class="btn sm" data-nt="how" href="<?php echo $url('bildirim'); ?>" hidden><?php ae_e('nt_how'); ?></a><button type="button" class="ghost sm" data-nt="later"><?php ae_e('nt_later'); ?></button></span>
+    </div>
+  <?php endif; ?>
 
   <?php if (function_exists('ec_team_parent')) :
       $tInv = !empty($agent['team_invite']) ? ec_agent((int) $agent['team_invite']) : null;
@@ -653,6 +661,33 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
       <p class="formmsg" role="status"></p>
       <div class="row"><button class="btn" type="submit"><?php ae_e('pr_save'); ?></button><?php if (!empty($agent['slug'])) : ?><a class="ghost" target="_blank" href="<?php echo esc_url(ec_url_office($agent['slug'])); ?>"><?php ae_e('pr_view_showcase'); ?> ↗</a><?php endif; ?></div>
     </form>
+  <?php endif; ?>
+
+  <?php if ($tab === 'bildirim') : $ntDev = ec_notify_devices((int) $agent['id']); ?>
+    <div class="panel form ntbox" id="ntbox">
+      <h2>🔔 <?php ae_e('nt_tab'); ?></h2>
+      <p><?php ae_e('nt_intro'); ?></p>
+      <h3><?php ae_e('nt_dev_h'); ?></h3>
+      <p class="ntstate" id="ntstate" role="status"></p>
+      <div class="ntact">
+        <button type="button" class="btn" data-nt="on" hidden>🔔 <?php ae_e('nt_on_btn'); ?></button>
+        <button type="button" class="btn" data-nt="test" hidden><?php ae_e('nt_test'); ?></button>
+        <button type="button" class="ghost" data-nt="off" hidden><?php ae_e('nt_off_btn'); ?></button>
+      </div>
+      <p class="formmsg" id="ntmsg" role="status"></p>
+      <div id="ntios" hidden>
+        <h3><?php ae_e('nt_ios_h'); ?></h3>
+        <ol class="tgsteps"><li><?php ae_e('nt_ios1'); ?></li><li><?php ae_e('nt_ios2'); ?></li><li><?php ae_e('nt_ios3'); ?></li></ol>
+      </div>
+      <h3><?php ae_e('nt_ch_h'); ?></h3>
+      <ul class="ntch">
+        <li><span>📱 <?php ae_e('nt_ch_app'); ?></span><b id="ntdev"><?php echo esc_html($ntDev ? ae_t('nt_ch_devs', (string) $ntDev) : ae_t('nt_ch_none')); ?></b></li>
+        <li><span>✉️ <?php ae_e('nt_ch_mail'); ?></span><b dir="ltr"><?php echo esc_html($agent['email'] ?: '—'); ?></b></li>
+        <li><span>✈ <?php ae_e('nt_ch_tg'); ?></span><?php if (!empty($agent['telegram_chat_id'])) : ?><b><?php ae_e('nt_ch_tgon'); ?></b><?php else : ?><a href="<?php echo $url('telegram'); ?>"><?php ae_e('tg_connect'); ?></a><?php endif; ?></li>
+      </ul>
+      <h3><?php ae_e('nt_what_h'); ?></h3>
+      <ul class="ntwhat"><?php foreach (explode(' · ', ae_t('nt_what')) as $w) : ?><li><?php echo esc_html($w); ?></li><?php endforeach; ?></ul>
+    </div>
   <?php endif; ?>
 
   <?php if ($tab === 'telegram') :

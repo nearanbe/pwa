@@ -1,7 +1,7 @@
 // 1) Üyelik: emlak ofisi + mülk sahibi kaydı, e-posta doğrulama, yönetici onayı, giriş, şifremi unuttum
 const { BASE, SHOT, t, wp, mailSon, tarayici, tasma, sonuc } = require('./ortak');
 const R = Date.now().toString().slice(-6);
-const kisiler = { ofis: { email: `e2e-ofis-${R}@example.com`, ad: `E2E Test Ofis ${R}` }, sahibi: { email: `e2e-sahip-${R}@example.com`, ad: `E2E Sahip ${R}` } };
+const kisiler = { ofis: { email: `e2e-ofis-${R}@e2e-adacasa.test`, ad: `E2E Test Ofis ${R}` }, sahibi: { email: `e2e-sahip-${R}@e2e-adacasa.test`, ad: `E2E Sahip ${R}` } };
 (async () => {
   const { b, p } = await tarayici(true);
   for (const [tur, k] of Object.entries(kisiler)) {

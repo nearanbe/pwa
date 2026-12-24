@@ -183,8 +183,61 @@
   if (pb) pb.addEventListener('click', function () {
     if (!window.ecEnsurePush) return;
     pb.disabled = true;
-    window.ecEnsurePush(true).then(function () { pb.textContent = '🔔 ✓'; }, function (x) { alert((x && x.message) || 'Bildirim açılamadı'); pb.disabled = false; });
+    ntOn().then(function () { pb.textContent = '🔔 ✓'; }, function (x) { alert((x && x.message) || NT.err); pb.disabled = false; });
   });
+
+  /* ---------- Bildirimler: bu cihazda aç / kapat / deneme ---------- */
+  var NT = D.nt || {}, NK = 'ec_nt', NL = 'ec_nt_sonra';
+  function ntGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function ntSet(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function ntOn() {
+    if (!window.ecEnsurePush) return Promise.reject({ message: NT.nosup });
+    return window.ecEnsurePush(true, D.nonce).then(function (r) { if (!r.agent) throw { message: NT.err }; ntSet(NK, String(NT.aid)); return r; });
+  }
+  window.ecNtOn = ntOn;
+  function ntInit() {
+    var S = window.ecPushState && window.ecPushState(), ban = $('#ntban'), box = $('#ntbox');
+    if (!S || !NT.aid) return;
+    var granted = S.ok && Notification.permission === 'granted';
+    var mine = granted && ntGet(NK) === String(NT.aid); // bu cihaz bu üye için açılmış
+    // Tarayıcı aboneliği yenilemiş olabilir: günde bir sessizce tazele
+    if (mine && ntGet('ec_nt_gun') !== new Date().toDateString()) {
+      ntOn().then(function () { ntSet('ec_nt_gun', new Date().toDateString()); }, function () {});
+    }
+    function show(sel, v) { var e = (box || ban).querySelector(sel); if (e) e.hidden = !v; }
+    function paint() {
+      if (box) {
+        var denied = S.ok && Notification.permission === 'denied';
+        $('#ntstate').textContent = mine ? '✅ ' + NT.on : (S.needInstall ? NT.off : (!S.ok ? NT.nosup : (denied ? NT.denied : NT.off)));
+        $('#ntstate').className = 'ntstate ' + (mine ? 'okmsg' : 'note' + (denied ? ' warn' : ''));
+        show('[data-nt=on]', S.ok && !mine && !denied); show('[data-nt=test]', mine); show('[data-nt=off]', mine);
+        $('#ntios').hidden = !S.needInstall;
+      }
+      if (ban) {
+        var later = Number(ntGet(NL) || 0) > Date.now();
+        ban.hidden = mine || later || !(S.ok || S.needInstall);
+        var direct = S.ok && Notification.permission !== 'denied';
+        show('[data-nt=on]', direct); show('[data-nt=how]', !direct);
+      }
+    }
+    function devs() {
+      if (box) api('GET', 'me/notify').then(function (r) { $('#ntdev').textContent = r.devices ? NT.devs.replace('%s', r.devices) : NT.none; }).catch(function () {});
+    }
+    function msg(t) { var m = $('#ntmsg'); if (m) m.textContent = t; else if (t) alert(t); }
+    paint();
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-nt]'), a = b && b.dataset.nt;
+      if (!b || a === 'how') return;
+      if (a === 'later') { ntSet(NL, String(Date.now() + 14 * 864e5)); ban.hidden = true; return; }
+      b.disabled = true; msg('');
+      var p = a === 'on' ? ntOn().then(function () { mine = true; })
+        : a === 'test' ? api('POST', 'me/notify/test', {}).then(function (r) { msg(r.sent ? NT.testOk : NT.testNo); })
+        : window.ecPushOff().then(function () { mine = false; ntSet(NK, null); });
+      p.catch(function (x) { msg((x && x.message) || NT.err); }).then(function () { b.disabled = false; paint(); if (a !== 'test') devs(); });
+    });
+  }
+  // alerts.js "defer" ile yüklenir; ondan sonra çalış
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ntInit); else ntInit();
 
   /* ---------- Doğrulama belgesi yükle ---------- */
   $$('.myrow [data-verify]').forEach(function (inp) {

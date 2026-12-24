@@ -96,17 +96,12 @@ function ec_mls_panel_url(string $view = '', string $lang = 'tr'): string
     return $view ? $u . '#' . $view : $u;
 }
 
-/** Emlakçıya Telegram + anlık bildirim */
+/** Emlakçıya telefon bildirimi + Telegram (ulaşmazsa e-posta) */
 function ec_mls_notify(array $agent, string $title, string $body, string $view = '', array $buttons = []): void
 {
     $url = ec_mls_panel_url($view, ec_mls_lang($agent));
-    if (function_exists('ec_push_agent')) {
-        ec_push_agent((int) $agent['id'], ['title' => $title, 'body' => mb_substr($body, 0, 180), 'url' => $url, 'tag' => 'ec-mls-' . md5($title . $body)]);
-    }
-    if (!empty($agent['telegram_chat_id']) && function_exists('ec_tg_send') && function_exists('ec_tg_ready') && ec_tg_ready()) {
-        $buttons[] = [['text' => '🤝 Ofisler Arası', 'url' => $url]];
-        ec_tg_send($agent['telegram_chat_id'], '<b>' . ec_tg_esc($title) . "</b>\n" . ec_tg_esc($body), $buttons);
-    }
+    $buttons[] = [['text' => '🤝 Ofisler Arası', 'url' => $url]];
+    ec_notify_all($agent, $title, $body, $url, $buttons, 'ec-mls-' . md5($title . $body));
 }
 
 function ec_mls_agent_label(?array $a): string

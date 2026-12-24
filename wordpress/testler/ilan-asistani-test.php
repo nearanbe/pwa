@@ -193,6 +193,8 @@ try {
     /* 7) Paketsiz yayın */
     $kurBackup = get_option('ec_kurucu', []);
     update_option('ec_kurucu', array_fill_keys(range(900001, 900100), ec_now()), false); // kurucu kontenjanı dolu
+    $lanBackup = get_option('ec_lansman_firma', []);
+    update_option('ec_lansman_firma', array_fill_keys(range(900101, 900200), ec_now()), false); // firma lansmanı dolu
     $r = $call('POST', '/publish');
     $t('paketsiz: ödeme mesajı, ilan taslak', str_contains($lastLog($r['d']), '💳') && ec_listing_row($lid)['status'] === 'draft', $lastLog($r['d']));
     $t('paketsiz: oturum açık kaldı', in_array($r['d']['state'], ['preview', 'editing'], true));
@@ -206,6 +208,7 @@ try {
     $t('"yayınla" yapay zekâ harcamadı', $GLOBALS['la_ai_calls'] === $calls0);
     $t('yayın sonrası oturum kapandı', $r['d']['state'] === 'none' && ($logHas($r['d'], 'yayında') || $logHas($r['d'], 'onaya')), $r['d']);
     update_option('ec_kurucu', $kurBackup, false);
+    update_option('ec_lansman_firma', $lanBackup, false);
 
     /* 9) Vazgeç: taslak ve fotoğraflar silinir */
     $call('POST', '/photo', [], $upload($img(900, 600)));

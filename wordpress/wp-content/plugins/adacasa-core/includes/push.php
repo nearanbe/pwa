@@ -231,6 +231,9 @@ function ec_alert_t(string $key, string $lang, ...$args): string
 {
     $s = [
         'price_title' => ['🔻 Fiyat düştü', '🔻 Price reduced', '🔻 Цена снижена', '🔻 Preis gesenkt', '🔻 انخفض السعر'],
+        'test_title' => ['🔔 Bildirimler çalışıyor', '🔔 Notifications work', '🔔 Уведомления работают', '🔔 Benachrichtigungen funktionieren', '🔔 الإشعارات تعمل'],
+        'test_body' => ['Yeni talepler, hatırlatmalar ve kira uyarıları bu telefona böyle gelecek.', 'New enquiries, reminders and rent alerts will arrive on this phone like this.', 'Новые запросы, напоминания и уведомления об аренде будут приходить на этот телефон так.', 'Neue Anfragen, Erinnerungen und Mietwarnungen kommen so auf dieses Telefon.', 'ستصل الطلبات الجديدة والتذكيرات وتنبيهات الإيجار إلى هذا الهاتف بهذا الشكل.'],
+        'agent_on' => ['Yeni talepler, hatırlatmalar ve diğer üyelik bildirimleri bu cihaza gelecek.', 'New enquiries, reminders and other member notifications will arrive on this device.', 'Новые запросы, напоминания и другие уведомления будут приходить на это устройство.', 'Neue Anfragen, Erinnerungen und weitere Mitteilungen kommen auf dieses Gerät.', 'ستصل الطلبات الجديدة والتذكيرات والإشعارات الأخرى إلى هذا الجهاز.'],
         'price_body' => ['%1$s: %2$s → %3$s', '%1$s: %2$s → %3$s', '%1$s: %2$s → %3$s', '%1$s: %2$s → %3$s', '%1$s: %2$s → %3$s'],
         'search_title' => ['🏠 Yeni ilan', '🏠 New listings', '🏠 Новые объявления', '🏠 Neue Inserate', '🏠 إعلانات جديدة'],
         'search_body' => ['Aradığınız kriterlerde %d yeni ilan eklendi. Göz atmak ister misiniz?', '%d new listings match your saved search. Want to take a look?', 'По вашему поиску добавлено новых объявлений: %d. Посмотрите?', '%d neue Inserate passen zu Ihrer Suche. Jetzt ansehen?', 'تمت إضافة %d إعلانات جديدة تطابق بحثك. هل تريد الاطلاع عليها؟'],
@@ -618,9 +621,9 @@ add_action('rest_api_init', function () {
                 $id = (int) $wpdb->insert_id;
             }
             if (!empty($data['agent_id']) && (!$row || (int) $row['agent_id'] !== (int) $data['agent_id'])) {
-                ec_push_send(ec_push_sub_row($id), ['title' => ec_alert_t('on_title', $lang), 'body' => 'Müşteri hatırlatmaları ve yeni talepler bu cihaza gelecek.', 'url' => ec_url_section('panel', $lang), 'tag' => 'ec-on']);
+                ec_push_send(ec_push_sub_row($id), ['title' => ec_alert_t('on_title', $lang), 'body' => ec_alert_t('agent_on', $lang), 'url' => ec_url_section('panel', $lang), 'tag' => 'ec-on']);
             }
-            return ['id' => $id, 'k' => ec_push_sub_key($id, $hash)];
+            return ['id' => $id, 'k' => ec_push_sub_key($id, $hash), 'agent' => !empty($data['agent_id'])];
         },
     ]);
 

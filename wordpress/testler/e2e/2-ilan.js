@@ -1,5 +1,5 @@
 // 2) Mülk sahibi ilan verir: sihirbaz, fotoğraf, paket kapısı (402) → Tek İlan havale siparişi → yönetici "ödendi" → yayın → onay → ilan sayfası, talep formu, favori, karşılaştırma
-const { BASE, SHOT, t, wp, mailSon, tarayici, tasma, sonuc } = require('./ortak');
+const { BASE, SHOT, t, wp, mailSon, tarayici, tasma, sonuc, bolge, fotolar, yayinla } = require('./ortak');
 const { R, kisiler } = JSON.parse(require('fs').readFileSync('/tmp/e2e/kisiler.json'));
 const S = kisiler.sahibi;
 (async () => {
@@ -7,21 +7,21 @@ const S = kisiler.sahibi;
   const giris = async (email, sifre) => { await p.goto(BASE + '/tr/giris/'); await p.waitForTimeout(3200); await p.fill('input[type=email], input[name=email]', email); await p.fill('input[type=password]', sifre); await p.click('form button[type=submit]'); await p.waitForLoadState('load'); };
   await giris(S.email, 'Test-Sifre-' + R);
   await p.goto(BASE + '/tr/panelim/?bolum=ilan'); await p.waitForTimeout(800);
-  t('ilan sihirbazı açıldı', await p.locator('#lform').count() === 1);
-  // 1. adım boş ileri → uyarı
-  await p.click('#wnext'); await p.waitForTimeout(400);
+  t('ilan formu açıldı', await p.locator('#lform').count() === 1);
+  // boş gönderim → uyarı
+  await p.click('#wpublish'); await p.waitForTimeout(500);
   t('zorunlu alan uyarısı', (await p.locator('#lmsg').innerText()).length > 0, await p.locator('#lmsg').innerText());
   await p.check('input[name=mode][value=sale]', { force: true });
-  await p.selectOption('select[name=ptype]', { index: 1 }); await p.waitForTimeout(200);
-  await p.selectOption('select[name=subtype]', { index: 1 }).catch(() => {});
+  await p.selectOption('select[name=ptype]', 'konut'); await p.waitForTimeout(200);
+  await p.selectOption('select[name=subtype]', 'daire');
   await p.fill('input[name=price]', '185.000'); await p.fill('input[name=area_m2]', '120');
   await p.selectOption('select[name=rooms]', '3+1').catch(() => {}); await p.fill('input[name=baths]', '2');
   await p.waitForTimeout(600);
   t('canlı kur karşılıkları görünüyor', !/^—$/.test((await p.locator('#equiv').innerText()).trim()), await p.locator('#equiv').innerText());
-  await p.click('#wnext'); await p.waitForTimeout(500);
-  await p.selectOption('select[name=city]', 'girne'); await p.fill('input[name=district]', 'Alsancak');
-  await p.click('#wnext'); await p.waitForTimeout(500);
-  await p.click('#wnext'); await p.waitForTimeout(400);
+  await bolge(p, 'girne', 'Alsancak');
+  await p.fill('input[name=title_tr]', `E2E Alsancak deniz manzaralı 3+1 daire ${R}`);
+  await p.fill('textarea[name=desc_tr]', 'Uçtan uca test ilanı. Deniz manzaralı, havuzlu sitede 3+1 daire. Okullara ve markete yakın, otoparklı, asansörlü. Eşyasız teslim edilir; tapu hazır.');
+  await p.click('#wpublish'); await p.waitForTimeout(500);
   t('satılıkta tapu türü zorunlu', /tapu|deed/i.test(await p.locator('#lmsg').innerText()), await p.locator('#lmsg').innerText());
   await p.check('input[name=deed_type]', { force: true });
   t('gizli tapu konumu kutusu görünüyor', await p.locator('.pcbox').isVisible());
@@ -29,18 +29,10 @@ const S = kisiler.sahibi;
   await p.selectOption('select[name=furnished]', '0'); await p.fill('input[name=year_built]', '2021');
   await p.locator('label.chip:visible').nth(0).click(); await p.locator('label.chip:visible').nth(2).click();
   t('2 özellik seçildi', await p.locator('input[name=features]:checked').count() === 2, await p.locator('input[name=features]:checked').count());
-  await p.click('#wnext'); await p.waitForTimeout(500);
-  await p.fill('input[name=title_tr]', `E2E Alsancak deniz manzaralı 3+1 daire ${R}`);
-  await p.fill('textarea[name=desc_tr]', 'Uçtan uca test ilanı. Deniz manzaralı, havuzlu sitede 3+1 daire. Okullara ve markete yakın, otoparklı, asansörlü. Eşyasız teslim edilir; tapu hazır.');
-  await p.click('#wnext'); await p.waitForTimeout(800);
-  await p.setInputFiles('#photofiles', ['/tmp/e2e/foto1.jpg', '/tmp/e2e/foto2.jpg', '/tmp/e2e/foto3.jpg']);
-  await p.waitForFunction(() => document.querySelectorAll('#photos li').length >= 3 && !document.querySelector('#photos li.up, #photos .uploading'), null, { timeout: 60000 }).catch(() => {});
-  await p.waitForTimeout(1500);
-  t('3 fotoğraf yüklendi', await p.locator('#photos li').count() >= 3, await p.locator('#photos li').count());
-  await p.click('#wnext'); await p.waitForTimeout(1200);
-  await p.screenshot({ path: `${SHOT}/2-onizleme.png`, fullPage: true });
-  t('önizleme dolu', (await p.locator('#pv').innerText()).length > 50);
-  await p.click('#wpublish'); await p.waitForTimeout(2500);
+  await fotolar(p);
+  t('3 fotoğraf eklendi', await p.locator('#photos li').count() >= 3, await p.locator('#photos li').count());
+  await p.screenshot({ path: `${SHOT}/2-form.png`, fullPage: true }); t('form mobilde taşmıyor', (await tasma(p)) <= 0);
+  await yayinla(p);
   const m1 = await p.locator('#lmsg').innerText();
   await p.screenshot({ path: `${SHOT}/2-yayinla-paketsiz.png`, fullPage: true });
   t('paketsiz yayın → paket gerekli mesajı', /paket|package/i.test(m1), m1);
@@ -70,8 +62,7 @@ const S = kisiler.sahibi;
   await p.screenshot({ path: `${SHOT}/2-ilanlarim.png`, fullPage: true });
   await p.goto(BASE + `/tr/panelim/?bolum=ilan&id=${lid}`); await p.waitForTimeout(1200);
   t('düzenlemede tapu konumu dolu geliyor', await p.locator('input[name=pc_parcel]').inputValue() === '345');
-  for (let i = 0; i < 6 && await p.locator('#wnext').isVisible(); i++) { await p.click('#wnext'); await p.waitForTimeout(500); }
-  await p.click('#wpublish'); await p.waitForTimeout(2500);
+  await yayinla(p);
   const st = wp(`echo ec_listing_row(${lid})['status'];`);
   t('paketle yayına gönderildi (sahibinden → onay bekler)', ['pending', 'published'].includes(st), st + ' / ' + await p.locator('#lmsg').innerText().catch(() => ''));
   // Yönetici onayı
@@ -83,7 +74,7 @@ const S = kisiler.sahibi;
   t('ilan sayfası açıldı ve başlık doğru', (await p.title()).includes('E2E Alsancak'), await p.title());
   t('ilan sayfası taşmıyor', (await tasma(p)) <= 0);
   t('ilan sayfasında tapu konumu görünmüyor', !(await p.content()).includes('Karmi-E2E'));
-  t('ilanda 3 fotoğraf', await p.locator('img[src*="uploads"], img[src*="ec-"]').count() >= 3);
+  t('ilanda 3 fotoğraf', await p.locator('img[src*="/ilan-foto/"]').count() >= 3);
   t('sahibine onay e-postası', /yayın|onay/i.test(mailSon(S.email)), mailSon(S.email).slice(0, 160));
   require('fs').writeFileSync('/tmp/e2e/ilan.json', JSON.stringify({ lid, url }));
   { const h = p.hatalar.filter(x => !/402/.test(x)); t('JS hatası yok (beklenen 402 hariç)', h.length === 0, h.join(' | ')); }

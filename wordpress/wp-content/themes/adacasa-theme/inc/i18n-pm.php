@@ -108,8 +108,8 @@ function ae_pm_strings(): array
         'd_all_good' => ['Her şey yolunda 👍', 'All good 👍', 'Всё в порядке 👍', 'Alles in Ordnung 👍', 'كل شيء على ما يرام 👍'],
         'd_today' => ['Bugün ve yarın', 'Today and tomorrow', 'Сегодня и завтра', 'Heute und morgen', 'اليوم وغداً'],
         'd_start' => ['Henüz mülk eklemediniz. İlk mülkünüzü ekleyin ya da Excel listenizi yapıştırın — ilk %1 mülk ücretsiz.', 'No properties yet. Add your first one or paste your Excel list — the first %1 are free.', 'Объектов пока нет. Добавьте первый или вставьте список из Excel — первые %1 бесплатно.', 'Noch keine Objekte. Legen Sie das erste an oder fügen Sie Ihre Excel-Liste ein — die ersten %1 sind kostenlos.', 'لا توجد عقارات بعد. أضف أول عقار أو الصق قائمة Excel — أول %1 مجاناً.'],
-        'digest' => ['Her sabah Telegram’a özet gönder', 'Send a morning summary to Telegram', 'Утренняя сводка в Telegram', 'Morgenübersicht per Telegram', 'أرسل ملخصاً صباحياً إلى تيليجرام'],
-        'digest_hint' => ['Telegram bağlantısı Panelim → Telegram sekmesinden yapılır.', 'Connect Telegram in Panel → Telegram.', 'Подключите Telegram в Панели → Telegram.', 'Telegram verbinden Sie unter Panel → Telegram.', 'اربط تيليجرام من اللوحة ← تيليجرام.'],
+        'digest' => ['Her sabah özet gönder (telefon bildirimi / Telegram / e-posta)', 'Send a morning summary (phone notification / Telegram / email)', 'Утренняя сводка (уведомление / Telegram / e-mail)', 'Morgenübersicht (Mitteilung / Telegram / E-Mail)', 'ملخص صباحي (إشعار / تيليغرام / بريد)'],
+        'digest_hint' => ['Telefon bildirimini Panelim → Bildirimler sekmesinden açın.', 'Turn on phone notifications in My panel → Notifications.', 'Включите уведомления на телефон: Кабинет → Уведомления.', 'Telefon-Mitteilungen unter Mein Bereich → Mitteilungen einschalten.', 'شغّل إشعارات الهاتف من لوحتي ← الإشعارات.'],
         // Durumlar
         'st_paid' => ['Ödendi', 'Paid', 'Оплачено', 'Bezahlt', 'مدفوع'],
         'st_wait' => ['Bekliyor', 'Due', 'Ожидается', 'Fällig', 'مستحق'],

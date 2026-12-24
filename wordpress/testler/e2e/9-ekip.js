@@ -2,7 +2,7 @@
 const { BASE, SHOT, t, wp, mailSon, tarayici, tasma, sonuc } = require('./ortak');
 const J = JSON.parse(require('fs').readFileSync('/tmp/e2e/kisiler.json'));
 const { R, kisiler } = J; const O = kisiler.ofis;
-const Q = Date.now().toString().slice(-5); const D = { email: `e2e-danisman-${R}-${Q}@example.com`, ad: `E2E Danışman ${R}-${Q}` };
+const Q = Date.now().toString().slice(-5); const D = { email: `e2e-danisman-${R}-${Q}@e2e-adacasa.test`, ad: `E2E Danışman ${R}-${Q}` };
 const giris = async (p, e) => { await p.goto(BASE + '/tr/giris/'); await p.waitForTimeout(3200); await p.fill('input[type=email], input[name=email]', e); await p.fill('input[type=password]', 'Test-Sifre-' + R); await p.click('form button[type=submit]'); await p.waitForLoadState('load'); };
 (async () => {
   const d = await tarayici(true);

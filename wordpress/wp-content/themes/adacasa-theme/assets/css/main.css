@@ -1515,3 +1515,9 @@ html[lang=ar] .soldstamp{font-family:"Noto Sans Arabic",system-ui,sans-serif;let
 html{font-variant-numeric:lining-nums}
 .pfb{white-space:nowrap}
 @media(max-width:400px){.pfact .pfb{padding:0 12px;font-size:14px;gap:6px}}
+/* 1.52: bildirimler */
+.ntban{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-bottom:16px;border-inline-start:3px solid var(--gold);color:var(--text)}
+.ntban[hidden]{display:none}.ntban .ntbt{flex:1 1 260px;font-size:14px;line-height:1.5}.ntban .row{display:flex;flex-wrap:wrap;gap:8px;margin:0}.ntban .row>*{flex:0 0 auto;white-space:nowrap;width:auto}
+.ntbox.panel{display:block}.ntbox p{margin:8px 0}.ntbox p:empty{display:none}.ntbox h3{margin:22px 0 8px;font-size:18px}.ntact{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.ntbox .tgsteps{margin:8px 0}
+.ntch{list-style:none;margin:0;padding:0}.ntch li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--line)}.ntch b{overflow-wrap:anywhere}
+.ntwhat{margin:0;padding-inline-start:18px;line-height:1.7}

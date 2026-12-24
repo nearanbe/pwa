@@ -32,7 +32,7 @@ const S = kisiler.sahibi;
       await f.locator('button[type=submit], button.btn').first().click(); await p.waitForTimeout(2500);
       const fm = await f.locator('.formmsg').innerText().catch(() => '') ;
       t('talep gönderildi', /teşekkür|iletildi|gönderildi|alındı/i.test(fm + await f.innerText().catch(() => '')), fm);
-      t('yöneticiye talep kopyası', /Ayşe Alıcı/.test(mailSon('a@example.com')));
+      t('yöneticiye talep kopyası', /Ayşe Alıcı/.test(mailSon('a@yerel.test')));
       const ld = wp(`global $wpdb; echo $wpdb->get_var("SELECT COUNT(*) FROM " . ec_table('leads') . " WHERE listing_id = ${lid}");`);
       t('talep veritabanında', parseInt(ld) >= 1, ld);
       // favoriler ve karşılaştırma

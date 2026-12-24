@@ -149,8 +149,12 @@ function ec_crm_reminders(): int
         $url = add_query_arg(['bolum' => 'talepler', 'talep' => $r['id']], ec_url_section('panel', 'tr'));
         $pushed = function_exists('ec_push_agent') ? ec_push_agent((int) $r['agent_id'], ['title' => $title, 'body' => $body, 'url' => $url, 'tag' => 'ec-rem-' . $r['id']]) : 0;
         $a = ec_agent((int) $r['agent_id']);
-        if (!$pushed && $a && !empty($a['telegram_chat_id']) && function_exists('ec_tg_send') && ec_tg_ready()) {
-            ec_tg_send($a['telegram_chat_id'], $title . "\n" . $body . "\n" . $url);
+        if (!$pushed && $a) {
+            $tg = ec_notify_tg($a, ec_tg_esc($title . "\n" . $body) . "\n" . $url);
+            // 5 dakika kala e-posta geç kalır: yalnız 1 saatlik hatırlatma hiç gitmediyse
+            if ($flag !== 'm' || !str_contains((string) $r['rem_sent'], 'h')) {
+                ec_notify_backup($a, $tg, $title, $body, $url);
+            }
         }
         $n++;
     }

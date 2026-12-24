@@ -207,7 +207,7 @@ function ec_crm_criteria_text(array $c, string $lang = 'tr'): string
     return implode(' · ', $out);
 }
 
-/** Bildirim: önce anlık bildirim, yoksa (ya da $both) Telegram */
+/** Bildirim: önce anlık bildirim, yoksa (ya da $both) Telegram; ikisi de yoksa e-posta */
 function ec_crm_notify(int $agent_id, string $title, string $body, string $url, array $buttons = [], bool $both = false, string $tag = ''): void
 {
     $pushed = function_exists('ec_push_agent') ? ec_push_agent($agent_id, ['title' => $title, 'body' => mb_substr($body, 0, 180), 'url' => $url, 'tag' => $tag ?: 'ec-crm-' . md5($title)]) : 0;
@@ -215,9 +215,11 @@ function ec_crm_notify(int $agent_id, string $title, string $body, string $url, 
         return;
     }
     $a = ec_agent($agent_id);
-    if ($a && !empty($a['telegram_chat_id']) && function_exists('ec_tg_send') && ec_tg_ready()) {
-        ec_tg_send($a['telegram_chat_id'], '<b>' . ec_tg_esc($title) . "</b>\n" . ec_tg_esc($body) . ($url ? "\n" . $url : ''), $buttons);
+    if (!$a) {
+        return;
     }
+    $tg = ec_notify_tg($a, '<b>' . ec_tg_esc($title) . "</b>\n" . ec_tg_esc($body) . ($url ? "\n" . $url : ''), $buttons);
+    ec_notify_backup($a, $pushed > 0 || $tg, $title, $body, $url);
 }
 
 function ec_crm_panel_url(int $lead_id = 0, string $view = ''): string
@@ -1287,7 +1289,7 @@ function ec_crm_daily_digest(): int
         $pushed = function_exists('ec_push_agent') ? ec_push_agent($aid, ['title' => '☀️ Bugünkü CRM özetiniz', 'body' => mb_substr(preg_replace('/\s+/', ' ', preg_replace('/^.*?\n/', '', $plain)), 0, 170), 'url' => ec_crm_panel_url(0, 'gorevler'), 'tag' => 'ec-digest']) : 0;
         if (!empty($a['telegram_chat_id']) && function_exists('ec_tg_send') && ec_tg_ready()) {
             ec_tg_send($a['telegram_chat_id'], $txt, [[['text' => '📋 CRM panosunu aç', 'url' => ec_crm_panel_url(0, 'gorevler')]]]);
-        } elseif (!$pushed && !empty($a['email'])) {
+        } elseif (!$pushed && ec_notify_mail_ok($a)) {
             wp_mail($a['email'], 'AdaCasa: bugünkü müşteri takibi özetiniz', $plain . "\n\n" . ec_crm_panel_url(0, 'gorevler'));
         }
         $n++;

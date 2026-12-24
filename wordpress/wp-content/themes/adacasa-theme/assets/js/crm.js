@@ -582,9 +582,9 @@
     }, fail);
   }
   function pushOn(e) {
-    if (!window.ecEnsurePush) { toast(T.push_na, true); return; }
+    if (!window.ecEnsurePush || !window.ecNtOn) { toast(T.push_na, true); return; }
     var b = e.target; b.disabled = true;
-    window.ecEnsurePush(true).then(function () { b.textContent = '🔔 ✓'; toast(T.push_ok); }, function (x) { b.disabled = false; toast((x && x.message) || T.push_na, true); });
+    window.ecNtOn().then(function () { b.textContent = '🔔 ✓'; toast(T.push_ok); }, function (x) { b.disabled = false; toast((x && x.message) || T.push_na, true); });
   }
 
   /* =================================================================== RAPORLAR */

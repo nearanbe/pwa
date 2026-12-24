@@ -352,9 +352,8 @@ function ec_xml_notify(int $aid, array $s): void
     $drafts = count(array_filter($s['failed'], fn($f) => !empty($f['lid'])));
     $msg = "📥 XML aktarımı tamamlandı\nYeni: {$s['done_new']} · Güncellenen: {$s['done_upd']} · Akıştan çıktığı için pasif: {$s['done_off']}"
         . ($drafts ? "\nEksik bilgi nedeniyle taslakta: $drafts (Panelim → İlanlarım)" : '');
-    if (!empty($a['telegram_chat_id']) && function_exists('ec_tg_send') && ec_tg_ready()) {
-        ec_tg_send($a['telegram_chat_id'], $msg);
-    }
+    [$h, $b] = explode("\n", $msg, 2);
+    ec_notify_all($a, $h, $b, ec_notify_panel_url($a, 'ilanlar'), [], 'ec-xml', ec_tg_esc($msg));
     if (function_exists('ec_notify_admin')) {
         ec_notify_admin('📥 XML (' . $a['name'] . '): ' . str_replace("\n", ' · ', $msg), '', false);
     }

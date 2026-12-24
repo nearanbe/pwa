@@ -26,7 +26,7 @@ $pm = [
     'langs' => ['tr' => 'Türkçe', 'en' => 'English', 'ru' => 'Русский', 'de' => 'Deutsch', 'ar' => 'العربية'],
     'free' => ec_pm_free(),
     'digest' => empty(((array) get_option('ec_pm_digest_off', []))[(int) $agent['id']]),
-    'tgUrl' => add_query_arg('bolum', 'telegram', ec_url_section('panel')),
+    'tgUrl' => add_query_arg('bolum', 'bildirim', ec_url_section('panel')),
     'abUrl' => add_query_arg('bolum', 'rezervasyon', ec_url_section('panel')),
     'svc' => ae_pm_svc_msgs(),
     'me' => (string) $agent['name'],

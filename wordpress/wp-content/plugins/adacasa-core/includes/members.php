@@ -337,10 +337,14 @@ function ec_notify_admin(string $text, string $url = '', bool $telegram = true):
     }
 }
 
-/** Üyeye e-posta (ilan onaylandı / reddedildi gibi) */
-function ec_notify_member(array $agent, string $subject, string $text): void
+/** Üyeye e-posta + telefon bildirimi (ilan onaylandı / reddedildi gibi). $push=false: yalnız e-posta (ör. banka bilgisi) */
+function ec_notify_member(array $agent, string $subject, string $text, bool $push = true): void
 {
-    if (!empty($agent['email'])) {
+    if ($push && function_exists('ec_notify_push')) {
+        $n = ec_notify_from_mail($agent, $text, $subject);
+        ec_notify_push($agent, $subject, $n['body'], $n['url']);
+    }
+    if (function_exists('ec_notify_mail_ok') ? ec_notify_mail_ok($agent) : !empty($agent['email'])) {
         wp_mail($agent['email'], get_bloginfo('name') . ': ' . $subject, $text);
     }
 }
