@@ -539,7 +539,7 @@ function ec_tn_metin(array $k): array
             . "For our first 100 members, everything is free for one year (showcase and featured placements excluded). After that, we will do our best to support any friends who are not satisfied with the results, and of course members can end their membership at any time without any obligation to pay.\n\n"
             . "Please take a look at the guides we prepared for you:\n"
             . "For agents: https://adacasa.com/en/for-agents/\n"
-            . "Guide (PDF): https://adacasa.com/dosya/AdaCasa-Agents-Guide-EN-v13.pdf\n\n"
+            . "Guide (PDF): https://adacasa.com/dosya/AdaCasa-Agents-Guide-EN-v14.pdf\n\n"
             . "I'd be glad to show you in a 15-minute visit at a time that suits you.\n\n"
             . $imza;
         return [$konu, $govde];
@@ -576,7 +576,7 @@ function ec_tn_metin(array $k): array
         . "İlk 100 üyemize 1 yıl tüm kullanım (vitrin ve öne çıkarma hariç) ücretsizdir ve sonrasında geri dönüşlerden memnun kalmayan dostlarımız için elimizden gelen desteği vereceğiz ancak tabi ki dileyen üyelerimiz hiçbir ücret ödeme zorunluluğu olmadan üyeliklerini sonlandırabileceklerdir.\n\n"
         . "Lütfen sizler için hazırladığımız rehberlerimize göz atın,\n"
         . "Emlakçılar için: https://adacasa.com/tr/emlakcilar-icin/\n"
-        . "Emlakçı rehberi (PDF): https://adacasa.com/dosya/AdaCasa-Emlakci-Rehberi-v23.pdf\n\n"
+        . "Emlakçı rehberi (PDF): https://adacasa.com/dosya/AdaCasa-Emlakci-Rehberi-v24.pdf\n\n"
         . "Uygun bir zamanınızda 15 dakikalık kısa bir ziyaretle göstermek isterim.\n\n"
         . $imza;
     return [$konu, $govde];
