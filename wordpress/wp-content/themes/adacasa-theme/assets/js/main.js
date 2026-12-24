@@ -298,7 +298,7 @@
   var dmain = document.querySelector('main.detail[data-listing]');
   var mOff = !dmain || dmain.dataset.own === '1' || (window.ecTeam && window.ecTeam());
   var stat = function (ev) { if (!mOff) statSend(+dmain.dataset.listing, ev); };
-  var CT = { reveal: ['telshow', 'phone_reveal', 'phone'], tel: ['tel', 'phone_call_start', 'phone'], wa: ['wa', 'whatsapp_start', 'whatsapp'] };
+  var CT = { reveal: ['telshow', 'phone_reveal', 'phone'], tel: ['telcall', 'phone_call_start', 'phone'], wa: ['wa', 'whatsapp_start', 'whatsapp'] };
   var contact = function (kind, src) {
     if (mOff) return;
     var c = CT[kind]; stat(c[0]);
@@ -306,13 +306,12 @@
   };
   if (dmain) {
     stat('view');
-    $$('[data-ct]').forEach(function (el) {
-      el.addEventListener('click', function (e) {
-        contact(el.dataset.ct, el.dataset.cs);
-        // GA4'ün otomatik "outbound click" olayı bağlantı adresini (numara + mesaj) gönderir ve aynı tıklamayı ikinci kez sayar:
-        // tıklama document'a ulaşmasın. Bağlantının açılması etkilenmez.
-        if (el.dataset.ct === 'wa') e.stopPropagation();
-      });
+    // Telefon ve WhatsApp bağlantılarının tıklaması tracking.php'deki korumadan 'ec:link' olarak gelir;
+    // Google/Meta dinleyicileri bu tıklamaları (dolayısıyla numarayı ve mesajı) hiç görmez.
+    document.addEventListener('ec:link', function (e) {
+      var a = e.detail.a, c = a.closest('[data-ct]');
+      if (c) contact(c.dataset.ct, c.dataset.cs);
+      else if (a.closest('.sharebar')) stat('share');
     });
     document.addEventListener('click', function (e) {
       if (e.target.closest && e.target.closest('#sharebtn,.sharebar .sh')) stat('share');

@@ -192,10 +192,11 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
       <div class="stats st30">
         <div class="stat"><b><?php echo number_format_i18n($s30['views']); ?></b><span>👁 <?php ae_e('st_views'); ?></span></div>
         <div class="stat"><b><?php echo number_format_i18n($s30['telshow']); ?></b><span>🔎 <?php ae_e('st_telshow'); ?></span></div>
-        <div class="stat"><b><?php echo number_format_i18n($s30['tel']); ?></b><span>📞 <?php ae_e('st_tel'); ?></span></div>
+        <div class="stat"><b><?php echo number_format_i18n($s30['telcall']); ?></b><span>📞 <?php ae_e('st_tel'); ?></span></div>
         <div class="stat"><b><?php echo number_format_i18n($s30['wa']); ?></b><span>💬 WhatsApp</span></div>
         <div class="stat"><b><?php echo number_format_i18n($s30['leads']); ?></b><span>✉️ <?php ae_e('st_leads'); ?></span></div>
       </div>
+      <?php if ($s30['tel']) : ?><p class="sub">☎️ <?php echo esc_html(ae_t('st_telold') . ': ' . number_format_i18n($s30['tel'])); ?></p><?php endif; ?>
       <p class="sub"><?php ae_e('st_note'); ?></p>
     <?php endif; ?>
     <?php // 1.41: ana sayfa şeridindeki sıra (teşvik)
@@ -234,7 +235,7 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
           <div class="mythumb"><?php echo $a['cover'] ? '<img src="' . esc_url($a['cover']['small']) . '" alt="" loading="lazy">' : AE_ICON; ?></div>
           <div class="myinfo">
             <div><?php echo $statusLabel($a['status']); ?> <span class="sub">#<?php echo (int) $a['id']; ?> · <?php echo (int) $a['views']; ?> <?php ae_e('views'); ?></span></div>
-            <?php $r30 = $s30rows[$a['id']] ?? null; if ($r30 && ($r30['views'] || $r30['telshow'] || $r30['tel'] || $r30['wa'] || $r30['leads'])) : ?><div class="sub st30row" title="<?php ae_e('st30_title'); ?>"><?php ae_e('st30_short'); ?>: 👁 <?php echo (int) $r30['views']; ?> · 🔎 <?php echo (int) $r30['telshow']; ?> · 📞 <?php echo (int) $r30['tel']; ?> · 💬 <?php echo (int) $r30['wa']; ?> · ✉️ <?php echo (int) $r30['leads']; ?></div><?php endif; ?>
+            <?php $r30 = $s30rows[$a['id']] ?? null; if ($r30 && ($r30['views'] || $r30['telshow'] || $r30['telcall'] || $r30['tel'] || $r30['wa'] || $r30['leads'])) : ?><div class="sub st30row" title="<?php ae_e('st30_title'); ?>"><?php ae_e('st30_short'); ?>: 👁 <?php echo (int) $r30['views']; ?> · 🔎 <?php echo (int) $r30['telshow']; ?> · 📞 <?php echo (int) $r30['telcall']; ?> · 💬 <?php echo (int) $r30['wa']; ?> · ✉️ <?php echo (int) $r30['leads']; ?><?php if ($r30['tel']) : ?> · ☎️ <?php echo (int) $r30['tel']; ?> (<?php ae_e('st_old'); ?>)<?php endif; ?></div><?php endif; ?>
             <h3><?php echo esc_html($a['title']); ?></h3>
             <div class="sub"><?php echo esc_html($a['subtype_name'] . ' · ' . trim(($a['district'] ? $a['district'] . ', ' : '') . $a['city_name'])); ?> · <b><?php echo ae_price($a['price_gbp'], $a['mode'], false); ?></b></div>
             <?php $held = !empty($rowById[$a['id']]['hold_office_id']); if ($held) : ?><p class="ferr"><?php ae_e('hold_note'); ?></p><?php endif; ?>
