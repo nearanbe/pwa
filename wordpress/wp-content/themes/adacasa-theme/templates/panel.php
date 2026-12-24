@@ -278,6 +278,7 @@ $statusLabel = fn(string $s) => '<span class="st st-' . esc_attr($s) . '">' . es
             <?php elseif (in_array($a['status'], ['draft', 'rejected', 'sold', 'passive'], true)) : ?>
               <button class="btn sm" data-status="published"><?php ae_e('act_republish'); ?></button>
             <?php endif; ?>
+            <button class="ghost sm danger" data-purge="<?php echo esc_attr(ae_t('act_purge_q', (string) (int) $a['id'])); ?>">🗑 <?php ae_e('act_purge'); ?></button>
             <?php endif; ?>
           </div>
         </article>

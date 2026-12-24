@@ -66,6 +66,8 @@ function ae_la_strings(): array
         'passive' => ['⏸ Yayından kaldır', '⏸ Take offline', '⏸ Снять с публикации', '⏸ Offline nehmen', '⏸ إيقاف النشر'],
         'passive_q' => ['İlan yayından kaldırılsın mı? Bilgiler ve fotoğraflar saklanır, istediğinizde yeniden yayınlayabilirsiniz.', 'Take the listing offline? Details and photos are kept; you can republish any time.', 'Снять объявление? Данные и фото сохраняются, можно опубликовать снова.', 'Inserat offline nehmen? Angaben und Fotos bleiben, jederzeit wieder veröffentlichen.', 'إيقاف نشر الإعلان؟ تبقى التفاصيل والصور ويمكنك إعادة النشر.'],
         'sold_q' => ['İlan "satıldı / kiralandı" olarak işaretlensin mi?', 'Mark the listing as sold / rented?', 'Отметить объявление как проданное / сданное?', 'Inserat als verkauft / vermietet markieren?', 'وسم الإعلان كمباع / مؤجر؟'],
+        'older' => ['Önceki mesajları göster (%1)', 'Show earlier messages (%1)', 'Показать прежние сообщения (%1)', 'Frühere Nachrichten anzeigen (%1)', 'عرض الرسائل السابقة (%1)'],
+        'purge' => ['🗑 Tamamen sil', '🗑 Delete for good', '🗑 Удалить навсегда', '🗑 Endgültig löschen', '🗑 حذف نهائي'],
         'repub' => ['▶️ Yeniden yayınla', '▶️ Republish', '▶️ Опубликовать снова', '▶️ Wieder veröffentlichen', '▶️ إعادة النشر'],
         'pick' => ['✏️ Var olan ilanı düzenle', '✏️ Edit an existing listing', '✏️ Изменить объявление', '✏️ Bestehendes Inserat bearbeiten', '✏️ تعديل إعلان موجود'],
         'pick_title' => ['Hangi ilanı düzenleyelim?', 'Which listing shall we edit?', 'Какое объявление изменить?', 'Welches Inserat bearbeiten?', 'أي إعلان نعدّل؟'],

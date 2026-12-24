@@ -161,6 +161,18 @@
     });
   });
 
+  /* 1.54: tamamen sil (geri alınamaz) */
+  $$('.myrow [data-purge]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var row = b.closest('.myrow');
+      if (!confirm(b.dataset.purge)) return;
+      b.disabled = true;
+      api('DELETE', 'listings/' + row.dataset.id + '?kalici=1')
+        .then(function () { location.reload(); })
+        .catch(function (e) { alert(e.message); b.disabled = false; });
+    });
+  });
+
   /* ---------- Müşteri takibi ---------- */
   $$('form.crmf').forEach(function (f) {
     f.addEventListener('submit', function (e) {

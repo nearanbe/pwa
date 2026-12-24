@@ -429,6 +429,22 @@
   function laChips(S) {
     rmLaChips();
     var w = h('div', 'eca-chips eca-la-ch');
+    if (S.ask) { // "ilanı sil / yayından kaldır" onayı
+      [[S.ask.act, S.ask.yes, S.ask.act === 'delete' ? 'eca-sil' : 'eca-ok'], ['keep', S.ask.no, '']].forEach(function (x) {
+        var b = h('button', x[2], esc(x[1])); b.type = 'button';
+        b.onclick = function () {
+          if (busy) return; busy = true; rmLaChips();
+          fetch(C.la + '/status?lang=' + encodeURIComponent(L), { method: 'POST', headers: hdr(), body: JSON.stringify({ act: x[0] }), credentials: 'same-origin' })
+            .then(readJ).then(function (r) {
+              var l = r.ok && (r.j.log || []).slice(-1)[0], m = l ? l.t : (r.j && r.j.message) || z.laErr;
+              addMsg('assistant', m, r.ok ? '' : 'err'); pushA(m);
+              if (r.ok && r.j.state === 'none') { st.ilan = 0; save(); } else if (r.ok) laChips(r.j);
+            }).catch(function () { addMsg('assistant', z.laErr, 'err'); }).then(function () { busy = false; scroll(); upd(); });
+        };
+        w.appendChild(b);
+      });
+      log.appendChild(w); scroll(); return;
+    }
     if (S.card && (S.state === 'preview' || S.state === 'editing')) {
       var ok = h('button', 'eca-ok', esc(z.onay)); ok.type = 'button'; ok.onclick = function () { laSend(z.onayT); }; w.appendChild(ok);
     }

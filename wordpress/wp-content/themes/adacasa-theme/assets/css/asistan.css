@@ -131,3 +131,35 @@
   .la-ic-l{display:block;font-size:12px;font-weight:600;line-height:1.2;text-align:center}
 }
 .la-input::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 1.54: düzenli sohbet – katlanan özet ve eski mesajlar, kart başlığı, telefonda sıkı düzen */
+.la-older{align-self:center;font-size:13px}
+.la-oz{margin-bottom:6px}
+.la-oz summary{cursor:pointer;font-weight:600}
+.la-card-h{justify-content:space-between}
+.la-btns .la-danger{background:var(--la-red);border-color:var(--la-red);color:#fff}
+.la-askb .la-btns{margin-top:0}
+.la-toast.bad{background:#b3322f}
+@media (max-width:899px){
+  .la-top{margin:0 0 8px}
+  .la-log{min-height:26vh;padding:12px 10px;gap:8px}
+  .la-msg{max-width:88%;padding:9px 12px}
+  .la-msg.la-act{max-width:100%;background:transparent;border:1px solid var(--line);border-radius:14px}
+  .la-msg.la-askb{border:0;padding:0}
+  .la-card{padding:12px;border-radius:14px;box-shadow:none}
+  .la-card h3{font-size:16px;margin:8px 0 2px}
+  .la-price{font-size:19px;margin:4px 0}
+  .la-photos{display:flex;overflow-x:auto;scrollbar-width:none}
+  .la-photos .la-th{width:84px;height:84px;aspect-ratio:auto}
+  .la-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .la-chips span{flex:none}
+  .la-desc.clamp{-webkit-line-clamp:2}
+  .la-btns{display:grid;grid-template-columns:1fr 1fr}
+  .la-btns>*{width:100%;min-width:0;min-height:42px;display:inline-flex;align-items:center;justify-content:center;text-align:center;white-space:normal;margin:0}
+  .la-card .la-btns>.btn:first-child{grid-column:1/-1}
+  .la-card .la-btns>.la-del{grid-column:1/-1}
+  .la-log>*{scroll-margin:120px 0 160px}
+  .la-comp{gap:6px;padding:8px}
+  .la-comp .la-tool{flex-direction:row;gap:5px;min-height:42px;padding:4px}
+  .la-comp .la-ic-i{font-size:16px}
+}

@@ -218,6 +218,10 @@ add_action('rest_api_init', function () {
             'methods' => 'DELETE',
             'permission_callback' => 'ec_rest_own_listing',
             'callback' => function (WP_REST_Request $r) {
+                if ($r->get_param('kalici')) { // 1.68: tamamen sil (geri alınamaz)
+                    $d = ec_listing_member_delete((int) $r['id'], ec_rest_lang($r));
+                    return is_wp_error($d) ? $d : ['id' => (int) $r['id'], 'status' => 'deleted'];
+                }
                 ec_listing_update((int) $r['id'], ['status' => 'passive']);
                 return ['id' => (int) $r['id'], 'status' => 'passive'];
             },

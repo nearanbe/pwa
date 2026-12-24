@@ -13,6 +13,7 @@
   var busyUp = false;      // fotoğraf yükleniyor
   var lastCount = -1;      // son çizimdeki satır sayısı
   var rec = null;          // ses kaydı durumu
+  var SON = 6, older = false; // sohbette görünen son mesaj sayısı; eskiler açıldı mı
   var wide = window.matchMedia('(min-width: 900px)');
   var mobile = window.matchMedia('(hover: none)');
 
@@ -51,6 +52,8 @@
   function toast(text, bad) {
     var t = h('div', { class: 'la-toast' + (bad ? ' bad' : ''), role: 'status', text: text });
     document.body.appendChild(t);
+    var r = comp && comp.getBoundingClientRect(); // yazı alanının üstünde dursun, düğmeleri örtmesin
+    if (r && r.top > 80 && r.top < window.innerHeight) t.style.bottom = (window.innerHeight - r.top + 10) + 'px';
     setTimeout(function () { t.classList.add('out'); }, 3400);
     setTimeout(function () { t.remove(); }, 4000);
   }
@@ -145,7 +148,12 @@
   function bubble(role, text, kind) {
     var b = h('div', { class: 'la-msg ' + (role === 'u' ? 'me' : 'bot') + (kind ? ' k-' + kind : '') });
     var body = h('div', { class: 'la-txt' });
-    body.appendChild(linkify(String(text || '')));
+    var s = String(text || ''), nl = s.indexOf('\n'), q = s.indexOf('\n\n');
+    if (role === 'a' && kind === 'card' && S && S.card && nl > 0 && q > nl && s.slice(nl, q).split('\n').length > 3) {
+      // Aynı bilgiler ilan kartında var: özet kapalı gelir, dokununca açılır
+      body.appendChild(h('details', { class: 'la-oz' }, [h('summary', { text: s.slice(0, nl).replace(/:\s*$/, '') }), linkify(s.slice(nl + 1, q))]));
+      body.appendChild(linkify(s.slice(q + 2)));
+    } else body.appendChild(linkify(s));
     b.appendChild(body);
     return b;
   }
@@ -155,19 +163,23 @@
       log.appendChild(bubble('a', S.hello));
       log.appendChild(tips());
     }
-    S.log.forEach(function (l) { log.appendChild(bubble(l.r, l.t, l.k)); });
+    var eski = older || S.log.length <= SON + 2 ? 0 : S.log.length - SON; // eski mesajlar katlanır, sohbet kısa kalır
+    if (eski) log.appendChild(btn(tr('older', eski), function () { older = true; lastCount = -1; renderLog(); }, 'linkbtn la-older'));
+    S.log.slice(eski).forEach(function (l) { log.appendChild(bubble(l.r, l.t, l.k)); });
     if (processing()) {
       var w = h('div', { class: 'la-msg bot k-wait' }, [h('div', { class: 'la-dots', 'aria-hidden': 'true' }, [h('i'), h('i'), h('i')])]);
       if (Date.now() - pollStart > 25000) w.appendChild(h('div', { class: 'sub', text: T.stalled }));
       log.appendChild(w);
     }
-    if (S.fee_ask && !processing()) log.appendChild(feeBox());
-    if (S.pending && S.pending.length && !processing()) log.appendChild(proposalBox());
     var card = S.card ? cardEl(S.card) : null;
     clear(side);
     side.hidden = !card || !wide.matches;
     grid.classList.toggle('has-side', !!card && wide.matches);
-    if (card) (wide.matches ? side : log).appendChild(card);
+    if (card && (wide.matches || !S.ask)) (wide.matches ? side : log).appendChild(card); // telefonda onay sorusu ile düğmeleri arasına kart girmesin
+    // Cevap bekleyen kutular en altta, yazı alanının hemen üstünde
+    if (S.fee_ask && !processing()) log.appendChild(feeBox());
+    if (S.pending && S.pending.length && !processing()) log.appendChild(proposalBox());
+    if (S.ask) log.appendChild(askBox(S.ask));
     var n = log.children.length;
     requestAnimationFrame(function () {
       log.scrollTop = log.scrollHeight;
@@ -206,6 +218,12 @@
     box.appendChild(row);
     return box;
   }
+  function askBox(a) { // "ilanı yayından kaldır / tamamen sil" onayı
+    return h('div', { class: 'la-msg bot la-act la-askb' }, [h('div', { class: 'la-btns' }, [
+      btn(a.yes, function () { act('/status', { act: a.act }); }, 'btn sm' + (a.act === 'delete' ? ' la-danger' : '')),
+      btn(a.no, function () { act('/status', { act: 'keep' }); }, 'ghost sm'),
+    ])]);
+  }
   function proposalBox() {
     var box = h('div', { class: 'la-msg bot la-act la-prop' });
     var list = h('div', { class: 'la-changes' });
@@ -231,7 +249,7 @@
   }
   function cardEl(c) {
     var el = h('div', { class: 'la-card', 'data-id': c.id });
-    el.appendChild(h('div', { class: 'la-card-h sub' }, [(S.existing ? T.edit_head : T.draft_head) + ' · #' + c.id + ' · ', statusChip(c.status)]));
+    el.appendChild(h('div', { class: 'la-card-h sub' }, [h('span', { text: (S.existing ? T.edit_head : T.draft_head) + ' · #' + c.id }), statusChip(c.status)]));
     if (c.photos.length) {
       var ph = h('div', { class: 'la-photos' });
       c.photos.forEach(function (p, i) {
@@ -272,6 +290,7 @@
       if (c.status !== 'passive') acts.appendChild(btn(T.passive, function () { if (window.confirm(T.passive_q)) act('/status', { act: 'passive' }); }));
       if (c.status === 'published') acts.appendChild(h('a', { class: 'ghost sm', href: c.url, target: '_blank', rel: 'noopener', text: T.view }));
       acts.appendChild(h('a', { class: 'ghost sm', href: c.panel, text: T.open_form }));
+      acts.appendChild(btn(T.purge, function () { if (window.confirm(C.purgeQ.replace('%s', c.id))) act('/status', { act: 'delete' }); }, 'linkbtn la-del'));
     }
     el.appendChild(acts);
     return el;

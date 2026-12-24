@@ -134,3 +134,4 @@
 .eca.eca-hide .eca-btn,.eca.eca-hide .eca-tz{opacity:0;transform:translateY(16px);pointer-events:none}
 
 .eca-chips .eca-foto{background:var(--eca-navy);border-color:var(--eca-navy);color:#fff;font-weight:600}
+.eca-chips .eca-sil{background:#d64545;border-color:#d64545;color:#fff;font-weight:600}

@@ -17,6 +17,7 @@ $la = [
     'edit' => (int) ($_GET['ilan'] ?? 0),
     'maxPhotoMb' => (int) (EC_LA_PHOTO_BYTES / MB_IN_BYTES),
     'maxVoiceSec' => 180,
+    'purgeQ' => ae_t('act_purge_q', '%s'),
     't' => ae_la_strings(),
 ];
 wp_enqueue_style('ae-asistan', get_theme_file_uri('assets/css/asistan.css'), ['ae-main'], AE_VER);

@@ -60,6 +60,13 @@ function ec_la_t(string $k, string $lang, ...$args): string
         'fee_q' => ['🏢 Bu ilanda aidat (site/bina gideri) var mı? Metinde belirtilmemiş. İsterseniz boş bırakıp yayınlayabilirsiniz.', '🏢 Is there a service charge (site/building fee)? It was not mentioned. You can also leave it empty and publish.', '🏢 Есть ли плата за обслуживание? В тексте не указано. Можно оставить пустым и опубликовать.', '🏢 Gibt es eine Nebenkostenpauschale? Nicht erwähnt. Sie können es auch leer lassen und veröffentlichen.', '🏢 هل توجد رسوم خدمات؟ لم تُذكر. يمكنك تركها فارغة والنشر.'],
         'fee_amount' => ['💷 Aylık aidat tutarını yazın, ör. "aidat aylık 40 sterlin".', '💷 Write the monthly fee, e.g. "service charge 40 pounds a month".', '💷 Напишите ежемесячную плату, например «обслуживание 40 фунтов в месяц».', '💷 Schreiben Sie die monatliche Pauschale, z. B. „Nebenkosten 40 Pfund im Monat".', '💷 اكتب الرسوم الشهرية، مثل "رسوم الخدمات 40 جنيهًا شهريًا".'],
         'fee_saved' => ['🏢 Aidat: %1 olarak kaydedildi.', '🏢 Service charge saved: %1.', '🏢 Плата за обслуживание: %1.', '🏢 Nebenkosten gespeichert: %1.', '🏢 تم حفظ رسوم الخدمات: %1.'],
+        'ask_passive' => ['⏸ #%1 “%2” yayından kaldırılsın mı? Bilgiler ve fotoğraflar saklanır.', '⏸ Take #%1 “%2” offline? Details and photos are kept.', '⏸ Снять #%1 «%2» с публикации? Данные и фото сохранятся.', '⏸ #%1 „%2“ offline nehmen? Angaben und Fotos bleiben gespeichert.', '⏸ هل تريد إيقاف نشر #%1 «%2»؟ ستبقى البيانات والصور محفوظة.'],
+        'ask_delete' => ['🗑 #%1 “%2” tamamen silinsin mi? Bilgiler ve fotoğraflar kalıcı olarak silinir, geri alınamaz.', '🗑 Delete #%1 “%2” completely? Details and photos are removed for good; this cannot be undone.', '🗑 Удалить #%1 «%2» полностью? Данные и фото удалятся навсегда, отменить нельзя.', '🗑 #%1 „%2“ endgültig löschen? Angaben und Fotos werden dauerhaft entfernt, das lässt sich nicht rückgängig machen.', '🗑 هل تريد حذف #%1 «%2» نهائيًا؟ ستُحذف البيانات والصور للأبد ولا يمكن التراجع.'],
+        'yes_passive' => ['⏸ Yayından kaldır', '⏸ Take offline', '⏸ Снять', '⏸ Offline nehmen', '⏸ إيقاف النشر'],
+        'yes_delete' => ['🗑 Tamamen sil', '🗑 Delete for good', '🗑 Удалить навсегда', '🗑 Endgültig löschen', '🗑 حذف نهائي'],
+        'no_ask' => ['Vazgeç', 'Cancel', 'Отмена', 'Abbrechen', 'إلغاء'],
+        'ask_kept' => ['👌 Vazgeçildi; ilan olduğu gibi duruyor.', '👌 Cancelled; the listing is unchanged.', '👌 Отменено, объявление без изменений.', '👌 Abgebrochen; das Inserat bleibt unverändert.', '👌 أُلغي الأمر؛ بقي الإعلان كما هو.'],
+        'deleted' => ['🗑 #%1 tamamen silindi.', '🗑 #%1 was deleted for good.', '🗑 #%1 удалено навсегда.', '🗑 #%1 wurde endgültig gelöscht.', '🗑 حُذف #%1 نهائيًا.'],
         'photo_added' => ['📷 %1 fotoğraf eklendi.', '📷 %1 photo(s) added.', '📷 Добавлено фото: %1.', '📷 %1 Foto(s) hinzugefügt.', '📷 أُضيفت %1 صورة.'],
         'photo_wait' => ['📷 %1 fotoğraf alındı. Şimdi ilanı yazın ya da 🎤 ile anlatın (tür, şehir, fiyat, m², oda, tapu…).', '📷 %1 photo(s) received. Now describe the property by typing or with 🎤 (type, town, price, m², rooms, title deed…).', '📷 Получено фото: %1. Теперь опишите объект текстом или голосом 🎤 (тип, город, цена, м², комнаты, документ…).', '📷 %1 Foto(s) erhalten. Beschreiben Sie jetzt die Immobilie per Text oder 🎤 (Art, Ort, Preis, m², Zimmer, Tapu…).', '📷 استلمت %1 صورة. صف العقار الآن كتابةً أو بالصوت 🎤 (النوع، المدينة، السعر، م²، الغرف، السند…).'],
         'photo_bad' => ['Bu dosya bir fotoğraf değil ya da okunamadı.', 'This file is not a photo or could not be read.', 'Файл не является фото или не читается.', 'Die Datei ist kein Foto oder nicht lesbar.', 'الملف ليس صورة أو تعذرت قراءته.'],
@@ -461,6 +468,7 @@ function ec_la_state(array $agent, string $lang): array
         'tmp' => array_map(fn($p, $i) => ['i' => $i, 'url' => $base['url'] . '/' . rawurlencode(basename((string) $p['f'])), 'pano' => !empty($p['pano'])], (array) ($data['tmp'] ?? []), array_keys((array) ($data['tmp'] ?? []))),
         'pending' => array_values((array) ($data['pending_list'] ?? [])),
         'fee_ask' => !empty($data['fee_ask']) && $card && $d['state'] !== 'processing' && ($frow = ec_listing_row((int) $d['listing_id'])) && empty($frow['fee_type']),
+        'ask' => !empty($data['ask']) && $card && $d['state'] !== 'processing' ? ['act' => $data['ask'], 'yes' => ec_la_t('yes_' . $data['ask'], $lang), 'no' => ec_la_t('no_ask', $lang)] : null,
         'ai_left' => ec_la_quota_left($agent, 'ai', EC_LA_AI_DAY),
         'hello' => ec_la_t('hello', $lang),
     ];
@@ -730,6 +738,33 @@ function ec_la_edit_start(array $agent, int $lid, string $lang)
     return true;
 }
 
+/** "İlanı yayından kaldır" / "ilanı tamamen sil" gibi kısa komut mu? passive | delete | '' (fotoğraf, açıklama vb. silme istekleri yapay zekâya gider) */
+function ec_la_komut(string $text): string
+{
+    $t = mb_strtolower(str_replace(['İ', 'I'], ['i', 'ı'], trim($text)));
+    if (mb_strlen($t) > 90 || preg_match('/foto|resim|resmi|görsel|video|kapak|açıklama|başlık|özelli|fiyat|numara(yı|sını)|photo|picture|image|description|title|price|фото|описани|цен|bild|beschreib|preis|صور|وصف|سعر/u', $t)) {
+        return '';
+    }
+    $duz = mb_strtolower(trim($text)); // "Inserat", "LISTING": Türkçe I kuralı uygulanmadan
+    $ilan = '(?:ilan(?:ı|i|ımı|imi|ını|ini)?|taslağı|taslagi)';
+    $sil = [
+        '/\b' . $ilan . '\s+(?:\S+\s+){0,3}sil(?:in|iniz|er misin|ebilir misin|elim|sene)?[\s.!?]*$/u', '/^(?:tamamen|kalıcı(?: olarak)?|komple)\s+sil(?:in)?[\s.!]*$/u',
+        '/\bdelete\b.{0,30}\b(?:listing|ad)\b/u', '/удали\p{L}*.{0,25}объявлени/u', '/(?:inserat|anzeige).{0,25}löschen|lösche.{0,25}(?:inserat|anzeige)/u', '/احذف.{0,12}(?:ال)?إعلان/u',
+    ];
+    $kal = [
+        '/\byayından\s+(?:kaldır|çek|al)(?:ın|ınız|ır mısın|alım)?[\s.!?]*$/u', '/\b' . $ilan . '\s+(?:pasif\p{L}*\s+\p{L}+|kaldır(?:ın|ır mısın)?)[\s.!?]*$/u',
+        '/\bunpublish\b|\btake\b.{0,30}\boffline\b/u', '/сн(?:ять|ими).{0,30}(?:публикац|объявлени)/u', '/(?:inserat|anzeige).{0,25}(?:offline|deaktivier)/u', '/(?:أوقف|إيقاف).{0,12}(?:نشر|الإعلان)/u',
+    ];
+    foreach (['delete' => $sil, 'passive' => $kal] as $k => $list) {
+        foreach ($list as $re) {
+            if (preg_match($re, $t) || preg_match($re, $duz)) {
+                return $k;
+            }
+        }
+    }
+    return '';
+}
+
 /** Mesajdaki ilan numarası ("#11017", "11017 nolu", "ilan no 11017", "Nr. 11017", "№ 11017", "رقم 11017"); yoksa 0 */
 function ec_la_ref_id(string $text): int
 {
@@ -835,6 +870,34 @@ add_action('rest_api_init', function () {
             $p = ec_la_publish($a, ec_tg_draft_get((int) $d['id']), $l);
             return is_wp_error($p) ? $p : $state($a, $l);
         }
+        // "İlanı yayından kaldır / tamamen sil": yapay zekâ harcanmaz; düğmeyle onay istenir, kendiliğinden yapılmaz
+        $kmt = ec_la_komut($text);
+        if ($kmt) {
+            $taslak = $d && empty(ec_tg_j($d['data'])['existing']);
+            $kid = ec_la_ref_id($text) ?: (int) ($d['listing_id'] ?? 0);
+            if (!$kid && !$d) { // numara yok, açık ilan yok: sohbette en son uğraşılan ilan
+                global $wpdb;
+                $kid = (int) $wpdb->get_var($wpdb->prepare('SELECT listing_id FROM ' . ec_table('tg_drafts') . ' WHERE chat_id = %s ORDER BY id DESC LIMIT 1', ec_la_chat($a)));
+            }
+            $krow = $kid ? ec_listing_row($kid) : null;
+            $benim = $krow && (int) $krow['agent_id'] === (int) $a['id'];
+            if ($benim && !($kmt === 'passive' && !in_array($krow['status'], ['published', 'pending', 'mls'], true))) {
+                if (!($d && (int) $d['listing_id'] === $kid)) {
+                    $res = ec_la_edit_start($a, $kid, $l);
+                    if (is_wp_error($res)) {
+                        return $res;
+                    }
+                    $d = ec_la_session($a);
+                }
+                $data = ec_tg_j($d['data']);
+                ec_la_log($data, 'u', $text);
+                $kart = ec_la_card($kid, $l);
+                ec_la_log($data, 'a', ec_la_t('ask_' . $kmt, $l, $kid, mb_substr((string) ($kart['title'] ?? ''), 0, 60)), 'ask');
+                $data['ask'] = $kmt;
+                ec_tg_draft_save((int) $d['id'], ['data' => $data]);
+                return $state($a, $l);
+            }
+        }
         if (!ec_la_quota($a, 'ai', EC_LA_AI_DAY)) {
             return new WP_Error('ec_la_limit', ec_la_t('limit', $l, EC_LA_AI_DAY), ['status' => 429]);
         }
@@ -859,6 +922,7 @@ add_action('rest_api_init', function () {
             $texts[] = $text;
             $fields['texts'] = $texts;
         }
+        unset($fields['data']['ask']);
         if (!empty($data['fee_ask'])) {
             unset($fields['data']['fee_ask']); // aidatı yazarak cevapladı ya da geçti
         }
@@ -1063,13 +1127,26 @@ add_action('rest_api_init', function () {
         $act = (string) ($in($r)['act'] ?? '');
         $d = ec_la_session($a);
         $data = $d ? ec_tg_j($d['data']) : [];
-        if (!$d || empty($data['existing']) || $d['state'] === 'processing') {
+        if (!$d || !$d['listing_id'] || (empty($data['existing']) && !in_array($act, ['delete', 'keep'], true)) || $d['state'] === 'processing') {
             return new WP_Error('ec_la', ec_la_t('nothing', $l), ['status' => 409]);
         }
+        unset($data['ask']);
         $lid = (int) $d['listing_id'];
         $row = ec_listing_row($lid);
         if (!$row || (int) $row['agent_id'] !== (int) $a['id'] || !empty($row['hold_office_id'])) {
             return new WP_Error('ec_la', ec_la_t('not_yours', $l), ['status' => 403]);
+        }
+        if ($act === 'keep') { // onay sorusundan vazgeçti
+            ec_la_log($data, 'a', ec_la_t('ask_kept', $l));
+            ec_tg_draft_save((int) $d['id'], ['data' => $data]);
+            return $state($a, $l);
+        }
+        if ($act === 'delete') {
+            $u = ec_listing_member_delete($lid, $l);
+            ec_la_log($data, 'a', is_wp_error($u) ? '⚠️ ' . $u->get_error_message() : ec_la_t('deleted', $l, $lid), is_wp_error($u) ? 'err' : '');
+            unset($data['pending'], $data['pending_list'], $data['fee_ask']);
+            ec_tg_draft_save((int) $d['id'], ['data' => $data] + (is_wp_error($u) ? [] : ['state' => 'done']));
+            return $state($a, $l);
         }
         if ($act === 'sold' && in_array($row['status'], ['published', 'mls'], true)) {
             $u = ec_listing_update($lid, ['status' => 'sold']);
