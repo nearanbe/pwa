@@ -146,11 +146,7 @@ function ec_pm_wa(?string $phone, string $text = ''): string
     if (strlen($d) < 7) {
         return '';
     }
-    if (str_starts_with($d, '00')) {
-        $d = substr($d, 2);
-    } elseif (str_starts_with($d, '05') && strlen($d) === 11) {
-        $d = '90' . substr($d, 1); // 0533… → 90533…
-    }
+    $d = ec_wa_num($d);
     return 'https://wa.me/' . $d . ($text !== '' ? '?text=' . rawurlencode($text) : '');
 }
 

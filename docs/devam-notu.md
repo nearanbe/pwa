@@ -7,6 +7,8 @@ Yeni oturumda **önce bu dosyayı oku**, sonra gerekirse `README.md`, `docs/kuru
 - Önceki ayrıntılı sürüm notları git geçmişinde: `git log`, `git show <commit>:docs/devam-notu.md`.
 
 
+0a46. (24.12) Eklenti 1.69.2 / tema 1.54.1 — YEREL, canlıya yükleme onayı bekliyor. WhatsApp bağlantılarında ülke kodu: ortak `ec_wa_num()` (data.php; 0533/533/0392 → 90…, yabancı numara aynen) ilan, ofis, proje, inceleme, panel, kira, rezervasyon, CRM, MLS (crm.js/mls.js aynı kural). Canlıda numarası 90'sız kayıtlı üyeler: 8, 9, 15, 16 (yayında toplam 5 ilan); KAYITLARA DOKUNULMADI, yalnız bağlantı düzelir. Test: `wa-num-test.php` (18). Yükleme sırası: önce data.php, en son adacasa-core.php, sonra tema. Tarayıcı testleri 11 için önce 1 ve 9 koşulmalı (kisiler.json).
+
 0a45. (24.12) Eklenti 1.69.1 — CANLIDA (24.12; `includes/listing-assistant.php` + `adacasa-core.php`). `ec_la_ref_id` "listing/Inserat/объявление/الإعلان/ilan 11017" (no'suz) tanır: en az 5 hane, ardından para/ölçü birimi yok, ilan veritabanında var. Test: `tg-ilan-no-test.php` (55).
 
 0a44. (24.12) Eklenti 1.69.0 — CANLIDA (24.12; yalnız `adacasa-core.php` + `includes/telegram.php`). Telegram ilan düzenleme kartında "🗑 Tamamen sil" (`sil`/`silok`, kurallar `ec_listing_member_delete`); "İlanı kaldır" simgesi 🗑 yerine ⏸. "11017 nolu ilanı tamamen sil / yayından kaldır" yazılı ya da sesli: YZ harcamadan onay düğmesi. Test: `tg-ilan-no-test.php` (36). Rehber 7.9 SİTEDE (Rehberi-v26, Agents-Guide-*-v16; v25/v15 yedekte). Rehberdeki EN/RU/DE/AR örnek cümleler "no. 11017" biçimine çevrildi.

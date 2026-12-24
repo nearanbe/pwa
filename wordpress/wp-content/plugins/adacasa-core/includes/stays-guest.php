@@ -179,7 +179,7 @@ function ec_stay_host_lines(array $s): array
     $out = [];
     if ($a) {
         $tel = $a['whatsapp'] ?: $a['phone'];
-        $out[] = ec_stay_gt('l_host', $L) . ': ' . $a['name'] . ($tel ? ' · ' . $tel : '') . (($w = preg_replace('/\D/', '', (string) $tel)) ? ' · https://wa.me/' . $w : '');
+        $out[] = ec_stay_gt('l_host', $L) . ': ' . $a['name'] . ($tel ? ' · ' . $tel : '') . (($w = ec_wa_num($tel)) ? ' · https://wa.me/' . $w : '');
     }
     return $out;
 }

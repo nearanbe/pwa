@@ -521,7 +521,7 @@ function ec_crm_matches_present(int $lead_id, array $lead, array $agent): array
         $items[$it['id']] = $it;
     }
     $mine = ec_crm_scope(($p = ec_team_parent($agent)) ? $p : $agent);
-    $wa = preg_replace('/\D/', '', (string) $lead['phone']);
+    $wa = ec_wa_num($lead['phone']);
     $out = [];
     foreach ($byId as $lid => $m) {
         if (!isset($items[$lid])) {
@@ -871,7 +871,7 @@ function ec_crm_draft(array $lead, array $agent, string $purpose, string $extra 
     if (is_wp_error($t)) {
         return $t;
     }
-    $wa = preg_replace('/\D/', '', (string) $lead['phone']);
+    $wa = ec_wa_num($lead['phone']);
     return ['text' => $t, 'wa' => $wa ? 'https://wa.me/' . $wa . '?text=' . rawurlencode($t) : ''];
 }
 

@@ -120,7 +120,7 @@ function ec_rental_present(array $r): array
     $state = $r['status'] === 'ended' ? 'ended' : ($oldestLate ? ($oldestLate['status'] === 'today' ? 'today' : 'overdue') : ((strtotime($next) - strtotime($today)) / DAY_IN_SECONDS <= 3 ? 'soon' : 'ok'));
     $lang = in_array($r['tenant_lang'], EC_LANGS, true) ? $r['tenant_lang'] : 'tr';
     $money = ec_crm_money($amt, $r['currency']);
-    $wa = preg_replace('/\D/', '', (string) $r['tenant_phone']);
+    $wa = ec_wa_num($r['tenant_phone']);
     $remind = '';
     if ($wa && $r['status'] !== 'ended') {
         $p = $oldestLate ?: ['period' => substr($next, 0, 7), 'due_raw' => $next];
@@ -140,7 +140,7 @@ function ec_rental_present(array $r): array
         'late_days' => $oldestLate['late_days'] ?? 0, 'next_due' => wp_date('d.m.Y', strtotime($next . ' 12:00:00')),
         'ends_in' => $endsIn, 'end' => $r['end_date'] ? wp_date('d.m.Y', strtotime($r['end_date'] . ' 12:00:00')) : '',
         'periods' => array_reverse($rows), 'remind_wa' => $remind,
-        'owner_wa' => ($o = preg_replace('/\D/', '', (string) $r['owner_phone'])) ? 'https://wa.me/' . $o : '',
+        'owner_wa' => ($o = ec_wa_num($r['owner_phone'])) ? 'https://wa.me/' . $o : '',
     ];
 }
 
@@ -325,7 +325,7 @@ function ec_booking_present(array $b): array
         'in' => $b['check_in'], 'out' => $b['check_out'], 'nights' => (int) round((strtotime($b['check_out']) - strtotime($b['check_in'])) / DAY_IN_SECONDS),
         'price' => $b['price'] !== null ? (float) $b['price'] : null, 'currency' => $b['currency'] ?: 'GBP', 'money' => $b['price'] !== null ? ec_crm_money((float) $b['price'], $b['currency'] ?: 'GBP') : '',
         'source' => $b['source'], 'note' => (string) $b['note'], 'external' => !empty($b['ext_uid']),
-        'wa' => ($w = preg_replace('/\D/', '', (string) $b['guest_phone'])) ? 'https://wa.me/' . $w : '',
+        'wa' => ($w = ec_wa_num($b['guest_phone'])) ? 'https://wa.me/' . $w : '',
     ];
 }
 

@@ -57,7 +57,7 @@
     if (e && e.status === 402) { location.href = (e.data && e.data.panel) || D.pkgUrl; return; }
     toast((e && e.message) || T.err, true);
   }
-  function waUrl(phone, text) { var d = String(phone || '').replace(/\D/g, ''); if (!d) return ''; if (d.indexOf('00') === 0) d = d.slice(2); return 'https://wa.me/' + d + (text ? '?text=' + encodeURIComponent(text) : ''); }
+  function waUrl(phone, text) { var d = String(phone || '').replace(/\D/g, ''); if (!d) return ''; if (d.indexOf('00') === 0) d = d.slice(2); else if (/^0?5\d{9}$/.test(d) || /^0[2-4]\d{9}$/.test(d)) d = '90' + d.replace(/^0/, ''); return 'https://wa.me/' + d + (text ? '?text=' + encodeURIComponent(text) : ''); }
   /* Site saatine göre (sunucu saat dilimi) yerel tarih-saat: tarayıcı başka dilimde olsa da doğru */
   function siteNow() { return new Date(Date.now() + D.tz * 60000); }
   function fmtLocal(d) { function p(x) { return (x < 10 ? '0' : '') + x; } return d.getUTCFullYear() + '-' + p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate()) + 'T' + p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()); }

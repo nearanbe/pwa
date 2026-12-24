@@ -474,7 +474,7 @@ function ec_stay_owner_card(array $s, string $head): array
         $btn[] = [['text' => '💷 Kapora ödendi', 'callback_data' => 'sy:pd:' . $s['id']], ['text' => '✖ İptal et', 'callback_data' => 'sy:cx:' . $s['id']]];
     }
     $row2 = [];
-    if ($wa = preg_replace('/\D/', '', (string) $s['guest_phone'])) {
+    if ($wa = ec_wa_num($s['guest_phone'])) {
         $row2[] = ['text' => '💬 WhatsApp', 'url' => 'https://wa.me/' . $wa];
     }
     $row2[] = ['text' => '📋 Panelde aç', 'url' => ec_stay_panel_url((int) $s['id'])];
@@ -657,7 +657,7 @@ function ec_stay_present(array $s, string $lang = 'tr'): array
         'refund_m' => $s['refund'] !== null && (float) $s['refund'] > 0 ? $m($s['refund']) : '', 'commission_m' => (float) $s['commission'] > 0 ? $m($s['commission']) : '',
         'status' => $s['status'], 'policy' => $s['policy'], 'note' => (string) $s['note'], 'cancelled_by' => (string) $s['cancelled_by'],
         'created' => wp_date('d.m.Y H:i', strtotime($s['created_at'] . ' UTC')), 'deadline' => $deadline ? wp_date('d.m.Y H:i', $deadline) : '', 'overdue' => $deadline && $deadline < time(),
-        'wa' => ($w = preg_replace('/\D/', '', (string) $s['guest_phone'])) ? 'https://wa.me/' . $w : '',
+        'wa' => ($w = ec_wa_num($s['guest_phone'])) ? 'https://wa.me/' . $w : '',
         'guest_url' => ec_stay_guest_url($s),
     ];
 }

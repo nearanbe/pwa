@@ -30,7 +30,7 @@ ae_seo([
 ]);
 $agentRow = $p['agent_id'] ? ec_agent($p['agent_id']) : null;
 $tel = (string) ($agentRow['phone'] ?? '');
-$wa = $agentRow ? preg_replace('/\D/', '', (string) ($agentRow['whatsapp'] ?: $agentRow['phone'])) : preg_replace('/\D/', '', (string) (get_option('ec_contact')['whatsapp'] ?? ''));
+$wa = $agentRow ? ec_wa_num(($agentRow['whatsapp'] ?: $agentRow['phone'])) : preg_replace('/\D/', '', (string) (get_option('ec_contact')['whatsapp'] ?? ''));
 $waLink = $wa ? 'https://wa.me/' . $wa . '?text=' . rawurlencode(ae_t('wa_project', $p['name'], $p['url'])) : '';
 $byFirm = $p['agent_id'] ? ec_projects_by_agent($p['agent_id'], $p['id'], $lang, 4) : [];
 $others = $byFirm ?: array_values(array_filter(ec_projects($lang, 8), fn($x) => $x['id'] !== $p['id']));

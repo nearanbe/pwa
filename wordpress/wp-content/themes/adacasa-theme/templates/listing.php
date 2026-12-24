@@ -56,7 +56,7 @@ ae_seo([
 ]);
 $ag = $a['agent'];
 $tel = $ag['phone'] ?? '';
-$wa = $ag ? preg_replace('/\D/', '', (string) $ag['whatsapp']) : preg_replace('/\D/', '', (string) (get_option('ec_contact')['whatsapp'] ?? ''));
+$wa = $ag ? ec_wa_num($ag['whatsapp']) : preg_replace('/\D/', '', (string) (get_option('ec_contact')['whatsapp'] ?? ''));
 $waText = rawurlencode(ae_t('wa_msg', $a['id'], $a['url'], $a['title']));
 $similar = array_values(array_filter(
     ec_listing_search(['mode' => $a['mode'], 'city' => $a['city'], 'ptype' => $a['ptype']], $lang, 1, 5)['items'],

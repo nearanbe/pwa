@@ -586,6 +586,19 @@ function ec_slugify(string $text): string
     return mb_substr($text, 0, 80) ?: 'ilan';
 }
 
+/** wa.me için numara: yalnız rakam, ülke koduyla. 0533… / 533… / 0392… → 90…; 00 ön eki atılır; yabancı numara aynen kalır. */
+function ec_wa_num($phone): string
+{
+    $d = preg_replace('/\D/', '', (string) $phone);
+    if (str_starts_with($d, '00')) {
+        return substr($d, 2);
+    }
+    if (preg_match('/^0?(5\d{9})$/', $d, $m) || preg_match('/^0([2-4]\d{9})$/', $d, $m)) {
+        return '90' . $m[1];
+    }
+    return $d;
+}
+
 /**
  * sanitize_text_field, "%40" gibi dizileri URL kodu sanıp siler ("%40 peşin" → " peşin").
  * Yüzde işareti geçen metinler (ödeme planı, açıklama) için önce korunur.

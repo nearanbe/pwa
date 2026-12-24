@@ -56,7 +56,7 @@ $pg = max(1, (int) ($_GET['sayfa'] ?? 1));
 $flt = array_filter(['owner_id' => $o['id'], 'mode' => $tab, 'ptype' => $tip, 'city' => $sehir, 'rooms' => $oda, 'sort' => $sirala]);
 $res = ec_listing_search($flt, $lang, $pg, 24);
 $projects = ec_projects($lang, 12, $o['id']);
-$wa = preg_replace('/\D/', '', (string) $o['whatsapp']);
+$wa = ec_wa_num($o['whatsapp']);
 $base = $alts[$lang];
 $qs = array_filter(['t' => $tab, 'tip' => $tip, 'sehir' => $sehir, 'oda' => $oda, 'sirala' => $sirala === 'new' ? '' : $sirala]);
 $link = fn(array $ch) => add_query_arg(array_filter(array_merge($qs, $ch)), $base) . '#ilanlar';

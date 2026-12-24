@@ -237,7 +237,8 @@
         acts.push(btn(T.cancel, function (e) { setOffer(o, 'cancelled', e.target); }, 'linkbtn'));
       }
       var c = o.contact;
-      var wa = c && c.whatsapp ? 'https://wa.me/' + String(c.whatsapp).replace(/[^\d]/g, '') : null;
+      var d = String(c && c.whatsapp || '').replace(/\D/g, ''); if (d.indexOf('00') === 0) d = d.slice(2); else if (/^0?5\d{9}$/.test(d) || /^0[2-4]\d{9}$/.test(d)) d = '90' + d.replace(/^0/, '');
+      var wa = d ? 'https://wa.me/' + d : null;
       l.appendChild(h('div', { class: 'pm-card mls-o' + (o.status === 'pending' && o.dir === 'in' ? ' mls-new' : '') }, [
         h('div', { class: 'pm-ctop' }, [
           h('span', { class: 'pm-tag', text: (o.dir === 'in' ? '⬇ ' + T.dir_in : '⬆ ' + T.dir_out) + ' · ' + (o.kind === 'buyer' ? T.k_buyer : T.k_listing) }),

@@ -254,7 +254,7 @@ try {
     [$code, $d] = $rest('POST', "/me/rentals/$rid/pay", ['period' => wp_date('Y-m'), 'amount' => 800]);
     $t('tüm dönemler ödendi → durum normal', in_array($d['rental']['state'] ?? '', ['ok', 'soon'], true) && $d['rental']['owed'] == 0, [$d['rental']['state'] ?? null, $d['rental']['owed'] ?? null]);
     [$code, $os] = $rest('GET', "/me/rentals/$rid/owner", [], ['year' => wp_date('Y')]);
-    $t('ev sahibi özeti: komisyon %10 ve net', str_contains($os['text'] ?? '', 'Yönetim ücreti') && str_contains($os['text'], 'Size net') && str_contains($os['wa'], 'wa.me/05334445566'), $os['text'] ?? $os);
+    $t('ev sahibi özeti: komisyon %10 ve net', str_contains($os['text'] ?? '', 'Yönetim ücreti') && str_contains($os['text'], 'Size net') && str_contains($os['wa'], 'wa.me/905334445566'), $os['text'] ?? $os);
     $wpdb->update(ec_table('rentals'), ['rem_sent' => ''], ['id' => $rid]);
     $wpdb->delete(ec_table('rent_payments'), ['rental_id' => $rid, 'period' => wp_date('Y-m', strtotime('first day of -1 month'))]);
     $n1 = ec_rentals_reminders();
