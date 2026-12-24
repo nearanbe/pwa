@@ -8,9 +8,9 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-const AE_AGENTS_PDF = 'https://adacasa.com/dosya/AdaCasa-Emlakci-Rehberi-v21.pdf';
-const AE_AGENTS_PDF_EN = 'https://adacasa.com/dosya/AdaCasa-Agents-Guide-EN-v11.pdf';
-const AE_CRM_PDF = 'https://adacasa.com/dosya/AdaCasa-CRM-Pro-v2.pdf';
+const AE_AGENTS_PDF = 'https://adacasa.com/dosya/AdaCasa-Emlakci-Rehberi-v22.pdf';
+const AE_AGENTS_PDF_EN = 'https://adacasa.com/dosya/AdaCasa-Agents-Guide-EN-v12.pdf';
+const AE_CRM_PDF = 'https://adacasa.com/dosya/AdaCasa-CRM-Pro-v3.pdf';
 
 /** Emlakçı rehberi PDF'i: her dilin kendi dosyası ve düğme yazısı. */
 function ae_guide_pdf(string $lang): array
@@ -19,9 +19,9 @@ function ae_guide_pdf(string $lang): array
     $x = [
         'tr' => [AE_AGENTS_PDF, 'Rehberi indirin (PDF)'],
         'en' => [AE_AGENTS_PDF_EN, 'Download the guide (PDF)'],
-        'ru' => [$u . '-RU-v11.pdf', 'Скачать руководство (PDF)'],
-        'de' => [$u . '-DE-v11.pdf', 'Leitfaden herunterladen (PDF)'],
-        'ar' => [$u . '-AR-v11.pdf', 'تنزيل الدليل (PDF)'],
+        'ru' => [$u . '-RU-v12.pdf', 'Скачать руководство (PDF)'],
+        'de' => [$u . '-DE-v12.pdf', 'Leitfaden herunterladen (PDF)'],
+        'ar' => [$u . '-AR-v12.pdf', 'تنزيل الدليل (PDF)'],
     ];
     return $x[$lang] ?? $x['en'];
 }
@@ -31,11 +31,11 @@ function ae_brochure_pdf(string $lang): array
 {
     $u = 'https://adacasa.com/dosya/AdaCasa-Z-Brochure';
     $x = [
-        'tr' => ['https://adacasa.com/dosya/AdaCasa-Z-Brosur-v18.pdf', 'Broşür (PDF)'],
-        'en' => [$u . '-EN-v11.pdf', 'Brochure (PDF)'],
-        'ru' => [$u . '-RU-v11.pdf', 'Брошюра (PDF)'],
-        'de' => [$u . '-DE-v11.pdf', 'Broschüre (PDF)'],
-        'ar' => [$u . '-AR-v11.pdf', 'الكتيّب (PDF)'],
+        'tr' => ['https://adacasa.com/dosya/AdaCasa-Z-Brosur-v19.pdf', 'Broşür (PDF)'],
+        'en' => [$u . '-EN-v12.pdf', 'Brochure (PDF)'],
+        'ru' => [$u . '-RU-v12.pdf', 'Брошюра (PDF)'],
+        'de' => [$u . '-DE-v12.pdf', 'Broschüre (PDF)'],
+        'ar' => [$u . '-AR-v12.pdf', 'الكتيّب (PDF)'],
     ];
     return $x[$lang] ?? $x['en'];
 }
@@ -45,11 +45,11 @@ function ae_dev_pdf(string $lang): array
 {
     $u = 'https://adacasa.com/dosya/AdaCasa-Developers-Guide';
     $x = [
-        'tr' => ['https://adacasa.com/dosya/AdaCasa-Insaat-Firmalari-Rehberi.pdf', 'İnşaat firmaları rehberi (PDF)'],
-        'en' => [$u . '-EN.pdf', 'Guide for developers (PDF)'],
-        'ru' => [$u . '-RU.pdf', 'Для застройщиков (PDF)'],
-        'de' => [$u . '-DE.pdf', 'Für Bauträger (PDF)'],
-        'ar' => [$u . '-AR.pdf', 'لشركات التطوير (PDF)'],
+        'tr' => ['https://adacasa.com/dosya/AdaCasa-Insaat-Firmalari-Rehberi-v2.pdf', 'İnşaat firmaları rehberi (PDF)'],
+        'en' => [$u . '-EN-v2.pdf', 'Guide for developers (PDF)'],
+        'ru' => [$u . '-RU-v2.pdf', 'Для застройщиков (PDF)'],
+        'de' => [$u . '-DE-v2.pdf', 'Für Bauträger (PDF)'],
+        'ar' => [$u . '-AR-v2.pdf', 'لشركات التطوير (PDF)'],
     ];
     return $x[$lang] ?? $x['en'];
 }
@@ -60,10 +60,10 @@ function ae_crm_pdf(string $lang): array
     $u = 'https://adacasa.com/dosya/AdaCasa-CRM-Pro';
     $x = [
         'tr' => [AE_CRM_PDF, 'CRM Pro tanıtımı (PDF)'],
-        'en' => [$u . '-EN-v2.pdf', 'CRM Pro overview (PDF)'],
-        'ru' => [$u . '-RU-v2.pdf', 'Обзор CRM Pro (PDF)'],
-        'de' => [$u . '-DE-v2.pdf', 'CRM Pro im Überblick (PDF)'],
-        'ar' => [$u . '-AR-v2.pdf', 'نظرة على CRM Pro (PDF)'],
+        'en' => [$u . '-EN-v3.pdf', 'CRM Pro overview (PDF)'],
+        'ru' => [$u . '-RU-v3.pdf', 'Обзор CRM Pro (PDF)'],
+        'de' => [$u . '-DE-v3.pdf', 'CRM Pro im Überblick (PDF)'],
+        'ar' => [$u . '-AR-v3.pdf', 'نظرة على CRM Pro (PDF)'],
     ];
     return $x[$lang] ?? $x['en'];
 }
