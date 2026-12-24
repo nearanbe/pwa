@@ -468,3 +468,5 @@ mkdir -p /tmp/wpdev && cd /tmp/wpdev && composer require -q johnpbloch/wordpress
 - Proje formu: medya bölümü üste taşındı, kayıttan önce dosya seçilebilir (`pq` kuyruğu, `flushP`).
 - Mülk Yönetimi: yeni mülkte (uzun dönem) kiracı + kira aynı ekranda, tek Kaydet (`leaseForm(..., embed)`, `.pm-newlease`), sonra Ödemeler sekmesi açılır.
 - Metinler `inc/i18n-v49.php`, `l_add_opt` (`i18n-pm.php`). AdaBook ayar ekranı zaten tek form.
+
+- 24.12 Bağlantı kazanma planı: `docs/baglanti-plani/AdaCasa-Baglanti-Plani.xlsx` (üretim `uret.py`; takvim, 20 hedef, hazır mesajlar). Ücretli bağlantı YOK; mesajları kullanıcı gönderir. Bulgular: en güçlü sayfa /kktc-dijital-tapu-takbis/ (445 gösterim, ~9. sıra); Havadis başka bir emlak sitesinin açılış haberine normal bağlantı vermiş. Bekleyen: Yenidüzen cevabı → Havadis için farklı metin yazılacak; Search Console Bağlantılar ekran görüntüsü (başlangıç sayısı). 53 pazarlama becerisi `.claude/skills/` altında (KAYNAK.md).
