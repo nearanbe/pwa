@@ -235,6 +235,18 @@ try {
     $t('yarım taslak varken: uyarı, ilan değişmedi', str_contains($all($out), 'Yarım kalmış') && $price($lid) === 281000.0, wp_strip_all_tags($all($out)));
     $clear();
 
+    /* 7b) "no" yazılmadan numara, 5 dil (1.69.1) */
+    $say('/iptal');
+    foreach (["listing $lid, price is now 270,000 pounds", "delete listing $lid", "Inserat $lid, Preis jetzt 270.000 Pfund", "объявление $lid, цена теперь 270 000 фунтов", "الإعلان $lid سعره الآن 270,000 جنيه", "ilan $lid fiyatı 270.000 sterlin", "listing no. $lid", "#$lid"] as $x) {
+        $t("numara tanınır: $x", ec_la_ref_id($x) === $lid, ec_la_ref_id($x));
+    }
+    foreach (["new listing $lid pounds flat in Girne", "listing £$lid", "satılık arsa ilanı $lid m² Girne", "ilan $lid sterlin", "Inserat $lid Euro Wohnung", "объявление $lid фунтов", "listing $lid.500", "listing 999999999 price", "yeni ilan 2+1 daire 85000 stg", "ilanda $lid"] as $x) {
+        $t("fiyat/ölçü numara sanılmaz: $x", ec_la_ref_id($x) === ($x === "ilanda $lid" ? $lid : 0), ec_la_ref_id($x));
+    }
+    $once = $price($lid);
+    $out = $say("listing $lid, price is now 272.000 sterlin");
+    $t('no\'suz İngilizce mesaj: öneri gelir, onaysız değişmez', str_contains($all($out), '272.000') && $price($lid) === $once, $all($out));
+
     /* 8) Yayından kaldır / tamamen sil (1.69) */
     $say('/iptal');
     $d1 = $mkListing($A['id'], 90000);

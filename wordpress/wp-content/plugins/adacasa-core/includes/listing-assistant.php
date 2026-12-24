@@ -779,6 +779,13 @@ function ec_la_ref_id(string $text): int
             return (int) $m[1];
         }
     }
+    // "listing 11017, price…", "Inserat 11017", "объявление 11017", "الإعلان 11017": "no" yazılmamış. Fiyat ya da m² ile karışmasın:
+    // en az 5 hane, ardından para/ölçü birimi ya da binlik gelmez ve bu numarada bir ilan gerçekten vardır.
+    $re = '/(?<![\p{L}\d])(?:[iİ]lan\p{L}{0,4}|listing|inserat|anzeige|объявлени\p{L}*|(?:ال)?[إا]علان)\s+(\d{5,9})(?![\d%])(?![.,]\d)'
+        . '(?!\s*(?:\d{3}\b|£|\$|€|₺|₽|m²|m2|м²|م²|(?:gbp|stg|sterlin|pound|pfund|euro?|usd|dolar|dollar|tl|try|lira|bin|milyon|sqm|sq|metre|meter|dönüm|evlek|фунт|евро|доллар|лир|кв|جنيه|يورو|دولار|ليرة|متر)))/iu';
+    if (preg_match($re, $text, $m) && ec_listing_row((int) $m[1])) {
+        return (int) $m[1];
+    }
     return 0;
 }
 
