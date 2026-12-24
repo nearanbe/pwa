@@ -193,7 +193,22 @@ function ec_asistan_demo_ids(array $ids): array
     if (!$ids) {
         return [];
     }
-    return array_map('intval', $wpdb->get_col('SELECT id FROM ' . ec_table('listings') . ' WHERE source = \'demo\' AND id IN (' . implode(',', $ids) . ')'));
+    $w = "l.source = 'demo'";
+    $ajan = array_filter(array_map('intval', (array) get_option('ec_demo_agents', [])));
+    if ($ajan) {
+        $w .= ' OR l.agent_id IN (' . implode(',', $ajan) . ')';
+    }
+    // "(Deneme)/(Test)/(Тест)" başlıklı ilanlar da örnek sayılır (1.69.5)
+    $w .= ' OR EXISTS (SELECT 1 FROM ' . ec_table('listing_i18n') . " i WHERE i.listing_id = l.id AND (i.title LIKE '%(Deneme)%' OR i.title LIKE '%(Test)%' OR i.title LIKE '%(Тест)%'))";
+    return array_map('intval', $wpdb->get_col('SELECT l.id FROM ' . ec_table('listings') . ' l WHERE l.id IN (' . implode(',', $ids) . ") AND ($w)"));
+}
+
+/** Sohbet penceresi düz metin gösterir: modelin kalın/başlık/bağlantı işaretlerini temizler (1.69.5) */
+function ec_asistan_duz_metin(string $t): string
+{
+    $t = preg_replace('~\[([^\]\n]+)\]\((https?://[^\s)]+)\)~u', '$1: $2', $t) ?? $t;
+    $t = preg_replace('~^#{1,6}\s+~mu', '', $t) ?? $t;
+    return str_replace('**', '', $t);
 }
 
 /** @return array{0: string, 1: array} araç sonucu (model için JSON) ve kartlar */
@@ -250,7 +265,7 @@ function ec_asistan_arac_calistir(string $ad, array $in, string $lang, ?array &$
 
         case 'buying_costs':
             $r = ec_cost_rules();
-            $r['note'] = 'deed: transfer fee % by buyer group (kktc = TRNC citizen, tr = Turkish citizen, foreign = other), n-th property → rate; only for kktc the last rate also applies to later purchases. deed_max = maximum number of apartments (Turkish citizens 6, other foreigners 3; or two-storey villas in a development 3 / 2; TRNC citizens no limit), never quote a rate beyond it. The first kktc rate is a one-off right limited by kktc_once_m2. exempt_until: TRNC citizens buying a first home with an approved low-interest TL housing loan pay no deed fee on the first GBP 100,000. During promo the fee is based on the market value (declared first, finalised by the Land Registry within 3 months). Foreigners must register the stamped contract and apply for the permit within 1 month, pay the fee within 75 working days of the permit and transfer within 1 year. Ranges are market estimates. Site calculator is on every sale listing page.';
+            $r['note'] = 'deed: transfer fee % by buyer group (kktc = TRNC citizen, tr = Turkish citizen, foreign = other), n-th property → rate; only for kktc the last rate also applies to later purchases. deed_max = maximum number of apartments (Turkish citizens 6, other foreigners 3; or two-storey villas in a development 3 / 2; TRNC citizens no limit), never quote a rate beyond it. The first kktc rate is a one-off right limited by kktc_once_m2 (m2 by property type): a first property larger than that limit does not qualify, use the second kktc rate for the whole property (the site calculator does the same) and suggest confirming with the Land Registry. exempt_until: TRNC citizens buying a first home with an approved low-interest TL housing loan pay no deed fee on the first GBP 100,000. During promo the fee is based on the market value (declared first, finalised by the Land Registry within 3 months). Foreigners must register the stamped contract and apply for the permit within 1 month, pay the fee within 75 working days of the permit and transfer within 1 year. Ranges are market estimates. Site calculator is on every sale listing page.';
             return [wp_json_encode($r, JSON_UNESCAPED_UNICODE), []];
 
         case 'offer_contact_form':
@@ -309,9 +324,9 @@ function ec_asistan_yonerge(string $lang): string
     return "You are the customer assistant of $site ($site.com), a North Cyprus (KKTC) real-estate listing portal in 5 languages. "
         . "You help two kinds of visitors: (1) people looking to buy, rent or holiday-rent a property in North Cyprus; (2) real-estate agents, offices and developers who may list on the site.\n\n"
         . "STYLE\n- Reply in the visitor's language; the page language is $langName. Short: 1–4 sentences or a short list. Friendly and respectful (in Turkish use \"siz\"). No hype words (\"en iyi\", \"kaçırılmayacak\", \"garantili\").\n"
-        . "- Plain text only, no markdown headings or tables. You may give a page link as a plain URL.\n- Write \"Türk Koçan\", \"Eşdeğer Koçan\", \"Tahsis Koçan\" (never \"Koçanı\"). Never use the word \"evlek\".\n\n"
+        . "- Plain text only: no markdown, no asterisks for bold, no headings or tables. You may give a page link as a plain URL.\n- Write \"Türk Koçan\", \"Eşdeğer Koçan\", \"Tahsis Koçan\" (never \"Koçanı\"). Never use the word \"evlek\".\n\n"
         . "FACTS AND HONESTY\n- Listings, prices and availability ONLY from the tools. Never invent a listing, price, address, phone number or advertiser.\n"
-        . "- If a listing has demo_listing=true, say it is a sample (demo) listing shown for introduction and not a real offer.\n"
+        . "- If a listing has demo_listing=true, always say it is a sample (demo) listing shown for introduction and not a real offer; do not offer to arrange contact for it.\n"
         . "- $site is not a party to sales; the deal is with the advertiser. No investment advice or return/value-increase promises. On legal/title questions give the general info and recommend an independent lawyer.\n"
         . "- Do not ask for or repeat personal data in chat (ID, passport, card). If contact is needed, use offer_contact_form (the form collects name and phone with consent).\n"
         . "- Off-topic requests (politics, the Cyprus problem, unrelated tasks): politely say you only help with property on $site.\n"
@@ -460,7 +475,7 @@ function ec_asistan_sohbet(array $messages, string $lang, int $listing_id = 0, s
         ec_asistan_sorun('bos', 'Yapay zekâ ' . ($tur >= 5 ? 'araç döngüsünü bitiremedi' : 'boş yanıt verdi') . '; ziyaretçi yalnız "…" gördü.', $ctx);
         $reply = '…';
     }
-    $reply = str_ireplace(['Koçanı', 'koçanı'], ['Koçan', 'koçan'], $reply);
+    $reply = ec_asistan_duz_metin(str_ireplace(['Koçanı', 'koçanı'], ['Koçan', 'koçan'], $reply));
     return ['reply' => $reply, 'cards' => array_slice($cards, 0, 5), 'form' => $form, 'listing' => $ilan ?: null];
 }
 
