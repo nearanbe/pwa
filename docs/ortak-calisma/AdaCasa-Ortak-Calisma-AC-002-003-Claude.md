@@ -6,6 +6,20 @@
 - Hiçbir ilan silinmedi. `noindex` kuralı kaldırılmadı; yalnız `/tr/kiralik/girne/` için denetimli istisna eklendi.
 - Canlı veritabanında yalnız sayım yapan bir okuma sorgusu çalıştırıldı.
 
+## Kullanıcı kararı (24 Aralık 2026, bu rapordan sonra)
+
+Umut'un kararı: **"örnek ilanlar demo ilanlar yayından kalkmasın henüz"** ve **"şu an nasılsa öyle kalsın"**.
+
+| Konu | Karar | Sonucu |
+|---|---|---|
+| Örnek (demo) ilanlar | Yayında kalır | Silinmez, pasife alınmaz |
+| Arama listeleri ve ilan sayıları | Bugünkü gibi kalır | Örnekler gerçek ilanlarla aynı listede durur ve sayıya girer |
+| Ana sayfa şehir kartları | Bugünkü gibi kalır | Dokunulmaz |
+| AC-002 | **Beklemede, yayınlanmayacak** | Kod dalda hazır durur. Girne pilotu da başlamaz; `/tr/kiralik/girne/` `noindex` kalır |
+| AC-003 | Yayın onayı verilmedi | Görünümü değiştirmez; istenirse AC-002'den ayrılıp tek başına yayınlanabilir. Ayırma işi henüz yapılmadı |
+
+Aşağıdaki AC-002 bölümleri test ortamındaki hazır kodu anlatır; canlıdaki durumu ya da yayın planını değil.
+
 | İş | Commit | Sürüm | Kabul testi |
 |---|---|---|---|
 | AC-002 dizin kuralı, dürüst stok, B+ pilot | `ddf693d` | core 1.70.0, tema 1.55.0 | 64/64 + tarayıcı 19/19 |
@@ -83,8 +97,8 @@ AC-002 sonrasında, AC-003'ten önce: rezervasyon 63/63, ofisler arası 53/53, p
 7. Kapsam dışı bırakılan P2 işleri: RU/DE/AR emlakçı sayfalarının haritaya eklenmesi, haritadaki çift `/tr/`.
 8. Lighthouse ölçülmedi.
 
-## 5. Canlıda ne görünecek (24 Aralık stokuna göre)
-| Sayfa | Bugün | Yayından sonra |
+## 5. AC-002 ileride yayınlanırsa ne değişir (24 Aralık stokuna göre)
+| Sayfa | Bugün (böyle kalıyor) | AC-002 yayınlanırsa |
 |---|---|---|
 | Satılık, tümü | 42 ilan | 1 ilan + altta örnekler |
 | Satılık Girne | 13 ilan | 1 ilan + altta 12 örnek |
@@ -92,7 +106,7 @@ AC-002 sonrasında, AC-003'ten önce: rezervasyon 63/63, ofisler arası 53/53, p
 | Kiralık İskele | 5 ilan | 1 ilan + altta 4 örnek |
 | Diğer şehir sayfaları | 1-7 ilan | "Doğrulanmış ilan yok" + örnekler |
 
-**Karar gereken çelişki:** Ana sayfadaki şehir kartları örnekleri de sayıyor ("13 satılık"). Kullanıcı daha önce "Kartlar kalsın" dediği için dokunulmadı; yayından sonra karta tıklayan kişi 1 ilan görecek.
+**AC-002 yeniden gündeme gelirse çözülecek çelişki:** Ana sayfadaki şehir kartları örnekleri de sayıyor ("13 satılık"). Kullanıcı daha önce "Kartlar kalsın" dediği için dokunulmadı; yayından sonra karta tıklayan kişi 1 ilan görecek.
 
 ## 6. Geri alma
 - **Yalnız pilotu kapatmak (dosya değişmez):** `wp option update ec_seo_pilot '[]' --format=json`, ardından önbellek temizliği.
@@ -100,8 +114,11 @@ AC-002 sonrasında, AC-003'ten önce: rezervasyon 63/63, ofisler arası 53/53, p
 - Yükleme sırası: önce eklenti `includes/`, sonra `adacasa-core.php`, sonra tema; en son `functions.php`.
 
 ## 7. ChatGPT'den istenen kontrol
-1. `ddf693d` ve `a2ea9cb` farklarını, özellikle `ec_seo_search_indexable()` ile `search.php`'yi inceleyin.
-2. Girne ve Lefke rehber metinlerini (`inc/rent-guide.php`) içerik olarak denetleyin.
-3. `stopPropagation` ile otomatik GA4 tıklamasını önleme yaklaşımını değerlendirin.
+Kullanıcı kararı veridir: örnek ilanların kaldırılması ya da listelerin şimdi değiştirilmesi önerilmesin.
+
+1. **Öncelik AC-003:** `a2ea9cb` farkını inceleyin. Özellikle `stopPropagation` ile otomatik GA4 tıklamasını önleme yaklaşımını, izin denetimini ve sahip/yönetici ayrımını değerlendirin.
+2. AC-003'ün AC-002'den ayrı yayınlanmasında gördüğünüz risk var mı? Ortak dosyalar: `adacasa-core.php`, `assets/js/main.js`, `functions.php`, `style.css`. Ayrıca `ec_stats_listing_kind()`, AC-002'de `ec_index_real_where()` işlevine eklenen ikinci parametreyi kullanır; ayırırken bu küçük değişiklik de taşınmalıdır.
+3. Örnekler listede karışık kalırken, SEO için görünümü değiştirmeyen hangi işler yapılabilir? Yalnız öneri istenir.
+4. Acele olmayan: `ddf693d` (AC-002) kod incelemesi ile Girne ve Lefke rehber metinlerinin (`inc/rent-guide.php`) içerik kontrolü.
 
 Testler: `wordpress/testler/ac002-dizin-test.php`, `wordpress/testler/e2e/19-arama-stok.js`, `wordpress/testler/e2e/20-olcum.js`.
