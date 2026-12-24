@@ -3,7 +3,7 @@
  * Sade dosya adresleri: /dosya/AdaCasa-Emlakci-Rehberi-v21.pdf
  * (kullanıcı kararı 21.12: indirilen PDF'lerin adresinde "wp-content/uploads" görünmesin).
  * Dosya ortam kütüphanesinde (uploads/YYYY/MM/) durur; bu uç yalnız .pdf ve yalnız uploads içinden okur.
- * Eski /wp-content/uploads/... adresleri çalışmaya devam eder (gönderilmiş e-postalardaki bağlantılar).
+ * Eski /wp-content/uploads/... adresleri (gönderilmiş e-postalar) uploads/.htaccess ile /dosya/ adresine yönlenir.
  */
 
 if (!defined('ABSPATH')) {
@@ -45,12 +45,36 @@ function ec_dosya_bul(string $name): string
     return $real;
 }
 
+/**
+ * Tanıtım belgelerinin eski sürümü istenirse en yeni sürümün adı; zaten en yenisiyse ya da belge bu ailelerden değilse ''.
+ * (kullanıcı kararı 24.12: eski e-postalardaki bağlantılar güncel dosyayı açsın; eski sürümlerde IBAN yazıyor.)
+ */
+function ec_dosya_guncel(string $name): string
+{
+    if (!preg_match('/^(AdaCasa-(?:Emlakci-Rehberi|Agents-Guide-[A-Z]{2}|Z-Brosur|Z-Brochure-[A-Z]{2}|CRM-Pro(?:-[A-Z]{2})?|Insaat-Firmalari-Rehberi|Developers-Guide-[A-Z]{2}))(?:-v(\d+))?\.pdf$/', $name, $m)) {
+        return '';
+    }
+    $max = 0;
+    foreach (glob(wp_get_upload_dir()['basedir'] . '/[0-9][0-9][0-9][0-9]/[0-9][0-9]/' . $m[1] . '-v*.pdf') ?: [] as $f) {
+        if (preg_match('/-v(\d+)\.pdf$/', $f, $v)) {
+            $max = max($max, (int) $v[1]);
+        }
+    }
+    return $max > (int) ($m[2] ?? 0) ? $m[1] . '-v' . $max . '.pdf' : '';
+}
+
 add_action('plugins_loaded', function () {
     $path = (string) wp_parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH);
     if (!preg_match('#^/dosya/([^/]+)$#', $path, $m)) {
         return;
     }
     $method = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+    $yeni = ec_dosya_guncel(rawurldecode($m[1]));
+    if ($yeni !== '') {
+        nocache_headers();
+        header('Location: ' . home_url('/dosya/' . $yeni), true, 302);
+        exit;
+    }
     $file = ($method === 'GET' || $method === 'HEAD') ? ec_dosya_bul(rawurldecode($m[1])) : '';
     if ($file === '') {
         status_header(404);
