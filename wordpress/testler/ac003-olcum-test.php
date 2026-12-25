@@ -1,6 +1,8 @@
 <?php
 // AC-003 sunucu testi: ilan türü (real|sample|copy), 37→38 yükseltmesi, sayaçlar. Yalnız yerel: wp eval-file. Kendi eklediği kayıtları siler; şema yükseltmesi ayrı tablo önekinde (ac3t_) denenir.
 if (!preg_match('#^https?://(localhost|127\.0\.0\.1)([:/]|$)#', home_url())) { echo "Yalnız yerel sentetik veritabanında çalışır.\n"; exit(2); }
+if (!wp_is_uuid((string) get_option('ec_test_db'))) { echo "Bu veritabanı sınama veritabanı olarak işaretli değil (ec_test_db).\n"; exit(2); }
+add_filter('pre_http_request', fn() => new WP_Error('kapali', 'sınamada dış ağ kapalı'), 9999);
 global $wpdb; $ok = $no = 0; $L = ec_table('listings'); $S = ec_table('stats');
 $t = function ($ad, $v) use (&$ok, &$no) { $v ? $ok++ : $no++; echo ($v ? '✔ ' : '✘ ') . $ad . "\n"; };
 $r = $wpdb->get_row("SELECT * FROM $L l WHERE l.status = 'published'" . ec_index_real_where('l') . ' ORDER BY l.id DESC LIMIT 1', ARRAY_A);
@@ -29,12 +31,14 @@ $t('karma toplam', $top('2001-01-01', '2001-04-01') == ['telshow' => 8, 'telcall
 $wpdb->query("UPDATE $L SET created_at = '2000-01-01' WHERE id = $g"); $rp = fn($m) => ec_stats_report_text(ec_agent($ag), $m)['plain'];
 $t('rapor: eski ay "eski ölçüm" diye yazar, arama 0', str_contains($rp('2001-01'), 'Arama başlatma: 0') && str_contains($rp('2001-01'), 'eski ölçüm, gösterme ve arama birlikte): 7'));
 $t('rapor: yeni ayda eski ölçüm satırı yok', str_contains($rp('2001-03'), 'Arama başlatma: 1') && !str_contains($rp('2001-03'), 'eski ölçüm'));
-// 37 → 38 yükseltmesi ve geri dönüş, ayrı tablo önekinde
+// 37 → 39 yükseltmesi ve geri dönüş, ayrı tablo önekinde
 $surum = get_option('ec_db_version'); $wpdb->prefix = 'ac3t_'; $T = ec_table('stats');
 $wpdb->query("CREATE TABLE $T (listing_id bigint(20) unsigned NOT NULL, day date NOT NULL, views int(10) unsigned NOT NULL DEFAULT 0, tel int(10) unsigned NOT NULL DEFAULT 0, wa int(10) unsigned NOT NULL DEFAULT 0, share int(10) unsigned NOT NULL DEFAULT 0, fav int(10) unsigned NOT NULL DEFAULT 0, PRIMARY KEY (listing_id,day), KEY day (day))");
 $wpdb->query("INSERT INTO $T (listing_id, day, views, tel) VALUES (1, '2001-01-01', 5, 3), (2, '2001-01-02', 6, 4)"); ec_install_schema();
-$t('37 → 38: iki sütun eklenir', count($wpdb->get_col("SHOW COLUMNS FROM $T WHERE Field IN ('telshow','telcall')")) === 2);
+$t('37 → 39: iki sütun eklenir', count($wpdb->get_col("SHOW COLUMNS FROM $T WHERE Field IN ('telshow','telcall')")) === 2);
 $t('yükseltmede eski satırlar ve telefon toplamı korunur, yeni sütunlar 0', $wpdb->get_row("SELECT COUNT(*) n, SUM(tel) t, SUM(telshow + telcall) y FROM $T", ARRAY_A) == ['n' => 2, 't' => 7, 'y' => 0]);
+$wpdb->query("ALTER TABLE $T DROP COLUMN telcall"); update_option('ec_db_version', '38'); if (get_option('ec_db_version') !== EC_DB_VERSION) ec_install_schema(); // önceki test sürümü (38, telcall yok)
+$t('telcall eksik 38 → 39 yükselir, ikinci kurulum zararsız', (bool) $wpdb->get_var("SHOW COLUMNS FROM $T LIKE 'telcall'") && (ec_install_schema() || true) && (int) $wpdb->get_var("SELECT SUM(tel) FROM $T") === 7 && get_option('ec_db_version') === '39');
 $wpdb->query("INSERT INTO $T (listing_id, day, tel) VALUES (1, '2001-01-01', 1) ON DUPLICATE KEY UPDATE tel = tel + 1"); $t('geri dönüşte eski kod yeni şemaya sorunsuz yazar', (int) $wpdb->get_var("SELECT tel FROM $T WHERE listing_id = 1") === 4);
 } catch (Throwable $e) { $t('beklenmeyen hata: ' . $e->getMessage(), false); } finally {
 $wpdb->prefix = $asil; foreach ($wpdb->get_col("SHOW TABLES LIKE 'ac3t\\_%'") as $x) $wpdb->query("DROP TABLE `$x`"); if (isset($surum)) update_option('ec_db_version', $surum);

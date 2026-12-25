@@ -3,6 +3,7 @@
 const { chromium, devices } = require('playwright'); const { BASE, t, wp, sonuc } = require('./ortak.js'); const fs = require('fs');
 if (!/^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(BASE)) process.exit(2);
 const G = 'G-0TRGGZ2NNR', JS = fs.readFileSync('/tmp/gtag.js', 'utf8');
+if (!/^[0-9a-f-]{36}$/.test(wp("echo get_option('ec_test_db');").split('\n').pop())) { console.error('Sınama veritabanı işareti (ec_test_db) yok.'); process.exit(2); }
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 const I = JSON.parse(wp(`global $wpdb; $A = ec_table('agents'); $L = ec_table('listings');
  $r = $wpdb->get_row("SELECT l.id, a.wp_user_id uid, a.whatsapp wa, a.phone FROM $L l JOIN $A a ON a.id = l.agent_id WHERE l.status = 'published' AND a.whatsapp <> '' AND a.phone <> '' AND a.wp_user_id > 0 " . ec_index_real_where('l') . " ORDER BY l.id DESC LIMIT 1", ARRAY_A); $r['url'] = ec_listing_get((int) $r['id'], 'tr')['url'];

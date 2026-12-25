@@ -101,7 +101,7 @@ function ec_stats_add(int $id, string $ev): bool
         return false;
     }
     // Aynı anda gelen iki istek: yalnız biri yazar. Kayıt başarısızsa tekrar kuralı işletilmez (olay kaybolmaz).
-    if (!$wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 0)', $k))) {
+    if (!$wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 2)', $k))) {
         return false;
     }
     try {

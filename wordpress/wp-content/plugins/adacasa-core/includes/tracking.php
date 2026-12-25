@@ -60,13 +60,17 @@ add_action('wp_head', function () {
         // Bu betik Google/Meta'dan önce çalışır; window + yakalama aşamasında ilk dinleyici budur. Bağlantı normal açılır,
         // kendi kodumuz 'ec:link' olayıyla haber alır (main.js).
         . "var R=/^(tel|sms|mailto|whatsapp|viber):|^https?:\\/\\/(wa\\.me|(api|web|chat)\\.whatsapp\\.com)(\\/|$)/i;"
-        . "if(!T0.panel)['click','auxclick'].forEach(function(n){window.addEventListener(n,function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a||!R.test(a.href))return;e.stopImmediatePropagation();if(n==='click')document.dispatchEvent(new CustomEvent('ec:link',{detail:{a:a}}));},true);});"
+        . "window.ecLinkGuard=!T0.panel;if(!T0.panel)['click','auxclick'].forEach(function(n){window.addEventListener(n,function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a||!R.test(a.href))return;e.stopImmediatePropagation();if(n==='click')document.dispatchEvent(new CustomEvent('ec:link',{detail:{a:a}}));},true);});"
         // İzin eşitleme: izin geri alınınca (bu sekmede ya da başka sekmede) yüklü kütüphane de susturulur, çerezleri silinir
         . "var L={};window.ecConsentSync=function(){var k=ecConsent(),T=window.EC_TRK,off=ecTeam()||!!T.own,w=(L.ga&&!k.a)||((L.px||L.ad)&&!k.m);"
-        . "if(T.ga4)window['ga-disable-'+T.ga4]=!k.a||off;if(L.px&&window.fbq)fbq('consent',k.m?'grant':'revoke');"
+        . "if(T.ga4)window['ga-disable-'+T.ga4]=!k.a||off;if(L.px&&window.fbq)fbq('consent',k.m&&!off?'grant':'revoke');"
         . "if(!k.a)rm(/^_g(a|id|at)/);if(!k.m)rm(/^_(fbp|fbc|gcl)/);return !!w;};"
         . "function rm(x){document.cookie.split('; ').forEach(function(p){var n=p.split('=')[0];if(!x.test(n))return;var h=location.hostname.split('.');document.cookie=n+'=;path=/;max-age=0';for(var i=0;i<h.length;i++)document.cookie=n+'=;path=/;max-age=0;domain=.'+h.slice(i).join('.');});}"
-        . "['visibilitychange','pagehide','focus','pageshow','storage'].forEach(function(n){window.addEventListener(n,function(){ecConsentSync();},true);});"
+        // Başka sekmede izin geri alındıysa bu sekme de temiz yenilenir (izin yokken kütüphane yüklenmediği için döngü olmaz).
+        // Ziyaretçi bir forma yazmaya başladıysa yazdığı kaybolmasın: yenileme yerine reklamlar kaldırılır, kütüphaneler susturulmuş kalır.
+        . "var D=0,Y=0;window.addEventListener('input',function(){D=1;},true);"
+        . "function off(){if(!ecConsentSync()||Y)return;if(!D){Y=1;location.reload();return;}if(L.ad&&!ecConsent().m){document.documentElement.classList.remove('ec-ads-on');document.querySelectorAll('ins.adsbygoogle,iframe[id^=google_ads],iframe[id^=aswift],script[src*=googlesyndication]').forEach(function(x){x.remove();});}}"
+        . "['visibilitychange','focus','pageshow','storage'].forEach(function(n){window.addEventListener(n,off,true);});window.addEventListener('pagehide',function(){ecConsentSync();},true);"
         . "window.ecLoadTrackers=function(){ecConsentSync();if(ecTeam()||EC_TRK.own)return;var k=ecConsent(),T=window.EC_TRK;"
         . "if(k.a&&T.ga4&&!L.ga){L.ga=1;var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id='+T.ga4;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};gtag('js',new Date());gtag('config',T.ga4,{anonymize_ip:true});}"
         . "if(k.m&&T.pixel&&!L.px){L.px=1;!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('set','autoConfig',false,T.pixel);fbq('init',T.pixel);fbq('track','PageView');}"

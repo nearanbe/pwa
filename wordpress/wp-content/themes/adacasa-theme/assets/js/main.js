@@ -308,6 +308,11 @@
     stat('view');
     // Telefon ve WhatsApp bağlantılarının tıklaması tracking.php'deki korumadan 'ec:link' olarak gelir;
     // Google/Meta dinleyicileri bu tıklamaları (dolayısıyla numarayı ve mesajı) hiç görmez.
+    // Önbellekte eski sayfa (korumasız HTML) + yeni main.js: tıklama yine sayılsın
+    if (!window.ecLinkGuard) document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href^="tel:"],a[href*="wa.me/"],a[href*="whatsapp.com/"]');
+      if (a) document.dispatchEvent(new CustomEvent('ec:link', { detail: { a: a } }));
+    }, true);
     document.addEventListener('ec:link', function (e) {
       var a = e.detail.a, c = a.closest('[data-ct]');
       if (c) contact(c.dataset.ct, c.dataset.cs);
