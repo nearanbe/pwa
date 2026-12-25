@@ -298,11 +298,13 @@
   var dmain = document.querySelector('main.detail[data-listing]');
   var mOff = !dmain || dmain.dataset.own === '1' || (window.ecTeam && window.ecTeam());
   var stat = function (ev) { if (!mOff) statSend(+dmain.dataset.listing, ev); };
+  var YENI = window.ecLinkGuard === true;
   var CT = { reveal: ['telshow', 'phone_reveal', 'phone'], tel: ['telcall', 'phone_call_start', 'phone'], wa: ['wa', 'whatsapp_start', 'whatsapp'] };
   var contact = function (kind, src) {
     if (mOff) return;
     var c = CT[kind]; stat(c[0]);
-    if (window.ecTrack) window.ecTrack(c[1], { item_id: dmain.dataset.listing, channel: c[2], source: src, listing_kind: dmain.dataset.lk }, true);
+    // Dış ölçüme yalnız yeni sayfa (HTML'deki koruma) varken gider; önbellekten gelen eski sayfada yalnız iç sayaç çalışır.
+    if (YENI && window.ecTrack) window.ecTrack(c[1], { item_id: dmain.dataset.listing, channel: c[2], source: src, listing_kind: dmain.dataset.lk }, true);
   };
   if (dmain) {
     stat('view');
