@@ -308,14 +308,24 @@
     stat('view');
     // Telefon ve WhatsApp bağlantılarının tıklaması tracking.php'deki korumadan 'ec:link' olarak gelir;
     // Google/Meta dinleyicileri bu tıklamaları (dolayısıyla numarayı ve mesajı) hiç görmez.
-    // Önbellekte eski sayfa (korumasız HTML) + yeni main.js: tıklama yine sayılsın
-    if (!window.ecLinkGuard) document.addEventListener('click', function (e) {
-      var a = e.target.closest && e.target.closest('a[href^="tel:"],a[href*="wa.me/"],a[href*="whatsapp.com/"]');
-      if (a) document.dispatchEvent(new CustomEvent('ec:link', { detail: { a: a } }));
-    }, true);
+    // Önbellekte eski sayfa (korumasız HTML) + yeni main.js: aynı koruma buradan kurulur
+    if (!window.ecLinkGuard) ['click', 'auxclick'].forEach(function (n) {
+      window.addEventListener(n, function (e) {
+        var a = e.target && e.target.closest && e.target.closest('a[href]');
+        if (!a || !/^(tel|sms|mailto|whatsapp|viber):|^https?:\/\/(wa\.me|(api|web|chat)\.whatsapp\.com)(\/|$)/i.test(a.href)) return;
+        e.stopImmediatePropagation();
+        if (n === 'click') document.dispatchEvent(new CustomEvent('ec:link', { detail: { a: a } }));
+      }, true);
+    });
+    // Eski sayfada [data-ct] yoktur: ilan sahibinin düğmeleri bulundukları kutudan tanınır
+    var ESKI = document.querySelector('[data-ct]') ? null : { '#stickhead': 'sticky', '.mbar': 'mobile_bar', '.gv-acts': 'gallery', '#iletisim .row': 'side' };
+    var eskiCta = function (a) {
+      for (var k in ESKI || {}) if (a.closest(k)) return { ct: a.href.indexOf('tel:') === 0 ? 'tel' : (a.classList.contains('wa') ? 'wa' : ''), cs: ESKI[k] };
+      return null;
+    };
     document.addEventListener('ec:link', function (e) {
-      var a = e.detail.a, c = a.closest('[data-ct]');
-      if (c) contact(c.dataset.ct, c.dataset.cs);
+      var a = e.detail.a, c = a.closest('[data-ct]'), d = c ? c.dataset : eskiCta(a);
+      if (d && d.ct) contact(d.ct, d.cs);
       else if (a.closest('.sharebar')) stat('share');
     });
     document.addEventListener('click', function (e) {
