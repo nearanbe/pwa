@@ -321,6 +321,18 @@ function ec_blog_quality_issues(int $id, string $title, string $content, string 
     return $err;
 }
 
+/**
+ * REST ile kısa adı verilmiş yeni taslak: WordPress çekirdeği tanımsız id/post_parent alanlarını okuyup PHP uyarısı yazıyor.
+ * Yeni yazıda ikisi de 0'dır; değer değişmez, yalnız uyarı kalkar.
+ */
+add_filter('rest_pre_insert_post', function ($prepared) {
+    if (is_object($prepared) && !is_wp_error($prepared) && empty($prepared->ID)) {
+        $prepared->id ??= 0;
+        $prepared->post_parent ??= 0;
+    }
+    return $prepared;
+}, 20);
+
 add_filter('rest_pre_insert_post', function ($prepared, WP_REST_Request $r) {
     $new = $prepared->post_status ?? '';
     if (!in_array($new, ['publish', 'future'], true)) {

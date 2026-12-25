@@ -119,6 +119,17 @@ add_filter('request', function ($vars) {
     return $vars;
 });
 
+/**
+ * Sitenin kendi sayfalarında (ec_page) WordPress'in genel sorgu alanları yok sayılır.
+ * Formlardaki "name" alanını WordPress yazı kısa adı sanıyor, sayfayı bulunamayan bir yazı gibi işleyip PHP uyarısı üretiyordu.
+ */
+add_filter('request', function ($vars) {
+    if (empty($vars['ec_page'])) {
+        return $vars;
+    }
+    return array_filter($vars, fn($k) => str_starts_with((string) $k, 'ec_') || in_array($k, ['rest_route', 'feed', 'error'], true), ARRAY_FILTER_USE_KEY);
+}, 20);
+
 function ec_url_project(int $id, string $slug, ?string $lang = null): string
 {
     $lang = $lang ?? ec_lang();

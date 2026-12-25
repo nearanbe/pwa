@@ -475,4 +475,7 @@ mkdir -p /tmp/wpdev && cd /tmp/wpdev && composer require -q johnpbloch/wordpress
 
 ## 0a51. 25.12.2026: ziyaretçi ölçümü düzeltmesi canlıda (AC-003)
 Eklenti 1.71.1, tema 1.56.4, DB 39. Telefon/WhatsApp tıklamaları izinle ve numarasız ölçülür; çevrimdışı sayfalar stilli, de/ar çevrimdışı ekranı. Canlı denetim: `wordpress/testler/e2e/25-canli-olcum.js`, `26-canli-cevrimdisi.js`. Eval betiğinde eklenti işlevi gerekiyorsa WP-CLI çağrısına `--no-skip-plugins` ekle.
-Sunucu kayıtları site yetkisiyle okunur: `/var/www/vhosts/<alan>/logs/` (error_log, proxy_error_log, access_ssl_log); `system/<alan>/logs` okunmaz. Bilinen zararsız uyarı: blog yazısı REST kaydında "Undefined property stdClass::$id" (sebebi incelenmedi).
+Sunucu kayıtları site yetkisiyle okunur: `/var/www/vhosts/<alan>/logs/` (error_log, proxy_error_log, access_ssl_log); `system/<alan>/logs` okunmaz.
+
+## 0a52. 25.12.2026: iki PHP uyarısı giderildi (core 1.71.2, canlıda 13:54 UTC)
+1) REST ile kısa adlı yeni taslak: WordPress çekirdeği tanımsız id/post_parent okuyordu → `blog-lang.php` rest_pre_insert_post (20) ikisini 0 yapar. 2) Formlardaki `name` alanını WordPress yazı kısa adı sanıyordu → `routing.php` request (20): ec_page sayfalarında yalnız ec_*, rest_route, feed, error kalır. Yeni ec_page adresine WordPress sorgu alanı gerekiyorsa bu listeye ekle. Test `wordpress/testler/uyari-test.php` (9). Yedek dep-yedek/*.20261225135423.
