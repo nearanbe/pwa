@@ -475,3 +475,4 @@ mkdir -p /tmp/wpdev && cd /tmp/wpdev && composer require -q johnpbloch/wordpress
 
 ## 0a51. 25.12.2026: ziyaretçi ölçümü düzeltmesi canlıda (AC-003)
 Eklenti 1.71.1, tema 1.56.4, DB 39. Telefon/WhatsApp tıklamaları izinle ve numarasız ölçülür; çevrimdışı sayfalar stilli, de/ar çevrimdışı ekranı. Canlı denetim: `wordpress/testler/e2e/25-canli-olcum.js`, `26-canli-cevrimdisi.js`. Eval betiğinde eklenti işlevi gerekiyorsa WP-CLI çağrısına `--no-skip-plugins` ekle.
+Sunucu kayıtları site yetkisiyle okunur: `/var/www/vhosts/<alan>/logs/` (error_log, proxy_error_log, access_ssl_log); `system/<alan>/logs` okunmaz. Bilinen zararsız uyarı: blog yazısı REST kaydında "Undefined property stdClass::$id" (sebebi incelenmedi).

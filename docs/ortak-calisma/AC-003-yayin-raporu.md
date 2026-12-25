@@ -8,4 +8,4 @@ Umut "Yayınla" dedi ve GA4 "Giden tıklamalar" ölçümünü kapattı. 48301ef 
 - İnternetsiz açılış (TR, AR): sayfa yeni sürümle ve stille açılıyor; açılmamış sayfada kendi dilinde ekran, Arapça sağdan sola.
 - Özel dosyalar: /medya/ec-ozel ve altı 403. Sayaç tablosuna yazma, geri alınan işlemle denendi.
 ## Yapılmayan
-Sunucu PHP hata kaydı bu yetkiyle okunamadı. GA DebugView'e bakılmadı. Önceden açık sekmeler yenilenene kadar eski JS ile sürer. Pixel ve AdSense kapalı, AC-002 beklemede.
+Ek (sonradan): sunucu kayıtları okundu; yüklemeden sonraki ilk dakikalarda hata kaydı ve 5xx yok. GA DebugView'e bakılmadı. Önceden açık sekmeler yenilenene kadar eski JS ile sürer. Pixel ve AdSense kapalı, AC-002 beklemede.
