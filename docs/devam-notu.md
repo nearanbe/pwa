@@ -472,3 +472,6 @@ mkdir -p /tmp/wpdev && cd /tmp/wpdev && composer require -q johnpbloch/wordpress
 - Metinler `inc/i18n-v49.php`, `l_add_opt` (`i18n-pm.php`). AdaBook ayar ekranı zaten tek form.
 
 - 24.12 Bağlantı kazanma planı: `docs/baglanti-plani/AdaCasa-Baglanti-Plani.xlsx` (üretim `uret.py`; takvim, 20 hedef, hazır mesajlar). Ücretli bağlantı YOK; mesajları kullanıcı gönderir. Bulgular: en güçlü sayfa /kktc-dijital-tapu-takbis/ (445 gösterim, ~9. sıra); Havadis başka bir emlak sitesinin açılış haberine normal bağlantı vermiş. Bekleyen: Yenidüzen cevabı → Havadis için farklı metin yazılacak; Search Console Bağlantılar ekran görüntüsü (başlangıç sayısı). 53 pazarlama becerisi `.claude/skills/` altında (KAYNAK.md).
+
+## 0a51. 25.12.2026: ziyaretçi ölçümü düzeltmesi canlıda (AC-003)
+Eklenti 1.71.1, tema 1.56.4, DB 39. Telefon/WhatsApp tıklamaları izinle ve numarasız ölçülür; çevrimdışı sayfalar stilli, de/ar çevrimdışı ekranı. Canlı denetim: `wordpress/testler/e2e/25-canli-olcum.js`, `26-canli-cevrimdisi.js`. Eval betiğinde eklenti işlevi gerekiyorsa WP-CLI çağrısına `--no-skip-plugins` ekle.
