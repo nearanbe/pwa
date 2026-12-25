@@ -7,6 +7,7 @@
  * WordPress'e hiç ulaşmadan 404 verebilir. /sw.js ve /manifest.webmanifest de desteklenir.
  * Önbellek kuralları (sw.js):
  *  - Sayfalar: önce ağ; ağ yoksa daha önce açılmış sayfa, o da yoksa çevrimdışı sayfası.
+ *    Yalnız bu tema sürümünün etiketini taşıyan HTML saklanır (CDN'de kalan eski sayfa saklanmaz).
  *    Sadece herkese açık sayfalar saklanır (Cache-Control'da private/no-store olanlar saklanmaz: panel, giriş, favoriler).
  *  - Tema dosyaları, yüklenen fotoğraflar: önbellekten hemen, arka planda tazelenir.
  *  - Yönetim, giriş, REST/API, POST istekleri: hiç dokunulmaz.
@@ -54,6 +55,10 @@ function ae_pwa_texts(string $lang): array
                  'off_t' => 'You are offline', 'off_p' => 'There seems to be no internet connection. Properties you have already opened can still be viewed.', 'off_b' => 'Try again'],
         'ru' => ['name' => 'Недвижимость Северного Кипра', 'desc' => 'Продажа, аренда и посуточная аренда, новые проекты и индекс цен на Северном Кипре.', 'sale' => 'Продажа', 'rent' => 'Аренда', 'add' => 'Разместить',
                  'off_t' => 'Нет подключения', 'off_p' => 'Похоже, нет интернета. Ранее открытые объявления можно смотреть без подключения.', 'off_b' => 'Повторить'],
+        'de' => ['name' => 'Immobilien in Nordzypern', 'desc' => 'Kauf, Miete und Ferienvermietung, neue Projekte und Preisindex in Nordzypern.', 'sale' => 'Kaufen', 'rent' => 'Mieten', 'add' => 'Inserieren',
+                 'off_t' => 'Sie sind offline', 'off_p' => 'Es besteht offenbar keine Internetverbindung. Bereits geöffnete Inserate können weiterhin angesehen werden.', 'off_b' => 'Erneut versuchen'],
+        'ar' => ['name' => 'عقارات شمال قبرص', 'desc' => 'عقارات للبيع والإيجار والإيجار اليومي ومشاريع جديدة ومؤشر الأسعار في شمال قبرص.', 'sale' => 'للبيع', 'rent' => 'للإيجار', 'add' => 'أضف إعلاناً',
+                 'off_t' => 'أنت غير متصل بالإنترنت', 'off_p' => 'يبدو أنه لا يوجد اتصال بالإنترنت. لا يزال بإمكانك عرض الإعلانات التي فتحتها سابقاً.', 'off_b' => 'أعد المحاولة'],
     ];
     return $t[$lang] ?? $t['tr'];
 }
@@ -105,9 +110,17 @@ function ae_pwa_manifest(): void
     echo wp_json_encode($m, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
 }
 
+/** Sayfanın hangi tema sürümüyle üretildiği. Service worker yalnız kendi sürümünün sayfasını saklar (CDN'de kalan eski HTML saklanmaz). */
+function ae_surum_etiketi(): string
+{
+    return '<meta name="ac-surum" content="' . esc_attr(AE_VER) . '">';
+}
+
 function ae_pwa_sw(): void
 {
-    $u = fn($f) => wp_make_link_relative(get_theme_file_uri($f));
+    // Sayfalardaki adreslerle aynı olmalı (/tema/…), yoksa saklanan dosyalar hiç kullanılmaz
+    $sade = function_exists('ec_gizle_acik') && ec_gizle_acik();
+    $u = fn($f) => $sade ? ec_gizle_metin(wp_make_link_relative(get_theme_file_uri($f))) : wp_make_link_relative(get_theme_file_uri($f));
     $ver = AE_VER . '-' . substr(md5((string) @filemtime(get_theme_file_path('assets/css/main.css')) . (string) @filemtime(get_theme_file_path('assets/js/main.js'))), 0, 8);
     $pre = [
         $u('assets/css/main.css') . '?ver=' . AE_VER,
@@ -121,6 +134,7 @@ function ae_pwa_sw(): void
     }
     $cfg = [
         'v' => $ver,
+        'mark' => ae_surum_etiketi(),
         'pre' => $pre,
         'off' => $off,
         'brand' => ae_brand(),
@@ -156,9 +170,17 @@ function storable(res) {
   const cc = (res.headers.get('Cache-Control') || '').toLowerCase();
   return !/no-store|private/.test(cc);
 }
+// Sayfayı yalnız bu sürümün etiketi varsa sakla: önbellek sunucusunda kalmış eski HTML çevrimdışı geri dönmesin
+async function savePage(req, res) {
+  const html = await res.clone().text();
+  if (!html.includes(CFG.mark)) return;
+  await (await caches.open(PAGES)).put(req, res);
+  await trim(PAGES, MAX_PAGES);
+}
+const langOf = url => (url.pathname.match(/^\/(tr|en|ru|de|ar)(\/|$)/) || [, 'tr'])[1];
 function offlinePage(url) {
-  const lang = (url.pathname.match(/^\/(tr|en|ru)\//) || [, 'tr'])[1], t = CFG.off[lang] || CFG.off.tr;
-  const html = '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+  const lang = langOf(url), t = CFG.off[lang] || CFG.off.tr;
+  const html = '<!doctype html><html lang="' + lang + '"' + (lang === 'ar' ? ' dir="rtl"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
     + '<meta name="theme-color" content="#14284b"><title>' + t.off_t + ' · ' + CFG.brand + '</title><style>'
     + 'body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f8f9fb;color:#142036;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center;padding:24px}'
     + '@media(prefers-color-scheme:dark){body{background:#0b1526;color:#eef2f7}}'
@@ -180,15 +202,13 @@ self.addEventListener('fetch', e => {
     e.respondWith((async () => {
       try {
         const res = await fetch(req);
-        if (storable(res)) {
-          const copy = res.clone();
-          caches.open(PAGES).then(c => c.put(req, copy)).then(() => trim(PAGES, MAX_PAGES));
-        }
+        if (storable(res)) e.waitUntil(savePage(req, res.clone()).catch(() => {}));
         return res;
       } catch (err) {
-        const hit = await caches.match(req, { ignoreSearch: true });
+        const pages = await caches.open(PAGES); // yalnız bu sürümün kasası
+        const hit = await pages.match(req, { ignoreSearch: true });
         if (hit) return hit;
-        const home = await caches.match('/' + ((url.pathname.match(/^\/(tr|en|ru)\//) || [, 'tr'])[1]) + '/');
+        const home = await pages.match('/' + langOf(url) + '/');
         return url.pathname === '/' && home ? home : offlinePage(url);
       }
     })());
@@ -196,7 +216,7 @@ self.addEventListener('fetch', e => {
   }
 
   // Tema dosyaları, yazı tipleri, yüklenen fotoğraflar: önbellekten hemen, arka planda tazele
-  if (/^\/wp-(content|includes)\//.test(url.pathname) && /\.(css|js|woff2?|png|jpe?g|webp|avif|svg|gif)$/i.test(url.pathname)) {
+  if (/^\/(wp-content|wp-includes|tema|ek|medya)\//.test(url.pathname) && /\.(css|js|woff2?|png|jpe?g|webp|avif|svg|gif)$/i.test(url.pathname)) {
     e.respondWith((async () => {
       const c = await caches.open(STATIC);
       const hit = await c.match(req);
@@ -231,6 +251,7 @@ JS;
 /** <head>: manifest (sayfa diline göre), iPhone ana ekran etiketleri */
 add_action('wp_head', function () {
     $lang = function_exists('ec_lang') ? ec_lang() : 'tr';
+    echo ae_surum_etiketi() . "\n";
     echo '<link rel="manifest" href="' . esc_url(home_url('/?ec_pwa=manifest&lang=' . $lang)) . '">' . "\n";
     echo '<meta name="mobile-web-app-capable" content="yes">' . "\n";
     echo '<meta name="apple-mobile-web-app-capable" content="yes">' . "\n";
