@@ -3,7 +3,7 @@
  * Plugin Name: AdaCasa Core
  * Plugin URI: https://adacasa.com
  * Description: AdaCasa ilan portalının çekirdeği: kendi veri tabloları, çok dilli link yapısı (TR/EN/RU), REST API (/api/v1) ve yönetim ekranları. Tüm iş mantığı burada; tema sadece görünümdür. (Eski adı: Emlak Core)
- * Version: 1.1.8
+ * Version: 1.71.2
  * Requires PHP: 8.1
  * Text Domain: adacasa-core
  */
@@ -55,8 +55,8 @@ add_action('admin_notices', function () {
     }
 });
 
-define('EC_VERSION', '1.1.8');
-define('EC_DB_VERSION', '11');
+define('EC_VERSION', '1.71.2');
+define('EC_DB_VERSION', '39');
 define('EC_DIR', __DIR__);
 define('EC_FILE', __FILE__);
 
@@ -65,7 +65,11 @@ require_once EC_DIR . '/includes/schema.php';
 require_once EC_DIR . '/includes/listings.php';
 require_once EC_DIR . '/includes/agents.php';
 require_once EC_DIR . '/includes/members.php';
+require_once EC_DIR . '/includes/social-login.php';
 require_once EC_DIR . '/includes/photos.php';
+require_once EC_DIR . '/includes/watermark.php';
+require_once EC_DIR . '/includes/widget.php';
+require_once EC_DIR . '/includes/xml-import.php';
 require_once EC_DIR . '/includes/panos.php';
 require_once EC_DIR . '/includes/videos.php';
 require_once EC_DIR . '/includes/duplicates.php';
@@ -76,20 +80,67 @@ require_once EC_DIR . '/includes/price-index.php';
 require_once EC_DIR . '/includes/demo.php';
 require_once EC_DIR . '/includes/ai-images.php';
 require_once EC_DIR . '/includes/leads.php';
+require_once EC_DIR . '/includes/stats.php';
 require_once EC_DIR . '/includes/nearby.php';
+require_once EC_DIR . '/includes/landmarks.php';
+require_once EC_DIR . '/includes/project-pdf.php';
+require_once EC_DIR . '/includes/project-social.php';
+require_once EC_DIR . '/includes/project-assistant.php';
 require_once EC_DIR . '/includes/ai-text.php';
 require_once EC_DIR . '/includes/telegram.php';
+require_once EC_DIR . '/includes/tg-lang.php';
+require_once EC_DIR . '/includes/push.php';
+require_once EC_DIR . '/includes/notify.php';
+require_once EC_DIR . '/includes/confirm.php';
+require_once EC_DIR . '/includes/costs.php';
+require_once EC_DIR . '/includes/verify.php';
+require_once EC_DIR . '/includes/crm.php';
+require_once EC_DIR . '/includes/crm-pro.php';
+require_once EC_DIR . '/includes/rentals.php';
+require_once EC_DIR . '/includes/stays.php';
+require_once EC_DIR . '/includes/stays-guest.php';
+require_once EC_DIR . '/includes/requests.php';
+require_once EC_DIR . '/includes/tg-admin.php';
+require_once EC_DIR . '/includes/listing-delete.php';
+require_once EC_DIR . '/includes/ai-search.php';
+require_once EC_DIR . '/includes/voice-search.php';
+require_once EC_DIR . '/includes/pm.php';
+require_once EC_DIR . '/includes/pm-cron.php';
+require_once EC_DIR . '/includes/pm-pages.php';
+require_once EC_DIR . '/includes/pm-ai.php';
+require_once EC_DIR . '/includes/mls.php';
+require_once EC_DIR . '/includes/areas.php';
+require_once EC_DIR . '/includes/staging.php';
 require_once EC_DIR . '/includes/extension.php';
 require_once EC_DIR . '/includes/packages.php';
+require_once EC_DIR . '/includes/founding.php';
+require_once EC_DIR . '/includes/pricing.php';
+require_once EC_DIR . '/includes/free-rent.php';
+require_once EC_DIR . '/includes/upgrade.php';
+require_once EC_DIR . '/includes/listing-assistant.php';
+require_once EC_DIR . '/includes/services.php';
 require_once EC_DIR . '/includes/promos.php';
 require_once EC_DIR . '/includes/team.php';
 require_once EC_DIR . '/includes/orders.php';
 require_once EC_DIR . '/includes/legal.php';
 require_once EC_DIR . '/includes/tracking.php';
 require_once EC_DIR . '/includes/social.php';
+require_once EC_DIR . '/includes/reels.php';
+require_once EC_DIR . '/includes/assistant.php';
+require_once EC_DIR . '/includes/rss.php';
+require_once EC_DIR . '/includes/ads.php';
 require_once EC_DIR . '/includes/speed.php';
 require_once EC_DIR . '/includes/seo.php';
 require_once EC_DIR . '/includes/routing.php';
+require_once EC_DIR . '/includes/dosya.php';
+require_once EC_DIR . '/includes/gizle.php';
+require_once EC_DIR . '/includes/blog-lang.php';
+require_once EC_DIR . '/includes/pinterest.php';
+require_once EC_DIR . '/includes/points.php';
+require_once EC_DIR . '/includes/referral.php';
+require_once EC_DIR . '/includes/parcel.php';
+require_once EC_DIR . '/includes/ext-privacy.php';
+require_once EC_DIR . '/includes/auto-translate.php';
 require_once EC_DIR . '/includes/rest.php';
 require_once EC_DIR . '/includes/rest-panel.php';
 require_once EC_DIR . '/includes/settings-rest.php';
@@ -101,6 +152,7 @@ if (is_admin()) {
 }
 if (is_admin() || (defined('WP_CLI') && WP_CLI)) {
     require_once EC_DIR . '/includes/admin-launch.php';
+    require_once EC_DIR . '/includes/admin-transfer.php';
 }
 if (defined('WP_CLI') && WP_CLI) {
     require_once EC_DIR . '/includes/cli.php';
@@ -108,6 +160,7 @@ if (defined('WP_CLI') && WP_CLI) {
 
 register_deactivation_hook(__FILE__, function () {
     wp_clear_scheduled_hook('ec_daily');
+    wp_clear_scheduled_hook('ec_alerts_hourly');
     wp_clear_scheduled_hook('ec_rates_hourly');
     wp_clear_scheduled_hook('ec_rates_live');
     flush_rewrite_rules();

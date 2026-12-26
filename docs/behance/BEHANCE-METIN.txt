@@ -1,0 +1,33 @@
+BEHANCE PROJE: AdaCasa
+
+BAŞLIK (Title):
+AdaCasa – Multilingual Real Estate Platform for North Cyprus
+
+AÇIKLAMA (Project description / About this project):
+AdaCasa is a real estate listing platform for North Cyprus: homes for sale, long-term and holiday rentals and new projects across Kyrenia, Nicosia, Famagusta, Iskele, Güzelyurt and Lefke.
+
+AdaVira designed and built it end to end: brand identity, UI/UX, a custom WordPress theme and plugin, integrations and SEO.
+
+Highlights:
+• Every listing published in 5 languages (TR, EN, RU, DE, AR) with full right-to-left Arabic
+• Natural-language search, saved searches with alerts, price-drop tracking
+• Price index and region guides for every area
+• Agents can post listings through a Telegram bot; new listings are shared to Facebook and Instagram automatically
+• 24/7 AI chat assistant, video viewing requests, verified listing badges
+• Installable mobile web app with push notifications
+
+Live: https://adacasa.com
+Screens are shown with sample listings.
+
+ETİKETLER (Tags, en fazla 10):
+web design, UI/UX, real estate, property website, WordPress, multilingual website, North Cyprus, Cyprus, branding, responsive design
+
+ARAÇLAR (Tools used):
+WordPress, Figma (kullandıysanız), PHP, JavaScript
+
+ALANLAR (Creative fields, en fazla 3):
+Web Design, UI/UX, Branding
+
+GÖRSEL SIRASI:
+00-kapak.jpg  → yalnız KAPAK (Cover) olarak yükleyin, proje içine koymayın
+01-giris.jpg … 09-kapanis.jpg → proje içine bu sırayla

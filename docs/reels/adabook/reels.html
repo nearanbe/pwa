@@ -1,0 +1,187 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>AdaBook Reels</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:540px;height:960px;overflow:hidden;background:#0c1a31;font-family:Inter,'Inter Display',sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+#st{position:relative;width:540px;height:960px;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#1d3a66 0%,#0c1a31 60%,#070f1d 100%)}
+.sc{position:absolute;inset:0;opacity:0}
+.c{position:absolute;left:0;right:0;text-align:center}
+.h1{font-weight:800;font-size:40px;line-height:1.12;letter-spacing:-.5px;padding:0 34px}
+.h2{font-weight:700;font-size:28px;line-height:1.2;padding:0 40px}
+.gold{color:#d9bd83}.blue{color:#7db3df}
+.cap{position:absolute;left:28px;right:28px;top:86px;text-align:left}
+.cap .n{display:inline-block;width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#d9bd83,#b8893f);color:#0c1a31;font-weight:800;font-size:24px;text-align:center;line-height:46px;margin-bottom:12px}
+.cap .t{font-weight:800;font-size:31px;line-height:1.15}
+.cap .s{font-weight:500;font-size:19px;color:#b9c6d8;margin-top:8px;line-height:1.35}
+.phone{position:absolute;left:105px;top:300px;width:330px;height:600px;border-radius:44px;background:#0a1222;border:9px solid #1c2a44;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 2px #2c3d5d;overflow:hidden}
+.scr{position:absolute;inset:0;background:#f8f9fb;color:#142036;overflow:hidden}
+.bar{height:46px;background:#14284b;color:#fff;display:flex;align-items:center;padding:0 16px;gap:8px;font-weight:700;font-size:15px}
+.photo{height:130px;background:linear-gradient(160deg,#7db3df 0%,#4a8fc7 45%,#d9bd83 100%);position:relative}
+.photo:after{content:"";position:absolute;left:40px;right:40px;bottom:0;height:60px;background:#fff8;clip-path:polygon(0 100%,0 45%,30% 10%,55% 40%,75% 20%,100% 50%,100% 100%)}
+.ttl{padding:10px 14px 4px;font-weight:800;font-size:16px}
+.sub{padding:0 14px;color:#5f6c82;font-size:12px}
+.cal{margin:10px 14px 0;background:#fff;border:1px solid #e3e8f0;border-radius:14px;padding:10px}
+.cal .m{font-weight:700;font-size:13px;margin-bottom:6px;display:flex;justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.d{height:26px;border-radius:7px;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;color:#142036;background:#f1f5fa}
+.d.x{background:#e3e8f0;color:#a5b1c2;text-decoration:line-through}
+.sum{margin:10px 14px 0;font-size:12px;color:#5f6c82;background:#fff;border:1px solid #e3e8f0;border-radius:12px;padding:8px 10px}
+.sum b{color:#142036}
+.btn{margin:10px 14px 0;height:40px;border-radius:12px;background:#14284b;color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center}
+.tap{position:absolute;width:34px;height:34px;border-radius:50%;background:rgba(217,189,131,.55);border:3px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.35);opacity:0;pointer-events:none}
+.tg{position:absolute;left:10px;right:10px;top:70px;background:#fff;border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.35);padding:14px;color:#142036}
+.tg .hd{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;color:#2a8bd0}
+.tg .bd{margin-top:10px;font-size:13px;line-height:1.55}
+.tg .bt{display:flex;gap:8px;margin-top:12px}
+.tg .bt div{flex:1;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.ok{background:#e7f6ec;color:#167a3e}.no{background:#fdecec;color:#c23b3b}
+.av{position:absolute;width:120px;text-align:center;font-weight:700;font-size:17px}
+.av .ci{width:96px;height:96px;margin:0 auto 10px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:46px;background:#1c2a44;border:3px solid #7db3df}
+.coin{position:absolute;width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f3dfae,#d9bd83 45%,#b8893f);color:#0c1a31;font-weight:900;font-size:34px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.pill{display:inline-block;padding:10px 20px;border-radius:999px;font-weight:800;font-size:20px}
+.site{position:absolute;width:150px;height:150px;border-radius:26px;background:#14284b;border:2px solid #2c3d5d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:15px;text-align:center;line-height:1.2}
+.mini{display:grid;grid-template-columns:repeat(5,14px);gap:3px}
+.mini i{width:14px;height:14px;border-radius:3px;background:#2c4672;display:block}
+.sync{position:absolute;font-size:44px;color:#d9bd83}
+.ab{font-weight:900;letter-spacing:-1px}
+</style></head><body><div id="st">
+
+<!-- S1 hook -->
+<div class="sc" id="s1">
+  <div class="c h1" id="s1a" style="top:300px">Tatil evinizi<br>günlük kiraya mı<br>veriyorsunuz?</div>
+  <div class="c h2" id="s1b" style="top:520px">Her rezervasyonda<br><span class="gold">komisyon</span> kesiliyor mu?</div>
+  <div class="coin" id="pct" style="left:233px;top:680px">%</div>
+</div>
+
+<!-- S2 logo -->
+<div class="sc" id="s2">
+  <div class="c" id="lg" style="top:290px"></div>
+  <div class="c ab" id="s2t" style="top:420px;font-size:84px">Ada<span class="gold">Book</span></div>
+  <div class="c h2" id="s2s" style="top:540px;font-weight:600;font-size:26px;color:#cfd9e6">Tatil evleri için<br><span class="gold" style="font-weight:800">komisyonsuz</span> online rezervasyon</div>
+  <div class="c" id="s2p" style="top:680px;font-size:17px;color:#93a3ba">AdaCasa'nın yeni hizmeti</div>
+</div>
+
+<!-- S3-S4 phone -->
+<div class="sc" id="sp">
+  <div class="cap" id="c1"><div class="n">1</div><div class="t">Misafir tarihleri seçer</div><div class="s">Dolu günler kapalı, toplam fiyat anında görünür. Talep gönderirken ödeme yok.</div></div>
+  <div class="cap" id="c2"><div class="n">2</div><div class="t">Telegram'dan tek<br>dokunuşla onaylayın</div><div class="s">Talep, kart olarak Telegram'ınıza ve e-postanıza gelir.</div></div>
+  <div class="phone"><div class="scr" id="scr">
+    <div class="bar"><span>🏠</span> AdaBook</div>
+    <div class="photo"></div>
+    <div class="ttl">Deniz manzaralı villa · Girne</div>
+    <div class="sub">4 kişilik · havuzlu · £120 / gece</div>
+    <div class="cal"><div class="m"><span>Mayıs</span><span style="color:#5f6c82">‹ ›</span></div><div class="grid" id="grid"></div></div>
+    <div class="sum" id="sum">Tarih seçin</div>
+    <div class="btn" id="btn">Rezervasyon talebi gönder</div>
+    <div class="tg" id="tg">
+      <div class="hd">✈︎ Telegram · AdaCasa</div>
+      <div class="bd">🏠 <b>Yeni rezervasyon talebi</b><br>Deniz manzaralı villa · Girne<br>📅 12–16 Mayıs · 4 gece · 2 kişi<br>💷 Toplam <b>£520</b></div>
+      <div class="bt"><div class="ok" id="okb">✅ Onayla</div><div class="no">❌ Reddet</div></div>
+    </div>
+    <div class="tap" id="tap"></div>
+  </div></div>
+</div>
+
+<!-- S5 kapora -->
+<div class="sc" id="s5">
+  <div class="cap" id="c3" style="opacity:1"><div class="n">3</div><div class="t">Kapora doğrudan size</div><div class="s">Misafir kaporayı sizin hesabınıza gönderir. AdaCasa paraya dokunmaz, aracı yok.</div></div>
+  <div class="av" style="left:40px;top:430px"><div class="ci">🧳</div>Misafir</div>
+  <div class="av" style="left:380px;top:430px"><div class="ci" style="border-color:#d9bd83">🏡</div>Ev sahibi</div>
+  <div class="coin" id="kp" style="left:63px;top:440px">£</div>
+  <div class="c" id="zero" style="top:620px"><span class="pill" style="background:#1c2a44;color:#d9bd83;border:2px solid #d9bd83">Komisyon: £0</span></div>
+  <div class="c" id="kes" style="top:700px"><span class="pill" style="background:#e7f6ec;color:#167a3e">✔ Rezervasyon kesinleşti</span></div>
+</div>
+
+<!-- S6 sync -->
+<div class="sc" id="s6">
+  <div class="cap"><div class="n">4</div><div class="t">Takviminiz her yerde<br>güncel</div><div class="s">Diğer rezervasyon sitelerindeki takviminiz eşitlenir. Bir yerde dolan gün her yerde kapanır.</div></div>
+  <div class="site" style="left:195px;top:360px;border-color:#d9bd83"><div class="ab" style="font-size:24px">Ada<span class="gold">Book</span></div><div class="mini" id="m0"></div></div>
+  <div class="site" style="left:40px;top:600px"><div>Diğer<br>rezervasyon sitesi</div><div class="mini" id="m1"></div></div>
+  <div class="site" style="left:350px;top:600px"><div>Diğer<br>rezervasyon sitesi</div><div class="mini" id="m2"></div></div>
+  <div class="sync" id="y1" style="left:150px;top:530px">⟳</div>
+  <div class="sync" id="y2" style="left:355px;top:530px">⟳</div>
+  <div class="c" id="nod" style="top:785px"><span class="pill" style="background:#1c2a44;color:#7db3df">Çift rezervasyon yok</span></div>
+</div>
+
+<!-- S7 CTA -->
+<div class="sc" id="s7">
+  <div class="c" id="lg2" style="top:200px"></div>
+  <div class="c ab" style="top:320px;font-size:72px">Ada<span class="gold">Book</span></div>
+  <div class="c" id="b1" style="top:450px;font-size:23px;font-weight:700">💷 Komisyon ve hizmet bedeli yok</div>
+  <div class="c" id="b2" style="top:500px;font-size:23px;font-weight:700">🌍 Misafirler 5 dilde ayırtır</div>
+  <div class="c" id="b3" style="top:550px;font-size:23px;font-weight:700">✅ Telegram'dan tek dokunuşla onay</div>
+  <div class="c" id="b4" style="top:600px;font-size:23px;font-weight:700">🔄 Takvim eşitleme</div>
+  <div class="c" id="cta" style="top:690px"><span class="pill" style="background:linear-gradient(135deg,#d9bd83,#b8893f);color:#0c1a31;font-size:24px;padding:16px 30px">Evinizi AdaBook'a açın</span></div>
+  <div class="c" id="url" style="top:790px;font-size:22px;font-weight:700;color:#cfd9e6">adacasa.com/tr/adabook</div>
+</div>
+</div>
+<script>
+const LOGO='<svg width="150" height="91" viewBox="0 0 330 200"><defs><linearGradient id="sw" x1="0" x2="1"><stop offset="0" stop-color="#7db3df"/><stop offset=".55" stop-color="#4a8fc7"/><stop offset="1" stop-color="#e6edf7"/></linearGradient><linearGradient id="au" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9b77a"/><stop offset=".5" stop-color="#b8893f"/><stop offset="1" stop-color="#8f6427"/></linearGradient></defs><path d="M128 122 180 14l44 78" stroke="#fff" fill="none" stroke-width="14"/><path d="M218 86 262 30l60 66" stroke="#fff" fill="none" stroke-width="11"/><path fill="#fff" d="M284 30h10v34h-10zM289 62h9v88h-9z"/><path d="M262 46 232 82" stroke="url(#au)" stroke-width="4" stroke-linecap="round"/><path d="M212 94c42 6 52 40 30 70 8-32-4-54-30-70z" fill="url(#au)"/><path d="M50 106c50-36 110-6 162-22l28-32 10 8-22 34c-60 24-120-4-178 12z" fill="url(#sw)"/><path d="M4 152c56-40 146-36 196-16 46 18 96 14 126-32-20 56-82 68-136 52C130 138 64 134 4 152z" fill="#7db3df"/><path d="M4 152c36-20 72-26 106-24-40 4-70 14-106 24z" fill="#4a8fc7"/><path fill="#fff" d="M22 168c54-32 134-26 182-10 46 16 96 8 122-42-14 62-80 74-130 60-60-18-116-22-174-8z"/><path d="M56 178c54-18 114-8 158 4 40 10 76 4 98-18-20 30-62 36-102 26-50-12-102-20-154-12z" fill="url(#au)"/></svg>';
+document.getElementById('lg').innerHTML=LOGO;document.getElementById('lg2').innerHTML=LOGO;
+const g=document.getElementById('grid');const D=[];
+for(let i=0;i<3;i++){const e=document.createElement('div');e.className='d';e.style.visibility='hidden';g.appendChild(e)}
+for(let k=1;k<=21;k++){const e=document.createElement('div');e.className='d'+([5,6,19,20].includes(k)?' x':'');e.textContent=k;g.appendChild(e);D[k]=e}
+for(const id of ['m0','m1','m2']){const m=document.getElementById(id);for(let i=0;i<15;i++)m.appendChild(document.createElement('i'))}
+const $=id=>document.getElementById(id);
+const cl=(x)=>Math.max(0,Math.min(1,x));
+const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const out=x=>1-Math.pow(1-x,3);
+const P=(t,a,b)=>cl((t-a)/(b-a));
+function scene(el,t,a,b,f=.35){const o=Math.min(P(t,a,a+f),1-P(t,b-f,b));el.style.opacity=o;return o}
+function fadeUp(el,p,dy=30){el.style.opacity=p;el.style.transform=`translateY(${(1-p)*dy}px)`}
+function tapAt(t,t0,x,y){const tp=$('tap');const p=P(t,t0-.35,t0),q=P(t,t0,t0+.45);if(t<t0-.35||t>t0+.45){return false}tp.style.left=(x-17)+'px';tp.style.top=(y-17)+'px';tp.style.opacity=t<t0?p:1-q;tp.style.transform=`scale(${t<t0?1.4-.4*p:1+.5*q})`;return true}
+window.render=function(t){
+  // S1 0-3.6
+  scene($('s1'),t,0,3.6,.3);
+  fadeUp($('s1a'),out(P(t,.1,.7)));fadeUp($('s1b'),out(P(t,1.2,1.8)));
+  const pc=$('pct');const a=out(P(t,1.9,2.4));pc.style.opacity=a*(1-P(t,3.0,3.5));
+  pc.style.transform=`scale(${.4+.6*a}) rotate(${P(t,2.6,3.5)*40}deg) translate(${P(t,2.6,3.5)*260}px,${-P(t,2.6,3.5)*120}px)`;
+  // S2 3.4-6.8
+  scene($('s2'),t,3.4,6.8,.3);
+  const l=out(P(t,3.5,4.2));$('lg').style.opacity=l;$('lg').style.transform=`scale(${.6+.4*l})`;
+  fadeUp($('s2t'),out(P(t,3.9,4.5)),40);fadeUp($('s2s'),out(P(t,4.5,5.1)));fadeUp($('s2p'),out(P(t,5.1,5.6)),15);
+  // Phone 6.6-17.4
+  const po=scene($('sp'),t,6.6,17.4,.35);
+  $('sp').querySelector('.phone').style.transform=`translateY(${(1-out(P(t,6.6,7.3)))*120}px)`;
+  const c1=Math.min(out(P(t,6.9,7.4)),1-P(t,11.6,11.95));fadeUp($('c1'),c1,20);
+  const c2=out(P(t,12.0,12.5));fadeUp($('c2'),c2,20);
+  // calendar selection: tap 12 at 8.3, tap 16 at 9.3
+  const sel1=t>=8.3, sel2=t>=9.3;
+  for(let k=1;k<=21;k++){const e=D[k];if(e.classList.contains('x'))continue;
+    let bg='#f1f5fa',co='#142036';
+    if(sel1&&k===12||sel2&&k===16){bg='#14284b';co='#fff'}
+    else if(sel2&&k>12&&k<16){const r=P(t,9.3+(k-13)*.08,9.45+(k-13)*.08);bg=`rgba(217,189,131,${.25+.4*r})`}
+    e.style.background=bg;e.style.color=co}
+  const cellXY=k=>{const idx=k+2,col=idx%7,row=Math.floor(idx/7);return[14+10+col*39.5+18,46+130+31+18+27+row*29+13]};
+  let shown=false;
+  for(const [t0,k] of [[8.3,12],[9.3,16]]){const [x,y]=cellXY(k);shown=tapAt(t,t0,x,y)||shown}
+  const sm=$('sum');
+  if(t<9.4)sm.innerHTML='Tarih seçin';
+  else{const r=Math.round(480*out(P(t,9.4,10.2)));sm.innerHTML=`12–16 Mayıs · 4 gece × £120 = <b>£${r}</b><br>Temizlik £40 · Toplam <b>£${r?r+40:0}</b> · <b>şimdi ödeme yok</b>`}
+  const bp=P(t,10.9,11.1)*(1-P(t,11.2,11.4));$('btn').style.transform=`scale(${1-.06*bp})`;
+  if(!shown) shown=tapAt(t,11.0,165,500);
+  if(t>11.3&&t<12.2){$('btn').textContent='✔ Talep gönderildi';$('btn').style.background='#167a3e'}else{$('btn').textContent='Rezervasyon talebi gönder';$('btn').style.background='#14284b'}
+  // telegram card 12.3
+  const tg=$('tg');const ti=out(P(t,12.4,13.0));tg.style.opacity=ti;tg.style.transform=`translateY(${(1-ti)*-120}px)`;
+  if(!shown) shown=tapAt(t,14.6,85,305);
+  const ok=$('okb');if(t>=14.7){ok.textContent='✔ Onaylandı';ok.style.background='#167a3e';ok.style.color='#fff'}else{ok.textContent='✅ Onayla';ok.style.background='#e7f6ec';ok.style.color='#167a3e'}
+  if(!shown)$('tap').style.opacity=0;
+  // S5 17.2-22.4
+  scene($('s5'),t,17.2,22.4,.35);
+  const kp=$('kp');const m=ease(P(t,18.2,19.8));kp.style.left=(63+340*m)+'px';kp.style.top=(440-90*Math.sin(Math.PI*m))+'px';kp.style.transform=`rotate(${Math.sin(m*Math.PI*2)*12}deg) scale(${1+.15*Math.sin(Math.PI*m)})`;
+  fadeUp($('zero'),out(P(t,19.6,20.1)),15);fadeUp($('kes'),out(P(t,20.4,20.9)),15);
+  // S6 22.2-27
+  scene($('s6'),t,22.2,27,.35);
+  $('y1').style.transform=`rotate(${t*200}deg)`;$('y2').style.transform=`rotate(${-t*200}deg)`;
+  const fill=[[0,3,24.0],[1,8,24.4],[2,11,24.8],[0,12,25.2]];
+  ['m0','m1','m2'].forEach(id=>[...$(id).children].forEach(c=>c.style.background='#2c4672'));
+  for(const [src,ix,tt] of fill){const p=P(t,tt,tt+.35);if(p>0){['m0','m1','m2'].forEach((id,j)=>{const c=$(id).children[ix];c.style.background=j===src||p>=1?'#d9bd83':`rgba(217,189,131,${p})`})}}
+  fadeUp($('nod'),out(P(t,25.7,26.2)),15);
+  // S7 26.8-32
+  scene($('s7'),t,26.8,32.2,.35);
+  const l2=out(P(t,26.9,27.5));$('lg2').style.opacity=l2;$('lg2').style.transform=`scale(${.6+.4*l2})`;
+  ['b1','b2','b3','b4'].forEach((id,i)=>fadeUp($(id),out(P(t,27.6+i*.35,28.0+i*.35)),18));
+  const cp=out(P(t,29.2,29.7));fadeUp($('cta'),cp,20);$('cta').style.transform+=` scale(${1+.04*Math.sin(Math.max(0,t-29.7)*5)})`;
+  fadeUp($('url'),out(P(t,29.6,30.1)),10);
+};
+render(0);
+</script></body></html>

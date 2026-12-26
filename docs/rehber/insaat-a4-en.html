@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>AdaCasa — Guide for Developers</title>
+<link rel="stylesheet" href="ortak.css">
+<style>
+/* A4 dikey rehber. Her .sayfa bir A4. Bilgi odaklı, sade: büyük okunaklı yazı, ince çizgiler, az renk. */
+@page{size:A4;margin:0}
+.sayfa{width:210mm;height:297mm;padding:17mm 18mm 16mm;position:relative;overflow:hidden;break-after:page;font-size:10.2pt;line-height:1.5}
+.sayfa:last-child{break-after:auto}
+.ust{display:flex;justify-content:space-between;align-items:center;font:600 7.4pt/1 Int;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-bottom:.3mm solid var(--line);padding-bottom:3mm;margin-bottom:8mm}
+.ust .w{font:600 12pt/1 Cor;letter-spacing:0;text-transform:none;color:var(--navy)}.ust .w em{font-style:normal;color:#b8893f}
+.alt{position:absolute;left:18mm;right:18mm;bottom:10mm;display:flex;justify-content:space-between;font-size:7.6pt;color:var(--muted)}
+h2{font-size:25pt;margin-bottom:2mm}
+h2 .no{color:var(--gold);margin-right:3mm}
+.giris{color:var(--muted);font-size:10.4pt;margin-bottom:6mm;max-width:155mm}
+h3{font-size:14.5pt;margin:5.5mm 0 1.5mm}
+p+p{margin-top:2mm}
+ul.t{display:grid;gap:1.6mm;margin-top:1.5mm}
+.iki{display:grid;grid-template-columns:1fr 1fr;gap:0 9mm}
+.iki h3{margin-top:4.5mm}
+.blok{break-inside:avoid}
+.yol{display:inline-block;font:600 7.8pt/1.2 Int;color:var(--navy);background:var(--soft);border-radius:1.5mm;padding:1mm 2mm;margin-bottom:1.2mm}
+.adim{display:grid;grid-template-columns:9mm 1fr;gap:3.5mm;padding:3.6mm 0;border-bottom:.25mm solid var(--line);break-inside:avoid}
+.adim:first-of-type{border-top:.25mm solid var(--line)}
+.adim .n{width:8mm;height:8mm;border-radius:50%;background:var(--navy);color:#fff;font:600 13pt/8mm Cor;text-align:center}
+.adim h3{margin:0 0 1mm;font-size:13.5pt}
+.ornek{margin-top:2mm;border-left:.6mm solid var(--gold);padding:1mm 0 1mm 3mm;color:var(--muted);font-size:9.4pt}
+table{font-size:9.6pt}
+th,td{padding:2.2mm 2.5mm}
+th{background:var(--soft);font-size:8.4pt;letter-spacing:.04em}
+td:first-child{font-weight:600;color:var(--navy);width:36mm}
+.ok{color:var(--ok);font-weight:600}
+.not{font-size:8.6pt;color:var(--muted);margin-top:3mm}
+/* kapak */
+.kapak{padding:22mm 20mm 18mm}
+.kapak .marka img{width:30mm}
+.kapak .marka .w{font-size:30pt}
+.kapak .ustb{margin-top:30mm;font:600 8pt/1 Int;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.kapak h1{font-size:44pt;line-height:1;margin-top:4mm}
+.kapak .alti{font-size:13pt;color:var(--muted);margin-top:5mm;max-width:150mm;line-height:1.45}
+.kapak .ozet{margin-top:12mm;display:grid;grid-template-columns:repeat(3,1fr);gap:5mm}
+.kapak .ozet div{border-top:.6mm solid var(--navy);padding-top:3mm;font-size:9.6pt;color:var(--muted)}
+.kapak .ozet b{display:block;font:600 15pt/1.1 Cor;color:var(--navy);margin-bottom:1.5mm}
+.kapak .kutu{margin-top:12mm;font-size:10.2pt}
+.kapak .kutu h3{margin:0 0 1.5mm;font-size:16pt}
+.kapak .icindekiler{margin-top:10mm;columns:2;column-gap:10mm;font-size:9.6pt;color:var(--muted)}
+.kapak .icindekiler div{break-inside:avoid;padding:1.2mm 0;border-bottom:.25mm dotted var(--line)}
+.kapak .icindekiler b{color:var(--gold);margin-right:2mm}
+.iletisim{display:grid;grid-template-columns:1fr 34mm;gap:8mm;align-items:center;border:.35mm solid var(--navy);border-radius:2.5mm;padding:5mm 6mm;margin-top:6mm;break-inside:avoid}
+.iletisim img{width:34mm;height:34mm}
+.iletisim h3{margin:0 0 1.5mm}
+</style></head><body>
+
+<style>
+@font-face{font-family:Cor;src:url(../../wordpress/wp-content/themes/adacasa-theme/assets/fonts/cormorant-garamond-cyrillic-600-normal.woff2);font-weight:600;unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Int;src:url(../../wordpress/wp-content/themes/adacasa-theme/assets/fonts/inter-cyrillic-400-normal.woff2);font-weight:400;unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Int;src:url(../../wordpress/wp-content/themes/adacasa-theme/assets/fonts/inter-cyrillic-600-normal.woff2);font-weight:600;unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:SansAr;src:url(fonts/noto-sans-arabic-arabic-400-normal.woff2);font-weight:400}
+@font-face{font-family:SansAr;src:url(fonts/noto-sans-arabic-arabic-600-normal.woff2);font-weight:600}
+@font-face{font-family:NaskhAr;src:url(fonts/noto-naskh-arabic-arabic-700-normal.woff2);font-weight:600}
+body{font-family:Int,SansAr,Arial,sans-serif}
+h1,h2,h3,.ust .w,.marka .w,.saat .s,.buyuk,.soz{font-family:Cor,NaskhAr,Georgia,serif}
+</style>
+<style>
+.ust,.yol,.yeni,.kapak .ustb,.marka small,.alt{font-family:Int,SansAr,Arial,sans-serif}
+.adim .n,.kapak .ozet b{font-family:Cor,NaskhAr,Georgia,serif}
+</style>
+<style>
+.iz{display:grid;grid-template-columns:1fr 1fr;gap:3mm 7mm;margin-top:2mm}
+.iz div{border-top:.35mm solid var(--line);padding-top:2.2mm;font-size:9.4pt;line-height:1.42}
+.iz b{display:block;font:600 12.5pt/1.15 Cor,NaskhAr,Georgia,serif;color:var(--navy);margin-bottom:.8mm}
+.tg{background:var(--soft);border-radius:2.5mm;padding:3mm 4mm;font-size:9.2pt;line-height:1.5;margin-top:2mm}
+.tg p+p{margin-top:1.6mm}
+.tg .s{color:var(--muted)}
+.stok{margin-top:5mm;font-size:9pt}.stok td,.stok th{padding:1.6mm 2.4mm}.stok td:first-child{width:auto}
+.d{display:inline-block;border-radius:1.5mm;padding:.5mm 2mm;font:600 7.6pt/1.3 Int,SansAr,Arial,sans-serif}.d1{background:#e3f3e9;color:#1f7a45}.d2{background:#fff1d6;color:#8a5a00}.d3{background:#eceff3;color:#6b7686;text-decoration:line-through}
+.sss .blok p{margin-bottom:2.2mm}
+</style>
+<!-- 1 COVER -->
+<section class="sayfa kapak">
+  <div class="marka"><img src="../../wordpress/wp-content/themes/adacasa-theme/assets/img/logo-mark.svg" alt=""><div><div class="w">Ada<em>Casa</em></div><small>LISTINGS · MANAGEMENT</small></div></div>
+  <div class="ustb">Developers · agencies selling off-plan projects</div>
+  <h1>Sell your project in five languages</h1>
+  <p class="alti">Send your brochure and price list and your project page is built in five languages. Mark a sold unit with a single message and let buyers follow construction progress automatically.</p>
+  <div class="ozet">
+    <div><b>10 minutes</b>A project page from your brochure (PDF), Excel price list and images; via Telegram or the panel.</div>
+    <div><b>5 languages</b>Turkish, English, Russian, German, Arabic; missing languages are translated automatically.</div>
+    <div><b>Live stock</b>The unit list is always up to date: available, reserved, sold.</div>
+  </div>
+  <div class="kutu">
+    <h3>🏗 Launch offer: first 10 projects free for 3 months</h3>
+    The first 10 projects published on the site are free for 3 months; the first project of each of the first 100 firms and of every founding agent is also free for 3 months. No card details, no commitment. If you do not continue, the project goes offline and your data is kept.
+  </div>
+  <div class="icindekiler">
+    <div><b>1</b>The project page buyers see</div>
+    <div><b>2</b>Project assistant: a project in 10 minutes</div>
+    <div><b>3</b>Update with one message</div>
+    <div><b>4</b>Reach and results</div>
+    <div><b>5</b>Project packages</div>
+    <div><b>6</b>FAQ · Contact</div>
+  </div>
+  <div class="alt"><span>Version 1.1 · December 2026</span><span>adacasa.com · bilgi@adacasa.com</span></div>
+</section>
+
+<!-- 2 PROJECT PAGE -->
+<section class="sayfa">
+  <div class="ust"><span class="w">Ada<em>Casa</em></span><span>Guide for Developers</span></div>
+  <h2><span class="no">1</span>The project page buyers see</h2>
+  <p class="giris">Every project gets its own page in five languages. Foreign buyers see prices in their own currency and ask in their own language; you receive a Turkish summary.</p>
+  <div class="iz">
+    <div><b>Unit list (stock)</b>Block, floor, unit no, type, m² and price. Each unit shows as “available”, “reserved” or “sold”. When every unit is sold, the project gets a “SOLD OUT” label.</div>
+    <div><b>Payment plan</b>Down payment, number of instalments, share due on handover, post-handover instalments and the interest-free option, clearly stated.</div>
+    <div><b>Construction log</b>Frame, roof, finishing… each stage with its date, percentage and photo, so buyers see real progress.</div>
+    <div><b>Nearby places</b>The nearest beach, supermarket, school, hospital, pharmacy and restaurants by name and distance, prepared automatically from map data.</div>
+    <div><b>Search and map</b>Projects can be filtered and sorted by city, price, handover date and construction status, and shown on a map.</div>
+    <div><b>PDF brochure <span class="yeni">NEW</span></b>Buyers download the project as a PDF in any of the five languages: cover, photos, floor plans, unit list, payment plan and a QR code back to the page.</div>
+    <div><b>Follow <span class="yeni">NEW</span></b>Buyers follow the project and are notified when prices or stock change or a new construction stage is added.</div>
+    <div><b>Floor plans, video, 360°</b>Gallery, floor plans, promo video, virtual tour and your own brochure on one page.</div>
+    <div><b>Developer details and instalment calculator</b>Your founding year, number of delivered projects and permit number are shown. Buyers calculate the monthly instalment for the unit type they choose.</div>
+    <div><b>Direct contact</b>Phone, WhatsApp and an enquiry form connect straight to you; form enquiries are saved in your panel.</div>
+  </div>
+  <h3 style="margin-top:6mm">Example: the unit list buyers see</h3>
+  <table class="stok">
+    <tr><th>Block</th><th>Floor</th><th>Unit</th><th>Type</th><th>m²</th><th>Price</th><th>Status</th></tr>
+    <tr><td>A</td><td>1</td><td>A-1</td><td>1+1</td><td>62</td><td>£120,000</td><td><span class="d d1">Available</span></td></tr>
+    <tr><td>A</td><td>2</td><td>A-7</td><td>2+1</td><td>95</td><td>£165,000</td><td><span class="d d2">Reserved</span></td></tr>
+    <tr><td>B</td><td>1</td><td>B-3</td><td>2+1</td><td>96</td><td>£165,000</td><td><span class="d d3">Sold</span></td></tr>
+    <tr><td>B</td><td>3</td><td>B-9</td><td>3+1</td><td>140</td><td>£245,000</td><td><span class="d d1">Available</span></td></tr>
+  </table>
+  <div class="kutu" style="margin-top:4mm;font-size:9.2pt;line-height:1.45">The project page gives buyers accurate information: no more calls about units already shown as “sold”, and buyers asking about a reserved unit write to you directly.</div>
+  <div class="alt"><span>AdaCasa Guide for Developers</span><span>2</span></div>
+</section>
+
+<!-- 3 ASSISTANT + UPDATES -->
+<section class="sayfa">
+  <div class="ust"><span class="w">Ada<em>Casa</em></span><span>Guide for Developers</span></div>
+  <h2><span class="no">2</span>Project assistant: a project in 10 minutes</h2>
+  <p class="giris">No forms to fill in. Send the documents you already have; the AI reads them, shows you what it understood and, once you approve, saves the project as a draft.</p>
+  <div class="adim"><div class="n">1</div><div><span class="yol">Telegram: /project · or My panel → My projects → 🤖 Add a project with the assistant</span><h3>Send your documents</h3>
+    <p>Brochure (PDF), price and stock list (Excel, CSV or a photo of a paper list), project images and floor plans. Add anything missing by text or voice message: handover date, payment plan, amenities.</p></div></div>
+  <div class="adim"><div class="n">2</div><div><span class="yol">Telegram: ✅ Prepare</span><h3>Check the assistant’s summary</h3>
+    <p>Name, location, price range, unit list, payment plan and a five-language description are summarised, and anything it could not find is listed. Correct mistakes in plain words (“handover September 2027, 2+1 price 145k”).</p></div></div>
+  <div class="adim"><div class="n">3</div><div><span class="yol">✅ I approve</span><h3>Saved as a draft; you decide when it goes live</h3>
+    <p>Photos, floor plans and the brochure are attached to the project. Do a final check in the panel and press “Publish”. The assistant never publishes a project on its own.</p></div></div>
+
+  <h2 style="margin-top:6mm"><span class="no">3</span>Update with one message</h2>
+  <p class="giris" style="margin-bottom:2mm">One sentence on your way out of the sales office is enough. The assistant shows you the change first and applies it when you press “Save”.</p>
+  <div class="tg">
+    <p><b>You:</b> project 45: block B unit 3 sold, A-7 reserved, frame finished 60%, 2+1s now 170k</p>
+    <p class="s"><b>Assistant:</b> • B-3: Available → Sold · • A-7: Available → Reserved · • Construction log: Frame finished (60%) · • 2+1 starting price: £170,000 — Do you approve? [✅ Save]</p>
+  </div>
+  <ul class="t" style="margin-top:3mm;font-size:9.4pt">
+    <li>Unit status and price, new units, type prices, handover date, progress percentage and the construction log all change with one message.</li>
+    <li>“B3”, “block B 3” or “B-3” all work; if a unit is not in the list, the assistant asks you.</li>
+    <li>Type <b>/projects</b> in Telegram to see your project numbers. Description languages that are still missing are translated automatically.</li>
+  </ul>
+  <div class="alt"><span>AdaCasa Guide for Developers</span><span>3</span></div>
+</section>
+
+<!-- 4 REACH + PACKAGES + FAQ + CONTACT -->
+<section class="sayfa">
+  <div class="ust"><span class="w">Ada<em>Casa</em></span><span>Guide for Developers</span></div>
+  <h2><span class="no">4</span>Reach and results</h2>
+  <div class="iki">
+    <div class="blok"><h3>Automatic social media</h3><p>When a project goes live it is shared with its photos on AdaCasa’s Facebook and Instagram accounts, and again when a new construction stage is added (at most once a week). If you have connected your own accounts, it is shared there too.</p></div>
+    <div class="blok"><h3>Results in numbers</h3><p>Your panel shows views, favourites, phone and WhatsApp clicks for each project. With Project Premium the project is featured on the home page and at the top of the project list.</p></div>
+  </div>
+  <h2 style="margin-top:4mm"><span class="no">5</span>Project packages</h2>
+  <table style="margin-top:2mm">
+    <tr><th>Package</th><th>What’s included</th><th>Price</th></tr>
+    <tr><td>Project Standard</td><td>Five-language project page · unit list · payment plan · construction log · PDF brochure · project assistant · follow alerts · social media posts</td><td>£119/mo<br><small>£1,190/yr</small></td></tr>
+    <tr><td>Project Premium</td><td>Standard + featured on the home page and at the top of the project list, ★ badge</td><td class="ok">£199/mo<br><small>£1,990/yr</small></td></tr>
+  </table>
+  <p class="not" style="margin-top:2mm">Price is per project · 2 months free on yearly plans · first 10 projects, and the first project of the first 100 firms and founding agents, free for 3 months · real estate agencies can also open project pages.</p>
+  <h3>Frequently asked questions</h3>
+  <div class="iki sss" style="font-size:9.2pt;line-height:1.42">
+    <div class="blok"><p><b>Our brochure is only in Turkish.</b><br>No problem: the assistant prepares the description in the other four languages and you approve it.</p></div>
+    <div class="blok"><p><b>Our price list is on paper.</b><br>Take a photo and send it; the assistant reads the table and shows it to you.</p></div>
+    <div class="blok"><p><b>We have our own website.</b><br>AdaCasa is an extra showcase; use your project page link on your website and in your brochure.</p></div>
+    <div class="blok"><p><b>What if the package ends?</b><br>The project goes offline but is not deleted; it comes back exactly as it was with a new package.</p></div>
+  </div>
+  <div class="iletisim">
+    <div><h3>Let’s upload your project together</h3>
+      <p>1. adacasa.com → Register (Developer) · 2. My panel → Connect Telegram · 3. Type /project in Telegram and send your brochure. If you like, we can visit your office and upload the first project with you.</p>
+      <p style="margin-top:3mm"><b>Umut Demir Özdemir</b> · AdaCasa Founder<br>WhatsApp: +90 548 857 01 07 · bilgi@adacasa.com · adacasa.com</p></div>
+    <img src="qr-whatsapp.svg" alt="WhatsApp QR code">
+  </div>
+  <div class="alt"><span>AdaCasa Guide for Developers</span><span>4</span></div>
+</section>
+
+</body></html>

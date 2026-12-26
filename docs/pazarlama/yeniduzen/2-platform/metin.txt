@@ -1,0 +1,52 @@
+BAŞLIK
+KKTC'de emlak ilanı artık 1 dakikada hazır, 5 dilde yayında: Yerli platform AdaCasa
+
+SPOT
+Kuzey Kıbrıs merkezli emlak platformu AdaCasa, emlakçıların ilanlarını fotoğraf ve sesli mesajla 1 dakikada hazırlayabildiği, onaylanan ilanları Türkçe, İngilizce, Rusça, Almanca ve Arapça yayına alan sistemini hizmete açtı. Platform, ilk 100 emlak danışmanına ve ilk 100 firmaya 1 yıl ücretsiz kullanım sunuyor.
+
+METİN
+Kuzey Kıbrıs'ta emlak alıcılarının önemli bir bölümü Türkiye'nin yanı sıra İngiltere, Rusya, Almanya ve Orta Doğu'dan geliyor. Ancak emlak ofisleri için aynı ilanı birkaç dilde hazırlamak, farklı sitelere tek tek girmek ve sosyal medyada paylaşmak ciddi zaman alıyor. Kuzey Kıbrıs'ta satılık ve kiralık ev ilanlarını yayımlayan yerli platform AdaCasa, bu işi tek adıma indirmeyi hedefliyor.
+
+Fotoğraf at, anlat, yayınla
+
+Emlakçı, ilan fotoğraflarını Telegram'a ya da AdaCasa uygulamasına gönderiyor, mülkün özelliklerini yazarak veya sesli mesajla anlatıyor. Yapay zekâ desteğiyle ilan yaklaşık 1 dakikada hazırlanıyor ve beş dile çevriliyor. Emlakçı taslağı kontrol edip onayladığında ilan sitede yayına giriyor; ardından platformun Facebook ve Instagram hesaplarında otomatik olarak paylaşılıyor. Yabancı alıcılardan gelen sorular ise emlakçıya Türkçe özetle iletiliyor.
+
+Emlak ofisleri için müşteri takibi
+
+Platform yalnızca ilan sitesi olarak tasarlanmadı. Emlak ofislerine müşteri takibi (CRM), randevu ve görev hatırlatmaları, yeni ilanların uygun müşterilerle otomatik eşleştirilmesi ve her ay ilanlarına ait gerçek görüntülenme ve iletişim rakamlarını içeren rapor sunuluyor. İlanı doğrulanan ve ofis belgeleri onaylanan üyeler sitede ayrı rozetlerle gösteriliyor.
+
+Ofisler, sistemdeki paylaşım havuzu (MLS) sayesinde ilanlarını ve müşteri taleplerini birbirleriyle paylaşarak ortak satış yapabiliyor. Tarayıcı eklentisi ise AdaCasa'ya girilen ilanın diğer ilan sitelerinin formlarına aktarılmasını sağlıyor; son onayı yine emlakçı veriyor.
+
+Alıcı ve kiracı için akıllı arama
+
+Girne, Lefkoşa, Gazimağusa ya da İskele'de satılık veya kiralık ev arayanlar, ne istediklerini günlük dille yazarak ya da söyleyerek arama yapabiliyor; sitedeki yapay zekâ asistanı beş dilde soruları yanıtlıyor. İlan sayfalarında fiyat geçmişi, yaklaşık toplam maliyet, kredi ve kira getirisi hesaplayıcıları ile yakındaki okul, hastane ve market gibi noktalar yer alıyor. Kullanıcılar fiyatı düşen ya da aradıkları özelliklere uyan ilanlar için bildirim alabiliyor.
+
+İnşaat firmalarına proje sayfası
+
+İnşaat firmaları projelerini beş dilde yayımlayabiliyor; daire stok durumunu, ödeme planını ve inşaatın ilerleyişini aynı sayfada paylaşabiliyor. Proje broşürü beş dilde PDF olarak indirilebiliyor.
+
+Mülk yönetimi ve günlük kiralık rezervasyon
+
+Birden fazla evi olan mülk sahipleri ve yatırımcılar için geliştirilen "Mülk Yönetimi" bölümünde kira ödemeleri, aidatlar, temizlik ve bakım işleri tek ekrandan izlenebiliyor; geciken kiralar için kiracıya kendi dilinde hatırlatma gönderilebiliyor. İlk 5 mülk için bu hizmet ücretsiz.
+
+Günlük kiralık evler için hazırlanan "AdaBook" ise misafirlerin müsaitlik takvimini görüp doğrudan ev sahibine rezervasyon talebi göndermesini sağlıyor. AdaBook şu an komisyon almıyor; ödeme doğrudan ev sahibine yapılıyor. Takvim, ev sahibinin kullandığı diğer rezervasyon siteleriyle eşitlenerek çift rezervasyonun önüne geçiliyor.
+
+Evini kendisi kiralamak isteyen mülk sahipleri de aynı anda iki kiralık ilanı 180 gün boyunca ücretsiz yayımlayabiliyor.
+
+İlk üyelere 1 yıl ücretsiz
+
+AdaCasa, yeni bir platform olarak ilk 100 emlak danışmanına ve ilk 100 emlak ofisi ile inşaat firmasına 12 ay boyunca Premium paketi ücretsiz sunuyor. Sözleşme ya da kredi kartı istenmiyor; ücretsiz dönem bittiğinde devam etmek zorunluluğu bulunmuyor ve ücretli döneme geçişten 30 gün önce üyeye bilgi veriliyor.
+
+AdaCasa kurucusu Umut Demir Özdemir, platformla ilgili şunları söyledi:
+
+"Emlakçı arkadaşlarımızın en çok şikâyet ettiği şey, aynı ilanı tekrar tekrar girmek ve yabancı alıcıyla dil sorunu yaşamaktı. Biz bu yükü almak istedik. Bir emlakçı fotoğrafları gönderip ilanı sesli olarak anlattığında, bir dakika içinde ilanı onayına hazır oluyor; onayladığında beş dilde yayına giriyor. Yeni bir platform olduğumuzun farkındayız; bu yüzden ilk ofislerimizle birlikte büyümek ve onlardan gelen geri bildirimlerle sistemi geliştirmek istiyoruz."
+
+Platforma adacasa.com adresinden ulaşılabiliyor. Emlak ofislerine yönelik ayrıntılı bilgi adacasa.com/tr/emlakcilar-icin/ sayfasında yer alıyor.
+
+AdaCasa hakkında
+AdaCasa (adacasa.com), KKTC emlak ilanlarını (satılık, kiralık ve günlük kiralık) beş dilde (Türkçe, İngilizce, Rusça, Almanca, Arapça) yayımlayan bir emlak platformudur. Emlak ofislerine ilan yönetimi, müşteri takibi, ofisler arası paylaşım, mülk yönetimi ve rezervasyon araçları sunar. Platform 2026 yılında yayına başlamıştır.
+
+BAĞLANTILAR (haberde tıklanabilir olmalı)
+1) Metnin ilk paragrafındaki "AdaCasa" -> https://adacasa.com/tr/
+2) "adacasa.com/tr/emlakcilar-icin/" -> https://adacasa.com/tr/emlakcilar-icin/
+3) "AdaCasa hakkında" bölümündeki "adacasa.com" -> https://adacasa.com/tr/

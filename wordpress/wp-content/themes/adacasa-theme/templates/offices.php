@@ -46,7 +46,7 @@ get_header();
         <a class="cardlink" href="<?php echo esc_url($f['url'] ?: ec_url_section('sale', $lang, null, ['agent' => $f['id']])); ?>" aria-label="<?php echo esc_attr($f['name']); ?>"></a>
         <div class="flogo-box"><?php echo $f['logo'] ? '<img src="' . esc_url($f['logo']['small']) . '" alt="" loading="lazy">' : '<span class="av">' . esc_html(mb_substr($f['name'], 0, 1)) . '</span>'; ?></div>
         <div>
-          <h2><?php echo esc_html($f['name']); ?><?php if ($f['verified']) : ?> <span class="vbadge sm" title="<?php ae_e('of_verified'); ?>">✔</span><?php endif; ?></h2>
+          <h2><?php echo esc_html($f['name']); ?><?php if ($f['verified']) : ?> <span class="vbadge sm" title="<?php ae_e('of_verified_t'); ?>">✔</span><?php endif; ?></h2>
           <div class="sub"><?php echo esc_html(ec_member_kinds()[$f['kind']]['name'][$lang] ?? ''); ?><?php if ($f['city']) : ?> · <?php echo esc_html(ec_city_name($f['city'], $lang)); ?><?php endif; ?> <?php echo ae_member_year($f['created_at']); ?></div>
           <div class="pills"><span><?php ae_e('agent_listings', $f['listing_count']); ?></span><?php if ($f['project_count']) : ?><span><?php ae_e('firm_projects', $f['project_count']); ?></span><?php endif; ?></div>
         </div>

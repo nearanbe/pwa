@@ -90,6 +90,9 @@ function ec_review_agent(int $id, string $action): bool
             }
             $wpdb->query($wpdb->prepare('UPDATE ' . ec_table('projects') . " SET status = 'published' WHERE agent_id = %d AND status = 'pending'", $id));
         }
+        if (function_exists('ec_kurucu_sweep')) {
+            ec_kurucu_sweep(); // 1.20: ilk 100 üyeye kurucu üye paketi
+        }
     }
     return true;
 }
@@ -175,6 +178,9 @@ add_action('rest_api_init', function () {
                 return new WP_Error('ec_no_agent', 'Üye hesabı gerekli', ['status' => 400]);
             }
             $code = ec_member_telegram_code((int) $a['id']);
+            if (function_exists('ec_tg_lang_pending_set')) {
+                ec_tg_lang_pending_set((int) $a['id'], (string) ($r['lang'] ?? '') ?: ec_tg_lang_from_referer());
+            }
             return ['code' => $code, 'expires_in' => 600, 'link' => $bot ? 'https://t.me/' . $bot . '?start=' . $code : null];
         },
     ]);
@@ -209,6 +215,10 @@ add_action('rest_api_init', function () {
             if (is_wp_error($id)) {
                 return $id;
             }
+            if (!empty($GLOBALS['ec_project_gate_error'])) {
+                $g = $GLOBALS['ec_project_gate_error'];
+                return new WP_Error('ec_no_package', $g->get_error_message(), $g->get_error_data() + ['id' => $id]);
+            }
             if ($body['status'] === 'pending') {
                 ec_notify_admin("🏗️ Onay bekleyen proje #$id: " . sanitize_text_field($body['name'] ?? ''), ec_url_section('review', 'tr'));
             }
@@ -237,6 +247,9 @@ add_action('rest_api_init', function () {
                 }
                 unset($body['agent_id']);
                 $res = ec_project_update((int) $r['id'], $body);
+                if (is_wp_error($res) && $res->get_error_code() === 'ec_no_package') {
+                    return new WP_Error('ec_no_package', $res->get_error_message(), $res->get_error_data() + ['id' => (int) $r['id']]);
+                }
                 return is_wp_error($res) ? $res : ec_project_present(ec_project_row((int) $r['id']), ec_rest_lang($r), true);
             },
         ],

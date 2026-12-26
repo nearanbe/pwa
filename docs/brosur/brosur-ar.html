@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>كتيّب AdaCasa</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Üç kırımlı (letter fold) A4 broşür. Sayfa = A4 yatay + her kenarda 3 mm taşma payı (303 x 216 mm).
+   Dış yüz:  [içe katlanan kapak 97] [arka 100] [ön kapak 100]
+   İç yüz:   [iç 1: 100] [iç 2: 100] [içe katlanan 97]
+   Kırım çizgileri (kesimden sonra): dış 97 / 197 mm, iç 100 / 200 mm. */
+@page{size:303mm 216mm;margin:0}
+:root{--navy:#14284b;--navy2:#24477a;--gold:#b8893f;--gold2:#e2c48b;--blue:#4a8fc7;--ink:#142036;--muted:#56627a;--line:#dfe5ee;--soft:#eef3f9;--on:#f4f1ea;--onm:#c4d0e2;
+ --d:"Cormorant Garamond",Georgia,serif;--b:Inter,"Segoe UI",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#fff}
+body{font-variant-numeric:lining-nums;font-family:var(--b);color:var(--ink);font-size:8.6pt;line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sayfa{width:303mm;height:216mm;position:relative;overflow:hidden;page-break-after:always;break-after:page}
+.p{position:absolute;top:0;height:216mm;padding:13mm 8mm 11mm}
+/* dış yüz */
+.dis .p5{left:0;width:100mm;padding-left:11mm;background:var(--soft)}
+.dis .p6{left:100mm;width:100mm;background:#fff}
+.dis .p1{left:200mm;width:103mm;padding-right:11mm;background:radial-gradient(130mm 90mm at 95% 0%,rgba(74,143,199,.42),transparent 62%),linear-gradient(165deg,var(--navy) 0%,var(--navy2) 100%);color:var(--on)}
+/* iç yüz */
+.ic .p2{left:0;width:103mm;padding-left:11mm;background:#fff}
+.ic .p3{left:103mm;width:100mm;background:#fff;border-left:.2mm solid var(--line)}
+.ic .p4{left:203mm;width:100mm;padding-right:11mm;background:var(--soft)}
+.p{padding-top:13mm}
+h2{font-family:var(--d);font-weight:600;font-size:21pt;line-height:1.02;color:var(--navy)}
+h2 em{font-style:italic;color:var(--gold)}
+.ust{font:600 6.6pt/1 var(--b);letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:2.6mm}
+.giris{color:var(--muted);margin-top:2.2mm;font-size:8.3pt}
+h3{font-family:var(--d);font-weight:700;font-size:12.5pt;line-height:1.1;color:var(--navy)}
+b,strong{font-weight:600}
+/* kapak */
+.marka{display:flex;align-items:center;gap:3mm}
+.marka img{width:22mm}
+.marka b{display:block;font:600 25pt/1 var(--d);color:#fff;letter-spacing:.01em}.marka b em{font-style:normal;color:var(--gold2)}
+.marka small{display:block;font:600 5.6pt/1 var(--b);letter-spacing:.24em;color:var(--onm);margin-top:1.4mm}
+.p1 .ust{color:var(--gold2);margin-top:17mm;line-height:1.5}
+.p1 h1{font-family:var(--d);font-weight:600;font-size:33pt;line-height:1;letter-spacing:-.01em}
+.p1 h1 em{font-style:italic;color:var(--gold2)}
+.p1 .lead{color:var(--onm);font-size:8.8pt;margin-top:5mm;line-height:1.5}
+.akis{margin-top:9mm;display:grid;gap:1.6mm}
+.akis div{border:.25mm solid rgba(255,255,255,.28);border-radius:3mm;padding:2.2mm 3mm;font-size:8pt;display:flex;justify-content:space-between;gap:2mm}
+.akis div b{color:#fff}.akis div span{color:var(--onm)}
+.akis i{font-style:normal;color:var(--gold2);text-align:center;font-size:8pt;line-height:1}
+.rozet{position:absolute;left:8mm;right:11mm;bottom:11mm;display:flex;justify-content:space-between;align-items:flex-end;border-top:.25mm solid rgba(255,255,255,.22);padding-top:4mm}
+.rozet .ucret{font:600 15pt/1 var(--d);color:var(--gold2)}
+.rozet .ucret small{display:block;font:500 6.8pt/1.3 var(--b);color:var(--onm);margin-top:1.2mm}
+.rozet .web{font:600 9pt/1 var(--b);color:#fff}
+/* nedenler */
+.liste{display:grid;gap:3.3mm;margin-top:5mm}
+.neden{display:grid;grid-template-columns:13mm 1fr;gap:2.6mm;align-items:start}
+.neden .et{font:700 5.7pt/1.15 var(--b);color:var(--navy);background:#fff;border:.25mm solid var(--line);border-radius:2mm;padding:1.8mm 1mm;text-align:center;letter-spacing:.02em}
+.neden h3{font-size:11.5pt}
+.neden p{color:var(--muted);font-size:7.9pt;margin-top:.6mm}
+/* adımlar */
+.adim{display:grid;grid-template-columns:8mm 1fr;gap:2.4mm;margin-top:4.4mm}
+.no{width:7mm;height:7mm;border-radius:50%;background:var(--navy);color:var(--gold2);font:600 12pt/7mm var(--d);font-variant-numeric:lining-nums;text-align:center}
+.adim .yer{font:600 6pt/1 var(--b);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:1mm}
+.adim p{color:var(--muted);font-size:8pt;margin-top:.8mm}
+.adim p b{color:var(--ink)}
+/* telegram örneği */
+.tg{margin-top:4mm;background:#e9eff6;border-radius:3.4mm;padding:3mm;display:grid;gap:1.6mm;font-size:7.4pt}
+.tg .b{max-width:85%;border-radius:2.6mm;padding:1.8mm 2.4mm;line-height:1.35}
+.tg .ben{justify-self:end;background:#d9f2c9}
+.tg .bot{justify-self:start;background:#fff}
+.tg .bot b{color:var(--navy)}
+.tg .dg{display:flex;gap:1.4mm;margin-top:1.4mm}
+.tg .dg span{flex:1;text-align:center;background:var(--soft);border-radius:1.6mm;padding:1.2mm;font-weight:600;color:var(--navy);font-size:7pt}
+.mik{display:inline-block;width:2.4mm;height:3.2mm;border:.35mm solid #3a6b2a;border-radius:1.2mm;vertical-align:-.4mm;margin-right:1mm}
+.not{font-size:7.2pt;color:var(--muted);margin-top:2.4mm}
+/* özellik kutuları */
+.ozl{display:grid;gap:2.6mm;margin-top:4.6mm}
+.oz{border-left:.6mm solid var(--gold);padding:.4mm 0 .4mm 3mm}
+.oz h3{font-size:11pt}
+.oz p{color:var(--muted);font-size:7.8pt;margin-top:.5mm}
+.p4 .oz{border-left-color:var(--blue)}
+/* paket */
+.paket{margin-top:4mm;display:grid;gap:2mm}
+.pk{border-radius:2.6mm;padding:2.6mm 3mm;font-size:7.5pt;line-height:1.4}
+.pk h3{font-size:11pt;margin-bottom:.8mm}
+.pk.u{background:#fff;border:.25mm solid var(--line)}
+.pk.u h3{color:#1f7a45}
+.pk.l{background:var(--navy);color:var(--onm)}
+.pk.l h3{color:var(--gold2)}
+/* arka */
+.baslat{display:grid;gap:2.4mm;margin-top:4.6mm;counter-reset:s}
+.baslat li{list-style:none;display:grid;grid-template-columns:7mm 1fr;gap:2mm;font-size:8.2pt}
+.baslat li::before{counter-increment:s;content:counter(s);width:6mm;height:6mm;border-radius:50%;border:.3mm solid var(--gold);color:var(--gold);font:600 10pt/6mm var(--d);font-variant-numeric:lining-nums;text-align:center}
+.kart{position:absolute;left:8mm;right:8mm;bottom:22mm;background:var(--navy);color:var(--on);border-radius:4mm;padding:5mm;display:grid;grid-template-columns:1fr 27mm;gap:4mm;align-items:center}
+.kart small{font:600 6pt/1 var(--b);letter-spacing:.16em;text-transform:uppercase;color:var(--gold2)}
+.kart .ad{font:600 15pt/1.05 var(--d);color:#fff;margin-top:1.6mm}
+.kart .rol{color:var(--onm);font-size:7.4pt}
+.kart p{font-size:7.8pt;margin-top:1.8mm;color:var(--on)}
+.kart p span{color:var(--onm)}
+.qr{background:#fff;border-radius:2mm;padding:1.6mm;text-align:center}
+.qr img{width:100%;display:block}
+.qr span{display:block;font-size:5.6pt;color:var(--navy);font-weight:600;margin-top:.8mm;line-height:1.2}
+.dipnot{position:absolute;left:8mm;right:8mm;bottom:9mm;font-size:6.2pt;color:var(--muted);line-height:1.4}
+.p6 .marka b{color:var(--navy)}.p6 .marka b em{color:var(--gold)}.p6 .marka small{color:var(--muted)}
+.p6 .marka img{width:15mm}.p6 .marka b{font-size:17pt}
+/* önizleme: kırım ve kesim çizgileri (yalnız ekranda, ?kilavuz=1) */
+.kil .k{position:absolute;top:0;bottom:0;border-left:.2mm dashed #e33;z-index:9}
+.kil .t{position:absolute;inset:3mm;outline:.2mm solid #39f;z-index:9;pointer-events:none}
+
+/* Arapça: sağdan sola. Broşür soldan açılır, bu yüzden paneller aynalanır.
+   Dış yüz: [ön kapak 100] [arka 100] [içe katlanan 97]   İç yüz: [içe katlanan 97] [iç 2] [iç 1] */
+:root{--d:"Noto Naskh Arabic","Cormorant Garamond",serif;--b:"Noto Sans Arabic",Inter,sans-serif}
+body{line-height:1.6}
+h2 em,.p1 h1 em{font-style:normal}
+.ust,.adim .yer,.kart small,.neden .et,.marka small{letter-spacing:0}
+.ust{font-size:7.6pt}.adim .yer{font-size:7pt}.neden .et{font-size:6.6pt}
+h2{font-size:19pt;line-height:1.25}.p1 h1{font-size:25pt;line-height:1.35}
+h3{font-size:11.5pt;line-height:1.35}.neden h3{font-size:11pt}.oz h3{font-size:10.5pt}
+.marka{direction:ltr;justify-content:flex-end}
+.marka b{font-family:"Cormorant Garamond",serif}
+.dis .p1{left:0;padding-left:11mm;padding-right:8mm}
+.dis .p6{left:103mm}
+.dis .p5{left:203mm;padding-left:8mm;padding-right:11mm}
+.ic .p2{left:200mm;padding-left:8mm;padding-right:11mm}
+.ic .p3{left:100mm;border-left:0;border-right:.2mm solid var(--line)}
+.ic .p4{left:0;padding-left:11mm;padding-right:8mm}
+.rozet{left:11mm;right:8mm}
+.oz{border-left:0;border-right:.6mm solid var(--gold);padding:.4mm 3mm .4mm 0}
+.p4 .oz{border-right-color:var(--blue)}
+.mik{margin-right:0;margin-left:1mm}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+</style></head><body>
+
+<!-- ============ OUTSIDE ============ -->
+<div class="sayfa dis">
+ <div class="p p5">
+  <div class="ust">لمحة سريعة</div>
+  <h2>لماذا <em><span class="ltr">AdaCasa</span>؟</em></h2>
+  <p class="giris">إدخال الإعلان نفسه في مواقع كثيرة، والرد على المشترين الأجانب بلغتهم، ومتابعة كل عميل. أنشأنا <span class="ltr">AdaCasa</span> ليقوم بهذه المهام عنك.</p>
+  <div class="liste">
+   <div class="neden"><div class="et">مجاني</div><div><h3>نشر الإعلانات مجاني</h3><p>لا حدّ لعدد الإعلانات ولا رسوم نشر. المدفوع فقط باقات الأتمتة الاختيارية.</p></div></div>
+   <div class="neden"><div class="et">5 لغات</div><div><h3><span class="ltr">TR · EN · RU · DE · AR</span></h3><p>يُنشر إعلانك بخمس لغات، لكل لغة عنوانها الخاص. الترجمة بالذكاء الاصطناعي.</p></div></div>
+   <div class="neden"><div class="et">تيليجرام</div><div><h3>أرسل الصور وتحدّث</h3><p>أرسل الصور واكتب التفاصيل أو اشرحها برسالة صوتية، فيصبح الإعلان جاهزًا بخمس لغات.</p></div></div>
+   <div class="neden"><div class="et">عملاء جدد</div><div><h3>طلبات العقار تصلك</h3><p>حين لا يجد المشتري ما يبحث عنه، يصل طلبه فورًا إلى جميع المكاتب المسجّلة. الأسرع ردًا يفوز.</p></div></div>
+   <div class="neden"><div class="et">المتابعة</div><div><h3>لا تفوّت أي عميل</h3><p>تصلك الطلبات على هاتفك وتيليجرام وبريدك، مع ملاحظات وحالة وتنبيهات تذكير.</p></div></div>
+   <div class="neden"><div class="et">الثقة</div><div><h3>إعلانات موثّقة ومحدّثة</h3><p>شارة «إعلان موثّق» بالمستندات، وسؤال شهري: «هل ما زال للبيع؟».</p></div></div></div>
+ </div>
+
+ <div class="p p6">
+  <div class="marka"><img src="isaret.svg" alt=""><span><b>ada<em>ca</em>sa</b><small>منصة إعلانات عقارية</small></span></div>
+  <h2 style="margin-top:9mm">ابدأ <em>اليوم</em></h2>
+  <p class="giris">يُنشر إعلانك الأول في نحو 10 دقائق، والإعلانات التالية في دقائق قليلة من تيليجرام.</p>
+  <ol class="baslat">
+   <li><span><b class="ltr">adacasa.com</b> ← التسجيل ← اختر نوع الحساب (مكتب، شركة إنشاءات، مستشار، مالك).</span></li>
+   <li><span><b>حسابي ← ربط تيليجرام</b> ← اضغط «ابدأ» في المحادثة.</span></li>
+   <li><span><b>أرسل صور</b> إعلانك الأول، واكتب التفاصيل أو قلها برسالة صوتية.</span></li>
+   <li><span><b>حسابي ← الطلبات</b> ← تفعيل التذكيرات على هذا الجهاز.</span></li></ol>
+  <div class="kart">
+   <div><small>للتواصل</small><div class="ad">Umut Demir Özdemir</div><div class="rol"><span class="ltr">AdaCasa</span> · المؤسس</div>
+    <p><span>WhatsApp</span> <span class="ltr" style="color:inherit">+90 548 857 01 07</span></p>
+    <p><span class="ltr" style="color:inherit">bilgi@adacasa.com</span><br><span class="ltr" style="color:inherit">adacasa.com</span></p></div>
+   <div class="qr"><img src="qr-whatsapp-ar.svg" alt=""><span>امسح الرمز وراسلنا<br>على واتساب</span></div>
+  </div>
+  <p class="dipnot">ديسمبر 2026. قد تختلف أسماء الشاشات قليلًا في الواجهة العربية. حاسبة التكاليف ومعلومات سندات الملكية للإرشاد العام فقط؛ يُرجى توجيه المشترين إلى محامٍ مستقل.</p>
+ </div>
+
+ <div class="p p1">
+  <div class="marka"><img src="isaret-beyaz.svg" alt=""><span><b>ada<em>ca</em>sa</b><small>منصة إعلانات عقارية</small></span></div>
+  <div class="ust">لمكاتب العقارات وشركات الإنشاءات والمستشارين</div>
+  <h1>أدخل إعلانك مرة واحدة.<br><em>ويُنشر في كل مكان بخمس لغات.</em></h1>
+  <p class="lead">موقع إعلانات عقارية لشمال قبرص يُنشر بخمس لغات. أرسل إعلانك نصًا أو برسالة صوتية عبر تيليجرام، والنظام يتكفّل بالباقي.</p>
+  <div class="akis">   <div><b>تيليجرام أو لوحة التحكم</b><span>نص · صوت · صور</span></div>
+   <i>↓</i>
+   <div><b><span class="ltr">AdaCasa</span></b><span><span class="ltr">TR · EN · RU · DE · AR</span></span></div>
+   <i>↓</i>
+   <div><b>مواقع أخرى ووسائل التواصل</b><span><span class="ltr">Facebook · Instagram</span></span></div></div>
+  <div class="rozet"><div class="ucret">نشر الإعلانات مجاني<small>إعلانات بلا حدود وبلا رسوم نشر</small></div><div class="web ltr">adacasa.com</div></div>
+ </div>
+</div>
+
+<!-- ============ INSIDE ============ -->
+<div class="sayfa ic">
+ <div class="p p2">
+  <div class="ust">دليل الاستخدام</div>
+  <h2>إعلانك الأول <em>خطوة بخطوة</em></h2>
+  
+  <div class="adim"><div class="no">1</div><div><div class="yer">الموقع ← التسجيل</div><h3>أنشئ حسابك</h3><p>اختر نوع الحساب: مكتب عقارات، شركة إنشاءات، مستشار مستقل أو مالك عقار. يمكنك التسجيل أيضًا عبر <span class="ltr">Google</span> أو <span class="ltr">Facebook</span>.</p></div></div>
+  <div class="adim"><div class="no">2</div><div><div class="yer">حسابي ← الملف والواجهة</div><h3>جهّز صفحة واجهتك</h3><p>الشعار والعنوان ورقم الترخيص وحساباتك على وسائل التواصل. ضع رابط صفحة واجهتك على بطاقة عملك.</p></div></div>
+  <div class="adim"><div class="no">3</div><div><div class="yer">حسابي ← تيليجرام</div><h3>أعلن من تيليجرام</h3><p><b>ربط تيليجرام</b> ← ابدأ. أرسل الصور واكتب التفاصيل كما في واتساب أو قلها بصوتك. إذا نقصت معلومة يسألك البوت.</p></div></div>
+  <div class="tg">
+   <div class="b ben">4 صور</div>
+   <div class="b ben"><span class="mik"></span>رسالة صوتية · 0:12</div>
+   <div class="b bot"><b>ما فهمته:</b> «ألسانجاك، شقة 2+1 للبيع، 95 م²، إطلالة بحرية، مسبح مشترك. 145,000 جنيه إسترليني، سند ملكية تركي، الضريبة مدفوعة».</div>
+   <div class="b bot"><b>معاينة · <span class="ltr">#11024</span></b><br>شقة 2+1 بإطلالة بحرية في ألسانجاك<br><span class="ltr">£145,000 · 95 m² · 2+1 · TR / EN / RU / DE / AR</span>
+    <div class="dg"><span>نشر</span><span>تعديل</span></div></div>
+   <div class="b ben"><span class="mik"></span>«اجعل السعر 139 ألفًا»</div>
+   <div class="b bot"><b>إعلانك منشور الآن.</b></div>
+  </div>
+  <p class="not">بيع وإيجار طويل ويومي؛ سكني وأراضٍ وتجاري. أزرار البوت بالتركية حاليًا، ويمكنك الكتابة أو التحدث بالعربية.</p>
+ </div>
+
+ <div class="p p3">
+  <div class="ust">الإدارة والمتابعة</div>
+  <h2>إعلاناتك <em>محدّثة دائمًا</em></h2>
+  <div class="ozl">
+   <div class="oz"><h3>التعديل بجملة واحدة</h3><p>في تيليجرام اكتب <b>&#x2066;/ilanlarim&#x2069;</b> (إعلاناتي): «السعر 175,000 إسترليني»، «مفروشة ومعها موقف سيارات». يتحدّث النص بخمس لغات معًا، و«بيع / أُجّر» بلمسة واحدة.</p></div>
+   <div class="oz"><h3>أثاث افتراضي للغرف الفارغة</h3><p>تُجهَّز صورة مفروشة للغرفة الفارغة وتُعرض عليك أولًا. تبقى الصورة الأصلية، وتحمل الصورة الجديدة عبارة «أثاث افتراضي للتوضيح».</p></div>
+   <div class="oz"><h3>شارة الإعلان الموثّق</h3><p>أرسل نسخة من سند الملكية أو تفويض المالك، وبعد الموافقة تظهر الشارة. لا يُنشر المستند ويُحذف بعد القرار.</p></div>
+   <div class="oz"><h3>تأكيد كل 30 يومًا</h3><p>«هل ما زال <span class="ltr">#11024</span> للبيع؟» نعم · بيع · إزالة. إن لم يصل رد خلال 7 أيام يُوقف الإعلان، و«نعم» تعيده.</p></div>
+   <div class="oz"><h3>متابعة العملاء والتذكير</h3><p>الرسائل وواتساب وطلبات الجولات المرئية في قائمة واحدة. الحالة والملاحظات وتذكيرات على هاتفك قبل يوم وساعة و5 دقائق.</p></div>
+   <div class="oz"><h3>طلبات العقار</h3><p>المشتري الذي لم يجد ما يريد يترك طلبًا، فيصل اسمه وهاتفه وما يبحث عنه إلى جميع المكاتب معًا. كن أول من يتصل.</p></div>
+   <div class="oz"><h3>النقل إلى مواقع أخرى وفريقك</h3><p>أداة نقل الإعلانات تملأ النماذج وتتوقف عند «نشر»: القرار الأخير لك. ادعُ مستشاريك، وتبقى الإعلانات ضمن محفظة المكتب.</p></div></div>
+ </div>
+
+ <div class="p p4">
+  <div class="ust">ما يراه المشتري</div>
+  <h2>إعلانات <em>تجلب عملًا أكثر</em></h2>
+  <div class="ozl">
+   <div class="oz"><h3>لغته وعملته</h3><p>إسترليني، يورو، دولار، ليرة تركية. سعر الليرة يتبع سعر السوق.</p></div>
+   <div class="oz"><h3>حاسبة التكلفة الكاملة</h3><p>رسوم نقل الملكية، الضريبة، الطوابع، المحامي، المحوّل الكهربائي؛ وتكاليف الانتقال في الإيجار.</p></div>
+   <div class="oz"><h3>انخفاض السعر والبحث المحفوظ</h3><p>عند خفض السعر أو إضافة إعلان جديد يصل تنبيه إلى المشترين المهتمين.</p></div>
+   <div class="oz"><h3>بحث ذكي ومساعد</h3><p>«قرب البحر في كيرينيا، 2+1 مع حديقة، للإيجار» — يفهم اللغات الخمس. ومساعد الموقع يجيب على مدار الساعة.</p></div>
+   <div class="oz"><h3>جولة مرئية و360°</h3><p>المشتري في الخارج يختار اليوم والوقت ويطلب جولة بالفيديو.</p></div>
+   <div class="oz"><h3>الظهور في <span class="ltr">Google</span></h3><p>لكل إعلان صفحة بخمس لغات، وأدلة المناطق تجلب المشترين إلى إعلاناتك.</p></div></div>
+  <div class="paket">
+   <div class="pk u"><h3>مجاني</h3>إعلانات بلا حدود · ترجمة إلى خمس لغات · إعلانات نصية وصوتية عبر تيليجرام · طلبات العقار · أثاث افتراضي · شارة التوثيق · متابعة العملاء · جولات مرئية · 360° · فريق المكتب.</div>
+   <div class="pk l"><h3>الباقات</h3>النقل إلى مواقع إعلانات أخرى · نشر تلقائي على <span class="ltr">Facebook</span> و<span class="ltr">Instagram</span> · خيارات الإبراز. نناقش الشروط في لقاء.</div>
+  </div>
+ </div>
+</div>
+<script>
+if(location.search.includes('kilavuz')){document.body.classList.add('kil');
+ const rtl=document.documentElement.dir==='rtl';
+ [['dis',rtl?[103,203]:[100,200]],['ic',rtl?[100,200]:[103,203]]].forEach(([c,xs])=>{const s=document.querySelector('.'+c);
+  xs.forEach(x=>{const d=document.createElement('div');d.className='k';d.style.left=x+'mm';s.appendChild(d)});
+  const t=document.createElement('div');t.className='t';s.appendChild(t)})}
+</script>
+</body></html>

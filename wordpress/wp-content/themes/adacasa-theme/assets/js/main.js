@@ -6,13 +6,25 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // 1.50.3: yana kayan menülerde (üst menü, Panelim sekmeleri, CRM/Mülk alt menüleri) devamı varsa kenarda solma
+  var SCR = '.navin,.ptabs,.cb-nav,.pm-nav,.tabs,.fr-grid';
+  function edge(n) {
+    n.classList.toggle('more-r', n.scrollLeft + n.clientWidth < n.scrollWidth - 4);
+    n.classList.toggle('more-l', n.scrollLeft > 4);
+  }
+  function edges() { $$(SCR).forEach(edge); }
+  document.addEventListener('scroll', function (e) { var t = e.target; if (t && t.matches && t.matches(SCR)) edge(t); }, true);
+  window.addEventListener('resize', edges); window.addEventListener('load', edges);
+  [0, 600, 1500, 3000].forEach(function (ms) { setTimeout(edges, ms); });
+  document.addEventListener('click', function () { setTimeout(edges, 300); });
+
   function setCookie(k, v) { document.cookie = k + '=' + encodeURIComponent(v) + ';path=/;max-age=31536000;SameSite=Lax'; }
   function getCookie(k) { var m = document.cookie.match('(?:^|; )' + k + '=([^;]*)'); return m ? decodeURIComponent(m[1]) : ''; }
   function store(k, v) { try { if (v === undefined) { var x = localStorage.getItem(k); return x ? JSON.parse(x) : null; } localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
   function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2200); }
 
   /* ---- Para birimi ---- */
-  function fmt2(gbp, cur) { var v = gbp * (AE.rates[cur] || 1); return (AE.sym[cur] || '') + v.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function fmt2(gbp, cur) { var v = gbp * (AE.rates[cur] || 1), d = v >= 1000 ? 0 : 2; return (AE.sym[cur] || '') + v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }); }
   function fmt(gbp, cur) { var v = gbp * (AE.rates[cur] || 1); return (AE.sym[cur] || '') + Math.round(v).toLocaleString('de-DE'); }
   var cur = $('#cur');
   if (cur) cur.addEventListener('change', function () {
@@ -40,6 +52,73 @@
     f = on ? f.concat(id) : f.filter(function (x) { return x !== id; });
     setCookie('ec_favs', f.slice(-60).join(','));
     $$('[data-fav="' + id + '"]').forEach(function (x) { x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    if (on) statSend(id, 'fav');
+  });
+
+  /* ---- Proje favorileri (çerez ec_pfavs) ---- */
+  function pfavs() { return getCookie('ec_pfavs').split(',').filter(Boolean).map(Number); }
+  pfavs().forEach(function (id) { $$('[data-pfav="' + id + '"]').forEach(function (x) { x.classList.add('on'); x.setAttribute('aria-pressed', 'true'); }); });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pfav]');
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    var id = Number(b.dataset.pfav), f = pfavs(), on = f.indexOf(id) === -1;
+    f = on ? f.concat(id) : f.filter(function (x) { return x !== id; });
+    setCookie('ec_pfavs', f.slice(-40).join(','));
+    $$('[data-pfav="' + id + '"]').forEach(function (x) { x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    if (on) statSend(3000000000 + id, 'fav');
+  });
+
+  /* ---- İstatistik gönderimi (ilan ya da proje: 3000000000 + proje no) ---- */
+  function statSend(id, ev) {
+    var body = JSON.stringify({ id: id, ev: ev });
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon(AE.api + 'stats', new Blob([body], { type: 'application/json' }))) return;
+      fetch(AE.api + 'stats', { method: 'POST', body: body, headers: { 'Content-Type': 'application/json' }, keepalive: true }).catch(function () {});
+    } catch (x) {}
+  }
+
+  /* ---- Proje süzgeci: şehir seçilince ilçeler ---- */
+  var pjc = $('#pjf-city'), pjd = $('#pjf-dist');
+  if (pjc && pjd) pjc.addEventListener('change', function () {
+    var all = JSON.parse(pjd.dataset.dists || '{}'), first = pjd.options[0];
+    pjd.innerHTML = ''; pjd.appendChild(first); first.selected = true;
+    (all[pjc.value] || []).forEach(function (d) { var o = document.createElement('option'); o.textContent = d; pjd.appendChild(o); });
+  });
+
+  /* ---- Karşılaştırma (çerez ec_cmp, en çok 4 ilan) ---- */
+  function cmps() { return getCookie('ec_cmp').split(',').filter(Boolean).map(Number); }
+  function cmpUrl(l) { return (window.AE && AE.cmpUrl ? AE.cmpUrl : '/') + (l.length ? '?ids=' + l.join(',') : ''); }
+  function cmpPaint() {
+    var l = cmps();
+    $$('[data-cmp]').forEach(function (x) { var on = l.indexOf(Number(x.dataset.cmp)) !== -1; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    var bar = document.getElementById('cmpbar');
+    if (!l.length || document.querySelector('.cmptbl')) { if (bar) bar.remove(); return; }
+    if (!bar) { bar = document.createElement('a'); bar.id = 'cmpbar'; bar.className = 'cmpbar'; document.body.appendChild(bar); }
+    bar.href = cmpUrl(l);
+    bar.textContent = '⇄ ' + ((window.AE && AE.cmpLabel) || 'Compare') + ' (' + l.length + ')';
+  }
+  cmpPaint();
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-cmp]'), r = e.target.closest('[data-cmprm]'), c = e.target.closest('[data-cmpclear]');
+    if (b) {
+      e.preventDefault(); e.stopPropagation();
+      var id = Number(b.dataset.cmp), l = cmps();
+      if (l.indexOf(id) !== -1) l = l.filter(function (x) { return x !== id; });
+      else if (l.length >= 4) { toast((window.AE && AE.cmpMax) || 'Max 4'); return; }
+      else l.push(id);
+      setCookie('ec_cmp', l.join(','));
+      cmpPaint();
+    } else if (r) {
+      var l2 = cmps().filter(function (x) { return x !== Number(r.dataset.cmprm); });
+      var t = document.querySelector('.cmptbl');
+      var shown = t ? t.dataset.ids.split(',').map(Number).filter(function (x) { return x !== Number(r.dataset.cmprm); }) : l2;
+      setCookie('ec_cmp', l2.join(','));
+      location.href = cmpUrl(shown);
+    } else if (c) {
+      setCookie('ec_cmp', '');
+      location.href = cmpUrl([]);
+    }
   });
 
   /* ---- Ortak kaydırıcı: hero slider ve ilan galerisi ---- */
@@ -84,10 +163,13 @@
   if (hero) slider($('#slides'), { slide: '.slide', dots: '.sdots button', auto: 6000, host: hero });
   var gal = $('#gallery');
   if (gal) {
-    var thumbs = $$('#thumbs button');
+    var thumbs = $$('#thumbs button'), gs = $$('.gslide', gal);
+    var gload = function (k) { [k, k + 1].forEach(function (j) { var im = gs[(j + gs.length) % gs.length]; im = im && $('img[data-src]', im); if (im) { if (im.dataset.srcset) { im.srcset = im.dataset.srcset; delete im.dataset.srcset; } im.src = im.dataset.src; delete im.dataset.src; } }); };
+    if (document.readyState === 'complete') setTimeout(function () { gload(0); }, 1500); else window.addEventListener('load', function () { setTimeout(function () { gload(0); }, 1500); });
     var g = slider(gal, {
       slide: '.gslide', keys: true,
       onChange: function (k) {
+        if (k) gload(k);
         var c = $('.gi', gal); if (c) c.textContent = k + 1;
         thumbs.forEach(function (t, j) { t.classList.toggle('on', j === k); });
         if (thumbs[k]) thumbs[k].scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -209,13 +291,57 @@
       .catch(function () { alert(AE.msg.notFoundNo); });
   });
 
+  /* ---- İlan istatistiği (AC-003) ----
+     Yalnız ilan sahibinin iletişim düğmeleri ([data-ct] ve #telbtn) sayılır; alt bilgi, yardım ve paylaşım bağlantıları sayılmaz.
+     Üç ayrı olay: numarayı gösterme · arama başlatma · WhatsApp açma. Bunlar tıklamadır, talep (generate_lead) değildir.
+     Telefon numarası, bağlantı adresi ya da mesaj metni hiçbir ölçüme yazılmaz. */
+  var dmain = document.querySelector('main.detail[data-listing]');
+  var mOff = !dmain || dmain.dataset.own === '1' || (window.ecTeam && window.ecTeam());
+  var stat = function (ev) { if (!mOff) statSend(+dmain.dataset.listing, ev); };
+  var YENI = window.ecLinkGuard === true;
+  var CT = { reveal: ['telshow', 'phone_reveal', 'phone'], tel: ['telcall', 'phone_call_start', 'phone'], wa: ['wa', 'whatsapp_start', 'whatsapp'] };
+  var contact = function (kind, src) {
+    if (mOff) return;
+    var c = CT[kind]; stat(c[0]);
+    // Dış ölçüme yalnız yeni sayfa (HTML'deki koruma) varken gider; önbellekten gelen eski sayfada yalnız iç sayaç çalışır.
+    if (YENI && window.ecTrack) window.ecTrack(c[1], { item_id: dmain.dataset.listing, channel: c[2], source: src, listing_kind: dmain.dataset.lk }, true);
+  };
+  if (dmain) {
+    stat('view');
+    // Telefon ve WhatsApp bağlantılarının tıklaması tracking.php'deki korumadan 'ec:link' olarak gelir;
+    // Google/Meta dinleyicileri bu tıklamaları (dolayısıyla numarayı ve mesajı) hiç görmez.
+    // Önbellekte eski sayfa (korumasız HTML) + yeni main.js: aynı koruma buradan kurulur
+    if (!window.ecLinkGuard) ['click', 'auxclick'].forEach(function (n) {
+      window.addEventListener(n, function (e) {
+        var a = e.target && e.target.closest && e.target.closest('a[href]');
+        if (!a || !/^(tel|sms|mailto|whatsapp|viber):|^https?:\/\/(wa\.me|(api|web|chat)\.whatsapp\.com)(\/|$)/i.test(a.href)) return;
+        e.stopImmediatePropagation();
+        if (n === 'click') document.dispatchEvent(new CustomEvent('ec:link', { detail: { a: a } }));
+      }, true);
+    });
+    // Eski sayfada [data-ct] yoktur: ilan sahibinin düğmeleri bulundukları kutudan tanınır
+    var ESKI = document.querySelector('[data-ct]') ? null : { '#stickhead': 'sticky', '.mbar': 'mobile_bar', '.gv-acts': 'gallery', '#iletisim .row': 'side' };
+    var eskiCta = function (a) {
+      for (var k in ESKI || {}) if (a.closest(k)) return { ct: a.href.indexOf('tel:') === 0 ? 'tel' : (a.classList.contains('wa') ? 'wa' : ''), cs: ESKI[k] };
+      return null;
+    };
+    document.addEventListener('ec:link', function (e) {
+      var a = e.detail.a, c = a.closest('[data-ct]'), d = c ? c.dataset : eskiCta(a);
+      if (d && d.ct) contact(d.ct, d.cs);
+      else if (a.closest('.sharebar')) stat('share');
+    });
+    document.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('#sharebtn,.sharebar .sh')) stat('share');
+    }, true);
+  }
+
   /* ---- İlan detay: telefon ve paylaş ---- */
   var tel = $('#telbtn');
   if (tel) tel.addEventListener('click', function () {
     var t = tel.dataset.tel;
     if (!t) { tel.textContent = AE.msg.noPhone; return; }
-    if (tel.dataset.shown) { location.href = 'tel:' + t; return; }
-    tel.textContent = t; tel.dataset.shown = '1';
+    if (tel.dataset.shown) { contact('tel', 'side'); location.href = 'tel:' + t; return; }
+    tel.textContent = t; tel.dataset.shown = '1'; contact('reveal', 'side');
   });
   var share = $('#sharebtn');
   if (share) share.addEventListener('click', function () {

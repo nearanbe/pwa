@@ -75,7 +75,8 @@ function ec_turnstile_verify(?string $token): bool
  * Yeni üye. @return int|WP_Error danışman (agent) numarası
  * $in: kind, name, contact_person, email, phone, city, password, consent, telegram_opt_in, lang, cf-turnstile-response
  */
-function ec_member_register(array $in)
+/** @param array|null $social yalnızca ec_sl_pending() sonucu (Google/Facebook ile doğrulanmış e-posta) */
+function ec_member_register(array $in, ?array $social = null)
 {
     global $wpdb;
     $err = [];
@@ -87,6 +88,13 @@ function ec_member_register(array $in)
     $pass = (string) ($in['password'] ?? '');
     $city = sanitize_key((string) ($in['city'] ?? ''));
     $lang = in_array($in['lang'] ?? '', EC_LANGS, true) ? $in['lang'] : EC_DEFAULT_LANG;
+    $socialVerified = $social && !empty($social['email']); // sağlayıcı e-postayı verdi ve doğruladı
+    if ($social) {
+        if ($socialVerified) {
+            $email = sanitize_email((string) $social['email']);
+        }
+        $pass = wp_generate_password(24);
+    }
 
     if (!isset($kinds[$kind])) {
         $err['kind'] = 'kind';
@@ -148,8 +156,8 @@ function ec_member_register(array $in)
         'city' => isset(ec_cities()[$city]) ? $city : null,
         'slug' => ec_agent_unique_slug($name),
         'status' => $kinds[$kind]['account_review'] ? 'pending' : 'active',
-        'email_verified' => 0,
-        'verify_token' => $token,
+        'email_verified' => $socialVerified ? 1 : 0,
+        'verify_token' => $socialVerified ? null : $token,
         'consent_at' => ec_now(),
         'telegram_opt_in' => !empty($in['telegram_opt_in']) ? 1 : 0,
         'created_at' => ec_now(),
@@ -160,7 +168,13 @@ function ec_member_register(array $in)
         wp_delete_user($uid);
         return new WP_Error('ec_db', 'Kayıt oluşturulamadı');
     }
-    ec_member_send_verification($id);
+    if ($social) {
+        ec_sl_pending_done($social, (int) $uid);
+    }
+    do_action('ec_member_registered', $id, $in); // tavsiye kodu vb. (referral.php)
+    if (!$socialVerified) {
+        ec_member_send_verification($id);
+    }
     ec_notify_admin(
         sprintf("🆕 Yeni üye: %s (%s)\n%s · %s%s", $name, $kinds[$kind]['name']['tr'], $email, $phone, $company ? "\nHesap onayınızı bekliyor." : ''),
         ec_url_section('review', 'tr')
@@ -181,12 +195,12 @@ function ec_member_send_verification(int $id): bool
     }
     $site = get_bloginfo('name');
     $lang = ec_member_lang((int) $a['wp_user_id']);
-    $subj = ['tr' => "$site: e-posta adresinizi doğrulayın", 'en' => "$site: please verify your email", 'ru' => "$site: подтвердите e-mail"][$lang];
-    $body = [
+    $subj = ec_i18n_pick(['tr' => "$site: e-posta adresinizi doğrulayın", 'en' => "$site: please verify your email", 'ru' => "$site: подтвердите e-mail"], $lang);
+    $body = ec_i18n_pick([
         'tr' => "Merhaba {$a['name']},\n\n$site üyeliğinizi tamamlamak için aşağıdaki bağlantıya tıklayın:\n\n%s\n\nBu işlemi siz yapmadıysanız bu e-postayı yok sayabilirsiniz.",
         'en' => "Hello {$a['name']},\n\nPlease click the link below to complete your $site registration:\n\n%s\n\nIf you did not sign up, you can ignore this email.",
         'ru' => "Здравствуйте, {$a['name']}!\n\nЧтобы завершить регистрацию на $site, перейдите по ссылке:\n\n%s\n\nЕсли вы не регистрировались, просто проигнорируйте это письмо.",
-    ][$lang];
+    ], $lang);
     return wp_mail($a['email'], $subj, sprintf($body, ec_verify_url($a)));
 }
 
@@ -233,7 +247,7 @@ function ec_member_update_profile(int $id, array $in)
             $d['office'] = $d['name'];
         }
     }
-    foreach (['contact_person' => 190, 'license_no' => 60, 'address' => 255] as $k => $max) {
+    foreach (['contact_person' => 190, 'license_no' => 60, 'address' => 255, 'title' => 80] as $k => $max) {
         if (array_key_exists($k, $in)) {
             $d[$k] = mb_substr(sanitize_text_field((string) $in[$k]), 0, $max) ?: null;
         }
@@ -323,10 +337,14 @@ function ec_notify_admin(string $text, string $url = '', bool $telegram = true):
     }
 }
 
-/** Üyeye e-posta (ilan onaylandı / reddedildi gibi) */
-function ec_notify_member(array $agent, string $subject, string $text): void
+/** Üyeye e-posta + telefon bildirimi (ilan onaylandı / reddedildi gibi). $push=false: yalnız e-posta (ör. banka bilgisi) */
+function ec_notify_member(array $agent, string $subject, string $text, bool $push = true): void
 {
-    if (!empty($agent['email'])) {
+    if ($push && function_exists('ec_notify_push')) {
+        $n = ec_notify_from_mail($agent, $text, $subject);
+        ec_notify_push($agent, $subject, $n['body'], $n['url']);
+    }
+    if (function_exists('ec_notify_mail_ok') ? ec_notify_mail_ok($agent) : !empty($agent['email'])) {
         wp_mail($agent['email'], get_bloginfo('name') . ': ' . $subject, $text);
     }
 }
@@ -353,7 +371,22 @@ add_action('template_redirect', function () {
 
     if ($page === 'register') {
         $post['lang'] = $lang;
-        $id = ec_member_register($post);
+        $sg = !empty($post['sosyal_kayit']) && function_exists('ec_sl_pending') ? ec_sl_pending((string) $post['sosyal_kayit']) : null;
+        if (!empty($post['sosyal_kayit']) && !$sg) {
+            $GLOBALS['ec_form_state'] = ['errors' => ['form' => 'social_expired'], 'old' => $post, 'notice' => ''];
+            return;
+        }
+        $id = ec_member_register($post, $sg);
+        if (!is_wp_error($id) && $sg && !empty($sg['email'])) {
+            // Google/Facebook ile kayıt: e-posta doğrulanmış sayılır, doğrudan oturum açılır
+            $a = ec_agent((int) $id);
+            if ($a) {
+                wp_set_current_user((int) $a['wp_user_id']);
+                wp_set_auth_cookie((int) $a['wp_user_id'], true, is_ssl());
+            }
+            wp_safe_redirect(add_query_arg('kayit', 'sosyal', ec_url_section('panel', $lang)));
+            exit;
+        }
         if (is_wp_error($id)) {
             unset($post['password']);
             $GLOBALS['ec_form_state'] = ['errors' => $id->get_error_data()['fields'] ?? ['form' => 'error'], 'old' => $post, 'notice' => ''];

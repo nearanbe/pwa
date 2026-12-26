@@ -36,7 +36,7 @@ function ec_admin_packages(): void
     $agents = $wpdb->get_results('SELECT id, name, kind FROM ' . ec_table('agents') . " WHERE status <> 'suspended' ORDER BY name", ARRAY_A);
     $subs = $wpdb->get_results('SELECT s.*, a.name AS agent_name FROM ' . ec_table('subscriptions') . ' s JOIN ' . ec_table('agents') . " a ON a.id = s.agent_id WHERE s.status = 'active' ORDER BY s.ends_at ASC", ARRAY_A);
     $old = $wpdb->get_results('SELECT s.*, a.name AS agent_name FROM ' . ec_table('subscriptions') . ' s JOIN ' . ec_table('agents') . " a ON a.id = s.agent_id WHERE s.status <> 'active' ORDER BY s.ends_at DESC LIMIT 30", ARRAY_A);
-    $fl = fn($csv) => esc_html(implode(', ', array_map(fn($f) => ['syndication' => '101evler/hangiev', 'social' => 'Sosyal medya', 'telegram' => 'Telegram'][$f] ?? $f, array_filter(explode(',', $csv)))));
+    $fl = fn($csv) => esc_html(implode(', ', array_map(fn($f) => ['listing' => 'İlan yayınlama', 'syndication' => '101evler/hangiev', 'social' => 'Sosyal medya', 'telegram' => 'Telegram', 'project' => 'Proje (1)', 'project_plus' => 'Öne çıkan proje'][$f] ?? $f, array_filter(explode(',', $csv)))));
 
     echo '<div class="wrap"><h1>Paketler</h1>';
     ec_admin_notice();
@@ -85,7 +85,7 @@ function ec_admin_packages(): void
     foreach (array_merge($pkgs, [['id' => 0, 'name' => '', 'days' => 30, 'quota' => 0, 'features' => 'syndication,social,telegram', 'price' => '', 'active' => 1, 'promos' => '', 'promo_days' => 7, 'amount' => '', 'currency' => 'EUR']]) as $p) {
         $fc = '';
         foreach ($feats as $k => $n) {
-            $fc .= '<label style="margin-right:10px"><input type="checkbox" name="features[]" value="' . $k . '"' . checked(in_array($k, explode(',', $p['features']), true), true, false) . '> ' . esc_html(['syndication' => '101evler/hangiev', 'social' => 'Sosyal medya', 'telegram' => 'Telegram'][$k]) . '</label>';
+            $fc .= '<label style="margin-right:10px"><input type="checkbox" name="features[]" value="' . $k . '"' . checked(in_array($k, explode(',', $p['features']), true), true, false) . '> ' . esc_html(['listing' => 'İlan yayınlama', 'syndication' => '101evler/hangiev', 'social' => 'Sosyal medya', 'telegram' => 'Telegram', 'project' => 'Proje (1)', 'project_plus' => 'Öne çıkan proje'][$k] ?? $k) . '</label>';
         }
         $pr = ec_promos_parse($p['promos'] ?? '');
         $promoFields = '<br><span style="display:inline-block;margin-top:6px"><b>Vitrin kredileri:</b> ';
@@ -184,16 +184,21 @@ function ec_admin_social(): void
 
     // 2. Bağlan
     echo '<h2>2. Facebook hesabınızla bağlanın</h2>';
+    if ($s['user_name']) {
+        echo '<p>✅ Bağlı: <b>' . esc_html($s['user_name']) . '</b> (' . esc_html(get_date_from_gmt($s['connected_at'], 'd.m.Y H:i')) . '). Sayfa listesi her gün kendiliğinden yenilenir.</p>';
+    }
     if (!$s['app_id'] || !$s['app_secret']) {
-        echo '<p>Önce 1. adımı tamamlayın.</p>';
+        echo '<p>“Facebook ile bağlan” için önce 1. adımı tamamlayın. Sistem kullanıcısı anahtarı için 1. adım gerekmez:</p>'
+            . ec_admin_form('ec_social_token', '<input name="token" type="password" autocomplete="off" class="large-text code" placeholder="Sistem kullanıcısı anahtarı (EAA…)">', 'Bağla', 'button button-primary')
+            . ($s['user_token'] ? ec_admin_form('ec_social_sync', '', 'Sayfa listesini yenile', 'button') : '');
     } else {
-        echo '<p>' . ($s['user_name'] ? '✅ Bağlı hesap: <b>' . esc_html($s['user_name']) . '</b> (' . esc_html(get_date_from_gmt($s['connected_at'], 'd.m.Y H:i')) . '). ' : '') . 'Bu hesabın yönettiği <b>tüm sayfalar</b> (müşterilerin size erişim verdiği sayfalar dahil) aşağıya gelir.</p>';
+        echo '<p>Bu hesabın yönettiği <b>tüm sayfalar</b> (müşterilerin size erişim verdiği sayfalar dahil) aşağıya gelir.</p>';
         echo '<p><a class="button button-primary button-hero" href="' . esc_url(ec_fb_login_url()) . '">Facebook ile bağlan</a> ';
         if ($s['user_token']) {
             echo ec_admin_form('ec_social_sync', '', 'Sayfa listesini yenile', 'button');
         }
-        echo '</p><details><summary>Yedek yol: anahtarı elle yapıştır</summary><p>Graph API Explorer’da aldığınız <b>kullanıcı</b> ya da <b>sayfa</b> anahtarını yapıştırın.</p>'
-            . ec_admin_form('ec_social_token', '<input name="token" class="large-text code" placeholder="EAAG…">', 'Ekle', 'button') . '</details>';
+        echo '</p><details><summary>Anahtarı elle yapıştır (önerilen: sistem kullanıcısı)</summary><p>İşletme ayarları → Kullanıcılar → Sistem kullanıcıları’nda ürettiğiniz <b>süresiz sistem kullanıcısı anahtarını</b> yapıştırın: ona atanan tüm sayfalar gelir, yeni sayfalar her gün kendiliğinden eklenir. Graph API Explorer’dan alınan <b>kullanıcı</b> ya da <b>sayfa</b> anahtarı da kabul edilir.</p>'
+            . ec_admin_form('ec_social_token', '<input name="token" type="password" autocomplete="off" class="large-text code" placeholder="EAA…">', 'Ekle', 'button') . '</details>';
     }
 
     // 3. Sayfalar
@@ -263,9 +268,12 @@ add_action('admin_post_ec_fb_callback', function () {
     if (!current_user_can('manage_options')) {
         wp_die('Yetkisiz');
     }
-    if (!wp_verify_nonce($_GET['state'] ?? '', 'ec_fb_state')) {
+    $beklenen = (string) get_transient('ec_fb_state_' . get_current_user_id());
+    $gelen = sanitize_text_field(wp_unslash($_GET['state'] ?? ''));
+    if ($beklenen === '' || !hash_equals($beklenen, $gelen)) {
         ec_admin_back('ec-social', 'Güvenlik kontrolü başarısız; tekrar deneyin.');
     }
+    delete_transient('ec_fb_state_' . get_current_user_id());
     if (!empty($_GET['error'])) {
         ec_admin_back('ec-social', 'Facebook izin vermedi: ' . esc_html(sanitize_text_field(wp_unslash($_GET['error_description'] ?? $_GET['error']))));
     }
@@ -291,6 +299,11 @@ add_action('admin_post_ec_social_token', function () {
     // Önce kullanıcı anahtarı gibi dene (uzun ömürlüye çevrilebilir), olmazsa sayfa anahtarı say
     $r = ($s['app_id'] && $s['app_secret']) ? ec_fb_connect_user($tok) : new WP_Error('x', '');
     if (is_wp_error($r) || $r === 0) {
+        // Sistem kullanıcısı anahtarı (süresiz, uzun ömürlüye çevrilemez)
+        $sys = ec_fb_connect_system($tok);
+        if (!is_wp_error($sys) && $sys > 0) {
+            ec_admin_back('ec-social', "Sistem kullanıcısı bağlandı. $sys sayfa bulundu; yeni sayfaları aşağıda siteye ya da üyeye atayın.");
+        }
         $r2 = ec_fb_add_page_token($tok);
         ec_admin_back('ec-social', is_wp_error($r2) ? esc_html($r2->get_error_message()) : 'Sayfa eklendi.');
     }

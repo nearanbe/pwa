@@ -1,0 +1,34 @@
+/* AdaCasa Ofisler Arası Paylaşım (MLS) — pm.css üzerine */
+.mls-app .mls-stats{margin:0 0 12px}
+.mls-join h2{margin:0 0 8px}
+.mls-how,.mls-rules{margin:8px 0 14px;padding-inline-start:20px;line-height:1.6}
+.mls-joinf{display:grid;gap:12px;max-width:520px}
+.mls-joinf .pm-f input{max-width:140px}
+.mls-list{display:grid;gap:12px}
+.mls-l{display:flex;gap:14px;align-items:flex-start}
+.mls-img{flex:0 0 150px;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:var(--line,#eee);display:flex;align-items:center;justify-content:center;font-size:32px;text-decoration:none}
+.mls-img img{width:100%;height:100%;object-fit:cover}
+.mls-lb{flex:1;min-width:0;display:grid;gap:6px}
+.mls-lt{font-weight:700;color:inherit;text-decoration:none;overflow-wrap:anywhere}
+.mls-lt:hover{text-decoration:underline}
+.mls-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mls-price{font-size:1.05rem}
+.mls-agent{display:flex;gap:8px;align-items:center;font-size:.9rem;opacity:.85}
+.mls-agent img{width:26px;height:26px;border-radius:50%;object-fit:cover}
+.mls-note{margin:0;font-size:.92rem;overflow-wrap:anywhere}
+.mls-filter{flex-wrap:wrap;gap:8px}
+.mls-filter select{min-width:130px}
+.mls-share{display:grid;gap:8px;margin-top:4px}
+.mls-pctl{display:flex;gap:8px;align-items:center}
+.mls-pct{width:90px}
+.mls-share input[type=text]{width:100%}
+.mls-o.mls-new{border-inline-start:4px solid var(--brand,#0b7a75)}
+.mls-contact{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:8px 10px;border-radius:8px;background:rgba(11,122,117,.08)}
+.mls-contact a{text-decoration:none;font-weight:600}
+.mls-rooms{display:flex;flex-wrap:wrap;gap:6px 14px}
+.mls-leave{margin-top:24px;text-align:center}
+.pm-card.off{opacity:.6}
+@media (max-width:640px){
+  .mls-l{flex-direction:column}
+  .mls-img{flex:none;width:100%}
+}

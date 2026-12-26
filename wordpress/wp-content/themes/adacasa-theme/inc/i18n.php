@@ -18,20 +18,24 @@ function emlak_tema_strings(): array
         'seo_home_title' => ['Kuzey Kıbrıs Satılık ve Kiralık Ev İlanları', 'North Cyprus Property for Sale and Rent', 'Недвижимость Северного Кипра: продажа и аренда'],
         'seo_home_desc' => ['Kuzey Kıbrıs’ta satılık ev, kiralık daire, villa ve yeni konut projeleri. Girne, Lefkoşa, Gazimağusa ve İskele’deki güncel ilanları fiyat, oda sayısı ve tapu türüne göre karşılaştırın.', 'Houses, apartments and villas for sale and rent in North Cyprus, plus new developments. Compare current listings in Kyrenia, Nicosia, Famagusta and Iskele by price, bedrooms and title deed.', 'Дома, квартиры и виллы на продажу и в аренду на Северном Кипре, а также новые проекты. Сравнивайте объявления в Кирении, Никосии, Фамагусте и Искеле по цене, комнатам и типу титула.'],
         'seo_place_all' => ['Kuzey Kıbrıs', 'North Cyprus', 'Северный Кипр'],
-        'seo_what_sale' => ['Ev, Daire ve Villa', 'Houses, Apartments & Villas', 'домов, квартир и вилл'],
-        'seo_what_rent' => ['Ev ve Daire', 'Houses & Apartments', 'домов и квартир'],
-        'seo_what_daily' => ['Villa ve Daire', 'Villas & Apartments', 'вилл и квартир'],
-        'seo_search_title' => ['%1$s %2$s %3$s İlanları', '%3$s %2$s in %1$s', '%2$s %3$s: %1$s'],
+        'seo_what_sale' => ['Ev, Daire ve Villa', 'Houses, Apartments & Villas', 'Дома, квартиры и виллы'],
+        'seo_what_rent' => ['Ev ve Daire', 'Houses & Apartments', 'Дома и квартиры'],
+        'seo_what_daily' => ['Villa ve Daire', 'Villas & Apartments', 'Виллы и квартиры'],
+        // 1.39: dilbilgisi her mod için ayrı kalıp (eski tek kalıp "Häuser … Zu verkaufen in …" gibi bozuk başlık üretiyordu); %1$s yer, %2$s ne
+        'seo_title_sale' => ['%1$s Satılık %2$s İlanları', '%2$s for Sale in %1$s', '%2$s на продажу — %1$s'],
+        'seo_title_rent' => ['%1$s Kiralık %2$s İlanları', '%2$s for Rent in %1$s', '%2$s в аренду — %1$s'],
+        'seo_title_daily' => ['%1$s Günlük Kiralık %2$s', 'Holiday Rentals in %1$s: %2$s', '%2$s посуточно — %1$s'],
         'seo_search_desc' => ['%1$s: %2$s güncel ilan. Fiyata, oda sayısına ve bölgeye göre filtreleyin, ilan sahibine doğrudan WhatsApp ile ulaşın.', '%1$s: %2$s current listings. Filter by price, bedrooms and area and contact the owner directly on WhatsApp.', '%1$s — актуальных объявлений: %2$s. Фильтры по цене, комнатам и району, связь с владельцем в WhatsApp.'],
         'tagline' => ['Kıbrıs Emlak İlanları', 'North Cyprus Property Listings', 'Недвижимость Северного Кипра'],
-        'hero_title' => ['Adanın en seçkin evleri', 'The finest homes on the island', 'Лучшие дома острова'],
-        'hero_sub' => ['Girne’den Gazimağusa’ya satılık, kiralık ve günlük kiralık ilanlar', 'Homes for sale, long-term and holiday rental from Kyrenia to Famagusta', 'Продажа, аренда и посуточная аренда от Кирении до Фамагусты'],
+        'hero_title' => ['Kıbrıs’ta emlak bul, ilan ver, mülkünü yönet.', 'Find a home in North Cyprus, list your property, manage it.', 'Найдите жильё на Северном Кипре, разместите объявление, управляйте недвижимостью.', 'Immobilien in Nordzypern finden, inserieren, verwalten.', 'ابحث عن عقار في شمال قبرص، أعلن عن عقارك، وأدِر ممتلكاتك.'],
+        'hero_sub' => ['KKTC’de satılık ve kiralık ilanları keşfet, yapay zekâ desteğiyle ilanını hazırla, kira ve giderlerini tek yerden takip et.', 'Explore homes for sale and rent in North Cyprus, prepare your listing with AI, and track rent and expenses in one place.', 'Смотрите объявления о продаже и аренде на Северном Кипре, готовьте объявление с помощью ИИ и следите за арендой и расходами в одном месте.', 'Entdecken Sie Kauf- und Mietangebote in Nordzypern, erstellen Sie Ihr Inserat mit KI-Unterstützung und behalten Sie Miete und Kosten an einem Ort im Blick.', 'اكتشف عقارات للبيع والإيجار في شمال قبرص، وجهّز إعلانك بمساعدة الذكاء الاصطناعي، وتابع الإيجار والمصاريف من مكان واحد.'],
+        'projects_desc' => ['Kuzey Kıbrıs’ta yeni konut projeleri: Girne’den Gazimağusa’ya proje konumu, teslim tarihi, ödeme planı ve fiyatlar.', 'New-build developments in North Cyprus: location, completion date, payment plan and prices from Kyrenia to Famagusta.', 'Новостройки Северного Кипра: расположение, срок сдачи, план оплаты и цены от Кирении до Фамагусты.', 'Neubauprojekte in Nordzypern: Lage, Fertigstellung, Zahlungsplan und Preise von Kyrenia bis Famagusta.', 'مشاريع سكنية جديدة في شمال قبرص: الموقع وموعد التسليم وخطة الدفع والأسعار من كيرينيا إلى فاماغوستا.'],
         'hero_cta' => ['İlanları keşfet', 'Explore listings', 'Смотреть объявления'],
         'view_listing' => ['İlanı incele', 'View property', 'Подробнее'],
         'listing_no' => ['İlan No #', 'Ref. No #', '№ объявления'],
         'ref' => ['İlan No', 'Ref.', '№'],
         'favourites' => ['Favoriler', 'Favourites', 'Избранное'],
-        'register' => ['Kayıt Ol', 'Register', 'Регистрация'],
+        'register' => ['Kayıt olun', 'Register', 'Регистрация'],
         'add_listing' => ['İlan Ver', 'List Property', 'Разместить'],
         'sale' => ['Satılık', 'For Sale', 'Продажа'],
         'rent' => ['Kiralık', 'For Rent', 'Аренда'],
@@ -56,7 +60,7 @@ function emlak_tema_strings(): array
         'pwa_install' => ['Uygulamayı yükle', 'Install the app', 'Установить приложение'],
         'pwa_ios' => ['iPhone’da: alttaki Paylaş düğmesine dokunun, sonra “Ana Ekrana Ekle”yi seçin.', 'On iPhone: tap the Share button, then “Add to Home Screen”.', 'На iPhone: нажмите «Поделиться», затем «На экран „Домой“».'],
         'more_filters' => ['Detaylı arama', 'More filters', 'Больше фильтров'],
-        'hero_stats' => ['%1$s ilan · %2$s firma · 3 dil', '%1$s listings · %2$s agencies · 3 languages', '%1$s объявлений · %2$s агентств · 3 языка'],
+        'hero_stats' => ['%1$s ilan · %2$s firma · 5 dil', '%1$s listings · %2$s agencies · 5 languages', '%1$s объявлений · %2$s агентств · 5 языков'],
         'open_menu' => ['Menüyü aç', 'Open menu', 'Открыть меню'],
         'recent_search' => ['Son aramanız:', 'Recent searches:', 'Недавние поиски:'],
         'featured' => ['Öne çıkan ilanlar', 'Featured properties', 'Рекомендуемые объекты'],
@@ -75,6 +79,9 @@ function emlak_tema_strings(): array
         'per_night' => [' / gece', ' / night', ' / ночь'],
         'ad' => ['Reklam', 'Advertisement', 'Реклама'],
         'ad_space' => ['Reklam alanı', 'Ad space', 'Место для рекламы'],
+        'ad_here' => ['Bu alana reklam verebilirsiniz', 'Advertise here', 'Здесь может быть ваша реклама'],
+        'ad_here_sub' => ['Kuzey Kıbrıs’ta ev arayanlara doğrudan ulaşın', 'Reach people looking for a home in North Cyprus', 'Обращайтесь напрямую к тем, кто ищет жильё на Северном Кипре', 'Erreichen Sie Menschen, die in Nordzypern ein Zuhause suchen', 'تواصل مباشرة مع الباحثين عن منزل في شمال قبرص'],
+        'ad_here_btn' => ['Bilgi ve fiyat', 'Info & prices', 'Условия и цены', 'Infos & Preise', 'المعلومات والأسعار'],
         'sort' => ['Sırala', 'Sort', 'Сортировка'],
         'sort_new' => ['En yeni', 'Newest', 'Новые'],
         'sort_price_asc' => ['Fiyat (artan)', 'Price (low to high)', 'Цена (по возрастанию)'],
@@ -97,7 +104,7 @@ function emlak_tema_strings(): array
         'show_phone' => ['Telefonu göster', 'Show phone', 'Показать телефон'],
         'no_phone' => ['Numara yok', 'No number', 'Нет номера'],
         'whatsapp' => ['WhatsApp', 'WhatsApp', 'WhatsApp'],
-        'wa_msg' => ['Merhaba, %s numaralı ilan hakkında bilgi almak istiyorum: %s', 'Hello, I would like information about property ref %s: %s', 'Здравствуйте, меня интересует объявление № %s: %s'],
+        'wa_msg' => ['Merhaba, AdaCasa’daki #%1$s numaralı “%3$s” ilanınızla ilgileniyorum. Bilgi alabilir miyim? %2$s', 'Hello, I am interested in your listing #%1$s “%3$s” on AdaCasa. Could you send me more information? %2$s', 'Здравствуйте! Меня интересует ваше объявление №%1$s «%3$s» на AdaCasa. Расскажите подробнее, пожалуйста. %2$s'],
         'share' => ['Paylaş', 'Share', 'Поделиться'],
         'copied' => ['Link kopyalandı', 'Link copied', 'Ссылка скопирована'],
         'sold' => ['Satıldı', 'Sold', 'Продано'],
@@ -129,12 +136,18 @@ function emlak_tema_strings(): array
         'reg_err' => ['Başvuru gönderilemedi: ', 'Could not submit: ', 'Не удалось отправить: '],
         'not_found_no' => ['Bu numarada ilan bulunamadı.', 'No property with this reference.', 'Объявление с таким номером не найдено.'],
         'add_title' => ['İlanınızı ücretsiz yayınlayın', 'List your property for free', 'Размещайте объявления бесплатно'],
-        'add_sub' => ['AdaCasa’da ilan vermek ücretsizdir. Telegram’dan fotoğrafları ve notlarınızı gönderin; ilanınızı 3 dilde hazırlayıp yayınlayalım.', 'Listing on AdaCasa is free. Send your photos and notes on Telegram and we will prepare and publish your listing in 3 languages.', 'Размещение на AdaCasa бесплатно. Отправьте фото и описание в Telegram — мы подготовим и опубликуем объявление на 3 языках.'],
+        'add_sub' => ['AdaCasa’da ilan vermek ücretsizdir. Telegram’dan fotoğrafları ve notlarınızı gönderin; ilanınızı 5 dilde hazırlayıp yayınlayalım.', 'Listing on AdaCasa is free. Send your photos and notes on Telegram and we will prepare and publish your listing in 5 languages.', 'Размещение на AdaCasa бесплатно. Отправьте фото и описание в Telegram — мы подготовим и опубликуем объявление на 5 языках.'],
         'add_step1' => ['Danışman olarak kaydolun', 'Register as an agent', 'Зарегистрируйтесь как агент'],
         'add_step2' => ['Telegram botumuza fotoğrafları ve bilgileri gönderin', 'Send photos and details to our Telegram bot', 'Отправьте фото и данные нашему Telegram-боту'],
-        'add_step3' => ['İlanınız Türkçe, İngilizce ve Rusça yayında', 'Your listing goes live in Turkish, English and Russian', 'Объявление публикуется на турецком, английском и русском'],
+        'add_step3' => ['İlanınız Türkçe, İngilizce, Rusça, Almanca ve Arapça yayında', 'Your listing goes live in Turkish, English, Russian, German and Arabic', 'Объявление публикуется на турецком, английском, русском, немецком и арабском'],
         'packages' => ['Otomasyon paketleri', 'Automation packages', 'Пакеты автоматизации'],
-        'packages_sub' => ['İlanlarınız AdaCasa’da her zaman ücretsiz. Paketlerle aynı ilan, kendi tarayıcınızdan 101evler ve hangiev’e de otomatik girilir.', 'Your listings on AdaCasa are always free. With a package, the same listing is also entered on 101evler and hangiev from your own browser.', 'На AdaCasa объявления всегда бесплатны. С пакетом то же объявление автоматически вносится на 101evler и hangiev из вашего браузера.'],
+        'packages_sub' => ['İlanlarınız AdaCasa’da her zaman ücretsiz. Paketlerle aynı ilan, kendi tarayıcınızdan diğer ilan sitelerine de tek tıkla aktarılır.', 'Your listings on AdaCasa are always free. With a package, the same listing is also transferred to other listing portals in one click from your own browser.', 'На AdaCasa объявления всегда бесплатны. С пакетом то же объявление в один клик переносится на другие сайты объявлений из вашего браузера.'],
+        'pk_promo' => ['🏅 İlk 100 emlak danışmanı kurucu üye olur; ilk 100 ofis ve inşaat firması da aşağıdaki paketlerin özelliklerini (vitrin hariç) 12 ay ücretsiz kullanır. Taahhüt yok, kart istenmez.', '🏅 The first 100 real estate agents become founding members, and the first 100 agencies and developers also use the package features below (except featured placement) free for 12 months. No contract, no card.', '🏅 Первые 100 риелторов становятся участниками-основателями, а первые 100 агентств и застройщиков тоже 12 месяцев бесплатно пользуются функциями пакетов ниже (кроме продвижения). Без договора и без карты.', '🏅 Die ersten 100 Immobilienmakler werden Gründungsmitglieder, und auch die ersten 100 Maklerbüros und Bauträger nutzen die Paketfunktionen unten (ohne Hervorhebung) 12 Monate kostenlos. Kein Vertrag, keine Karte.', '🏅 أول 100 وسيط عقاري يصبحون أعضاء مؤسسين، وأول 100 مكتب عقاري وشركة تطوير يستخدمون أيضًا ميزات الباقات أدناه (باستثناء الإبراز) مجانًا لمدة 12 شهرًا. بلا التزام وبلا بطاقة.'],
+        'kurucu_badge' => ['Kurucu Üye', 'Founding Member', 'Основатель', 'Gründungsmitglied', 'عضو مؤسس'],
+        'kurucu_left' => ['Kalan kurucu danışman kontenjanı: %d / 100', 'Founding agent places left: %d / 100', 'Осталось мест для риелторов-основателей: %d / 100', 'Freie Plätze für Gründungsmakler: %d / 100', 'المقاعد المتبقية للوسطاء المؤسسين: %d / 100'],
+        'demo_badge' => ['Örnek ilan', 'Sample listing', 'Пример объявления', 'Beispielanzeige', 'إعلان تجريبي'],
+        'demo_lnote' => ['Bu ilan sistemi tanıtmak için hazırlanmış bir örnektir; gerçek bir mülk değildir.', 'This listing is a sample prepared to showcase the platform; it is not a real property.', 'Это пример, подготовленный для демонстрации платформы; это не реальный объект.', 'Diese Anzeige ist ein Beispiel zur Vorstellung der Plattform; es handelt sich um keine echte Immobilie.', 'هذا الإعلان مثال أُعدّ لعرض المنصة؛ وليس عقارًا حقيقيًا.'],
+        'agents_more' => ['Emlakçılar için ayrıntılı tanıtım', 'Full overview for estate agents', 'Подробно для агентов'],
         'pkg_single' => ['Tek ilan', 'Single listing', 'Одно объявление'],
         'pkg_weekly' => ['Haftalık', 'Weekly', 'Неделя'],
         'pkg_monthly' => ['Aylık', 'Monthly', 'Месяц'],
@@ -153,10 +166,11 @@ function emlak_tema_strings(): array
         'corp_member' => ['Kurumsal Üyelik', 'Agent Membership', 'Членство для агентов'],
         'feat_listing' => ['Öne Çıkan İlan', 'Featured Listing', 'Продвижение объявления'],
         'blog' => ['Blog', 'Blog', 'Блог'],
-        'guide' => ['Emlak Rehberi', 'Buying Guide', 'Гид покупателя'],
+        'guide' => ['Satın Alma Rehberi', 'Buying Guide', 'Гид покупателя', 'Kaufratgeber', 'دليل الشراء'],
         'footer_note' => ['Kıbrıs’ın seçkin emlak ilan platformu', 'North Cyprus’ finest property platform', 'Платформа недвижимости Северного Кипра'],
         'rights' => ['Tüm hakları saklıdır.', 'All rights reserved.', 'Все права защищены.'],
-        'demo_note' => ['Demo aşaması: ilanlar, firmalar ve kişiler kurgusaldır; kurlar yaklaşıktır.', 'Demo stage: listings, companies and people are fictional; rates are approximate.', 'Демо-версия: объявления, компании и люди вымышлены; курсы приблизительные.'],
+        'credit' => ['Web tasarım ve yazılım:', 'Web design & development:', 'Дизайн и разработка сайта:'],
+        'demo_note' => ['Döviz karşılıkları yaklaşıktır. “Örnek ilan” etiketli ilanlar sitenin işleyişini göstermek içindir.', 'Currency conversions are approximate. Listings marked “Sample listing” show how the site works.', 'Пересчёт валют приблизительный. Объявления с пометкой «Пример объявления» показывают, как работает сайт.'],
         'lang_name' => ['Türkçe', 'English', 'Русский'],
         'in_city' => ['%s', '%s', '%s'],
         'slide' => ['Slayt %s', 'Slide %s', 'Слайд %s'],
@@ -203,13 +217,12 @@ function emlak_tema_strings(): array
 /** Metni geçerli dilde döndürür; %s yer tutucuları için ek argüman alır. */
 function ae_t(string $key, ...$args): string
 {
-    static $idx = ['tr' => 0, 'en' => 1, 'ru' => 2];
     $s = emlak_tema_strings()[$key] ?? null;
     if (!$s) {
         return $key;
     }
     $lang = function_exists('ec_lang') ? ec_lang() : 'tr';
-    $txt = $s[$idx[$lang] ?? 0] ?? $s[0];
+    $txt = function_exists('ec_i18n_pick') ? ec_i18n_pick($s, $lang) : ($s[['tr' => 0, 'en' => 1, 'ru' => 2][$lang] ?? 0] ?? $s[0]);
     return $args ? vsprintf($txt, $args) : $txt;
 }
 

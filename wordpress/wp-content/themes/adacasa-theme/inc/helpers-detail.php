@@ -33,6 +33,12 @@ function ae_icon(string $name, int $size = 20): string
         'grid' => '<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>',
         'close' => '<path d="M5 5l14 14M19 5 5 19"/>',
         'pdf' => '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 15h6M9 18h4"/>',
+        'eye' => '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+        'award' => '<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/>',
+        'sliders' => '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+        'sort' => '<path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/>',
+        'users' => '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/>',
+        'chat' => '<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/>',
     ];
     return '<svg class="ic" viewBox="0 0 24 24" width="' . $size . '" height="' . $size . '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($p[$name] ?? '') . '</svg>';
 }
@@ -83,7 +89,7 @@ function ae_lead_form(string $kind, int $id, string $title): string
     <label><span class="vh"><?php ae_e('lead_name'); ?></span><input name="name" autocomplete="name" placeholder="<?php ae_e('lead_name'); ?> *" required></label>
     <label><span class="vh"><?php ae_e('reg_phone'); ?></span><input name="phone" type="tel" autocomplete="tel" placeholder="<?php ae_e('reg_phone'); ?>"></label>
     <label><span class="vh"><?php ae_e('email'); ?></span><input name="email" type="email" autocomplete="email" placeholder="<?php ae_e('email'); ?>"></label>
-    <label class="wide"><span class="vh"><?php ae_e('lead_message'); ?></span><textarea name="message" rows="3"><?php echo esc_textarea(ae_t($kind === 'project' ? 'lead_default_project' : 'lead_default', $title)); ?></textarea></label>
+    <label class="wide"><span class="vh"><?php ae_e('lead_message'); ?></span><textarea name="message" rows="3"><?php echo esc_textarea(ae_t($kind === 'project' ? 'lead_default_project' : ($kind === 'agent' ? 'lead_default_agent' : 'lead_default'), $title)); ?></textarea></label>
   </div>
   <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
   <label class="chk sub"><input type="checkbox" name="consent" value="1" required> <?php ae_e('lead_consent'); ?> <a href="<?php echo esc_url(ec_url_legal('privacy')); ?>" target="_blank"><?php ae_e('privacy'); ?></a></label>
@@ -117,7 +123,7 @@ function ae_agent_card(?array $agentRow, array $opt = []): string
 <div class="agent">
   <?php echo $ag['logo'] ? '<img class="alogo" src="' . esc_url($ag['logo']['small']) . '" alt="" loading="lazy">' : '<div class="av">' . esc_html(mb_substr($ag['name'], 0, 1)) . '</div>'; ?>
   <div>
-    <b><?php echo esc_html($ag['name']); ?></b><?php if ($ag['verified']) : ?> <span class="vbadge sm" title="<?php ae_e('of_verified'); ?>">✔</span><?php endif; ?>
+    <b><?php echo esc_html($ag['name']); ?></b><?php if ($ag['verified']) : ?> <span class="vbadge sm" title="<?php ae_e('of_verified_t'); ?>">✔</span><?php endif; ?><?php if (!empty($ag['kurucu'])) : ?> <span class="kbadge sm">🏅 <?php ae_e('kurucu_badge'); ?></span><?php endif; ?>
     <div class="sub"><?php echo esc_html(ec_member_kinds()[$ag['kind']]['name'][ec_lang()] ?? ''); ?> <?php echo ae_member_year($agentRow['created_at'] ?? null); ?></div>
     <?php if (!empty($ag['team_of'])) : ?><div class="sub">👥 <?php echo $ag['team_of']['url'] ? '<a class="link" href="' . esc_url($ag['team_of']['url']) . '">' . esc_html(ae_t('team_of', $ag['team_of']['name'])) . '</a>' : esc_html(ae_t('team_of', $ag['team_of']['name'])); ?></div><?php endif; ?>
     <?php if ($ag['url']) : ?><a class="sub link" href="<?php echo esc_url($ag['url']); ?>"><?php echo esc_html($count ? ae_t('agent_other', $count) : ae_t('agent_profile')); ?> →</a><?php endif; ?>
@@ -153,6 +159,18 @@ function ae_enqueue_leaflet(): void
     wp_enqueue_script('leaflet', get_theme_file_uri('assets/vendor/leaflet/leaflet.js'), [], '1.9.4', ['in_footer' => true]);
 }
 
+/**
+ * AC-003: ölçüm bilgisi — data-lk real|sample|copy, data-own=1 (bakan kişi ilanın sahibi ya da yönetici: hiç ölçülmez).
+ * Oturum açmış ziyaretçinin sayfası önbelleğe girmediği için data-own başkasına gitmez.
+ */
+function ae_measure_attrs(int $id): string
+{
+    $proj = $id >= 3000000000;
+    $kind = $proj ? (ec_seo_is_demo('project', $id - 3000000000) ? 'sample' : 'real') : (function_exists('ec_stats_listing_kind') ? ec_stats_listing_kind($id) : 'real');
+    $own = is_user_logged_in() && function_exists('ec_stats_is_insider') && ec_stats_is_insider($id);
+    return ' data-lk="' . esc_attr($kind) . '"' . ($own ? ' data-own="1"' : '');
+}
+
 /** Bölüm menüsü + kaydırınca beliren sabit başlık */
 function ae_sticky_head(array $o): string
 {
@@ -161,8 +179,8 @@ function ae_sticky_head(array $o): string
   <div class="sh-in">
     <?php if (!empty($o['logo'])) : ?><img class="sh-logo" src="<?php echo esc_url($o['logo']); ?>" alt=""><?php endif; ?>
     <div class="sh-t"><b><?php echo esc_html($o['title']); ?></b><span class="sub"><?php echo $o['price']; ?></span></div>
-    <?php if (!empty($o['tel'])) : ?><a class="btn sm" href="tel:<?php echo esc_attr(preg_replace('/[^0-9+]/', '', $o['tel'])); ?>"><?php echo ae_icon('phone', 16); ?> <span class="hide-s"><?php ae_e('call'); ?></span></a><?php endif; ?>
-    <?php if (!empty($o['wa'])) : ?><a class="wa sm" href="<?php echo esc_url($o['wa']); ?>" target="_blank" rel="noopener">WhatsApp</a><?php endif; ?>
+    <?php if (!empty($o['tel'])) : ?><a class="btn sm" data-ct="tel" data-cs="sticky" href="tel:<?php echo esc_attr(preg_replace('/[^0-9+]/', '', $o['tel'])); ?>"><?php echo ae_icon('phone', 16); ?> <span class="hide-s"><?php ae_e('call'); ?></span></a><?php endif; ?>
+    <?php if (!empty($o['wa'])) : ?><a class="wa sm" data-ct="wa" data-cs="sticky" href="<?php echo esc_url($o['wa']); ?>" target="_blank" rel="noopener">WhatsApp</a><?php endif; ?>
   </div>
   <nav class="secnav" aria-label="<?php ae_e('sections'); ?>">
     <?php foreach ($o['sections'] as $id => $label) : ?><a href="#<?php echo esc_attr($id); ?>"><?php echo esc_html($label); ?></a><?php endforeach; ?>
@@ -170,8 +188,8 @@ function ae_sticky_head(array $o): string
 </div>
 <?php if (!empty($o['tel']) || !empty($o['wa'])) : ?>
 <div class="mbar" role="group" aria-label="<?php ae_e('sec_contact'); ?>">
-  <?php if (!empty($o['tel'])) : ?><a class="btn" href="tel:<?php echo esc_attr(preg_replace('/[^0-9+]/', '', $o['tel'])); ?>"><?php echo ae_icon('phone', 16); ?> <?php ae_e('call'); ?></a><?php endif; ?>
-  <?php if (!empty($o['wa'])) : ?><a class="wa" href="<?php echo esc_url($o['wa']); ?>" target="_blank" rel="noopener">WhatsApp</a><?php endif; ?>
+  <?php if (!empty($o['tel'])) : ?><a class="btn" data-ct="tel" data-cs="mobile_bar" href="tel:<?php echo esc_attr(preg_replace('/[^0-9+]/', '', $o['tel'])); ?>"><?php echo ae_icon('phone', 16); ?> <?php ae_e('call'); ?></a><?php endif; ?>
+  <?php if (!empty($o['wa'])) : ?><a class="wa" data-ct="wa" data-cs="mobile_bar" href="<?php echo esc_url($o['wa']); ?>" target="_blank" rel="noopener">WhatsApp</a><?php endif; ?>
   <a class="ghost" href="#iletisim"><?php ae_e('lead_title'); ?></a>
 </div>
 <?php endif; ?>
@@ -189,6 +207,26 @@ function ae_city_photo(string $city): string
     return (string) $v;
 }
 
+/** Şehir kartı için küçük boyutlar (telefonda 768px yerine ~300px iner) */
+function ae_city_photo_srcset(string $city): string
+{
+    $v = ((array) get_option('ec_city_photos', []))[$city] ?? '';
+    return (is_int($v) || ctype_digit((string) $v)) ? (string) wp_get_attachment_image_srcset((int) $v, 'medium_large') : '';
+}
+
+/** Galeri görseli: orta boy (960px) varsa src o, srcset orta + büyük */
+function ae_gallery_srcset(array $p): array
+{
+    $m = $p['medium'] ?? '';
+    if (!$m || $m === ($p['large'] ?? '')) {
+        return ['src' => $p['large'] ?? '', 'srcset' => ''];
+    }
+    $w = (int) ($p['width'] ?? 0);
+    $h = (int) ($p['height'] ?? 0);
+    $mw = ($w && $h) ? (int) round($w * 960 / max($w, $h)) : 960;
+    return ['src' => $m, 'srcset' => $m . ' ' . $mw . 'w, ' . $p['large'] . ' ' . ($w ?: 1600) . 'w'];
+}
+
 /** Şehir başına yayındaki ilan sayıları: ['girne' => ['sale' => 120, 'rent' => 40, 'daily' => 3]] */
 function ae_city_counts(): array
 {
@@ -197,13 +235,17 @@ function ae_city_counts(): array
     if (is_array($c)) {
         return $c;
     }
-    $c = get_transient('ae_city_counts');
+    $c = get_transient('ae_city_counts2');
     if (!is_array($c)) {
         $c = [];
         foreach ($wpdb->get_results('SELECT city, mode, COUNT(*) n FROM ' . ec_table('listings') . " WHERE status = 'published' GROUP BY city, mode", ARRAY_A) as $r) {
             $c[$r['city']][$r['mode']] = (int) $r['n'];
         }
-        set_transient('ae_city_counts', $c, 10 * MINUTE_IN_SECONDS);
+        // Projeler (yayındaki): şehir kartında "X proje"
+        foreach ($wpdb->get_results('SELECT city, COUNT(*) n FROM ' . ec_table('projects') . " WHERE status = 'published' GROUP BY city", ARRAY_A) as $r) {
+            $c[$r['city']]['project'] = (int) $r['n'];
+        }
+        set_transient('ae_city_counts2', $c, 10 * MINUTE_IN_SECONDS);
     }
     wp_cache_set('ae_city_counts', $c, 'adacasa-theme');
     return $c;
@@ -264,7 +306,7 @@ function ae_gallery_view(array $o): string
     <div class="gv-main">
       <?php if ($hasG) : ?>
         <div class="gv-pane" data-pane="g"><div class="gv-grid">
-          <?php foreach ($o['photos'] as $i => $p) : ?><button type="button" class="gv-ph" data-i="<?php echo (int) $i; ?>" aria-label="<?php echo esc_attr(ae_t('gallery', $i + 1, count($o['photos']))); ?>"><img src="<?php echo esc_url($p['large']); ?>" alt="" loading="lazy" decoding="async"></button><?php endforeach; ?>
+          <?php foreach ($o['photos'] as $i => $p) : ?><button type="button" class="gv-ph" data-i="<?php echo (int) $i; ?>" aria-label="<?php echo esc_attr(ae_t('gallery', $i + 1, count($o['photos']))); ?>"><img src="<?php echo esc_url($p['large']); ?>" alt="" loading="lazy" decoding="async"><?php if (!empty($p['staged'])) : ?><span class="stagecap">🛋 <?php ae_e('staged_cap'); ?></span><?php endif; ?></button><?php endforeach; ?>
         </div></div>
       <?php endif; ?>
       <?php if ($hasV) : ?><div class="gv-pane gv-video" data-pane="v" hidden><?php echo ae_video_html($o['video'], $o['title'], true); ?></div><?php endif; ?>
@@ -287,8 +329,8 @@ function ae_gallery_view(array $o): string
       <?php echo $o['agentHtml']; // phpcs:ignore -- ae_agent_card çıktısı ?>
       <div class="gv-acts">
         <a class="ghost" href="#iletisim" data-gv-close>✉ <?php ae_e('lead_title'); ?></a>
-        <?php if (!empty($o['tel'])) : ?><a class="btn" href="tel:<?php echo esc_attr(preg_replace('/[^0-9+]/', '', $o['tel'])); ?>"><?php echo ae_icon('phone', 16); ?> <?php ae_e('call'); ?></a><?php endif; ?>
-        <?php if (!empty($o['wa'])) : ?><a class="wa" href="<?php echo esc_url($o['wa']); ?>" target="_blank" rel="noopener">WhatsApp</a><?php endif; ?>
+        <?php if (!empty($o['tel'])) : ?><a class="btn" data-ct="tel" data-cs="gallery" href="tel:<?php echo esc_attr(preg_replace('/[^0-9+]/', '', $o['tel'])); ?>"><?php echo ae_icon('phone', 16); ?> <?php ae_e('call'); ?></a><?php endif; ?>
+        <?php if (!empty($o['wa'])) : ?><a class="wa" data-ct="wa" data-cs="gallery" href="<?php echo esc_url($o['wa']); ?>" target="_blank" rel="noopener">WhatsApp</a><?php endif; ?>
       </div>
     </aside>
   </div>

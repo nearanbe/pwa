@@ -1,0 +1,82 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../wordpress/wp-content/themes/adacasa-theme/assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../extension/content.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#ddd;font-family:Inter,system-ui,sans-serif}
+.s{width:1280px;height:800px;position:relative;overflow:hidden;background:linear-gradient(135deg,#f7f3ea 0%,#eef2f7 100%);margin-bottom:20px;display:flex;align-items:center;padding:0 72px;gap:56px;color:#14284b}
+.sol{flex:0 0 430px}.sol .m{display:flex;align-items:center;gap:12px;margin-bottom:34px}.sol .m img{width:56px}.sol .m b{font:600 30px 'Cormorant Garamond',serif}.sol .m em{font-style:normal;color:#b8893f}
+h1{font:600 50px/1.08 'Cormorant Garamond',serif;margin:0 0 18px}p.l{font-size:19px;line-height:1.5;color:#3f4d66;margin:0 0 22px}
+ul.c{list-style:none;padding:0;margin:0}ul.c li{font-size:17px;padding:7px 0 7px 32px;position:relative;color:#14284b}ul.c li:before{content:'✓';position:absolute;left:0;top:6px;width:22px;height:22px;border-radius:50%;background:#b8893f;color:#fff;font-size:13px;text-align:center;line-height:22px}
+.sag{flex:1;position:relative;height:640px}
+.tar{position:absolute;inset:0;background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(20,40,75,.18);overflow:hidden}
+.bar{height:38px;background:#e9edf3;display:flex;align-items:center;gap:7px;padding:0 14px}.bar i{width:11px;height:11px;border-radius:50%;background:#c9d0db}.bar span{margin-left:14px;flex:1;height:22px;border-radius:11px;background:#fff;font-size:12px;color:#7a8699;line-height:22px;padding-left:12px}
+.pop{position:absolute;right:18px;top:48px;width:380px;background:#f8f9fb;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.25);overflow:hidden;font:14px/1.4 Inter,system-ui,sans-serif;color:#142036}
+.pop header{display:flex;justify-content:space-between;align-items:center;background:#14284b;color:#fff;padding:10px 14px}
+.pop .sub{color:#5f6c82;font-size:12.5px;padding:6px 14px}.pop input{box-sizing:border-box;width:calc(100% - 28px);margin:4px 14px 6px;padding:8px 10px;border:1px solid #e3e8f0;border-radius:10px;font:inherit}
+.pop ul{list-style:none;margin:0;padding:0 14px 10px}.pop li{background:#fff;border-radius:12px;padding:9px 10px;margin-bottom:8px;box-shadow:0 1px 6px rgba(0,0,0,.06);display:grid;grid-template-columns:52px 1fr;gap:8px}
+.pop .ph{width:52px;height:40px;border-radius:8px}.pop .t{font-weight:600;font-size:13px}.pop .st{font-size:11px;border-radius:999px;padding:1px 7px;background:#eef3f9}
+.pop .b{grid-column:1/-1;display:flex;gap:6px}.pop .b button{flex:1;border:1px solid #14284b;background:#fff;color:#14284b;border-radius:9px;padding:6px;font:inherit;font-size:12.5px}.pop .b button.d{background:#e5f4ea;border-color:#2f9e5b;color:#1f6b3d}
+.g1{background:linear-gradient(135deg,#7fb3d5,#2e6f9e)}.g2{background:linear-gradient(135deg,#e8c48f,#b8893f)}.g3{background:linear-gradient(135deg,#9fd1b5,#3f8a63)}.g4{background:linear-gradient(135deg,#d9a7a0,#9e4f45)}
+.form{position:absolute;left:0;right:0;top:38px;bottom:0;padding:26px 34px;background:#fafbfc}.form h3{margin:0 0 16px;font-size:20px;color:#333}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px}.fg label{font-size:12px;color:#667;display:block}.fg div.in{margin-top:4px;border:1px solid #d5dae2;background:#fff;border-radius:7px;padding:8px 10px;font-size:13.5px;color:#222;min-height:36px}
+.fg .w{grid-column:1/-1}.fg .ta{min-height:88px;line-height:1.45}
+.eia-filled{outline:2px solid #b8893f!important;outline-offset:1px}
+#eia-panel{position:absolute!important;right:22px;bottom:22px}
+.ayar{position:absolute;left:50%;top:70px;transform:translateX(-50%);width:520px;font:14px/1.4 Inter,sans-serif}
+.ayar header{background:#14284b;color:#fff;padding:12px 16px;border-radius:12px 12px 0 0}.ayar .k{background:#f8f9fb;border-radius:0 0 12px 12px;padding:6px 0 16px;box-shadow:0 12px 40px rgba(0,0,0,.18)}
+.ayar label{display:block;margin:12px 16px;font-size:13.5px}.ayar .in{margin-top:4px;border:1px solid #ebe5d8;border-radius:10px;padding:9px 10px;background:#fff}
+.ayar button{margin:8px 16px;padding:9px 16px;border:0;border-radius:10px;background:#16343b;color:#fff;font:inherit}.ok{margin:4px 16px;color:#1f6b3d;font-weight:600}
+.promo{width:440px;height:280px;background:linear-gradient(135deg,#14284b,#24467a);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:0 34px;margin-bottom:20px}
+.promo .m{display:flex;align-items:center;gap:10px}.promo img{width:44px;filter:brightness(0) invert(1)}.promo b{font:600 26px 'Cormorant Garamond',serif}.promo b em{font-style:normal;color:#e2bd7a}
+.promo h2{font:600 30px/1.1 'Cormorant Garamond',serif;margin:18px 0 8px}.promo p{margin:0;font-size:14px;color:#d6deea}
+</style></head><body>
+
+<!-- 1 -->
+<section class="s" id="s1"><div class="sol"><div class="m"><img src="../../wordpress/wp-content/themes/adacasa-theme/assets/img/logo-mark.svg"><b>Ada<em>Casa</em></b></div>
+<h1>İlanı bir kez girin, diğer sitelere tek tıkla aktarın</h1>
+<p class="l">AdaCasa’daki ilanlarınız eklentide listelenir. İlanı seçin, aktaracağınız siteyi seçin.</p>
+<ul class="c"><li>İlan no ya da başlıkla arama</li><li>Aktarılan ilanlar ✓ ile işaretli</li><li>Yalnızca kendi ilanlarınız görünür</li></ul></div>
+<div class="sag"><div class="tar"><div class="bar"><i></i><i></i><i></i><span>adacasa.com/tr/panelim/</span></div>
+<div class="pop"><header><b>AdaCasa İlan Aktarıcı</b><span>⚙</span></header><div class="sub">Deniz Emlak</div><input placeholder="İlan no ya da başlık ara…">
+<ul>
+<li><div class="ph g1"></div><div><div class="t">Girne Alsancak’ta deniz manzaralı 2+1</div><div class="sub" style="padding:0">#10241 · <span class="st">Yayında</span></div></div><div class="b"><button class="d">Site A ✓</button><button>Site B’ye aktar</button></div></li>
+<li><div class="ph g2"></div><div><div class="t">İskele Long Beach’te havuzlu 1+1</div><div class="sub" style="padding:0">#10238 · <span class="st">Yayında</span></div></div><div class="b"><button>Site A’ya aktar</button><button>Site B’ye aktar</button></div></li>
+<li><div class="ph g3"></div><div><div class="t">Lapta’da bahçeli müstakil villa 3+1</div><div class="sub" style="padding:0">#10231 · <span class="st">Yayında</span></div></div><div class="b"><button class="d">Site A ✓</button><button class="d">Site B ✓</button></div></li>
+<li><div class="ph g4"></div><div><div class="t">Lefkoşa Gönyeli’de yatırımlık 2+1</div><div class="sub" style="padding:0">#10226 · <span class="st">Onayda</span></div></div><div class="b"><button>Site A’ya aktar</button><button>Site B’ye aktar</button></div></li>
+</ul><div class="sub" style="padding:4px 14px 10px">Form sizin tarayıcınızda doldurulur. <b>Son “Yayınla” tıkı sizdedir.</b></div></div>
+</div></div></section>
+
+<!-- 2 -->
+<section class="s" id="s2"><div class="sol"><div class="m"><img src="../../wordpress/wp-content/themes/adacasa-theme/assets/img/logo-mark.svg"><b>Ada<em>Casa</em></b></div>
+<h1>Form kendiliğinden dolar, son karar sizde</h1>
+<p class="l">Başlık, açıklama, fiyat, oda, alan, konum ve fotoğraflar sizin tarayıcınızda forma yazılır.</p>
+<ul class="c"><li>Doldurulan alanlar sarı çerçeveyle gösterilir</li><li>Ödeme ve “Yayınla” adımında durur</li><li>SMS kodu gerekirse Telegram’dan sorulur</li></ul></div>
+<div class="sag"><div class="tar"><div class="bar"><i></i><i></i><i></i><span>Örnek ilan sitesi · Yeni ilan</span></div>
+<div class="form"><h3>Yeni ilan oluştur</h3><div class="fg">
+<div class="w"><label>İlan başlığı</label><div class="in eia-filled">Girne Alsancak’ta deniz manzaralı 2+1 daire</div></div>
+<div><label>Fiyat</label><div class="in eia-filled">145.000 £</div></div><div><label>Oda sayısı</label><div class="in eia-filled">2+1</div></div>
+<div><label>Brüt alan (m²)</label><div class="in eia-filled">95</div></div><div><label>Bölge</label><div class="in eia-filled">Girne › Alsancak</div></div>
+<div class="w"><label>Açıklama</label><div class="in ta eia-filled">Denize 400 metre mesafede, ortak havuzlu sitede, eşyalı 2+1 daire. Türk koçanı, geniş balkon, kapalı otopark…</div></div>
+<div><label>Tapu türü</label><div class="in eia-filled">Türk koçanı</div></div><div><label>Eşya durumu</label><div class="in eia-filled">Eşyalı</div></div>
+</div></div>
+<div id="eia-panel"><div class="eia-h"><b>İlan Aktarıcı</b><button type="button">–</button></div><div class="eia-body"><p class="eia-t">#10241 Girne Alsancak’ta deniz manzaralı 2+1 → Site B</p>
+<ol class="eia-log"><li class="ok">11 alan dolduruldu.</li><li class="ok">8 fotoğraf eklendi.</li><li class="muted">Bilgileri kontrol edip “Yayınla”ya siz basın.</li></ol>
+<div class="eia-act"><button>Formu doldur</button><button>Fotoğrafları ekle</button><button class="eia-done">Yayınladım ✓</button></div>
+<p class="eia-note">Bilgileri kontrol edin. <b>“Yayınla” düğmesine siz basın.</b></p></div></div>
+</div></div></section>
+
+<!-- 3 -->
+<section class="s" id="s3"><div class="sol"><div class="m"><img src="../../wordpress/wp-content/themes/adacasa-theme/assets/img/logo-mark.svg"><b>Ada<em>Casa</em></b></div>
+<h1>Kişisel anahtarınızla bir kez bağlanın</h1>
+<p class="l">Anahtarınızı AdaCasa’dan alın, ayarlara yapıştırın. Hepsi bu.</p>
+<ul class="c"><li>Ayarlar yalnızca tarayıcınızda saklanır</li><li>Tarama geçmişi okunmaz, reklam ve takip yok</li><li>Yalnızca AdaCasa üyeleri içindir</li></ul></div>
+<div class="sag"><div class="tar"><div class="bar"><i></i><i></i><i></i><span>İlan Aktarıcı – Ayarlar</span></div>
+<div class="ayar"><header><b>İlan Aktarıcı – Ayarlar</b></header><div class="k">
+<label>Site adresi<div class="in">https://adacasa.com</div></label><label>API anahtarı<div class="in">••••••••••••••••••••••</div></label>
+<label>İlan metni dili<div class="in">Türkçe</div></label><label>☑ Adımları kendiliğinden ilerlet (ödeme / yayınla ekranında her zaman durur)</label>
+<button>Kaydet ve dene</button><div class="ok">✅ Bağlandı: Deniz Emlak</div></div></div>
+</div></div></section>
+
+<!-- promo -->
+<section class="promo" id="promo"><div class="m"><img src="../../wordpress/wp-content/themes/adacasa-theme/assets/img/logo-mark.svg"><b>Ada<em>Casa</em></b></div><h2>İlan Aktarıcı</h2><p>İlanı bir kez girin, diğer ilan sitelerine tek tıkla aktarın.</p></section>
+</body></html>
