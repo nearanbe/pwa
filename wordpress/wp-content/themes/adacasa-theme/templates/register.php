@@ -22,6 +22,9 @@ $sg = $sgTok !== '' && function_exists('ec_sl_pending') ? ec_sl_pending($sgTok) 
 if ($sg && empty($old['name'])) {
     $old['name'] = $sg['name'];
 }
+// Google/Facebook'tan gelmeyen zorunlu alanlar belirgin sorulur
+$sgAd = $sg ? ($sg['p'] === 'google' ? 'Google' : 'Facebook') : '';
+$need = fn(string $k) => $sg && trim((string) ($old[$k] ?? '')) === '' ? '<span class="sgneed">✍ ' . esc_html(ae_t('social_need_' . $k, $sgAd)) . '</span>' : '';
 $v = fn(string $k) => esc_attr((string) ($old[$k] ?? ''));
 get_header();
 ?>
@@ -33,6 +36,7 @@ get_header();
     <?php echo ae_social_error(); ?>
     <?php if ($e) : ?><p class="errmsg" role="alert"><?php ae_e(isset($e['form']) && in_array($e['form'], ['expired', 'social_expired'], true) ? ($e['form'] === 'expired' ? 'err_expired' : 'err_social_expired') : 'err_form'); ?></p><?php endif; ?>
     <?php if ($sg) : ?><p class="okmsg" role="status"><?php echo esc_html(ae_t($sg['email'] !== '' ? 'social_reg_note' : 'social_reg_note_noemail', $sg['p'] === 'google' ? 'Google' : 'Facebook')); ?></p><?php else : echo ae_social_buttons('register'); endif; ?>
+    <?php if ($sg) : ?><style>.sgneed{display:block;margin:6px 0 0;font-size:14px;line-height:1.4;font-weight:600;color:var(--gold)}#regform label:has(.sgneed) input{border-color:var(--gold);box-shadow:0 0 0 2px rgba(201,164,92,.25)}</style><?php endif; ?>
     <form method="post" class="form" id="regform" novalidate>
       <?php wp_nonce_field('ec_register', '_ecnonce'); ?>
       <?php if ($sg) : ?><input type="hidden" name="sosyal_kayit" value="<?php echo esc_attr($sg['token']); ?>"><?php endif; ?>
@@ -59,9 +63,9 @@ get_header();
         <?php if ($sg && $sg['email'] !== '') : ?>
         <label><?php ae_e('reg_email'); ?><input type="email" value="<?php echo esc_attr($sg['email']); ?>" readonly><?php echo ae_field_error($e, 'email'); ?></label>
         <?php else : ?>
-        <label><?php ae_e('reg_email'); ?><input name="email" type="email" required autocomplete="email" value="<?php echo $v('email'); ?>"><?php echo ae_field_error($e, 'email'); ?></label>
+        <label><?php ae_e('reg_email'); ?><input name="email" type="email" required autocomplete="email" value="<?php echo $v('email'); ?>"><?php echo $need('email'); ?><?php echo ae_field_error($e, 'email'); ?></label>
         <?php endif; ?>
-        <label><?php ae_e('reg_phone'); ?><input name="phone" type="tel" required autocomplete="tel" placeholder="+90 533 …" value="<?php echo $v('phone'); ?>"><?php echo ae_field_error($e, 'phone'); ?></label>
+        <label><?php ae_e('reg_phone'); ?><input name="phone" type="tel" required autocomplete="tel" placeholder="+90 533 …" value="<?php echo $v('phone'); ?>"><?php echo $need('phone'); ?><?php echo ae_field_error($e, 'phone'); ?></label>
         <label><?php ae_e('city'); ?>
           <select name="city"><option value=""><?php ae_e('city'); ?></option>
             <?php foreach (ec_cities() as $ck => $c) : ?><option value="<?php echo esc_attr($ck); ?>" <?php selected($old['city'] ?? '', $ck); ?>><?php echo esc_html($c['name'][$lang]); ?></option><?php endforeach; ?>
