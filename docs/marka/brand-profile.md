@@ -61,7 +61,7 @@
 - **Hard-sell rules:** Paket fiyatları sosyal medyada öne çıkarılmaz; tanıtım dönemi "ücretsiz" vurgusu.
 
 ## Channels
-- **Active platforms:** Instagram @adacasa.kibris, Facebook /adacasa.kibris, Telegram @AdaCasaBot (hizmet botu). Planlanan: TikTok / YouTube Shorts (Reels'in kopyası).
+- **Active platforms:** Instagram @adacasa.emlak, Facebook /adacasa.kibris, Telegram @AdaCasaBot (hizmet botu). Planlanan: TikTok / YouTube Shorts (Reels'in kopyası).
 - **Posting cadence (if known):** Yeni ilanlar otomatik paylaşılır (n8n/Meta); marka içeriği haftada 3–4.
 - **Handles / links:** adacasa.com · bilgi@adacasa.com · WhatsApp +90 548 857 01 07
 - **Languages / markets:** Her gönderi Türkçe + altında kısa İngilizce. RU/DE/AR yalnız özel kampanyalarda (site 5 dilde).

@@ -223,7 +223,7 @@ Yerinde fotoğraf, drone, tanıtım videosu, 360° tur, kat planı, tam paket, p
 
 ## 9. Sosyal medya ve pazarlama
 
-- **Otomatik paylaşım:** yeni ilan → AdaCasa Facebook sayfası + Instagram (@adacasa.kibris); Premium üyenin kendi sayfasına da.
+- **Otomatik paylaşım:** yeni ilan → AdaCasa Facebook sayfası + Instagram (@adacasa.emlak); Premium üyenin kendi sayfasına da.
 - **Reels kuyruğu:** Emlak → Reels — video + açıklama + KKTC saati → zamanında Instagram ve Facebook Reels.
 - **Blog:** her gün Türkçe yazı + dönüşümlü bir yabancı dil (EN → RU → DE → AR); kalite kapısı (en az 700 kelime, kapak, dil uyumu, kumar yok); yayında Telegram bildirimi + IndexNow; RSS → n8n paylaşım.
 - **SEO:** site haritası, hreflang (5 dil), canonical, JSON-LD (ilan, proje, organizasyon, SSS), `llms.txt`, IndexNow, Search Console izlemesi; haftalık SEO raporu.
