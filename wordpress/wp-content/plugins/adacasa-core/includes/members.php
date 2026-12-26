@@ -438,8 +438,12 @@ add_action('template_redirect', function () {
         return;
     }
     delete_transient($ipKey);
+    $linked = !empty($post['bagla']) && function_exists('ec_sl_link') ? ec_sl_link((string) $post['bagla'], $user) : '';
     $back = isset($_GET['geri']) ? wp_validate_redirect(home_url(rawurldecode((string) $_GET['geri'])), '') : '';
     $dest = $back ?: (user_can($user, 'manage_options') ? ec_url_section('review', $lang) : ec_url_section('panel', ec_member_lang($user->ID)));
+    if ($linked) {
+        $dest = add_query_arg('baglandi', $linked, $dest);
+    }
     wp_safe_redirect($dest);
     exit;
 });

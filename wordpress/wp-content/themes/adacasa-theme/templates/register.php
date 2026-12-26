@@ -36,7 +36,8 @@ get_header();
     <?php echo ae_social_error(); ?>
     <?php if ($e) : ?><p class="errmsg" role="alert"><?php ae_e(isset($e['form']) && in_array($e['form'], ['expired', 'social_expired'], true) ? ($e['form'] === 'expired' ? 'err_expired' : 'err_social_expired') : 'err_form'); ?></p><?php endif; ?>
     <?php if ($sg) : ?><p class="okmsg" role="status"><?php echo esc_html(ae_t($sg['email'] !== '' ? 'social_reg_note' : 'social_reg_note_noemail', $sg['p'] === 'google' ? 'Google' : 'Facebook')); ?></p><?php else : echo ae_social_buttons('register'); endif; ?>
-    <?php if ($sg) : ?><style>.sgneed{display:block;margin:6px 0 0;font-size:14px;line-height:1.4;font-weight:600;color:var(--gold)}#regform label:has(.sgneed) input{border-color:var(--gold);box-shadow:0 0 0 2px rgba(201,164,92,.25)}</style><?php endif; ?>
+    <?php if ($sg && $sg['email'] === '' && function_exists('ec_sl_link_pending') && ec_sl_link_pending($sg['token'])) : ?><p class="sgmember"><b><?php ae_e('social_member_q'); ?></b> <?php echo esc_html(ae_t('social_member_t', $sgAd)); ?><br><a class="ghost" href="<?php echo esc_url(add_query_arg('bagla', $sg['token'], ec_url_section('login'))); ?>"><?php ae_e('social_member_b'); ?> →</a></p><?php endif; ?>
+    <?php if ($sg) : ?><style>.sgmember{border:1px solid var(--gold);border-radius:12px;padding:12px;margin:12px 0}.sgmember a{display:inline-block;margin-top:10px}.sgneed{display:block;margin:6px 0 0;font-size:14px;line-height:1.4;font-weight:600;color:var(--gold)}#regform label:has(.sgneed) input{border-color:var(--gold);box-shadow:0 0 0 2px rgba(201,164,92,.25)}</style><?php endif; ?>
     <form method="post" class="form" id="regform" novalidate>
       <?php wp_nonce_field('ec_register', '_ecnonce'); ?>
       <?php if ($sg) : ?><input type="hidden" name="sosyal_kayit" value="<?php echo esc_attr($sg['token']); ?>"><?php endif; ?>

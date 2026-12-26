@@ -739,7 +739,7 @@ function ae_rate_line(): string
 }
 
 /** Google / Facebook ile giriş düğmeleri (adacasa-core 1.2.0; anahtarlar girilmemişse boş) */
-function ae_social_buttons(string $intent): string
+function ae_social_buttons(string $intent, ?array $link = null): string
 {
     if (!function_exists('ec_social_login_providers') || !($on = ec_social_login_providers())) {
         return '';
@@ -750,7 +750,10 @@ function ae_social_buttons(string $intent): string
     ];
     $h = '<div class="sociallogin">';
     foreach ($on as $k => $ad) {
-        $h .= '<a class="sl-btn sl-' . esc_attr($k) . '" rel="nofollow" href="' . esc_url(ec_sl_start_url($k, $intent)) . '">' . $icon[$k] . '<span>' . esc_html(ae_t('social_' . $k)) . '</span></a>';
+        if ($link && $link['p'] === $k) {
+            continue; // bağlanacak hesabın kendisi
+        }
+        $h .= '<a class="sl-btn sl-' . esc_attr($k) . '" rel="nofollow" href="' . esc_url($link ? add_query_arg('bagla', $link['token'], ec_sl_start_url($k, $intent)) : ec_sl_start_url($k, $intent)) . '">' . $icon[$k] . '<span>' . esc_html(ae_t('social_' . $k)) . '</span></a>';
     }
     return $h . '<div class="sl-or"><span>' . esc_html(ae_t('social_or')) . '</span></div></div>';
 }

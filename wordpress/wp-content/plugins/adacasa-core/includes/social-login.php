@@ -93,7 +93,9 @@ function ec_sl_start(string $p): void
         exit;
     }
     $state = wp_generate_password(32, false, false);
-    set_transient('ec_sl_' . $state, ['p' => $p, 'i' => $intent, 'l' => $lang], 10 * MINUTE_IN_SECONDS);
+    // Giriş sayfasından "Facebook'u üyeliğime bağla" ile gelindiyse bekleyen profil girişten sonra bağlanır
+    $link = ec_sl_link_pending((string) ($_GET['bagla'] ?? ''));
+    set_transient('ec_sl_' . $state, ['p' => $p, 'i' => $intent, 'l' => $lang, 'b' => $link && $link['p'] !== $p ? $link['token'] : ''], 10 * MINUTE_IN_SECONDS);
     setcookie('ec_sl', hash_hmac('sha256', $state, wp_salt('auth')), ['expires' => time() + 600, 'path' => '/', 'secure' => is_ssl(), 'httponly' => true, 'samesite' => 'Lax']);
     $s = ec_sl_settings();
     if ($p === 'google') {
@@ -216,12 +218,15 @@ function ec_sl_callback(string $p): void
         wp_set_current_user($user->ID);
         wp_set_auth_cookie($user->ID, true, is_ssl());
         do_action('wp_login', $user->user_login, $user);
-        ec_sl_go(ec_url_section('panel', ec_member_lang($user->ID) ?: $lang));
+        $url = ec_url_section('panel', ec_member_lang($user->ID) ?: $lang);
+        $linked = !empty($st['b']) ? ec_sl_link((string) $st['b'], $user) : '';
+        ec_sl_go($linked ? add_query_arg('baglandi', $linked, $url) : $url);
     }
 
     // E-posta gelmediyse (telefonla açılmış Facebook hesabı vb.) kayıt formunda e-posta sorulur ve doğrulama postası gider
     $token = wp_generate_password(32, false, false);
     set_transient('ec_slr_' . $token, ['p' => $p, 'id' => $prof['id'], 'email' => $prof['email'], 'name' => $prof['name']], 30 * MINUTE_IN_SECONDS);
+    setcookie('ec_slb', ec_sl_link_hash($token), ['expires' => time() + 30 * MINUTE_IN_SECONDS, 'path' => '/', 'secure' => is_ssl(), 'httponly' => true, 'samesite' => 'Lax']);
     ec_sl_go(add_query_arg('sosyal_kayit', $token, ec_url_section('register', $lang)));
 }
 
@@ -234,6 +239,38 @@ function ec_sl_pending(string $token): ?array
     }
     $v = get_transient('ec_slr_' . $token);
     return is_array($v) ? $v + ['token' => $token] : null;
+}
+
+function ec_sl_link_hash(string $token): string
+{
+    return hash_hmac('sha256', 'bagla|' . $token, wp_salt('auth'));
+}
+
+/**
+ * Var olan üyeliğe bağlanabilecek bekleyen profil (sağlayıcı e-posta vermediğinde üye tanınamıyor).
+ * Yalnız Facebook/Google dönüşünü alan tarayıcıda geçerli: başkasının gönderdiği bağlantıyla
+ * giriş yapan üyeye yabancı bir hesap bağlanamasın.
+ */
+function ec_sl_link_pending(string $token): ?array
+{
+    $sg = ec_sl_pending($token);
+    return $sg && hash_equals(ec_sl_link_hash($sg['token']), (string) ($_COOKIE['ec_slb'] ?? '')) ? $sg : null;
+}
+
+/** Oturum açan üyeye bekleyen profili bağlar; bağlanan sağlayıcıyı döner */
+function ec_sl_link(string $token, WP_User $user): string
+{
+    $sg = ec_sl_link_pending($token);
+    if (!$sg || user_can($user, 'manage_options')) {
+        return '';
+    }
+    $other = get_users(['meta_key' => 'ec_social_' . $sg['p'], 'meta_value' => $sg['id'], 'number' => 1, 'fields' => 'ID']);
+    if ($other && (int) $other[0] !== (int) $user->ID) {
+        return '';
+    }
+    ec_sl_pending_done($sg, (int) $user->ID);
+    setcookie('ec_slb', '', time() - 3600, '/');
+    return $sg['p'];
 }
 
 function ec_sl_pending_done(array $sg, int $uid): void
