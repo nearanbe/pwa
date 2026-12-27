@@ -154,7 +154,7 @@ const STATIC = 'ac-static-' + CFG.v, PAGES = 'ac-pages-' + CFG.v;
 const MAX_PAGES = 40, MAX_STATIC = 160;
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(STATIC).then(c => c.addAll(CFG.pre)).catch(() => {}).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(STATIC).then(c => Promise.all(CFG.pre.map(u => fetch(u).then(res => storable(res) ? c.put(u, res) : null).catch(() => {})))).catch(() => {}).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('ac-') && k !== STATIC && k !== PAGES).map(k => caches.delete(k))))
@@ -216,14 +216,18 @@ self.addEventListener('fetch', e => {
   }
 
   // Tema dosyaları, yazı tipleri, yüklenen fotoğraflar: önbellekten hemen, arka planda tazele
-  if (/^\/(wp-content|wp-includes|tema|ek|medya)\//.test(url.pathname) && /\.(css|js|woff2?|png|jpe?g|webp|avif|svg|gif)$/i.test(url.pathname)) {
+  if (/^\/(wp-content|wp-includes|tema|ek|medya)\//.test(url.pathname) && /\.(css|js|woff2?|png|jpe?g|webp|avif|svg|gif)$/i.test(url.pathname)
+    && [...url.searchParams.keys()].every(k => k === 'ver' || k === 'v')) { // imzalı/jetonlu adres saklanmaz
     e.respondWith((async () => {
       const c = await caches.open(STATIC);
       const hit = await c.match(req);
-      const net = fetch(req).then(res => {
-        if (res && res.ok && res.type === 'basic') { c.put(req, res.clone()).then(() => trim(STATIC, MAX_STATIC)); }
+      const net = fetch(req).then(async res => {
+        // Yalnız herkese açık yanıt saklanır; private/no-store ya da silinmiş dosyanın eski kopyası da atılır
+        if (storable(res) && res.status === 200) { const kopya = res.clone(); e.waitUntil(c.put(req, kopya).then(() => trim(STATIC, MAX_STATIC)).catch(() => {})); }
+        else if (res.ok || [401, 403, 404, 410].includes(res.status)) await c.delete(req);
         return res;
       }).catch(() => hit);
+      if (hit) e.waitUntil(net.catch(() => {}));
       return hit || net;
     })());
   }
