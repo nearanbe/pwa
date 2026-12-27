@@ -1,5 +1,6 @@
 # AdaCasa: devir notu (22.11.2026)
 
+- 27.12 tema 1.56.7 canlıda: service worker dosya kasası yalnız herkese açık yanıtı saklar (AC-005, test e2e/27-sw-statik.js). n8n RSS akışında değişiklikten sonra Publish şart; yoksa otomatik çalışma eski sürümü kullanır.
 Yeni oturumda **önce bu dosyayı oku**, sonra gerekirse `README.md`, `docs/kurulum.md`, `docs/api.md` ve `docs/veri-modeli.md`.
 
 - **Dal:** `claude/jolly-carson-l927uv`. Her şey commit edildi ve gönderildi.
