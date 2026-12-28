@@ -10,13 +10,14 @@ foreach (EC_LANGS as $l) {
     $alts[$l] = ec_url_project($p['id'], ec_slugify($p['name']), $l);
 }
 $loc = $p['city_name'] . ($p['district'] ? ' / ' . $p['district'] : '');
+$ornek = function_exists('ec_seo_is_demo') && ec_seo_is_demo('project', (int) $p['id']);
 ae_seo([
     'title' => $p['name'] . ' – ' . $loc,
-    'description' => $p['description'] ?: $p['name'],
+    'description' => ($ornek ? ae_t('demo_proj') . ': ' : '') . ($p['description'] ?: $p['name']),
     'canonical' => $p['url'],
     'alternates' => $alts,
     'image' => $p['cover']['large'] ?? '',
-    'jsonld' => array_filter([
+    'jsonld' => $ornek ? null : array_filter([
         '@context' => 'https://schema.org',
         '@type' => 'ApartmentComplex',
         'name' => $p['name'],
@@ -92,6 +93,7 @@ echo ae_sticky_head(['logo' => !empty($agentRow['logo_path']) ? ec_image_urls($a
   <header class="dhead" id="dhead">
     <div>
       <h1 class="dtitle"><?php echo esc_html($p['name']); ?></h1>
+      <?php if ($ornek) : ?><p class="demonote"><span class="xbadge st"><?php ae_e('demo_proj'); ?></span> <?php ae_e('demo_pnote'); ?></p><?php endif; ?>
       <div class="sub"><?php echo ae_icon('pin', 16); ?> <?php echo esc_html($loc); ?><?php if ($p['developer']) : ?> · <?php echo esc_html($p['developer']); ?><?php endif; ?><?php if ($coords) : ?> · <a href="#konum" class="link"><?php ae_e('see_on_map'); ?></a><?php endif; ?></div>
     </div>
     <?php if ($priceFrom) : ?>

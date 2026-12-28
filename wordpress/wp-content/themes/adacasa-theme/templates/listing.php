@@ -15,20 +15,22 @@ foreach (EC_LANGS as $l) {
     // Çevirisi olmayan dilde de sayfa açılır (TR metinle); link yapısı aynı kalsın.
     $alts[$l] = $alts[$l] ?? ec_url_listing($a['id'], ec_slugify($a['title']), $l);
 }
+// 1.57: örnek/deneme ilan → arama sonucunda da belli olsun, satış teklifi verisi basılmasın
+$ornek = function_exists('ec_seo_is_demo') && ec_seo_is_demo('listing', (int) $a['id']);
 ae_seo([
     'title' => $a['title'] . ' – ' . $loc,
-    'description' => $a['description'] ?: $a['title'],
+    'description' => ($ornek ? ae_t('demo_badge') . ': ' : '') . ($a['description'] ?: $a['title']),
     'canonical' => $a['url'],
     'alternates' => $alts,
     'image' => $a['cover']['large'] ?? '',
-    'jsonld' => ['@context' => 'https://schema.org', '@graph' => [
+    'jsonld' => ['@context' => 'https://schema.org', '@graph' => array_values(array_filter([
         ae_breadcrumb_ld(array_values(array_filter([
             [ae_t('home'), ec_url_home()],
             [ae_t($a['mode']), ec_url_section($a['mode'])],
             isset(ec_cities()[$a['city']]) ? [$a['city_name'], ec_url_section($a['mode'], $lang, $a['city'])] : null,
             [$a['title'], $a['url']],
         ]))),
-        array_filter([
+        $ornek ? null : array_filter([
         '@type' => 'RealEstateListing',
         'name' => $a['title'],
         'description' => $a['description'] ? wp_trim_words(wp_strip_all_tags($a['description']), 60, '…') : null,
@@ -52,7 +54,7 @@ ae_seo([
         ]),
         'address' => ['@type' => 'PostalAddress', 'addressLocality' => $loc, 'addressCountry' => 'CY'],
         ]),
-    ]],
+    ]))],
 ]);
 $ag = $a['agent'];
 $tel = $ag['phone'] ?? '';

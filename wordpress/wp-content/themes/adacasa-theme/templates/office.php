@@ -10,20 +10,21 @@ $alts = [];
 foreach (EC_LANGS as $l) {
     $alts[$l] = ec_url_office($o['slug'], $l);
 }
+$ornek = function_exists('ec_seo_is_demo') && ec_seo_is_demo('office', (int) $o['id']);
 ae_seo([
     'title' => $o['name'] . ' – ' . ($o['city'] ? ec_city_name($o['city'], $lang) . ' ' : '') . $kind,
-    'description' => $o['bio'] ?: sprintf([
+    'description' => ($ornek ? ae_t('demo_firm') . ': ' : '') . ($o['bio'] ?: sprintf([
         'tr' => '%1$s – %2$s. Satılık ve kiralık ilanları, iletişim bilgileri ve ekibi AdaCasa\'da.',
         'en' => '%1$s – %2$s. Properties for sale and rent, contact details and team on AdaCasa.',
         'ru' => '%1$s – %2$s. Объекты на продажу и в аренду, контакты и команда на AdaCasa.',
         'de' => '%1$s – %2$s. Immobilien zum Kauf und zur Miete, Kontaktdaten und Team auf AdaCasa.',
         'ar' => '%1$s – %2$s. عقارات للبيع والإيجار وبيانات التواصل والفريق على AdaCasa.',
-    ][$lang] ?? '%1$s – %2$s.', $o['name'], trim(($o['city'] ? ec_city_name($o['city'], $lang) . ' ' : '') . $kind)),
+    ][$lang] ?? '%1$s – %2$s.', $o['name'], trim(($o['city'] ? ec_city_name($o['city'], $lang) . ' ' : '') . $kind))),
     'canonical' => $alts[$lang],
     'alternates' => $alts,
     'image' => $o['logo']['large'] ?? '',
     'noindex' => (bool) array_intersect(array_keys($_GET), ['t', 'tip', 'sehir', 'oda', 'sirala', 'sayfa']) ?: null,
-    'jsonld' => array_filter([
+    'jsonld' => $ornek ? null : array_filter([
         '@context' => 'https://schema.org',
         '@type' => 'RealEstateAgent',
         'name' => $o['name'],
@@ -74,7 +75,7 @@ get_header();
       <h1><?php echo esc_html($o['name']); ?></h1>
       <?php if ($o['title'] && $o['title'] !== $kind) : ?><p class="pftitle"><?php echo esc_html($o['title']); ?></p><?php endif; ?>
       <p class="pfbadges">
-        <?php if ($o['verified']) : ?><span class="vbadge" title="<?php ae_e('of_verified_t'); ?>">✔ <?php ae_e('of_verified'); ?></span><?php endif; ?>
+        <?php if ($ornek) : ?><span class="vbadge"><?php ae_e('demo_firm'); ?></span><?php elseif ($o['verified']) : ?><span class="vbadge" title="<?php ae_e('of_verified_t'); ?>">✔ <?php ae_e('of_verified'); ?></span><?php endif; ?>
         <?php if (!empty($o['kurucu'])) : ?><span class="kbadge">🏅 <?php ae_e('kurucu_badge'); ?></span><?php endif; ?>
       </p>
       <?php if ($parent) : $pp = ec_agent_public($parent); ?>
@@ -104,6 +105,7 @@ get_header();
   </div>
 </section>
 <main id="main" class="main pfpage">
+  <?php if ($ornek) : ?><p class="demonote"><span class="xbadge st"><?php ae_e('demo_firm'); ?></span> <?php ae_e('demo_fnote'); ?></p><?php endif; ?>
   <div class="pfstats">
     <div class="pfstat"><span class="pfi pfi-g"><?php echo ae_icon('home', 26); ?></span><div><b><?php echo number_format_i18n($st['active']); ?></b><span><?php ae_e('pf_active'); ?></span></div></div>
     <?php if ($st['views'] >= 50) : ?>
@@ -112,7 +114,7 @@ get_header();
       <div class="pfstat"><span class="pfi pfi-b"><?php echo ae_icon('grid', 26); ?></span><div><b class="pfmix"><?php foreach (['sale', 'rent', 'daily'] as $m) : ?><span><?php echo (int) $st['by'][$m]; ?> <small><?php ae_e($m); ?></small></span><?php endforeach; ?></b><span><?php ae_e('pf_mix'); ?></span></div></div>
     <?php endif; ?>
     <div class="pfstat"><span class="pfi pfi-y"><?php echo ae_icon('award', 26); ?></span><div>
-      <b class="pfsm"><?php echo $o['verified'] ? '✔ ' . esc_html(ae_t('of_verified')) : (!empty($o['kurucu']) ? '🏅 ' . esc_html(ae_t('kurucu_badge')) : esc_html(ae_t('pf_member'))); ?></b>
+      <b class="pfsm"><?php echo $ornek ? esc_html(ae_t('demo_firm')) : ($o['verified'] ? '✔ ' . esc_html(ae_t('of_verified')) : (!empty($o['kurucu']) ? '🏅 ' . esc_html(ae_t('kurucu_badge')) : esc_html(ae_t('pf_member')))); ?></b>
       <span><?php echo $since ? esc_html(ae_t('pf_since', $since)) : esc_html(ae_t('pf_member')); ?></span>
     </div></div>
   </div>

@@ -8,6 +8,8 @@ Yeni oturumda **önce bu dosyayı oku**, sonra gerekirse `README.md`, `docs/kuru
 - Önceki ayrıntılı sürüm notları git geçmişinde: `git log`, `git show <commit>:docs/devam-notu.md`.
 
 
+0a57. (28.12) **Eklenti 1.72.0 / tema 1.57.0 — CANLIDA. Kullanıcı kararı ("hepsini aç"): örnek/deneme ilanlar, yalnız örnek ilanı olan şehir/tür sayfaları, örnek proje ve firma sayfaları Google'a AÇIK ve site haritasında** (30 proje, 340 ilan, 313 sayfa, 50 firma adresi). Anahtar: `ec_ornek_dizin` (varsayılan 1; 0 → eski kapalı hâl). Kapalı kalanlar: giriş/kayıt/favori/panel, süzgeçli ve boş sayfalar, üyelerin kopya ilanları, fiyat endeksi, ilansız vitrinler. Örneklerde meta açıklama "Örnek ilan/proje/firma:" ile başlar, satış teklifi JSON-LD'si basılmaz; örnek proje/firma sayfalarına not, örnek firmada "Doğrulanmış ofis" yerine "Örnek firma" rozeti eklendi. Fiyat endeksi hesabı (`ec_index_real_where`) değişmedi. AC-002 kararının yerini alır. 7–14 gün sonra GSC etkisine bakılacak.
+
 0a56. (28.12) Eklenti 1.71.4 — CANLIDA: www.adacasa.com'a gelen GET/HEAD istekleri aynı sayfanın www'siz adresine 301 (önceden temanın kendi sayfaları www'de 200 dönüyordu; canonical doğruydu). Search Console: `sc-domain:adacasa.com` tek kaynak; `https://adacasa.com/` öneki aynı verinin alt kümesi (22–26.12: ikisi de 893 gösterim / 4 tık), hizmet hesabının ona yetkisi yok, gerekmez.
 
 0a55. (28.12) **Yenidüzen tanıtım yazısı YAYINDA:** https://www.yeniduzen.com/kktcde-sesli-mesajla-bes-dilde-emlak-ilani-adacasa-203232h.htm (Sektör, "ADVERTORIAL" etiketli). 3 takipli bağlantı: /tr/, /tr/mulk-yonetimi/, /tr/emlakcilar-icin/. noindex yok. Yenidüzen için ayrıca satın alma gerekmez; aynı metin başka siteye verilmesin.

@@ -82,8 +82,9 @@ foreach (array_slice(array_values(array_filter($res['items'], fn($it) => in_arra
 }
 // 1.35: kiralık şehir rehberi (yalnız TR, süzgeçsiz şehir sayfasının ilk sayfası)
 $rentGuide = ($lang === 'tr' && $mode === 'rent' && $city && !$f['district'] && !$f['ptype'] && !$filtered && $pg === 1 && $view === 'izgara' && function_exists('ae_rent_guide')) ? ae_rent_guide($city) : null;
-// Dizine kapalı: süzgeçli/harita/liste görünümü, boş sonuç ve şehir/tür sayfasında gerçek ilan yoksa (ince içerik)
-$noindex = $filtered || $view !== 'izgara' || !$res['total'] || (($city || $keep) && !$realIds);
+// Dizine kapalı: süzgeçli/harita/liste görünümü, boş sonuç ve şehir/tür sayfasında dizine açık ilan yoksa (1.72: örnek ilanlar açık sayılır, ec_ornek_dizin)
+$openIds = function_exists('ec_seo_index_listing_ids') ? ec_seo_index_listing_ids(array_column($res['items'], 'id')) : $realIds;
+$noindex = $filtered || $view !== 'izgara' || !$res['total'] || (($city || $keep) && !$openIds);
 ae_seo([
     'noindex' => $noindex,
     'title' => $seoTitle,

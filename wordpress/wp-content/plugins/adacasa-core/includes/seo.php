@@ -4,7 +4,8 @@
  *  - WordPress site haritasına (/wp-sitemap.xml) AdaCasa sağlayıcısı: sabit sayfalar (ana sayfa, şehir bazlı
  *    satılık/kiralık/günlük arama sayfaları, projeler, firmalar, fiyat endeksi, SSS, yasal sayfalar), ilanlar,
  *    projeler ve firma vitrinleri; her dil için ayrı adres.
- *  - Demo kayıtlar (source = 'demo', ec_demo_agents) site haritasına girmez ve sayfalarında noindex olur.
+ *  - Örnek kayıtlar (source = 'demo', ec_demo_agents, "(Deneme)" başlıklı): 1.72.0'dan beri kullanıcı kararıyla dizine açık ve haritada;
+ *    sayfalarında "Örnek" yazısı durur, satış teklifi yapısal verisi basılmaz. Yeniden kapatmak: update_option('ec_ornek_dizin', 0).
  */
 if (!defined('ABSPATH')) {
     exit;
@@ -14,6 +15,26 @@ if (!defined('ABSPATH')) {
 function ec_seo_demo_agents(): array
 {
     return array_map('intval', (array) get_option('ec_demo_agents', []));
+}
+
+/** Örnek/deneme kayıtları arama motorlarına açık mı (kullanıcı kararı 28.12.2026; 0 = kapalı) — 1.72 */
+function ec_seo_sample_open(): bool
+{
+    return (bool) (int) get_option('ec_ornek_dizin', 1);
+}
+
+/** Dizine girebilecek ilanlar için SQL koşulu: örnekler açıkken yalnız üyelerin kopya ilanları dışarıda kalır — 1.72 */
+function ec_seo_index_where(string $a = 'l'): string
+{
+    return ec_seo_sample_open() ? " AND ($a.source = 'demo' OR $a.dup_of IS NULL)" : ec_index_real_where($a);
+}
+
+/** Verilen ilanlardan arama motoruna açık olanlar — 1.72 */
+function ec_seo_index_listing_ids(array $ids): array
+{
+    global $wpdb;
+    $ids = array_values(array_filter(array_map('intval', $ids)));
+    return $ids ? array_map('intval', $wpdb->get_col('SELECT l.id FROM ' . ec_table('listings') . ' l WHERE l.id IN (' . implode(',', $ids) . ')' . ec_seo_index_where('l'))) : [];
 }
 
 /** Kayıt demo mu? $type: listing | project | office */
@@ -49,14 +70,14 @@ function ec_seo_real_listing_ids(array $ids): array
     return $memo[$key];
 }
 
-/** Firmanın yayında gerçek ilanı var mı (vitrini dizine girsin mi) — 1.53 */
+/** Firmanın yayında dizine açık ilanı var mı (vitrini dizine girsin mi) — 1.53 */
 function ec_seo_office_has_real(int $agentId): bool
 {
     global $wpdb;
-    return (bool) $wpdb->get_var($wpdb->prepare('SELECT 1 FROM ' . ec_table('listings') . " l WHERE l.status = 'published' AND (l.agent_id = %d OR l.office_id = %d)" . ec_index_real_where('l') . ' LIMIT 1', $agentId, $agentId));
+    return (bool) $wpdb->get_var($wpdb->prepare('SELECT 1 FROM ' . ec_table('listings') . " l WHERE l.status = 'published' AND (l.agent_id = %d OR l.office_id = %d)" . ec_seo_index_where('l') . ' LIMIT 1', $agentId, $agentId));
 }
 
-/** Demo ilan, proje ve firma sayfaları arama motorlarına kapalı (siteyi gezen ziyaretçi görmeye devam eder) */
+/** Arama motoruna kapalı kayıt sayfaları: kopya ilanlar, ilansız vitrinler; örnekler kapatılmışsa onlar da */
 add_filter('wp_robots', function (array $robots) {
     $checks = [
         'listing' => $GLOBALS['ec_current_listing']['id'] ?? 0,
@@ -64,7 +85,8 @@ add_filter('wp_robots', function (array $robots) {
         'office' => $GLOBALS['ec_current_office']['id'] ?? 0,
     ];
     foreach ($checks as $type => $id) {
-        if ($id && (ec_seo_is_demo($type, (int) $id) || ($type === 'office' && !ec_seo_office_has_real((int) $id)))) {
+        $kapali = $type === 'listing' ? !ec_seo_index_listing_ids([(int) $id]) : (!ec_seo_sample_open() && ec_seo_is_demo($type, (int) $id));
+        if ($id && ($kapali || ($type === 'office' && !ec_seo_office_has_real((int) $id)))) {
             $robots['noindex'] = true;
             $robots['follow'] = true;
             unset($robots['max-image-preview']);
@@ -100,9 +122,9 @@ if (class_exists('WP_Sitemaps_Provider')) {
             global $wpdb;
             switch ($sub) {
                 case 'ilanlar':
-                    return (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . ec_table('listings') . ' l JOIN ' . ec_table('listing_i18n') . " i ON i.listing_id = l.id WHERE l.status = 'published'" . ec_index_real_where('l'));
+                    return (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . ec_table('listings') . ' l JOIN ' . ec_table('listing_i18n') . " i ON i.listing_id = l.id WHERE l.status = 'published'" . ec_seo_index_where('l'));
                 case 'projeler':
-                    return count(EC_LANGS) * (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . ec_table('projects') . " WHERE status = 'published' AND source <> 'demo'");
+                    return count(EC_LANGS) * (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . ec_table('projects') . " WHERE status = 'published'" . (ec_seo_sample_open() ? '' : " AND source <> 'demo'"));
                 case 'firmalar':
                     return count(EC_LANGS) * count($this->offices());
                 default:
@@ -124,7 +146,7 @@ if (class_exists('WP_Sitemaps_Provider')) {
             if ($sub === 'ilanlar') {
                 $rows = $wpdb->get_results($wpdb->prepare(
                     'SELECT l.id, i.lang, i.slug, l.updated_at FROM ' . ec_table('listings') . ' l JOIN ' . ec_table('listing_i18n') .
-                    " i ON i.listing_id = l.id WHERE l.status = 'published'" . ec_index_real_where('l') . " ORDER BY l.id DESC, i.lang ASC LIMIT %d OFFSET %d",
+                    " i ON i.listing_id = l.id WHERE l.status = 'published'" . ec_seo_index_where('l') . " ORDER BY l.id DESC, i.lang ASC LIMIT %d OFFSET %d",
                     self::PER_PAGE,
                     $off
                 ), ARRAY_A);
@@ -136,7 +158,7 @@ if (class_exists('WP_Sitemaps_Provider')) {
                 return $out;
             }
             if ($sub === 'projeler') {
-                $rows = $wpdb->get_results('SELECT id, name, slug, updated_at FROM ' . ec_table('projects') . " WHERE status = 'published' AND source <> 'demo' ORDER BY id DESC", ARRAY_A);
+                $rows = $wpdb->get_results('SELECT id, name, slug, updated_at FROM ' . ec_table('projects') . " WHERE status = 'published'" . (ec_seo_sample_open() ? '' : " AND source <> 'demo'") . ' ORDER BY id DESC', ARRAY_A);
                 foreach ($rows as $r) {
                     foreach (EC_LANGS as $l) {
                         $out[] = ['loc' => ec_url_project((int) $r['id'], $r['slug'] ?: ec_slugify($r['name']), $l), 'lastmod' => gmdate('c', strtotime($r['updated_at'] . ' UTC'))];
@@ -161,7 +183,7 @@ if (class_exists('WP_Sitemaps_Provider')) {
             global $wpdb;
             // 1.53: yalnız yayında gerçek ilanı olan vitrinler (ilansız deneme hesapları dizine girmez; ilanı olan mülk sahibi girer)
             $rows = $wpdb->get_results('SELECT id, slug FROM ' . ec_table('agents') . " WHERE status = 'active' AND slug IS NOT NULL AND slug <> '' ORDER BY id ASC", ARRAY_A);
-            $demo = ec_seo_demo_agents();
+            $demo = ec_seo_sample_open() ? [] : ec_seo_demo_agents();
             return array_values(array_map(fn($r) => $r['slug'], array_filter($rows, fn($r) => !in_array((int) $r['id'], $demo, true) && ec_seo_office_has_real((int) $r['id']))));
         }
 
@@ -171,7 +193,7 @@ if (class_exists('WP_Sitemaps_Provider')) {
             global $wpdb;
             $out = [];
             // İlan bulunan (demo hariç) mod + şehir çiftleri; boş arama sayfası haritaya girmez
-            $pairs = $wpdb->get_results('SELECT mode, city, MAX(updated_at) AS m FROM ' . ec_table('listings') . " l WHERE l.status = 'published'" . ec_index_real_where('l') . ' GROUP BY mode, city', ARRAY_A);
+            $pairs = $wpdb->get_results('SELECT mode, city, MAX(updated_at) AS m FROM ' . ec_table('listings') . " l WHERE l.status = 'published'" . ec_seo_index_where('l') . ' GROUP BY mode, city', ARRAY_A);
             $modes = [];
             foreach ($pairs as $p) {
                 $modes[$p['mode']] = max($modes[$p['mode']] ?? '', $p['m']);
