@@ -8,6 +8,8 @@ Yeni oturumda **önce bu dosyayı oku**, sonra gerekirse `README.md`, `docs/kuru
 - Önceki ayrıntılı sürüm notları git geçmişinde: `git log`, `git show <commit>:docs/devam-notu.md`.
 
 
+0a56. (28.12) Eklenti 1.71.4 — CANLIDA: www.adacasa.com'a gelen GET/HEAD istekleri aynı sayfanın www'siz adresine 301 (önceden temanın kendi sayfaları www'de 200 dönüyordu; canonical doğruydu). Search Console: `sc-domain:adacasa.com` tek kaynak; `https://adacasa.com/` öneki aynı verinin alt kümesi (22–26.12: ikisi de 893 gösterim / 4 tık), hizmet hesabının ona yetkisi yok, gerekmez.
+
 0a55. (28.12) **Yenidüzen tanıtım yazısı YAYINDA:** https://www.yeniduzen.com/kktcde-sesli-mesajla-bes-dilde-emlak-ilani-adacasa-203232h.htm (Sektör, "ADVERTORIAL" etiketli). 3 takipli bağlantı: /tr/, /tr/mulk-yonetimi/, /tr/emlakcilar-icin/. noindex yok. Yenidüzen için ayrıca satın alma gerekmez; aynı metin başka siteye verilmesin.
 
 0a54. (27.12) **Cloudflare hız kuralı düzeltildi — CANLIDA (adacasa.com).** Belirti: normal ziyaretçiye 1015/429 (22:24 KKTC, kullanıcının kendisi). Neden: `/tema/ /ek/ /medya/` gizli adresleri kuralın istisnalarında yoktu, tek ana sayfa ~42 istek > 40. Şimdi `/tema/ /ek/ /medya/ /cdn-cgi/` sayılmaz, sınır 100 istek/10 sn (IP başına, 10 sn engel; ofis ve mobil operatörde ortak IP var). Panel ölçümü: testte tek kişi en çok 21 istek/10 sn. Ölçüldü: 7 istek/sn geçer, 30 istek/sn engellenir. Yeni gizli klasör adı eklenirse kurala da ekle.

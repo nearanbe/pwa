@@ -137,6 +137,22 @@ function ec_url_project(int $id, string $slug, ?string $lang = null): string
 }
 
 /**
+ * www'li istekler (GET/HEAD) aynı sayfanın www'siz adresine kalıcı yönlenir: tek adres, tek önbellek, bölünmeyen sinyal.
+ * Form ve API gönderimleri (POST vb.) etkilenmez.
+ */
+add_action('plugins_loaded', function () {
+    if (wp_doing_ajax() || wp_doing_cron() || (defined('WP_CLI') && WP_CLI) || !in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
+        return;
+    }
+    $home = strtolower((string) wp_parse_url(home_url('/'), PHP_URL_HOST));
+    $host = preg_replace('/:\d+$/', '', strtolower((string) ($_SERVER['HTTP_HOST'] ?? '')));
+    if ($home !== '' && $host === 'www.' . $home) {
+        wp_redirect(home_url($_SERVER['REQUEST_URI'] ?? '/'), 301);
+        exit;
+    }
+}, 0);
+
+/**
  * Hız: kök adres (/) yönlendirmesi WordPress'in sorgu ve tema yüklemesini beklemeden, eklentiler yüklenir yüklenmez yapılır.
  * Yalnız ana alan adında, sorgu dizgesi olmayan GET/HEAD isteğinde; diğer her durum aşağıdaki template_redirect'e kalır.
  */
