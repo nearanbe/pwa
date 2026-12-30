@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AdaCasa tanıtım e-postaları
  * Description: Emlak ofislerine ve inşaat firmalarına firma adıyla kişisel tanıtım e-postası gönderir. Hafta içi (KKTC saati) 07:30'da günün listesi Telegram'a gider, 08:00'den itibaren 5 dakika arayla günde 10 e-posta. Kişi başı en çok bir ilk e-posta ve bir hatırlatma; tek tıkla "bir daha yazmayın" bağlantısı ve ret listesi.
- * Version: 1.11.2
+ * Version: 1.11.3
  *
  * Seçenekler:
  *   ec_tn_aktif      (bool)  gönderim açık mı
@@ -48,6 +48,19 @@ add_action('init', function () {
     }
 });
 add_action('ec_tn_tik', 'ec_tn_tik');
+
+/* Bugünkü gönderim bitti mi? Yalnız evet/hayır (adres ya da ad vermez); Stetosgop davetleri bunu bekler. */
+add_action('rest_api_init', function () {
+    register_rest_route('ec-tn/v1', '/bitti', ['methods' => 'GET', 'permission_callback' => '__return_true', 'callback' => function () {
+        $plan = (array) get_option('ec_tn_plan', []);
+        $gun = (new DateTime('now', ec_tn_tz()))->format('Y-m-d');
+        $bitti = !get_option('ec_tn_aktif') || (($plan['gun'] ?? '') === $gun
+            && !array_filter((array) ($plan['liste'] ?? []), fn($k) => ($k['durum'] ?? '') === 'bekliyor'));
+        $r = new WP_REST_Response(['gun' => $gun, 'bitti' => $bitti]);
+        $r->header('Cache-Control', 'no-store');
+        return $r;
+    }]);
+});
 
 function ec_tn_tik(): string
 {
