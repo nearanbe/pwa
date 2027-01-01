@@ -8,6 +8,7 @@ Yeni oturumda **önce bu dosyayı oku**, sonra gerekirse `README.md`, `docs/kuru
 - Önceki ayrıntılı sürüm notları git geçmişinde: `git log`, `git show <commit>:docs/devam-notu.md`.
 
 
+0a62. (01.01) adacasa-core 1.72.1 canlıda: tür sayfaları (`?ptype=konut&subtype=…`, `?ptype=arsa|ticari`; ülke + şehir, 5 dil, 230 adres) site haritasında (`seo.php` `kinds()`); tek başına ?ptype=konut şehir sayfasının tekrarı olduğu için yok. Test `testler/seo-teknik-test.py` canlıda 20/20.
 0a61. (01.01) **Orbit SEO aracı**: depo nearanbe/orbit-seo (rapor `data/adacasa/raporlar/`), panel orbit.adavira.com, 3 günde bir otomatik tarama trig_01RhXXuYP3bkVMSWftPMj7BL (yalnız adacasa.com). Değerlendirme: "alt metni eksik" yanlış alarm (süs simgesi, alt=""), "hreflang yok" 65 yazı tek dilli, normal; örnek sayfaları noindex önerisi kullanıcı kararına ters, UYGULANMAZ. Gerçek: 245 yetimdi, 177 ve 109 yazılarından bağlandı (yedek `ec_yazi_yedek_20270101b`). Filtre sayfaları (?ptype) haritada yok ama dizinde, gösterimin %35`i; haritaya ekleme değerlendirilecek. Backlink listesindeki 126 sitenin çoğu alakasız/hacklenmiş.
 0a60. (01.01) Günlük SEO: 499, 146, 381 yazılarından Yenikent rehberine iç bağlantı (yedek `ec_yazi_yedek_20270101`). Basın bağlantıları 8/8 duruyor.
 0a59. (31.12) Günlük SEO: 161 ve 220'ye "İskele satılık arsa" iç bağlantısı, 355'te H2 "KKTC koçan sorgulama: …" (yedek seçenek `ec_yazi_yedek_20261231`). 3 basın yazısının 8 bağlantısı duruyor. Ortaköy rehberi izlenecek.

@@ -187,6 +187,34 @@ if (class_exists('WP_Sitemaps_Provider')) {
             return array_values(array_map(fn($r) => $r['slug'], array_filter($rows, fn($r) => !in_array((int) $r['id'], $demo, true) && ec_seo_office_has_real((int) $r['id']))));
         }
 
+        /**
+         * Dizine açık ilanı olan tür sayfaları (ülke geneli ve şehir) — 1.72.1.
+         * Konutta alt tür (daire, villa…), arsa ve ticaride yalnız ana tür; ?ptype=konut şehir sayfasının tekrarı olduğu için girmez.
+         */
+        private function kinds(): array
+        {
+            global $wpdb;
+            $types = ec_property_types();
+            $out = [];
+            foreach ($wpdb->get_results('SELECT mode, city, ptype, subtype, MAX(updated_at) AS m FROM ' . ec_table('listings') . " l WHERE l.status = 'published'" . ec_seo_index_where('l') . ' GROUP BY mode, city, ptype, subtype ORDER BY mode, city, ptype, subtype', ARRAY_A) as $r) {
+                if (!in_array($r['mode'], ec_modes(), true) || !isset($types[$r['ptype']])) {
+                    continue;
+                }
+                $q = ['ptype' => $r['ptype']];
+                if ($r['ptype'] === 'konut') {
+                    if (!isset($types['konut']['sub'][$r['subtype']])) {
+                        continue;
+                    }
+                    $q['subtype'] = $r['subtype'];
+                }
+                foreach (array_unique(['', isset(ec_cities()[$r['city']]) ? $r['city'] : '']) as $city) {
+                    $key = $r['mode'] . '|' . $city . '|' . implode('|', $q);
+                    $out[$key] = ['mode' => $r['mode'], 'city' => $city, 'q' => $q, 'm' => max($out[$key]['m'] ?? '', $r['m'])];
+                }
+            }
+            return array_values($out);
+        }
+
         /** Sabit sayfalar ve ilan bulunan şehir arama sayfaları */
         private function pages(): array
         {
@@ -198,6 +226,7 @@ if (class_exists('WP_Sitemaps_Provider')) {
             foreach ($pairs as $p) {
                 $modes[$p['mode']] = max($modes[$p['mode']] ?? '', $p['m']);
             }
+            $kinds = $this->kinds();
             foreach (EC_LANGS as $l) {
                 if ($l !== 'tr') { // /tr/ zaten sayfalar haritasında (ön sayfa girişi)
                     $out[] = ['loc' => ec_url_home($l)];
@@ -209,6 +238,9 @@ if (class_exists('WP_Sitemaps_Provider')) {
                     if (isset(ec_cities()[$p['city']]) && in_array($p['mode'], ec_modes(), true)) {
                         $out[] = ['loc' => ec_url_section($p['mode'], $l, $p['city']), 'lastmod' => gmdate('c', strtotime($p['m'] . ' UTC'))];
                     }
+                }
+                foreach ($kinds as $k) { // 1.72.1: tür sayfaları ("Girne satılık daire", "İskele satılık arsa")
+                    $out[] = ['loc' => ec_url_section($k['mode'], $l, $k['city'] ?: null, $k['q']), 'lastmod' => gmdate('c', strtotime($k['m'] . ' UTC'))];
                 }
                 foreach (array_diff(['project', 'offices', 'index', 'faq', 'guide', 'pm', 'stay'], ec_index_live() ? [] : ['index']) as $s) { // endeks yalnız yayındayken
                     $out[] = ['loc' => ec_url_section($s, $l)];
