@@ -499,3 +499,7 @@ Sunucu kayıtları site yetkisiyle okunur: `/var/www/vhosts/<alan>/logs/` (error
 
 - **26.12 tema 1.56.5 (canlı):** Google/Facebook ile kayıtta gelmeyen e-posta/telefon alanı belirgin istenir (`inc/i18n-v57.php`, `register.php` `$need`, 5 dil). Kullanıcının Facebook denemesinde e-posta gelmedi (`fields=id,name,email`, scope doğru); "AdaCasa Giriş" uygulamasında Kullanım durumları > email izni ekli mi kullanıcı bakıyor. Facebook telefon numarası vermez.
 - **26.12 core 1.71.3 / tema 1.56.6 (canlı):** Meta `email` iznini onayladı (AdaCasa Giriş: email + public_profile live). Kullanıcının Facebook hesabı izin verdiği hâlde e-posta döndürmüyor (hesap tarafı). Çözüm: Facebook/Google e-posta vermezse kayıt sayfasında "Zaten üye misiniz? Giriş yap ve bağla" → `/giris/?bagla=<jeton>`; şifreyle ya da diğer sağlayıcıyla girişten sonra `ec_sl_link()` hesabı bağlar. Yalnız dönüşü alan tarayıcıda (`ec_slb` imzalı çerez), yöneticilere kapalı. Panelde `?baglandi=` mesajı.
+
+### 01.01.2027 trskinfo.ru'ya yazıldı (kullanıcı komutu)
+- bilgi@adacasa.com'dan info@trskinfo.ru adresine Rusça tek e-posta (site sahibi Violetta Ismail; adres sitenin "Реклама и сотрудничество" sayfasından). İçerik: AdaCasa yeni, 5 dilli; Rusça alıcı rehberi + 2 blog yazısı; iki soru: uygun bulursa anması, makale/tanıtım koşulları. "Yanıt vermezseniz tekrar yazmayacağım" cümlesi var → hatırlatma gönderme.
+- Kayıt canlıda `ec_dis_yazisma` seçeneğinde. Yanıt bilgi@adacasa.com kutusuna gelir (Claude kutuyu izinsiz okumaz).
