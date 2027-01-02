@@ -82,6 +82,8 @@ foreach (array_slice(array_values(array_filter($res['items'], fn($it) => in_arra
 }
 // 1.35: kiralık şehir rehberi (yalnız TR, süzgeçsiz şehir sayfasının ilk sayfası)
 $rentGuide = ($lang === 'tr' && $mode === 'rent' && $city && !$f['district'] && !$f['ptype'] && !$filtered && $pg === 1 && $view === 'izgara' && function_exists('ae_rent_guide')) ? ae_rent_guide($city) : null;
+// 1.57.1: satılık şehir rehberi (yalnız TR; şehir sayfası ve şehir + daire sayfası, ilk sayfa)
+$saleGuide = ($lang === 'tr' && $mode === 'sale' && $city && !$f['district'] && !$filtered && $pg === 1 && $view === 'izgara' && function_exists('ae_sale_guide')) ? ae_sale_guide($city, $f['ptype'], $f['subtype']) : null;
 // Dizine kapalı: süzgeçli/harita/liste görünümü, boş sonuç ve şehir/tür sayfasında dizine açık ilan yoksa (1.72: örnek ilanlar açık sayılır, ec_ornek_dizin)
 $openIds = function_exists('ec_seo_index_listing_ids') ? ec_seo_index_listing_ids(array_column($res['items'], 'id')) : $realIds;
 $noindex = $filtered || $view !== 'izgara' || !$res['total'] || (($city || $keep) && !$openIds);
@@ -98,6 +100,7 @@ ae_seo([
             ae_breadcrumb_ld($crumbs),
             $ldItems ? ['@type' => 'ItemList', 'numberOfItems' => (int) $res['total'], 'itemListElement' => $ldItems] : null,
             $rentGuide ? ae_rent_guide_ld($rentGuide) : null,
+            $saleGuide ? ae_sale_guide_ld($saleGuide) : null,
         ])),
     ],
 ]);
@@ -276,6 +279,7 @@ get_header();
       </nav>
     <?php endif; ?>
     <?php if ($rentGuide) { echo ae_rent_guide_html($city, $rentGuide); } ?>
+    <?php if ($saleGuide) { echo ae_sale_guide_html($city, $saleGuide); } ?>
     <?php echo ae_ad('mid'); ?>
   </section>
   <div class="sf-backdrop" data-sf-close hidden></div>
