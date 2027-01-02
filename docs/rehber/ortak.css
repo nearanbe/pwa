@@ -1,0 +1,25 @@
+@font-face{font-family:Cor;src:url(../../wordpress/wp-content/themes/adacasa-theme/assets/fonts/cormorant-garamond-latin-ext-600-normal.woff2);font-weight:600;unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:Cor;src:url(../../wordpress/wp-content/themes/adacasa-theme/assets/fonts/cormorant-garamond-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:Int;src:url(../../wordpress/wp-content/themes/adacasa-theme/assets/fonts/inter-latin-ext-400-normal.woff2);font-weight:400;unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:Int;src:url(../../wordpress/wp-content/themes/adacasa-theme/assets/fonts/inter-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:Int;src:url(../../wordpress/wp-content/themes/adacasa-theme/assets/fonts/inter-latin-ext-600-normal.woff2);font-weight:600;unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:Int;src:url(../../wordpress/wp-content/themes/adacasa-theme/assets/fonts/inter-latin-600-normal.woff2);font-weight:600}
+/* Cormorant’ın rakamları eski stil; başlıklardaki rakamlar Inter’den gelsin */
+@font-face{font-family:Cor;src:url(../../wordpress/wp-content/themes/adacasa-theme/assets/fonts/inter-latin-600-normal.woff2);font-weight:600;unicode-range:U+0030-0039}
+:root{--navy:#14284b;--gold:#9a7232;--gold2:#e2c48b;--ink:#17233a;--muted:#4b5870;--line:#d9e0ea;--soft:#f1f5fa;--ok:#1f7a45}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#fff}
+body{font-family:Int,Arial,sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact;font-variant-numeric:lining-nums}
+h1,h2,h3{font-family:Cor,Georgia,serif;font-weight:600;color:var(--navy);line-height:1.08}
+b,strong{font-weight:600}
+.marka{display:flex;align-items:center;gap:3mm}
+.marka .w{font:600 22pt/1 Cor,Georgia,serif;color:var(--navy)}.marka .w em{font-style:normal;color:#b8893f}
+.marka small{display:block;font:600 5.8pt/1 Int;letter-spacing:.2em;color:var(--muted);margin-top:1.2mm}
+.yeni{display:inline-block;font:600 6.5pt/1 Int;letter-spacing:.08em;background:var(--gold);color:#fff;border-radius:2mm;padding:.8mm 1.6mm;vertical-align:.4mm;margin-left:1mm}
+.kutu{border:.35mm solid var(--gold);border-radius:2.5mm;padding:3.5mm 4mm;background:#fffaf1}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;vertical-align:top;border-bottom:.25mm solid var(--line)}
+th{font-weight:600;color:var(--navy)}
+ul.t{list-style:none}
+ul.t li{position:relative;padding-left:4mm}
+ul.t li::before{content:"";position:absolute;left:0;top:.55em;width:1.6mm;height:1.6mm;border-radius:50%;background:var(--gold)}

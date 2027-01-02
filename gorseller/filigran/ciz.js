@@ -1,0 +1,1 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage();await p.goto('file://'+__dirname+'/filigran.html');await p.waitForTimeout(400);await p.locator('#l').screenshot({path:__dirname+'/filigran.png',omitBackground:true});await b.close();})();

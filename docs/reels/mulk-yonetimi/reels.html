@@ -1,0 +1,137 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Mülk Yönetimi Reels 5 dil</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:540px;height:960px;overflow:hidden;background:#0c1a31;font-family:Inter,'Inter Display',sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+#st{position:relative;width:540px;height:960px;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#1d3a66 0%,#0c1a31 60%,#070f1d 100%)}
+.sc{position:absolute;inset:0;opacity:0}
+.c{position:absolute;left:0;right:0;text-align:center}
+.h1{font-weight:800;font-size:40px;line-height:1.12;letter-spacing:-.5px;padding:0 34px}
+.h2{font-weight:700;font-size:28px;line-height:1.2;padding:0 40px}
+.gold{color:#d9bd83}.blue{color:#7db3df}
+.cap{position:absolute;left:28px;right:28px;top:86px;text-align:left}
+.cap .n{display:inline-block;width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#d9bd83,#b8893f);color:#0c1a31;font-weight:800;font-size:24px;text-align:center;line-height:46px;margin-bottom:12px}
+.cap .t{font-weight:800;font-size:31px;line-height:1.15}
+.cap .s{font-weight:500;font-size:19px;color:#b9c6d8;margin-top:8px;line-height:1.35}
+.phone{position:absolute;left:105px;top:300px;width:330px;height:600px;border-radius:44px;background:#0a1222;border:9px solid #1c2a44;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 2px #2c3d5d;overflow:hidden}
+.scr{position:absolute;inset:0;background:#f8f9fb;color:#142036;overflow:hidden}
+.bar{height:46px;background:#14284b;color:#fff;display:flex;align-items:center;padding:0 16px;gap:8px;font-weight:700;font-size:15px}
+.photo{height:130px;background:linear-gradient(160deg,#7db3df 0%,#4a8fc7 45%,#d9bd83 100%);position:relative}
+.photo:after{content:"";position:absolute;left:40px;right:40px;bottom:0;height:60px;background:#fff8;clip-path:polygon(0 100%,0 45%,30% 10%,55% 40%,75% 20%,100% 50%,100% 100%)}
+.ttl{padding:10px 14px 4px;font-weight:800;font-size:16px}
+.sub{padding:0 14px;color:#5f6c82;font-size:12px}
+.cal{margin:10px 14px 0;background:#fff;border:1px solid #e3e8f0;border-radius:14px;padding:10px}
+.cal .m{font-weight:700;font-size:13px;margin-bottom:6px;display:flex;justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.d{height:26px;border-radius:7px;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;color:#142036;background:#f1f5fa}
+.d.x{background:#e3e8f0;color:#a5b1c2;text-decoration:line-through}
+.sum{margin:10px 14px 0;font-size:12px;color:#5f6c82;background:#fff;border:1px solid #e3e8f0;border-radius:12px;padding:8px 10px}
+.sum b{color:#142036}
+.btn{margin:10px 14px 0;height:40px;border-radius:12px;background:#14284b;color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center}
+.tap{position:absolute;width:34px;height:34px;border-radius:50%;background:rgba(217,189,131,.55);border:3px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.35);opacity:0;pointer-events:none}
+.tg{position:absolute;left:10px;right:10px;top:70px;background:#fff;border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.35);padding:14px;color:#142036}
+.tg .hd{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;color:#2a8bd0}
+.tg .bd{margin-top:10px;font-size:13px;line-height:1.55}
+.tg .bt{display:flex;gap:8px;margin-top:12px}
+.tg .bt div{flex:1;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.ok{background:#e7f6ec;color:#167a3e}.no{background:#fdecec;color:#c23b3b}
+.av{position:absolute;width:120px;text-align:center;font-weight:700;font-size:17px}
+.av .ci{width:96px;height:96px;margin:0 auto 10px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:46px;background:#1c2a44;border:3px solid #7db3df}
+.coin{position:absolute;width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f3dfae,#d9bd83 45%,#b8893f);color:#0c1a31;font-weight:900;font-size:34px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.pill{display:inline-block;padding:10px 20px;border-radius:999px;font-weight:800;font-size:20px}
+.site{position:absolute;width:150px;height:150px;border-radius:26px;background:#14284b;border:2px solid #2c3d5d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:15px;text-align:center;line-height:1.2}
+.mini{display:grid;grid-template-columns:repeat(5,14px);gap:3px}
+.mini i{width:14px;height:14px;border-radius:3px;background:#2c4672;display:block}
+.sync{position:absolute;font-size:44px;color:#d9bd83}
+.ab{font-weight:900;letter-spacing:-1px}
+
+@font-face{font-family:NA;src:url(fonts/noto-sans-arabic-arabic-400-normal.woff2)format('woff2');font-weight:400 500;font-display:block}
+@font-face{font-family:NA;src:url(fonts/noto-sans-arabic-arabic-600-normal.woff2)format('woff2');font-weight:600 900;font-display:block}
+body,#st{font-family:Inter,NA,sans-serif}
+[dir=rtl]{font-family:NA,Inter,sans-serif}
+.cap[dir=rtl]{text-align:right}
+.langs{position:absolute;left:0;right:0;top:28px;display:flex;justify-content:center;gap:8px;z-index:5}
+.langs span{font-weight:800;font-size:15px;padding:6px 12px;border-radius:999px;color:#93a3ba;background:#14284b;border:1.5px solid #2c3d5d}
+.langs span.on{background:linear-gradient(135deg,#d9bd83,#b8893f);color:#0c1a31;border-color:#d9bd83}
+.cap{top:96px}
+.tx{will-change:opacity}
+
+@font-face{font-family:CG;src:url(fonts/cormorant-garamond-latin-600-normal.woff2)format('woff2');font-weight:600;font-display:block}
+.prop{display:flex;align-items:center;gap:8px;margin:8px 12px 0;background:#fff;border:1px solid #e3e8f0;border-radius:12px;padding:9px 10px;font-size:13px;font-weight:700}
+.prop .ic{font-size:18px}.prop .am{margin-left:auto;color:#5f6c82;font-weight:600;font-size:12px}
+.st{font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;min-width:74px;text-align:center}
+.st.g{background:#e7f6ec;color:#167a3e}.st.y{background:#fff4d6;color:#9a6b00}.st.r{background:#fdecec;color:#c23b3b}
+.rem{margin:8px 12px 0 auto;width:120px;height:32px;border-radius:10px;background:#25d366;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.wa{position:absolute;left:14px;right:14px;top:330px;background:#dcf8c6;color:#142036;border-radius:14px 14px 14px 4px;padding:10px 12px;font-size:13px;line-height:1.45;box-shadow:0 10px 26px rgba(0,0,0,.25)}
+.wa .h{font-size:11px;font-weight:800;color:#128c4a;margin-bottom:4px}
+.flow{position:absolute;left:40px;right:40px;display:flex;align-items:center;gap:14px;background:#14284b;border:2px solid #2c3d5d;border-radius:20px;padding:16px 18px;font-weight:700;font-size:20px}
+.flow .e{font-size:34px;width:46px;text-align:center}
+.flow .ck{margin-left:auto;width:34px;height:34px;border-radius:50%;background:#167a3e;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px}
+.card{position:absolute;left:40px;right:40px;background:#fff;color:#142036;border-radius:18px;padding:14px 16px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.bars{display:flex;align-items:flex-end;gap:18px;height:150px;margin-top:10px;padding:0 10px}
+.bars div{flex:1;border-radius:10px 10px 0 0;position:relative}
+.bars span{position:absolute;left:0;right:0;top:-24px;text-align:center;font-weight:800;font-size:15px;color:#142036}
+.bl{display:flex;gap:18px;padding:6px 10px 0}.bl div{flex:1;text-align:center;font-size:13px;font-weight:700;color:#5f6c82}
+.wm{font-family:CG,serif;font-weight:600;font-size:96px;letter-spacing:1px;color:#fff;line-height:1}
+.wm em{font-style:normal;color:#d9bd83}
+</style></head><body><div id="st">
+<div class="langs" id="langs"><span>TR</span><span>EN</span><span>RU</span><span>DE</span><span>AR</span></div>
+
+<div class="sc" id="s1">
+  <div class="c" id="hs" style="top:200px;font-size:64px">🏠 🏢 🏡</div>
+  <div class="c tx" id="s1x" style="top:330px"><div class="h1" id="s1a"></div><div class="h2" id="s1b" style="margin-top:36px;color:#cfd9e6"></div></div>
+</div>
+
+<div class="sc" id="s2">
+  <div class="c" id="lg" style="top:250px"></div>
+  <div class="c tx" id="s2t" style="top:380px;font-size:50px;font-weight:900;letter-spacing:-.5px;padding:0 20px;line-height:1.1"></div>
+  <div class="c h2 tx" id="s2s" style="top:560px;font-weight:700;font-size:27px;color:#d9bd83"></div>
+  <div class="c" id="s2p" style="top:690px;font-size:17px;color:#93a3ba">AdaCasa</div>
+</div>
+
+<div class="sc" id="sp">
+  <div class="cap tx" id="c1"><div class="n">1</div><div class="t" id="c1t"></div><div class="s" id="c1s"></div></div>
+  <div class="phone" style="top:330px;height:590px"><div class="scr" id="scr">
+    <div class="bar"><span>🏘</span> <span class="tx" id="ph"></span> <span style="margin-left:auto;font-size:12px;opacity:.8" id="plang">TR</span></div>
+    <div id="rows" style="padding-top:4px"></div>
+    <div class="rem tx" id="rem"></div>
+    <div class="wa" id="wa"><div class="h">WhatsApp → Mark (EN)</div>Hello Mark 👋 A friendly reminder that the £650 rent for Flat B3 was due on the 1st. Thank you!</div>
+    <div class="tap" id="tap"></div>
+  </div></div>
+</div>
+
+<div class="sc" id="s4">
+  <div class="cap tx" id="c2"><div class="n">2</div><div class="t" id="c2t"></div><div class="s" id="c2s"></div></div>
+  <div class="flow" id="f1" style="top:380px"><div class="e">🧳</div><div class="tx" id="f1t"></div><div class="ck">✓</div></div>
+  <div class="flow" id="f2" style="top:490px"><div class="e">🧹</div><div class="tx" id="f2t"></div><div class="ck">✓</div></div>
+  <div class="flow" id="f3" style="top:600px"><div class="e">📸</div><div class="tx" id="f3t"></div><div class="ck">✓</div></div>
+  <div class="flow" id="f4" style="top:710px;border-color:#d9bd83"><div class="e">✨</div><div class="tx" id="f4t" style="color:#d9bd83"></div><div class="ck">✓</div></div>
+</div>
+
+<div class="sc" id="s5">
+  <div class="cap tx" id="c3"><div class="n">3</div><div class="t" id="c3t"></div><div class="s" id="c3s"></div></div>
+  <div class="card" id="tgc" style="top:350px"><div style="font-weight:800;font-size:13px;color:#2a8bd0">✈︎ Telegram · AdaCasa</div><div class="tx" id="tgt" style="margin-top:8px;font-size:15px;line-height:1.6"></div></div>
+  <div class="card" id="rep" style="top:560px"><div class="tx" id="rpt" style="font-weight:800;font-size:16px"></div>
+    <div class="bars" dir="ltr"><div id="bg1" style="background:#4a8fc7"><span>£2.600</span></div><div id="bg2" style="background:#e5484d"><span>£420</span></div><div id="bg3" style="background:#d9bd83"><span>£2.180</span></div></div>
+    <div class="bl tx" id="bls" dir="ltr"><div></div><div></div><div></div></div>
+  </div>
+</div>
+
+<div class="sc" id="s6">
+  <div class="c" style="top:250px;font-size:76px">🎁</div>
+  <div class="c tx" id="ot" style="top:360px;font-size:46px;font-weight:900;padding:0 24px;line-height:1.12"></div>
+  <div class="c tx" id="os" style="top:485px;font-size:21px;line-height:1.35;font-weight:600;color:#cfd9e6;padding:0 30px"></div>
+  <div class="c tx" id="ob" style="top:605px"><span class="pill" id="obt" style="background:linear-gradient(135deg,#d9bd83,#b8893f);color:#0c1a31;font-size:24px;padding:16px 32px"></span></div>
+  <div class="c tx" id="ou" style="top:700px;font-size:19px;font-weight:700;color:#cfd9e6;padding:0 20px"></div>
+</div>
+
+<div class="sc" id="s7" style="background:#0c1a31">
+  <div class="c" id="blg" style="top:230px"></div>
+  <div class="c" id="bwm" style="top:380px"><span class="wm">ada<em>ca</em>sa</span></div>
+  <div class="c" id="bln" style="top:495px"><div style="width:90px;height:3px;margin:0 auto;background:linear-gradient(90deg,transparent,#d9bd83,transparent)"></div></div>
+  <div class="c tx" id="bsl" style="top:525px;font-size:30px;font-weight:800;line-height:1.25;padding:0 36px"></div>
+  <div class="c" id="bdm" style="top:690px;font-size:26px;font-weight:800;color:#d9bd83;letter-spacing:.5px">adacasa.com</div>
+</div>
+</div>
+<script src="metinler.js"></script>
+<script>const LOGO='<svg width="150" height="91" viewBox="0 0 330 200"><defs><linearGradient id="sw" x1="0" x2="1"><stop offset="0" stop-color="#7db3df"/><stop offset=".55" stop-color="#4a8fc7"/><stop offset="1" stop-color="#e6edf7"/></linearGradient><linearGradient id="au" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9b77a"/><stop offset=".5" stop-color="#b8893f"/><stop offset="1" stop-color="#8f6427"/></linearGradient></defs><path d="M128 122 180 14l44 78" stroke="#fff" fill="none" stroke-width="14"/><path d="M218 86 262 30l60 66" stroke="#fff" fill="none" stroke-width="11"/><path fill="#fff" d="M284 30h10v34h-10zM289 62h9v88h-9z"/><path d="M262 46 232 82" stroke="url(#au)" stroke-width="4" stroke-linecap="round"/><path d="M212 94c42 6 52 40 30 70 8-32-4-54-30-70z" fill="url(#au)"/><path d="M50 106c50-36 110-6 162-22l28-32 10 8-22 34c-60 24-120-4-178 12z" fill="url(#sw)"/><path d="M4 152c56-40 146-36 196-16 46 18 96 14 126-32-20 56-82 68-136 52C130 138 64 134 4 152z" fill="#7db3df"/><path d="M4 152c36-20 72-26 106-24-40 4-70 14-106 24z" fill="#4a8fc7"/><path fill="#fff" d="M22 168c54-32 134-26 182-10 46 16 96 8 122-42-14 62-80 74-130 60-60-18-116-22-174-8z"/><path d="M56 178c54-18 114-8 158 4 40 10 76 4 98-18-20 30-62 36-102 26-50-12-102-20-154-12z" fill="url(#au)"/></svg>';</script>
+<script src="anim.js"></script>
+</body></html>

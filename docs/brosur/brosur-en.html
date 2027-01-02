@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>AdaCasa Brochure</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Üç kırımlı (letter fold) A4 broşür. Sayfa = A4 yatay + her kenarda 3 mm taşma payı (303 x 216 mm).
+   Dış yüz:  [içe katlanan kapak 97] [arka 100] [ön kapak 100]
+   İç yüz:   [iç 1: 100] [iç 2: 100] [içe katlanan 97]
+   Kırım çizgileri (kesimden sonra): dış 97 / 197 mm, iç 100 / 200 mm. */
+@page{size:303mm 216mm;margin:0}
+:root{--navy:#14284b;--navy2:#24477a;--gold:#b8893f;--gold2:#e2c48b;--blue:#4a8fc7;--ink:#142036;--muted:#56627a;--line:#dfe5ee;--soft:#eef3f9;--on:#f4f1ea;--onm:#c4d0e2;
+ --d:"Cormorant Garamond",Georgia,serif;--b:Inter,"Segoe UI",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#fff}
+body{font-variant-numeric:lining-nums;font-family:var(--b);color:var(--ink);font-size:8.6pt;line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sayfa{width:303mm;height:216mm;position:relative;overflow:hidden;page-break-after:always;break-after:page}
+.p{position:absolute;top:0;height:216mm;padding:13mm 8mm 11mm}
+/* dış yüz */
+.dis .p5{left:0;width:100mm;padding-left:11mm;background:var(--soft)}
+.dis .p6{left:100mm;width:100mm;background:#fff}
+.dis .p1{left:200mm;width:103mm;padding-right:11mm;background:radial-gradient(130mm 90mm at 95% 0%,rgba(74,143,199,.42),transparent 62%),linear-gradient(165deg,var(--navy) 0%,var(--navy2) 100%);color:var(--on)}
+/* iç yüz */
+.ic .p2{left:0;width:103mm;padding-left:11mm;background:#fff}
+.ic .p3{left:103mm;width:100mm;background:#fff;border-left:.2mm solid var(--line)}
+.ic .p4{left:203mm;width:100mm;padding-right:11mm;background:var(--soft)}
+.p{padding-top:13mm}
+h2{font-family:var(--d);font-weight:600;font-size:21pt;line-height:1.02;color:var(--navy)}
+h2 em{font-style:italic;color:var(--gold)}
+.ust{font:600 6.6pt/1 var(--b);letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:2.6mm}
+.giris{color:var(--muted);margin-top:2.2mm;font-size:8.3pt}
+h3{font-family:var(--d);font-weight:700;font-size:12.5pt;line-height:1.1;color:var(--navy)}
+b,strong{font-weight:600}
+/* kapak */
+.marka{display:flex;align-items:center;gap:3mm}
+.marka img{width:22mm}
+.marka b{display:block;font:600 25pt/1 var(--d);color:#fff;letter-spacing:.01em}.marka b em{font-style:normal;color:var(--gold2)}
+.marka small{display:block;font:600 5.6pt/1 var(--b);letter-spacing:.24em;color:var(--onm);margin-top:1.4mm}
+.p1 .ust{color:var(--gold2);margin-top:17mm;line-height:1.5}
+.p1 h1{font-family:var(--d);font-weight:600;font-size:33pt;line-height:1;letter-spacing:-.01em}
+.p1 h1 em{font-style:italic;color:var(--gold2)}
+.p1 .lead{color:var(--onm);font-size:8.8pt;margin-top:5mm;line-height:1.5}
+.akis{margin-top:9mm;display:grid;gap:1.6mm}
+.akis div{border:.25mm solid rgba(255,255,255,.28);border-radius:3mm;padding:2.2mm 3mm;font-size:8pt;display:flex;justify-content:space-between;gap:2mm}
+.akis div b{color:#fff}.akis div span{color:var(--onm)}
+.akis i{font-style:normal;color:var(--gold2);text-align:center;font-size:8pt;line-height:1}
+.rozet{position:absolute;left:8mm;right:11mm;bottom:11mm;display:flex;justify-content:space-between;align-items:flex-end;border-top:.25mm solid rgba(255,255,255,.22);padding-top:4mm}
+.rozet .ucret{font:600 15pt/1 var(--d);color:var(--gold2)}
+.rozet .ucret small{display:block;font:500 6.8pt/1.3 var(--b);color:var(--onm);margin-top:1.2mm}
+.rozet .web{font:600 9pt/1 var(--b);color:#fff}
+/* nedenler */
+.liste{display:grid;gap:3.3mm;margin-top:5mm}
+.neden{display:grid;grid-template-columns:13mm 1fr;gap:2.6mm;align-items:start}
+.neden .et{font:700 5.7pt/1.15 var(--b);color:var(--navy);background:#fff;border:.25mm solid var(--line);border-radius:2mm;padding:1.8mm 1mm;text-align:center;letter-spacing:.02em}
+.neden h3{font-size:11.5pt}
+.neden p{color:var(--muted);font-size:7.9pt;margin-top:.6mm}
+/* adımlar */
+.adim{display:grid;grid-template-columns:8mm 1fr;gap:2.4mm;margin-top:4.4mm}
+.no{width:7mm;height:7mm;border-radius:50%;background:var(--navy);color:var(--gold2);font:600 12pt/7mm var(--d);font-variant-numeric:lining-nums;text-align:center}
+.adim .yer{font:600 6pt/1 var(--b);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:1mm}
+.adim p{color:var(--muted);font-size:8pt;margin-top:.8mm}
+.adim p b{color:var(--ink)}
+/* telegram örneği */
+.tg{margin-top:4mm;background:#e9eff6;border-radius:3.4mm;padding:3mm;display:grid;gap:1.6mm;font-size:7.4pt}
+.tg .b{max-width:85%;border-radius:2.6mm;padding:1.8mm 2.4mm;line-height:1.35}
+.tg .ben{justify-self:end;background:#d9f2c9}
+.tg .bot{justify-self:start;background:#fff}
+.tg .bot b{color:var(--navy)}
+.tg .dg{display:flex;gap:1.4mm;margin-top:1.4mm}
+.tg .dg span{flex:1;text-align:center;background:var(--soft);border-radius:1.6mm;padding:1.2mm;font-weight:600;color:var(--navy);font-size:7pt}
+.mik{display:inline-block;width:2.4mm;height:3.2mm;border:.35mm solid #3a6b2a;border-radius:1.2mm;vertical-align:-.4mm;margin-right:1mm}
+.not{font-size:7.2pt;color:var(--muted);margin-top:2.4mm}
+/* özellik kutuları */
+.ozl{display:grid;gap:2.6mm;margin-top:4.6mm}
+.oz{border-left:.6mm solid var(--gold);padding:.4mm 0 .4mm 3mm}
+.oz h3{font-size:11pt}
+.oz p{color:var(--muted);font-size:7.8pt;margin-top:.5mm}
+.p4 .oz{border-left-color:var(--blue)}
+/* paket */
+.paket{margin-top:4mm;display:grid;gap:2mm}
+.pk{border-radius:2.6mm;padding:2.6mm 3mm;font-size:7.5pt;line-height:1.4}
+.pk h3{font-size:11pt;margin-bottom:.8mm}
+.pk.u{background:#fff;border:.25mm solid var(--line)}
+.pk.u h3{color:#1f7a45}
+.pk.l{background:var(--navy);color:var(--onm)}
+.pk.l h3{color:var(--gold2)}
+/* arka */
+.baslat{display:grid;gap:2.4mm;margin-top:4.6mm;counter-reset:s}
+.baslat li{list-style:none;display:grid;grid-template-columns:7mm 1fr;gap:2mm;font-size:8.2pt}
+.baslat li::before{counter-increment:s;content:counter(s);width:6mm;height:6mm;border-radius:50%;border:.3mm solid var(--gold);color:var(--gold);font:600 10pt/6mm var(--d);font-variant-numeric:lining-nums;text-align:center}
+.kart{position:absolute;left:8mm;right:8mm;bottom:22mm;background:var(--navy);color:var(--on);border-radius:4mm;padding:5mm;display:grid;grid-template-columns:1fr 27mm;gap:4mm;align-items:center}
+.kart small{font:600 6pt/1 var(--b);letter-spacing:.16em;text-transform:uppercase;color:var(--gold2)}
+.kart .ad{font:600 15pt/1.05 var(--d);color:#fff;margin-top:1.6mm}
+.kart .rol{color:var(--onm);font-size:7.4pt}
+.kart p{font-size:7.8pt;margin-top:1.8mm;color:var(--on)}
+.kart p span{color:var(--onm)}
+.qr{background:#fff;border-radius:2mm;padding:1.6mm;text-align:center}
+.qr img{width:100%;display:block}
+.qr span{display:block;font-size:5.6pt;color:var(--navy);font-weight:600;margin-top:.8mm;line-height:1.2}
+.dipnot{position:absolute;left:8mm;right:8mm;bottom:9mm;font-size:6.2pt;color:var(--muted);line-height:1.4}
+.p6 .marka b{color:var(--navy)}.p6 .marka b em{color:var(--gold)}.p6 .marka small{color:var(--muted)}
+.p6 .marka img{width:15mm}.p6 .marka b{font-size:17pt}
+/* önizleme: kırım ve kesim çizgileri (yalnız ekranda, ?kilavuz=1) */
+.kil .k{position:absolute;top:0;bottom:0;border-left:.2mm dashed #e33;z-index:9}
+.kil .t{position:absolute;inset:3mm;outline:.2mm solid #39f;z-index:9;pointer-events:none}
+</style></head><body>
+
+<!-- ============ OUTSIDE ============ -->
+<div class="sayfa dis">
+ <div class="p p5">
+  <div class="ust">At a glance</div>
+  <h2>Why <em>AdaCasa?</em></h2>
+  <p class="giris">Entering the same listing on many sites, answering foreign buyers in their own language, following up every enquiry. We built AdaCasa to do this work for you.</p>
+  <div class="liste">
+   <div class="neden"><div class="et">FREE</div><div><h3>Listing is free</h3><p>No listing limit, no listing fee. Only the optional automation packages are paid.</p></div></div>
+   <div class="neden"><div class="et">5 LANGS</div><div><h3>TR · EN · RU · DE · AR</h3><p>Your listing is published in five languages, each at its own address. AI does the translation.</p></div></div>
+   <div class="neden"><div class="et">TELEGRAM</div><div><h3>Send photos, just talk</h3><p>Send the photos, type the details or describe them in a voice message; the listing is ready in five languages.</p></div></div>
+   <div class="neden"><div class="et">NEW CLIENTS</div><div><h3>Property requests come to you</h3><p>When a buyer can’t find a match, their request goes instantly to every registered office. The fastest reply wins.</p></div></div>
+   <div class="neden"><div class="et">FOLLOW-UP</div><div><h3>Never miss a client</h3><p>Enquiries reach your phone, Telegram and e-mail, with notes, status and reminder notifications.</p></div></div>
+   <div class="neden"><div class="et">TRUST</div><div><h3>Verified, up-to-date listings</h3><p>A “Verified listing” badge backed by documents, and a monthly “still for sale?” check.</p></div></div></div>
+ </div>
+
+ <div class="p p6">
+  <div class="marka"><img src="isaret.svg" alt=""><span><b>ada<em>ca</em>sa</b><small>PROPERTY LISTING PLATFORM</small></span></div>
+  <h2 style="margin-top:9mm">Get started <em>today</em></h2>
+  <p class="giris">Your first listing goes live in about 10 minutes. After that, it takes a few minutes from Telegram.</p>
+  <ol class="baslat">
+   <li><span><b>adacasa.com</b> → Register → choose your account type (agency, developer, consultant, owner).</span></li>
+   <li><span><b>My account → Connect Telegram</b> → tap Start in the chat.</span></li>
+   <li><span><b>Send the photos</b> of your first listing; type the details or say them in a voice message.</span></li>
+   <li><span><b>My account → Enquiries</b> → Get reminders on this device.</span></li></ol>
+  <div class="kart">
+   <div><small>Contact</small><div class="ad">Umut Demir Özdemir</div><div class="rol">AdaCasa · Founder</div>
+    <p><span>WhatsApp</span> <span class="ltr" style="color:inherit">+90 548 857 01 07</span></p>
+    <p><span class="ltr" style="color:inherit">bilgi@adacasa.com</span><br><span class="ltr" style="color:inherit">adacasa.com</span></p></div>
+   <div class="qr"><img src="qr-whatsapp-en.svg" alt=""><span>Scan to message us<br>on WhatsApp</span></div>
+  </div>
+  <p class="dipnot">December 2026. Screen names follow the site’s English interface. The cost calculator and title deed information are general guidance; refer your buyers to an independent lawyer.</p>
+ </div>
+
+ <div class="p p1">
+  <div class="marka"><img src="isaret-beyaz.svg" alt=""><span><b>ada<em>ca</em>sa</b><small>PROPERTY LISTING PLATFORM</small></span></div>
+  <div class="ust">For estate agents, developers and consultants</div>
+  <h1>List it once.<br><em>Live everywhere, in five languages.</em></h1>
+  <p class="lead">The North Cyprus property listing site, published in five languages. Send your listing on Telegram as text or a voice message; the system does the rest.</p>
+  <div class="akis">   <div><b>Telegram or your panel</b><span>text · voice · photos</span></div>
+   <i>↓</i>
+   <div><b>AdaCasa</b><span>TR · EN · RU · DE · AR</span></div>
+   <i>↓</i>
+   <div><b>Other sites, social media</b><span>Facebook · Instagram</span></div></div>
+  <div class="rozet"><div class="ucret">Listing is free<small>Unlimited listings, no listing fee</small></div><div class="web ltr">adacasa.com</div></div>
+ </div>
+</div>
+
+<!-- ============ INSIDE ============ -->
+<div class="sayfa ic">
+ <div class="p p2">
+  <div class="ust">User guide</div>
+  <h2>Your first listing, <em>step by step</em></h2>
+  
+  <div class="adim"><div class="no">1</div><div><div class="yer">Website → Register</div><h3>Sign up</h3><p>Choose your account type: estate agency, developer, independent consultant or property owner. You can also sign up with Google or Facebook.</p></div></div>
+  <div class="adim"><div class="no">2</div><div><div class="yer">My account → Profile &amp; showcase</div><h3>Set up your showcase page</h3><p>Logo, address, licence number and social accounts. Put your showcase page address on your business card.</p></div></div>
+  <div class="adim"><div class="no">3</div><div><div class="yer">My account → Telegram</div><h3>List from Telegram</h3><p><b>Connect Telegram</b> → Start. Send the photos and type the details as you would on WhatsApp, or say them. If something is missing, the bot asks.</p></div></div>
+  <div class="tg">
+   <div class="b ben">4 photos</div>
+   <div class="b ben"><span class="mik"></span>Voice message · 0:12</div>
+   <div class="b bot"><b>What I understood:</b> “Alsancak, 2+1 for sale, 95 m², sea view, shared pool. £145,000, Turkish title deed, VAT paid.”</div>
+   <div class="b bot"><b>Preview · #11024</b><br>Alsancak sea-view 2+1 apartment<br>£145,000 · 95 m² · 2+1 · TR / EN / RU / DE / AR
+    <div class="dg"><span>Publish</span><span>Edit</span></div></div>
+   <div class="b ben"><span class="mik"></span>“make the price 139k”</div>
+   <div class="b bot"><b>Your listing is live.</b></div>
+  </div>
+  <p class="not">Sales, long-term and holiday rentals; homes, land and commercial. The bot’s buttons are in Turkish for now; you can write or speak in English.</p>
+ </div>
+
+ <div class="p p3">
+  <div class="ust">Management &amp; follow-up</div>
+  <h2>Your listings, <em>always up to date</em></h2>
+  <div class="ozl">
+   <div class="oz"><h3>Update in one sentence</h3><p>On Telegram, <b>/ilanlarim</b> (my listings): “price £175,000”, “furnished, parking too”. The text updates in all five languages; Sold / Rented in one tap.</p></div>
+   <div class="oz"><h3>Virtual staging for empty rooms</h3><p>A furnished view of an empty room is prepared and shown to you first. The original photo stays; the image is labelled “Virtually staged (illustrative)”.</p></div>
+   <div class="oz"><h3>Verified listing badge</h3><p>Send a copy of the title deed or the owner’s authorisation; once approved, the badge appears. The document is never published and is deleted after review.</p></div>
+   <div class="oz"><h3>A check every 30 days</h3><p>“Is #11024 still for sale?” Yes · Sold · Remove. With no answer within 7 days the listing comes down; “Yes” brings it back.</p></div>
+   <div class="oz"><h3>Client follow-up and reminders</h3><p>Messages, WhatsApp and video viewing requests in one list. Status, notes and reminders 1 day, 1 hour and 5 minutes before, on your phone.</p></div>
+   <div class="oz"><h3>Property requests</h3><p>A buyer who finds no match leaves a request; their name, phone and wishes go to all registered offices at once. Be the first to call.</p></div>
+   <div class="oz"><h3>Export to other sites, and your team</h3><p>The Listing Exporter fills in the forms and stops at “Publish”: the final decision is yours. Invite your consultants; listings stay in the office portfolio.</p></div></div>
+ </div>
+
+ <div class="p p4">
+  <div class="ust">What buyers see</div>
+  <h2>Listings that <em>bring more business</em></h2>
+  <div class="ozl">
+   <div class="oz"><h3>Their language, their currency</h3><p>Pound, euro, dollar, Turkish lira. The lira price follows the market rate.</p></div>
+   <div class="oz"><h3>Total cost calculator</h3><p>Title deed fee, VAT, stamp duty, lawyer, transformer; move-in costs for rentals.</p></div>
+   <div class="oz"><h3>Price drops and saved searches</h3><p>When you cut a price or add a new listing, interested buyers get a notification.</p></div>
+   <div class="oz"><h3>Smart search and assistant</h3><p>“Near the sea in Kyrenia, 2+1 with garden, to rent”: it understands all five languages. The site assistant answers 24/7.</p></div>
+   <div class="oz"><h3>Video viewings and 360° tours</h3><p>Buyers abroad choose a day and time and request a video viewing.</p></div>
+   <div class="oz"><h3>Visible on Google</h3><p>Every listing has its own page in five languages; area guides bring buyers to your listings.</p></div></div>
+  <div class="paket">
+   <div class="pk u"><h3>Free</h3>Unlimited listings · translation into five languages · text and voice listings on Telegram · property requests · virtual staging · verified badge · client follow-up · video viewings · 360° · office team.</div>
+   <div class="pk l"><h3>Packages</h3>Export to other listing sites · automatic Facebook and Instagram posts · showcase options. Let’s discuss the terms in person.</div>
+  </div>
+ </div>
+</div>
+<script>
+if(location.search.includes('kilavuz')){document.body.classList.add('kil');
+ const rtl=document.documentElement.dir==='rtl';
+ [['dis',rtl?[103,203]:[100,200]],['ic',rtl?[100,200]:[103,203]]].forEach(([c,xs])=>{const s=document.querySelector('.'+c);
+  xs.forEach(x=>{const d=document.createElement('div');d.className='k';d.style.left=x+'mm';s.appendChild(d)});
+  const t=document.createElement('div');t.className='t';s.appendChild(t)})}
+</script>
+</body></html>

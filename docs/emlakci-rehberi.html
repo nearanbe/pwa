@@ -1,0 +1,358 @@
+<title>AdaCasa Emlakçı Rehberi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+@media print{.two.pk2{grid-template-columns:2fr 1fr}}
+/* AdaCasa logosu: lacivert (#14284B), mavi (#4A8FC7/#7DB3DF), altın (#B8893F). Düzen: broşür / kılavuz. Kapak bandı, ardından numaralı bölümler (gerçek bir sıra oldukları için numaralı),
+   yazdırmada (PDF) her ana bölüm yeni sayfada başlar. Renkler sitenin kendi paletinden. */
+:root{
+  --bg:#f6f8fb; --paper:#ffffff; --ink:#142036; --muted:#5a677d; --line:#e1e7f0;
+  --teal:#14284b; --teal-2:#24477a; --gold:#b8893f; --gold-2:#e2c48b; --soft:#edf2f8; --ok:#1f7a45;
+  --blue:#4a8fc7; --on-teal:#f4f1ea; --on-teal-muted:#c4d0e2;
+  --display:"Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --body:Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0b1526; --paper:#111f36; --ink:#eef2f7; --muted:#9aaac0; --line:#22324d;
+  --teal:#0a1a33; --teal-2:#1a3560; --gold:#d9bd83; --gold-2:#e8d3a2; --soft:#172843; --ok:#5cc58a;
+  --on-teal:#f4efe4; --on-teal-muted:#aebbd0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b1526; --paper:#111f36; --ink:#eef2f7; --muted:#9aaac0; --line:#22324d;
+  --teal:#0a1a33; --teal-2:#1a3560; --gold:#d9bd83; --gold-2:#e8d3a2; --soft:#172843; --ok:#5cc58a;
+  --on-teal:#f4efe4; --on-teal-muted:#aebbd0; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 var(--body)}
+.w{max-width:980px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.08;margin:0;text-wrap:balance;font-variant-numeric:lining-nums}
+.sh .n,.pkg .price{font-variant-numeric:lining-nums}
+h2{font-size:clamp(32px,4.6vw,46px)}
+h3{font-size:24px}
+p{margin:0}
+.muted{color:var(--muted)}
+.eyebrow{font:600 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+
+/* Kapak */
+.cover{background:radial-gradient(900px 380px at 90% -10%, rgba(74,143,199,.35), transparent 60%), linear-gradient(160deg,var(--teal),var(--teal-2));color:var(--on-teal);margin-top:calc(-1 * env(safe-area-inset-top, 0px));padding-top:calc(env(safe-area-inset-top, 0px) + 56px);padding-bottom:64px}
+.cover .w{display:grid;gap:22px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand b{display:block;font:600 44px/1 var(--display);letter-spacing:.01em;color:#fff}.brand b em{font-style:normal;color:var(--gold-2)}
+.brand small{display:block;font:600 10px/1 var(--body);letter-spacing:.22em;color:var(--on-teal-muted);margin-top:5px}
+.cover .eyebrow{color:var(--gold-2)}
+.cover h1{font-size:clamp(44px,8vw,84px);letter-spacing:-.01em}
+.cover h1 em{font-style:italic;color:var(--gold-2)}
+.cover .lead{font-size:clamp(17px,2.2vw,20px);max-width:58ch;color:var(--on-teal-muted)}
+.chain{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.chain span{border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 13px;font-size:14px;color:var(--on-teal)}
+.chain b{color:var(--gold-2);font-weight:600}
+.chain i{font-style:normal;color:var(--gold-2)}
+.cover .meta{font-size:13px;color:var(--on-teal-muted)}
+
+/* Bölümler */
+section.sec{padding:64px 0;border-bottom:1px solid var(--line)}
+.sh{display:grid;grid-template-columns:72px minmax(0,1fr);gap:18px;align-items:start;margin-bottom:28px}
+.sh .n{font:600 54px/0.9 var(--display);color:var(--gold)}
+.sh p{margin-top:10px;max-width:64ch;color:var(--muted)}
+@media(max-width:620px){.sh{grid-template-columns:1fr;gap:6px}.sh .n{font-size:40px}}
+
+/* Bir bakışta: 6 neden */
+.reasons{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.reason{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:8px;align-content:start}
+.reason h3{font-size:23px}
+.reason p{color:var(--muted);font-size:15px}
+.reason .tag{justify-self:start;font:600 12px/1 var(--body);background:var(--soft);border-radius:999px;padding:5px 9px;color:var(--ink)}
+
+/* Akış şeması */
+.flow{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px;overflow-x:auto}
+.flow svg{display:block;min-width:820px;width:100%;height:auto}
+.flow text{font-family:var(--body);fill:var(--ink)}
+.flow .sub{fill:var(--muted);font-size:12px}
+.flow .box{fill:var(--bg);stroke:var(--line)}
+.flow .hl{fill:var(--teal);stroke:var(--teal)}
+.flow .hlt{fill:var(--on-teal)}
+.flow .arrow{stroke:var(--gold);stroke-width:2;fill:none}
+.flow .ah{fill:var(--gold)}
+
+/* İletişim kartı */
+.kart{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;margin:14px 0 24px;padding:16px 20px;border:2px solid var(--gold);border-radius:16px;background:var(--paper)}
+.kart .kim small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.kart .kim b{display:block;font-family:var(--display,inherit);font-size:24px;color:var(--ink);line-height:1.2}
+.kart .kim span{display:block;color:var(--muted);margin-bottom:6px}
+.kart .kim p{margin:2px 0;font-size:15px}
+.kart .qr{text-decoration:none;text-align:center;font-size:12px;color:var(--muted)}
+.kart .qr svg{display:block;width:118px;height:118px;padding:6px;background:#fff;border-radius:8px;margin:0 auto 4px}
+/* Kılavuz adımları */
+.steps{display:grid;gap:14px;counter-reset:s}
+.steps+.steps{counter-reset:none;margin-top:14px}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.step::before{counter-increment:s;content:counter(s);width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--teal);color:var(--on-teal);font:600 20px/1 var(--display)}
+.step h3{font-size:22px;margin-bottom:6px}
+.step ol,.step ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}
+.step .where{display:inline-block;font:600 12.5px/1.2 var(--body);background:var(--soft);border-radius:8px;padding:4px 8px;margin-bottom:8px}
+.tip{margin-top:10px;font-size:14.5px;border-left:3px solid var(--gold);padding:4px 0 4px 12px;color:var(--muted)}
+kbd{font:600 13px var(--body);background:var(--soft);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px}
+
+/* Telegram sohbet örneği */
+.chat{display:grid;gap:8px;max-width:520px;margin-top:12px}
+.msg{padding:10px 13px;border-radius:14px;font-size:14.5px;max-width:92%}
+.msg.me{justify-self:end;background:var(--teal);color:var(--on-teal);border-bottom-right-radius:4px}
+.msg.bot{background:var(--soft);border-bottom-left-radius:4px}
+.msg .btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.msg .btns span{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:13px;font-weight:600}
+
+/* Alıcı tarafı */
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h3{font-size:22px;margin-bottom:6px}
+.card p{color:var(--muted);font-size:15px}
+
+/* Karşılaştırma ve paketler */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:15px}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 12px/1.3 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--soft)}
+tr:last-child td{border-bottom:0}
+td.yes{color:var(--ok);font-weight:600}
+.pk{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.pkg{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:center;display:grid;gap:6px}
+.pkg.best{border:2px solid var(--gold)}
+.pkg .price{font:600 46px/1 var(--display)}
+.pkg .per{color:var(--muted);font-size:14px}
+.pkg ul{list-style:none;padding:0;margin:8px 0 0;text-align:left;font-size:14px;display:grid;gap:4px}
+.pkg li::before{content:"✓ ";color:var(--gold);font-weight:700}
+
+/* Güven */
+.trust{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.trust div{border-top:3px solid var(--gold);padding-top:12px}
+.trust h3{font-size:21px;margin-bottom:4px}
+.trust p{color:var(--muted);font-size:14.5px}
+
+/* Kapanış */
+.close{background:linear-gradient(160deg,var(--teal),var(--teal-2));color:var(--on-teal);border-radius:22px;padding:36px 28px;margin:56px 0;display:grid;gap:14px}
+.close h2{color:var(--on-teal)}
+.close p{color:var(--on-teal-muted);max-width:62ch}
+.foot2{font-size:12px;opacity:.75}
+.close ol{margin:0;padding-left:20px;display:grid;gap:6px}
+.foot{color:var(--muted);font-size:13px;padding-bottom:48px}
+
+@media print{
+  @page{size:A4;margin:10mm 11mm 11mm}
+  body{background:#fff;font-size:9.8pt;line-height:1.4}
+  .w{padding-left:0;padding-right:0}
+  .cover{margin-top:0;padding:7mm 7mm 6mm;border-radius:10px}
+  .cover .w{gap:9px}
+  .brand b{font-size:30px}.brand svg{width:66px;height:40px}
+  .cover h1{font-size:26pt}
+  .cover .lead{font-size:10.5pt;max-width:none}
+  .chain span{padding:4px 10px;font-size:9pt}
+  section.sec{break-before:auto;padding:4mm 0 0;border-bottom:0}
+  .sh{grid-template-columns:34px minmax(0,1fr);gap:10px;margin-bottom:6px;break-after:avoid}
+  .sh .n{font-size:28px}
+  h2{font-size:20pt}
+  .sh p{margin-top:3px;max-width:none;font-size:9.8pt}
+  h3{font-size:13pt}
+  .reasons{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .reason{padding:9px 11px;gap:3px;border-radius:10px}
+  .reason h3{font-size:13.4pt}.reason p{font-size:9.5pt}
+  .reason .tag{font-size:7.5pt;padding:3px 7px}
+  .flow{padding:6px 8px;border-radius:10px}
+  .flow svg{min-width:0;max-height:40mm}
+  .steps{display:block;columns:2;column-gap:7px}
+  .steps .step{margin-bottom:7px;display:grid}
+  .steps+.steps{margin-top:0}
+  .step{grid-template-columns:26px minmax(0,1fr);gap:9px;padding:9px 11px;border-radius:10px}
+  .step::before{width:26px;height:26px;font-size:13px}
+  .step h3{font-size:13pt;margin-bottom:2px}
+  .step ol,.step ul{margin-top:2px;padding-left:15px;gap:1px;font-size:9.5pt}
+  .step .where{font-size:8pt;padding:2px 6px;margin-bottom:3px}
+  .tip{margin-top:4px;font-size:9pt;padding:1px 0 1px 8px}
+  kbd{font-size:8pt;padding:0 4px}
+  .chat{gap:4px;margin-top:6px;max-width:none}
+  .msg{padding:5px 9px;font-size:9pt;border-radius:10px}
+  .msg .btns{margin-top:4px}.msg .btns span{font-size:8pt;padding:2px 6px}
+  .two{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .card{padding:9px 11px;border-radius:10px}
+  .card h3{font-size:13pt;margin-bottom:2px}.card p{font-size:9.5pt}
+  .tw{border-radius:10px}
+  table{min-width:0;font-size:9.5pt}
+  th,td{padding:3px 8px}
+  .tw{break-inside:avoid}
+  th{font-size:7.5pt}
+  .trust{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px}
+  .trust div{padding-top:5px}.trust h3{font-size:13pt;margin-bottom:1px}.trust p{font-size:9.5pt}
+  .close{margin:3mm 0 2mm;padding:10px 16px;gap:6px;border-radius:12px}
+  .close h2{font-size:18pt}
+  .close ol{gap:1px;columns:2;column-gap:18px;display:block}
+  .close ol li{margin-bottom:2px}
+  .foot{padding-bottom:0;font-size:7.8pt}
+  .pk2 .card{min-height:0}
+  .reason,.step,.card,.trust div,.flow,.close,.msg,tr{break-inside:avoid}
+  #kilavuz{break-before:page}
+  .kart{margin:2mm 0 0;padding:8px 16px;border-radius:12px;break-inside:avoid}
+  .kart .kim b{font-size:18pt}.kart .kim p{font-size:10.5pt}.kart .kim small{font-size:8pt}
+  .kart .qr{font-size:8.5pt}.kart .qr svg{width:27mm;height:27mm}
+
+  thead{display:table-header-group}
+  .wide{grid-column:1 / -1}
+}
+</style>
+
+<header class="cover">
+  <div class="w">
+    <div class="brand"><svg viewBox="0 0 330 200" width="96" height="58" aria-hidden="true"><defs><linearGradient id="swa" x1="0" x2="1"><stop offset="0" stop-color="#7db3df"/><stop offset=".55" stop-color="#4a8fc7"/><stop offset="1" stop-color="#ffffff"/></linearGradient><linearGradient id="aua" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9b77a"/><stop offset=".5" stop-color="#b8893f"/><stop offset="1" stop-color="#8f6427"/></linearGradient></defs>
+<g ><path d="M128 122 180 14l44 78" fill="none" stroke="#ffffff" stroke-width="14"/><path d="M218 86 262 30l60 66" fill="none" stroke="#ffffff" stroke-width="11"/><path d="M284 30h10v34h-10zM289 62h9v88h-9z" fill="#ffffff"/><path d="M262 46 232 82" stroke="url(#aua)" stroke-width="4" stroke-linecap="round"/><path d="M212 94c42 6 52 40 30 70 8-32-4-54-30-70z" fill="url(#aua)"/><path d="M50 106c50-36 110-6 162-22l28-32 10 8-22 34c-60 24-120-4-178 12z" fill="url(#swa)"/><path d="M4 152c56-40 146-36 196-16 46 18 96 14 126-32-20 56-82 68-136 52C130 138 64 134 4 152z" fill="#7db3df"/><path d="M4 152c36-20 72-26 106-24-40 4-70 14-106 24z" fill="#4a8fc7"/><path d="M22 168c54-32 134-26 182-10 46 16 96 8 122-42-14 62-80 74-130 60-60-18-116-22-174-8z" fill="#ffffff"/><path d="M56 178c54-18 114-8 158 4 40 10 76 4 98-18-20 30-62 36-102 26-50-12-102-20-154-12z" fill="url(#aua)"/></g>
+</svg><span><b>ada<em>ca</em>sa</b><small>EMLAK İLAN PLATFORMU</small></span></div>
+    <span class="eyebrow">Emlak ofisleri, inşaat firmaları ve danışmanlar için rehber</span>
+    <h1>İlanı bir kez girin.<br><em>Her yerde, beş dilde</em> yayında olsun.</h1>
+    <p class="lead">AdaCasa, Kuzey Kıbrıs için kurulan, beş dilde (Türkçe, İngilizce, Rusça, Almanca, Arapça) yayın yapan bir emlak ilan sitesidir. İlan vermek ücretsizdir. İlanınızı Telegram’dan yazarak ya da <b>sesli mesajla</b> verirsiniz; gerisini sistem yapar. Bu rehber AdaCasa’nın işinizi nasıl kolaylaştırdığını ve adım adım nasıl kullanılacağını anlatır.</p>
+    <div class="chain" aria-label="Bir ilanın gittiği yerler">
+      <span><b>Telegram</b> ya da panel</span><i>→</i><span>AdaCasa (TR · EN · RU · DE · AR)</span><i>→</i><span>Diğer ilan siteleri</span><i>→</i><span>Facebook</span><span>Instagram</span>
+    </div>
+    <p class="meta">Sürüm 3.2 · Aralık 2026 · adacasa.com · bilgi@adacasa.com</p>
+  </div>
+</header>
+
+<main class="w">
+  <section class="sec" id="neden">
+    <div class="sh"><span class="n">01</span><div><h2>Neden AdaCasa? Bir bakışta</h2><p>Emlakçının en çok vaktini alan işler: aynı ilanı birçok yere tek tek girmek, yabancı müşteriye kendi dilinde cevap vermek ve gelen müşteriyi takip etmek. AdaCasa bu işleri sizin yerinize yapmak için kuruldu.</p></div></div>
+    <div class="reasons">
+      <div class="reason"><span class="tag">Ücretsiz</span><h3>İlan vermek ücretsiz</h3><p>İlan sayısı sınırı ve ilan ücreti yok. Ücretli olan yalnızca isteğe bağlı otomasyon paketleri.</p></div>
+      <div class="reason"><span class="tag">5 dil</span><h3>TR · EN · RU · DE · AR</h3><p>İlanınız Türkçe, İngilizce, Rusça, Almanca ve Arapça, her dilin kendi adresinde yayınlanır. Çeviriyi yapay zekâ yapar.</p></div>
+      <div class="reason"><span class="tag">Telegram · sesli</span><h3>Fotoğraf atın, konuşun, ilan hazır</h3><p>Fotoğrafları gönderin, bilgileri yazın ya da <b>sesli mesajla anlatın</b>; ilan beş dilde hazırlanır. Fiyat değiştirmek, fotoğraf silmek, “satıldı” demek de Telegram’dan, isterseniz sesle.</p></div>
+      <div class="reason"><span class="tag">Yeni müşteri</span><h3>Emlak talepleri size gelir</h3><p>Sitede aradığını bulamayan alıcı “emlak talebi” bırakır; adı, telefonu ve ne aradığı <b>tüm kayıtlı ofislere</b> anında gider. Hızlı dönen kazanır.</p></div>
+      <div class="reason"><span class="tag">Müşteri takibi</span><h3>Hiçbir müşteriyi kaçırmayın</h3><p>Her talep anında telefonunuza, Telegram’ınıza ve e-postanıza gelir. Panelde müşteri notu, durumu ve hatırlatma (1 gün, 1 saat, 5 dakika önce bildirim).</p></div>
+      <div class="reason"><span class="tag">Güven</span><h3>Doğrulanmış ve güncel ilan</h3><p>Tapu ya da yetki belgesini gönderin, ilanınız “✔ Doğrulanmış ilan” rozeti alsın. Ayda bir “hâlâ satışta mı?” teyidiyle ilanlarınız hep güncel görünür.</p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="guven">
+    <div class="sh"><span class="n">02</span><div><h2>Güven ve kurallar</h2><p>Dürüst ilanın kazandığı bir site olması için.</p></div></div>
+    <div class="trust">
+      <div><h3>Kopya ilan denetimi</h3><p>Fotoğraf ve açıklamalar otomatik karşılaştırılır; başkasının fotoğrafını kullanan ilan incelenir.</p></div>
+      <div><h3>Son tık sizde</h3><p>Diğer ilan sitelerine aktarımda “Yayınla”ya siz basarsınız; SMS ve captcha sizin kontrolünüzde.</p></div>
+      <div><h3>Kişisel veriler</h3><p>Alıcı bilgileri yalnızca size iletilir; belgeler gizlidir, bildirimler izinle gider (KVKK).</p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="kilavuz">
+    <div class="sh"><span class="n">03</span><div><h2>Kullanım kılavuzu: adım adım</h2><p>İlk ilanınızı yayına almak yaklaşık 10 dakika sürer. Sonraki ilanlar Telegram’dan birkaç dakika.</p></div></div>
+    <div class="steps">
+      <div class="step"><div><span class="where">Sitede → Kayıt ol</span><h3>Üye olun</h3>
+        <ul><li>Hesap türünüzü seçin: <b>emlak ofisi</b>, <b>inşaat firması</b>, <b>bireysel danışman</b> ya da <b>mülk sahibi</b>. Google ya da Facebook hesabınızla da kayıt olabilirsiniz.</li>
+        <li>E-postanıza gelen bağlantıyla hesabınızı doğrulayın.</li></ul>
+        </div></div>
+      <div class="step"><div><span class="where">Panelim → Profil ve vitrin</span><h3>Vitrin sayfanızı hazırlayın</h3>
+        <ul><li>Logonuzu, adresinizi, web sitenizi ve ruhsat numaranızı ekleyin; Instagram, Facebook, TikTok, YouTube hesaplarınızı bağlayın.</li>
+        <li>Vitrin adresinizi seçin (ör. <b>/tr/ofis/ofisinizin-adi/</b>) ve kartvizitinizde kullanın.</li></ul></div></div>
+    </div>
+    <div class="steps">
+      <div class="step"><div><span class="where">Panelim → Telegram</span><h3>Telegram’ı bağlayın, ilanı oradan verin</h3>
+        <ul><li><kbd>Telegram’ı bağla</kbd>’ya basın, açılan sohbette <kbd>Başlat</kbd>. Hesabınız yalnızca sizin Telegram’ınıza bağlanır.</li>
+        <li>Fotoğrafları gönderin; bilgileri WhatsApp’a yazar gibi yazın ya da 🎙 <b>sesli mesajla söyleyin</b>. <kbd>İlanı hazırla</kbd>’ya basın. Eksik bilgi varsa bot sorar; aidatı yazmadıysanız “Aidat var mı?” diye ayrıca sorar.</li>
+        <li>Satılık, kiralık, günlük kiralık; konut, arsa ve ticari (dükkân, ofis, depo, devren). Kiralıkta ödeme dönemi (aylık / 6 aylık / yıllık peşin), depozito, komisyon; günlükte minimum konaklama; arsada imar oranı, kat izni, kat karşılığı, yol / elektrik / su.</li></ul>
+        <div class="chat" aria-label="Telegram örneği">
+          <div class="msg me">📷 📷 📷 📷 (4 fotoğraf)</div>
+          <div class="msg me">🎙 0:12 (sesli mesaj)</div>
+          <div class="msg bot">🎙 <i>Anladığım:</i> “Alsancak’ta satılık 2+1, 95 metrekare, deniz manzaralı, ortak havuz. 145 bin sterlin, Türk koçan, KDV ödendi.”</div>
+          <div class="msg bot">📝 <b>Önizleme · #11024</b><br>Alsancak deniz manzaralı 2+1 daire<br>💰 £145.000 · 95 m² · 2+1 · 📜 Türk Koçan<br>📷 4 fotoğraf · 🌐 TR / EN / RU / DE / AR<div class="btns"><span>✅ Yayınla</span><span>✏️ Düzelt</span></div></div>
+          <div class="msg me">🎙 “fiyatı 139 bin yap”</div>
+          <div class="msg bot">🎉 İlanınız yayında.</div>
+        </div>
+        <p class="tip">Hangi bilgi zorunlu, hangisi müşteriye daha net bilgi verir? Telegram’da <kbd>/bilgi</kbd> yazın. Sesli mesaj en fazla 3 dakika; bot önce ne anladığını yazar.</p></div></div>
+      <div class="step"><div><span class="where">Telegram → /ilanlarim</span><h3>İlanlarınızı Telegram’dan yönetin</h3>
+        <ul><li><kbd>/ilanlarim</kbd> yazın; her ilanın altında <kbd>✏️</kbd> düğmesi çıkar. Değişikliği normal cümleyle yazın ya da söyleyin: “fiyat 175.000 sterlin”, “eşyalı, otopark da var”. Beş dildeki metin birlikte güncellenir.</li>
+        <li><kbd>📷 Fotoğraflar</kbd> ile silin ya da kapak yapın; <kbd>🏷 Satıldı / Kiralandı</kbd>, <kbd>🗑 İlanı kaldır</kbd> (geri açılabilir).</li></ul>
+        </div></div>
+      <div class="step"><div><span class="where">Telegram → otomatik</span><h3>Boş odaya sanal eşya</h3>
+        <ul><li>Gönderdiğiniz fotoğraflarda boş oda varsa bot sorar: “3. fotoğraftaki oda boş görünüyor. Eşyalı hâlini de göstermek ister misiniz?”</li>
+        <li><kbd>Evet</kbd> derseniz aynı odaya eşya yerleştirilmiş görsel hazırlanır ve önce size gösterilir. Beğenirseniz ilana eklenir.</li></ul>
+        <p class="tip">Asıl fotoğraf yerinde kalır; eşyalı görselde “Temsili eşyalı görünüm” yazar.</p></div></div>
+      <div class="step"><div><span class="where">Panelim → İlanlarım · ya da Telegram</span><h3>“✔ Doğrulanmış ilan” rozeti alın</h3>
+        <ul><li>İlanın satırındaki <kbd>📄 Doğrulama belgesi</kbd> ile tapu fotokopisini ya da mal sahibi yetki belgesini yükleyin (Telegram’da <kbd>/duzenle</kbd> → <kbd>📄 Doğrulama belgesi gönder</kbd>).</li>
+        <li>AdaCasa kontrol eder; onaylanınca rozet çıkar. Belge sitede yayınlanmaz, karardan sonra silinir.</li></ul>
+        </div></div>
+      <div class="step"><div><span class="where">Otomatik · 30 günde bir</span><h3>İlanlarınız hep güncel</h3>
+        <ul><li>Ayda bir Telegram’dan sorarız: “#11024 hâlâ satışta mı?” <kbd>✅ Evet</kbd> <kbd>🏷 Satıldı</kbd> <kbd>⏸ Kaldır</kbd>. Tek dokunuş.</li>
+        <li>İlanda “İlan sahibi 3 gün önce teyit etti” yazar. 7 gün cevap gelmezse ilan yayından kalkar; “Evet” deyince geri gelir.</li></ul>
+        </div></div>
+      <div class="step"><div><span class="where">Panelim → Talepler</span><h3>Müşteri takibi ve hatırlatmalar</h3>
+        <ul><li>Mesaj formu, WhatsApp ve görüntülü gezi talepleri tek listede; telefonla arayanı <kbd>＋ Müşteri ekle</kbd> ile girin. Her müşteriye durum (Yeni, Arandı, Görüşme, Teklif, Satış oldu, Olumsuz), not ve hatırlatma yazın.</li>
+        <li><kbd>🔔 Hatırlatmaları bu cihazda aç</kbd>: hatırlatma telefonunuza <b>1 gün, 1 saat ve 5 dakika önce</b> bildirim olarak gelir. Yeni talepler de anında bildirim olur.</li></ul></div></div>
+      <div class="step"><div><span class="where">Otomatik · telefon, Telegram, e-posta</span><h3>Emlak talepleri</h3>
+        <ul><li>Alıcı akıllı aramada ne istediğini yazar (“Girne’de bahçeli 3+1 villa, 300 bin sterline kadar”). Sonuçları beğenmezse <kbd>Emlak talebi bırak</kbd> der.</li>
+        <li>Adı, telefonu, ne aradığı, ne zaman almak istediği ve nasıl aranmak istediği <b>tüm kayıtlı ofislere</b> aynı anda gider; Talepler listenize “🏠 Emlak talebi” olarak düşer.</li></ul>
+        <p class="tip">Uygun ev varsa ilk arayan siz olun. Alıcı paylaşıma formda onay verir (KVKK).</p></div></div>
+      <div class="step"><div><span class="where">İlan sayfası → 📹 · 360°</span><h3>Görüntülü gezi ve 360° tur</h3>
+        <ul><li>Yurt dışındaki alıcı ilan sayfasından gün, saat ve uygulama (WhatsApp, Google Meet, Zoom, FaceTime) seçip görüntülü gezi ister.</li>
+        <li>Talep size Telegram ve bildirim olarak gelir; arayıp teyit edersiniz.</li>
+        <li><b>360° tur:</b> telefonun “Fotoğraf küresi” moduyla ya da 360° kamerayla çekip diğer fotoğraflarla yükleyin (Telegram’da <kbd>📎 → Dosya</kbd>).</li></ul></div></div>
+      <div class="step"><div><span class="where">Chrome → İlan Aktarıcı (paket)</span><h3>Diğer ilan sitelerine aktarın</h3>
+        <ul><li>Eklentiyi kurun, size verilen anahtarı yazın; ilan vermek istediğiniz diğer sitelere kendi hesabınızla giriş yapmış olun.</li>
+        <li>Eklentiden ilanı seçin → <kbd>Aktar</kbd>. Eklenti formu doldurur, sayfaları kendisi ilerletir ve fotoğrafları yükler; <b>ödeme ve “Yayınla” adımında durur</b>, son karar sizin. SMS kodu gerekirse Telegram botu sorar.</li></ul></div></div>
+      <div class="step"><div><span class="where">Panelim → Ekip (ofis hesabı)</span><h3>Ofis ekibinizi kurun</h3>
+        <ul><li>Danışmanlarınızı e-postayla davet edin; ilanları onay beklemeden yayına girer, paketinizi aylık sınırlarla paylaşabilirsiniz.</li>
+        <li>Herkes yalnız kendi ilanını düzenler. Ekipte açılan ilanlar ofisin portföyüdür: danışman ayrılırsa ilanlar sizin bildirdiğiniz kişiye aktarılır.</li></ul></div></div>
+    </div>
+  </section>
+
+  <section class="sec" id="alici">
+    <div class="sh"><span class="n">04</span><div><h2>Alıcının gördüğü: neden ilanınız daha çok iş getirir</h2><p>İyi ilan, alıcının sorusunu sormadan cevaplayan ve onu tekrar geri getiren ilandır.</p></div></div>
+    <div class="two">
+      <div class="card"><h3>Kendi dilinde, kendi para biriminde</h3><p>Beş dil; İngiliz alıcı sterlin, Avrupalı euro, Türk alıcı TL görür. TL kuru piyasadan yaklaşık 2 dakikada bir güncellenir; fiyatın TL karşılığı hep günceldir.</p></div>
+      <div class="card"><h3>Toplam maliyet hesaplayıcı</h3><p>Satılıkta tapu harcı, KDV, damga, avukat, trafo; kiralıkta <b>taşınma maliyeti</b> (peşin kira, depozito, komisyon, aidat). Yanında “Ev satın alma rehberi” bağlantısı.</p></div>
+      <div class="card"><h3>Fiyat düştü bildirimi</h3><p>Alıcı “Fiyat düşerse haber ver” der. Fiyatı indirdiğiniz an telefonuna bildirim gider; ilanda “🔻 Fiyat düştü” etiketi ve fiyat geçmişi görünür.</p></div>
+      <div class="card"><h3>Kayıtlı arama bildirimi</h3><p>“Girne’de 2+1, 150 bin altı” arayan alıcı aramasını kaydeder. Yeni ilanınız eklenince ona “Aradığınız kriterlerde yeni ilan eklendi” bildirimi gider.</p></div>
+      <div class="card"><h3>Akıllı arama + talep</h3><p>Alıcı cümleyle arar: “Girne’de denize yakın, bahçeli 2+1 kiralık”; beş dili de anlar. Bulamazsa tek tıkla emlak talebi bırakır, talep size gelir.</p></div>
+      <div class="card"><h3>Tapu, konum, trend, güven</h3><p>Tapu türü, harita, yakındaki okul/market/plaj, bölgenin m² fiyat trendi. “✔ Doğrulanmış” ve “X gün önce teyit edildi” satırları güven verir.</p></div>
+      <div class="card"><h3>Kolay iletişim</h3><p>Telefonu göster, WhatsApp (ilan numarasıyla hazır mesaj), mesaj formu ve görüntülü gezi. Ofis kartında logonuz ve diğer ilanlarınız.</p></div>
+      <div class="card"><h3>Galeri, 360° ve sanal eşya</h3><p>Tam ekran galeri, oda oda 360° tur ve boş odalar için etiketli eşyalı görünüm. Telefonda hızlı açılır, uygulama gibi ana ekrana eklenir.</p></div>
+      <div class="card"><h3>Google’da görünürlük</h3><p>Her ilan beş dilde ayrı sayfa; şehir, bölge ve oda aramalarında Google’a gönderilir. Bölge rehberleri (Alsancak, Lapta, Long Beach…) alıcıyı ilanlarınıza getirir.</p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="karsilastirma">
+    <div class="sh"><span class="n">05</span><div><h2>Elle mi, AdaCasa ile mi?</h2><p>Aynı işi yapmanın iki yolu.</p></div></div>
+    <div class="tw"><table>
+      <thead><tr><th>İş</th><th>Elle</th><th>AdaCasa ile</th></tr></thead>
+      <tbody>
+        <tr><td>İlan metni ve çeviri</td><td>Her dil, her site için tekrar yazılır</td><td class="yes">Bir kez; beş dile otomatik</td></tr>
+        <tr><td>İlan girmek</td><td>Bilgisayar başında form form</td><td class="yes">Telegram’dan fotoğraf + yazı ya da sesli mesaj</td></tr>
+        <tr><td>İlanı güncellemek</td><td>Siteye girip formu yeniden açmak</td><td class="yes">Tek cümle ya da tek sesli mesaj</td></tr>
+        <tr><td>Diğer ilan siteleri</td><td>Alan alan doldurulur</td><td class="yes">Eklenti doldurur, siz onaylarsınız</td></tr>
+        <tr><td>Facebook / Instagram</td><td>Ayrı ayrı hazırlanıp paylaşılır</td><td class="yes">Yayına girince otomatik</td></tr>
+        <tr><td>Gelen müşteri</td><td>WhatsApp, telefon, not defteri</td><td class="yes">Tek liste, not, durum, hatırlatma bildirimi</td></tr>
+        <tr><td>Aradığını bulamayan alıcı</td><td>Siteden çıkar, kaybolur</td><td class="yes">Emlak talebi tüm ofislere gelir</td></tr>
+        <tr><td>Satılmış ilanlar</td><td>Unutulur, alıcı boşuna arar</td><td class="yes">Ayda bir tek dokunuşla teyit</td></tr>
+        <tr><td>Alıcıya güven</td><td>Sözle anlatılır</td><td class="yes">Doğrulanmış ilan rozeti, maliyet hesabı</td></tr>
+        <tr><td>Fiyat indirimi</td><td>Kimse fark etmeyebilir</td><td class="yes">İlgilenen alıcılara anında bildirim</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="sec" id="paketler">
+    <div class="sh"><span class="n">06</span><div><h2>Ne ücretsiz, ne paketli?</h2><p>İlan vermek her zaman ücretsiz. Paketler yalnızca zaman kazandıran otomasyonlar içindir.</p></div></div>
+    <div class="two pk2">
+      <div class="card wide2"><h3>Ücretsiz</h3><p>Sınırsız ilan · beş dilde otomatik çeviri · Telegram’dan yazılı ve sesli ilan verme ve yönetme · emlak talepleri · sanal eşya · doğrulanmış ilan rozeti · 30 günlük teyit · talepler ve müşteri takibi · hatırlatma bildirimleri · görüntülü gezi talepleri · 360° tur · ofis ekibi.</p></div>
+      <div class="card"><h3>Paketli</h3><p>Diğer ilan sitelerine aktarım (İlan Aktarıcı) · Facebook ve Instagram’da otomatik paylaşım · vitrin seçenekleri (ana sayfa, kategori, acil, öne çıkar). Paket koşullarını görüşmede konuşalım.</p></div>
+    </div>
+  </section>
+
+  <div class="close">
+    <h2>Bugün başlayın</h2>
+    <ol>
+      <li>adacasa.com → <b>Kayıt ol</b> → hesap türünüzü seçin.</li>
+      <li>Panelim → <b>Telegram’ı bağla</b>.</li>
+      <li>İlk ilanınızın fotoğraflarını gönderin; bilgileri yazın ya da sesli mesajla söyleyin.</li>
+      <li>Panelim → Talepler → <b>🔔 Hatırlatmaları bu cihazda aç</b>.</li>
+    </ol>
+    <p>Sorularınız için: <b>bilgi@adacasa.com</b> · <b>adacasa.com</b> · sitedeki “Sıkça sorulan sorular” sayfası.</p>
+    <p class="foot2">Aralık 2026. Ekran adları sitenin Türkçe arayüzüne göredir. Maliyet hesaplayıcı ve tapu bilgileri genel bilgidir; alıcılarınızı bağımsız bir avukata yönlendirin.</p>
+  </div>
+  <div class="kart">
+    <div class="kim"><small>İletişim</small><b>Umut Demir Özdemir</b><span>AdaCasa · Kurucu</span>
+      <p>📞 WhatsApp: <strong>+90 548 857 01 07</strong></p>
+      <p>✉️ bilgi@adacasa.com · 🌐 adacasa.com</p></div>
+    <a class="qr" href="https://wa.me/905488570107?text=Merhaba%2C%20AdaCasa%20rehberini%20ald%C4%B1m%2C%20bilgi%20almak%20istiyorum."><svg role="img" aria-label="WhatsApp QR kodu" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h41v41H0z"/><path stroke="#14284b" d="M0 0.5h7m3 0h2m1 0h2m1 0h3m1 0h1m1 0h1m2 0h6m3 0h7M0 1.5h1m5 0h1m2 0h2m2 0h2m2 0h2m1 0h1m3 0h1m1 0h6m2 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m4 0h1m3 0h1m1 0h1m4 0h1m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h2m1 0h3m1 0h2m2 0h1m1 0h3m6 0h2m2 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m4 0h1m3 0h2m2 0h2m2 0h1m1 0h1m4 0h1m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h2m4 0h2m3 0h1m3 0h4m2 0h1m4 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h1m11 0h1m1 0h1m1 0h1m1 0h3M0 8.5h1m1 0h5m5 0h2m1 0h1m2 0h3m3 0h1m4 0h1m1 0h2m1 0h5M4 9.5h2m3 0h2m1 0h1m4 0h1m2 0h1m2 0h4m2 0h4m2 0h2m1 0h1M2 10.5h2m1 0h3m3 0h1m1 0h3m3 0h3m2 0h1m1 0h3m1 0h1m1 0h3M8 11.5h1m1 0h4m2 0h1m1 0h4m1 0h2m2 0h2m2 0h2m4 0h1m1 0h2M1 12.5h3m2 0h2m1 0h2m1 0h1m2 0h1m2 0h6m3 0h1m3 0h2m2 0h6M0 13.5h1m2 0h1m3 0h1m1 0h3m1 0h3m1 0h1m2 0h1m1 0h1m1 0h1m1 0h5m1 0h2m3 0h2M0 14.5h2m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h2m4 0h1m6 0h2m4 0h1m2 0h4M2 15.5h1m1 0h2m1 0h5m3 0h1m1 0h2m1 0h3m2 0h1m1 0h1m2 0h1m3 0h2m1 0h1m1 0h2M1 16.5h1m1 0h1m1 0h3m4 0h4m2 0h2m1 0h4m1 0h1m3 0h2m1 0h1m1 0h1m1 0h1m1 0h2M0 17.5h2m1 0h1m1 0h1m1 0h4m3 0h5m1 0h1m3 0h2m1 0h1m1 0h1m2 0h1m1 0h3m1 0h2M0 18.5h1m1 0h2m1 0h6m2 0h1m2 0h4m2 0h3m1 0h5m1 0h3m1 0h1m2 0h1M1 19.5h2m2 0h1m1 0h3m4 0h1m1 0h2m3 0h1m2 0h1m2 0h1m5 0h2m1 0h1m1 0h1M0 20.5h1m2 0h2m1 0h1m3 0h1m4 0h2m1 0h1m2 0h2m8 0h3m2 0h2m2 0h1M0 21.5h3m1 0h2m5 0h2m1 0h1m2 0h2m1 0h3m3 0h3m6 0h2m1 0h3M0 22.5h2m1 0h6m2 0h2m2 0h1m2 0h1m1 0h2m2 0h1m2 0h2m1 0h2m1 0h2m2 0h2M4 23.5h2m1 0h1m2 0h3m1 0h1m1 0h1m5 0h1m1 0h1m2 0h1m6 0h1m4 0h2M2 24.5h2m2 0h5m2 0h1m1 0h2m2 0h1m3 0h1m1 0h1m3 0h3m1 0h5m2 0h1M1 25.5h2m1 0h2m1 0h1m1 0h2m1 0h2m3 0h1m2 0h1m2 0h1m2 0h1m1 0h4m5 0h1M1 26.5h1m4 0h1m1 0h1m2 0h5m3 0h1m1 0h2m4 0h2m3 0h1m1 0h1m1 0h1m2 0h2M0 27.5h2m2 0h1m3 0h1m2 0h1m3 0h4m1 0h1m3 0h1m2 0h7m1 0h1m1 0h1m1 0h1M4 28.5h8m2 0h1m1 0h1m1 0h1m1 0h4m2 0h1m3 0h11M0 29.5h1m2 0h1m1 0h1m1 0h5m1 0h1m1 0h3m4 0h1m2 0h5m3 0h1m1 0h2M0 30.5h1m1 0h1m1 0h1m1 0h1m4 0h1m1 0h1m1 0h2m2 0h1m1 0h1m1 0h2m1 0h1m3 0h1m2 0h6M0 31.5h1m1 0h1m1 0h1m2 0h1m3 0h3m1 0h2m1 0h1m1 0h3m3 0h1m3 0h1m1 0h3m2 0h1M0 32.5h1m2 0h2m1 0h2m2 0h1m2 0h4m1 0h6m4 0h1m2 0h7m1 0h2M8 33.5h2m1 0h1m2 0h2m9 0h1m1 0h1m1 0h1m2 0h1m3 0h1m1 0h1M0 34.5h7m3 0h3m2 0h2m1 0h2m5 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1M0 35.5h1m5 0h1m1 0h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m5 0h3m3 0h2m1 0h2M0 36.5h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h4m1 0h2m1 0h3m2 0h1m5 0h6m2 0h1M0 37.5h1m1 0h3m1 0h1m1 0h2m1 0h3m4 0h1m1 0h1m1 0h1m1 0h1m1 0h4m2 0h2m1 0h1m2 0h2M0 38.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m3 0h2m2 0h2m2 0h1m3 0h1m2 0h6m1 0h1M0 39.5h1m5 0h1m5 0h1m3 0h2m3 0h2m1 0h4m2 0h2m1 0h2m1 0h4M0 40.5h7m1 0h1m1 0h2m1 0h2m2 0h1m1 0h3m1 0h2m2 0h1m1 0h1m1 0h1m1 0h1m1 0h3"/></svg>
+<span>Okutun, WhatsApp’tan yazın</span></a>
+  </div>
+</main>

@@ -9,6 +9,8 @@
  *         imza ve onay kodu doğrulanınca paket kendiliğinden tanımlanır.
  *
  * Ayarlar: ec_payment = [bank_name, holder, iban, bank_note, pos_on, pos_client, pos_key(şifreli), pos_url, pos_test]
+ * Havale: tutar sipariş anında güncel kurla TL'ye çevrilip siparişe sabitlenir (amount_try, fx_rate);
+ *         üye EFT açıklamasına yalnızca sıra numaralı sipariş kodunu (AdaCasa01, AdaCasa02 …) yazar.
  * Sipariş durumu: pending (yeni) → review (dekont yüklendi) → paid (ödendi, paket verildi) | cancelled | failed
  *
  * REST:
@@ -43,6 +45,50 @@ function ec_payment_methods(): array
     return $m;
 }
 
+/** Sıra numaralı, yazması kolay sipariş kodu: AdaCasa01, AdaCasa02, … (99'dan sonra AdaCasa100) */
+function ec_order_new_ref(): string
+{
+    global $wpdb;
+    $t = ec_table('orders');
+    $max = (int) $wpdb->get_var("SELECT MAX(CAST(SUBSTRING(ref, 8) AS UNSIGNED)) FROM $t WHERE ref REGEXP '^AdaCasa[0-9]+$'");
+    $n = max($max, (int) get_option('ec_order_seq', 0)) + 1;
+    for ($i = 0; $i < 50; $i++, $n++) {
+        $ref = 'AdaCasa' . str_pad((string) $n, 2, '0', STR_PAD_LEFT);
+        if (!$wpdb->get_var($wpdb->prepare("SELECT id FROM $t WHERE ref = %s", $ref))) {
+            update_option('ec_order_seq', $n, false);
+            return $ref;
+        }
+    }
+    return 'AdaCasa' . gmdate('ymdHis');
+}
+
+/** Açıklamaya yazılan metinden sipariş kodunu bulur: "adacasa 7", "ADACASA07", "AdaCasa-07" → AdaCasa07 */
+function ec_order_ref_normalize(string $q): string
+{
+    if (preg_match('/ada\s*-?\s*casa\s*[-#:]?\s*0*(\d+)/i', $q, $m)) {
+        return 'AdaCasa' . str_pad($m[1], 2, '0', STR_PAD_LEFT);
+    }
+    return '';
+}
+
+/** Güncel kurla TL karşılığı (yukarı yuvarlanmış tam TL). @return array [tl, kur (1 birim = ? TL)] */
+function ec_try_equiv(float $amount, string $cur = 'GBP'): array
+{
+    $r = ec_rates();
+    $try = (float) ($r['TRY'] ?? 0);
+    $base = $cur === 'GBP' ? 1.0 : (float) ($r[$cur] ?? 0);
+    if ($try <= 0 || $base <= 0 || $cur === 'TRY') {
+        return [$cur === 'TRY' ? $amount : 0.0, $cur === 'TRY' ? 1.0 : 0.0];
+    }
+    $rate = $try / $base;
+    return [(float) ceil(round($amount * $rate, 2)), round($rate, 4)];
+}
+
+function ec_tl_money(float $v): string
+{
+    return number_format($v, 0, ',', '.') . ' TL';
+}
+
 function ec_order_row(int $id): ?array
 {
     global $wpdb;
@@ -56,24 +102,90 @@ function ec_order_by_ref(string $ref): ?array
 }
 
 /** @return array|WP_Error */
-function ec_order_create(array $agent, int $package_id, string $method)
+function ec_order_create(array $agent, int $package_id, string $method, bool $use_points = false)
 {
     global $wpdb;
     $pkg = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . ec_table('packages') . ' WHERE id = %d AND active = 1', $package_id), ARRAY_A);
     if (!$pkg || $pkg['amount'] === null || (float) $pkg['amount'] <= 0) {
         return new WP_Error('ec_invalid', 'Bu paket online satın alınamıyor.', ['status' => 400]);
     }
-    if (!in_array($method, ec_payment_methods(), true)) {
+    // 1.39: Tek İlan yalnız ev sahiplerine (emlakçılar Basic / Standart / Premium alır)
+    if (function_exists('ec_package_code') && ec_package_code((int) $package_id) === 'tek' && ($agent['kind'] ?? '') !== 'sahibi') {
+        return new WP_Error('ec_invalid', 'Tek İlan paketi yalnız mülk sahipleri içindir; emlakçılar Basic, Standart ya da Premium paket alabilir.', ['status' => 400]);
+    }
+    // 1.40: Basic'ten geçene Standart/Premium ilk ay indirimi
+    $upg = function_exists('ec_upgrade_applies') && ec_upgrade_applies($agent, $package_id);
+    if ($upg) {
+        $pkg['amount'] = ec_upgrade_price((float) $pkg['amount']);
+    }
+    // 1.33: puanla ödeme (vitrin tamamen, paket kısmen)
+    $pts = 0;
+    $ptsGbp = 0.0;
+    $cur = $pkg['currency'] ?: 'EUR';
+    $amount = (float) $pkg['amount'];
+    if (($use_points || $method === 'points') && function_exists('ec_points_quote')) {
+        if (!ec_points_can_spend($agent)) {
+            return new WP_Error('ec_points', 'Puanlarınız ofisinizin hesabında toplanıyor; puanı ofis hesabı kullanır.', ['status' => 400]);
+        }
+        [$pts, $ptsGbp, $full] = ec_points_quote($agent, $pkg);
+        if ($method === 'points' && !$full) {
+            return new WP_Error('ec_points', 'Puanınız bu ürün için yetmiyor.', ['status' => 400]);
+        }
+        if ($pts > 0) {
+            $amount = $full ? 0.0 : max(0.0, round($amount - ($cur === 'GBP' ? $ptsGbp : $ptsGbp * ((ec_rates()[$cur] ?? 1) ?: 1)), 2));
+            if ($amount < 0.01) {
+                $method = 'points';
+                $amount = 0.0;
+            }
+        }
+    }
+    if ($method !== 'points' && !in_array($method, ec_payment_methods(), true)) {
         return new WP_Error('ec_invalid', 'Bu ödeme yöntemi şu an kullanılamıyor.', ['status' => 400]);
     }
-    $ref = 'AC' . gmdate('ymd') . strtoupper(wp_generate_password(6, false, false));
-    $wpdb->insert(ec_table('orders'), [
-        'agent_id' => (int) $agent['id'], 'package_id' => $package_id, 'amount' => (float) $pkg['amount'], 'currency' => $pkg['currency'] ?: 'EUR',
+    $ref = ec_order_new_ref();
+    $row = [
+        'agent_id' => (int) $agent['id'], 'package_id' => $package_id, 'amount' => $amount, 'currency' => $cur,
         'method' => $method, 'status' => 'pending', 'ref' => $ref, 'created_at' => ec_now(),
-    ]);
+        'points' => $pts, 'points_value' => $pts ? $ptsGbp : null,
+    ];
+    if ($upg) {
+        $row['note'] = 'Basic geçiş: ilk ay %' . EC_UPGRADE_PCT . ' indirim';
+    }
+    if ($pts > 0) {
+        $wpdb->insert(ec_table('orders'), $row);
+        $oid = (int) $wpdb->insert_id;
+        if (!$oid || !ec_points_spend((int) $agent['id'], $pts, $oid, 'Sipariş ' . $ref . ' — ' . $pkg['name'])) {
+            $oid && $wpdb->delete(ec_table('orders'), ['id' => $oid]);
+            return new WP_Error('ec_points', 'Puan düşülemedi, lütfen tekrar deneyin.', ['status' => 409]);
+        }
+        if ($method === 'points') {
+            $o = ec_order_row($oid);
+            ec_order_mark_paid($o, '', $pts . ' puan');
+            return ec_order_row($oid);
+        }
+        $wpdb->delete(ec_table('orders'), ['id' => $oid]); // aşağıda havale bilgisiyle yeniden yazılır (aynı kod)
+        $row['id'] = $oid;
+    }
+    if ($method === 'bank') {
+        [$tl, $rate] = ec_try_equiv($amount, $cur);
+        if ($tl > 0) {
+            $row['amount_try'] = $tl;
+            $row['fx_rate'] = $rate;
+        }
+    }
+    $wpdb->insert(ec_table('orders'), $row);
     $o = ec_order_row((int) $wpdb->insert_id);
     if ($method === 'bank') {
-        ec_notify_admin(sprintf("🧾 Yeni havale siparişi %s: %s — %s (%s %s)", $ref, $agent['name'], $pkg['name'], number_format((float) $pkg['amount'], 2, ',', '.'), $o['currency']), admin_url('admin.php?page=ec-packages#siparisler'), false);
+        $tlTxt = !empty($o['amount_try']) ? ' = ' . ec_tl_money((float) $o['amount_try']) : '';
+        ec_notify_admin(sprintf("🧾 Yeni havale siparişi %s: %s — %s (%s %s%s%s)\nEFT açıklamasında bu kodu arayın: %s", $ref, $agent['name'], $pkg['name'], number_format((float) $o['amount'], 2, ',', '.'), $o['currency'], $tlTxt, $pts ? ' + ' . $pts . ' puan' : '', $ref), admin_url('admin.php?page=ec-packages&ara=' . $ref . '#siparisler'), true);
+        $b = ec_bank_info();
+        ec_notify_member($agent, 'Havale bilgileri — sipariş ' . $ref,
+            "Merhaba,\n\n" . $pkg['name'] . " için siparişiniz açıldı.\n\n"
+            . 'Gönderilecek tutar: ' . ($tlTxt ? ec_tl_money((float) $o['amount_try']) . ' (' . number_format((float) $o['amount'], 2, ',', '.') . ' ' . $cur . ', kur ' . number_format((float) $o['fx_rate'], 4, ',', '.') . ')' : number_format((float) $o['amount'], 2, ',', '.') . ' ' . $cur) . "\n"
+            . ($b['bank'] ? 'Banka: ' . $b['bank'] . "\n" : '') . 'Alıcı: ' . $b['holder'] . "\nIBAN: " . $b['iban'] . "\n\n"
+            . "EFT / havale AÇIKLAMASINA yalnızca şu kodu yazın: " . $ref . "\n\n"
+            . "Ödemeden sonra Panelim → Paketim → Siparişlerim bölümünden dekontu yükleyebilirsiniz. Ödeme hesabımıza geçince paketiniz tanımlanır.\n\n"
+            . add_query_arg('bolum', 'paket', ec_url_section('panel', ec_member_lang((int) ($agent['wp_user_id'] ?? 0)))), false); // banka bilgisi telefon ekranına düşmesin
     }
     return $o;
 }
@@ -91,7 +203,7 @@ function ec_order_mark_paid(array $o, string $bankRef = '', string $note = ''): 
         'subscription_id' => is_wp_error($sub) ? null : (int) $sub,
     ], ['id' => $o['id']]);
     $a = ec_agent((int) $o['agent_id']);
-    ec_notify_admin(sprintf("✅ Ödeme alındı %s: %s — %s %s (%s)", $o['ref'], $a['name'] ?? '?', number_format((float) $o['amount'], 2, ',', '.'), $o['currency'], $o['method'] === 'card' ? 'kart' : 'havale'), admin_url('admin.php?page=ec-packages#siparisler'), true);
+    ec_notify_admin(sprintf("✅ Ödeme alındı %s: %s — %s %s (%s)", $o['ref'], $a['name'] ?? '?', number_format((float) $o['amount'], 2, ',', '.'), $o['currency'], ['card' => 'kart', 'bank' => 'havale', 'points' => 'puan'][$o['method']] ?? $o['method']) . (!empty($o['points']) && $o['method'] !== 'points' ? ' + ' . (int) $o['points'] . ' puan' : ''), admin_url('admin.php?page=ec-packages#siparisler'), true);
 }
 
 /* ---------------- NestPay / Cardplus 3D Pay Hosting (hash ver3) ---------------- */
@@ -184,6 +296,8 @@ function ec_orders_for(int $agent_id): array
     return array_map(fn($o) => [
         'id' => (int) $o['id'], 'ref' => $o['ref'], 'package' => $o['pkg_name'], 'amount' => (float) $o['amount'], 'currency' => $o['currency'],
         'method' => $o['method'], 'status' => $o['status'], 'receipt' => (bool) $o['receipt_path'], 'created_at' => $o['created_at'],
+        'amount_try' => $o['amount_try'] !== null ? (float) $o['amount_try'] : null, 'fx_rate' => $o['fx_rate'] !== null ? (float) $o['fx_rate'] : null,
+        'points' => (int) ($o['points'] ?? 0),
     ], $wpdb->get_results($wpdb->prepare(
         'SELECT o.*, p.name pkg_name FROM ' . ec_table('orders') . ' o LEFT JOIN ' . ec_table('packages') . ' p ON p.id = o.package_id WHERE o.agent_id = %d ORDER BY o.id DESC LIMIT 30',
         $agent_id
@@ -214,11 +328,16 @@ add_action('rest_api_init', function () {
                 if (!$a) {
                     return new WP_Error('ec_no_agent', 'Üye hesabı gerekli', ['status' => 400]);
                 }
-                $o = ec_order_create($a, (int) $r->get_param('package_id'), sanitize_key((string) $r->get_param('method')));
+                $o = ec_order_create($a, (int) $r->get_param('package_id'), sanitize_key((string) $r->get_param('method')), (bool) $r->get_param('use_points'));
                 if (is_wp_error($o)) {
                     return $o;
                 }
-                $out = ['id' => (int) $o['id'], 'ref' => $o['ref'], 'amount' => (float) $o['amount'], 'currency' => $o['currency'], 'method' => $o['method']];
+                $out = ['id' => (int) $o['id'], 'ref' => $o['ref'], 'amount' => (float) $o['amount'], 'currency' => $o['currency'], 'method' => $o['method'],
+                    'amount_try' => $o['amount_try'] !== null ? (float) $o['amount_try'] : null, 'fx_rate' => $o['fx_rate'] !== null ? (float) $o['fx_rate'] : null,
+                    'points' => (int) $o['points'], 'status' => $o['status']];
+                if ($o['method'] === 'points') {
+                    return $out;
+                }
                 if ($o['method'] === 'card') {
                     $out['pay'] = ec_nestpay_form($o, ec_rest_lang($r));
                 } else {
@@ -269,6 +388,7 @@ add_action('rest_api_init', function () {
                 ec_order_mark_paid($o, (string) ($post['AuthCode'] ?? $post['TransId'] ?? ''), 'Kart: ' . substr((string) ($post['MaskedPan'] ?? ''), -4));
             } elseif ($o && $o['status'] === 'pending') {
                 $wpdb->update(ec_table('orders'), ['status' => 'failed', 'note' => mb_substr($msg, 0, 250)], ['id' => $o['id']]);
+                do_action('ec_order_status_changed', (int) $o['id'], 'failed');
             }
             $a = $o ? ec_agent((int) $o['agent_id']) : null;
             $lang = $a ? ec_member_lang((int) $a['wp_user_id']) : 'tr';
@@ -292,10 +412,17 @@ add_action('rest_api_init', function () {
 function ec_admin_orders_html(): string
 {
     global $wpdb;
+    $ara = trim(sanitize_text_field(wp_unslash($_GET['ara'] ?? '')));
+    $kod = ec_order_ref_normalize($ara);
+    $where = $ara === '' ? '' : ($kod ? $wpdb->prepare(' WHERE o.ref = %s', $kod)
+        : $wpdb->prepare(' WHERE o.ref LIKE %s OR a.name LIKE %s', '%' . $wpdb->esc_like($ara) . '%', '%' . $wpdb->esc_like($ara) . '%'));
     $rows = $wpdb->get_results('SELECT o.*, a.name agent_name, p.name pkg_name FROM ' . ec_table('orders') . ' o LEFT JOIN ' . ec_table('agents') . ' a ON a.id = o.agent_id LEFT JOIN '
-        . ec_table('packages') . ' p ON p.id = o.package_id ORDER BY (o.status = \'review\') DESC, o.id DESC LIMIT 100', ARRAY_A) ?: [];
+        . ec_table('packages') . ' p ON p.id = o.package_id' . $where . ' ORDER BY (o.status = \'review\') DESC, o.id DESC LIMIT 100', ARRAY_A) ?: [];
     $lbl = ['pending' => 'Ödeme bekleniyor', 'review' => '🧾 Dekont geldi — onay bekliyor', 'paid' => '✅ Ödendi', 'cancelled' => 'İptal', 'failed' => '✗ Başarısız'];
-    $h = '<h2 id="siparisler">Siparişler</h2><table class="widefat striped"><thead><tr><th>Kod</th><th>Üye</th><th>Paket</th><th>Tutar</th><th>Yöntem</th><th>Durum</th><th>Tarih</th><th></th></tr></thead><tbody>';
+    $h = '<h2 id="siparisler">Siparişler</h2>'
+        . '<form method="get" style="margin:0 0 10px"><input type="hidden" name="page" value="ec-packages"><input name="ara" value="' . esc_attr($ara) . '" placeholder="EFT açıklamasındaki kod ya da üye adı" class="regular-text"> <button class="button">Bul</button>'
+        . ($ara !== '' ? ' <a class="button-link" href="' . esc_url(admin_url('admin.php?page=ec-packages#siparisler')) . '">Tümünü göster</a>' : '') . '</form>'
+        . '<p class="description">Havale gelince Enpara’daki açıklamada yazan kodu (ör. AdaCasa07; “adacasa 7” gibi yazılmışsa da bulunur) buraya yazın; sipariş bulunur, tutarı karşılaştırıp “Ödendi — paketi ver”e basın.</p><table class="widefat striped"><thead><tr><th>Kod</th><th>Üye</th><th>Paket</th><th>Tutar</th><th>Yöntem</th><th>Durum</th><th>Tarih</th><th></th></tr></thead><tbody>';
     if (!$rows) {
         $h .= '<tr><td colspan="8">Henüz sipariş yok.</td></tr>';
     }
@@ -309,7 +436,7 @@ function ec_admin_orders_html(): string
             $acts[] = '<a class="button" target="_blank" href="' . esc_url(wp_nonce_url(admin_url('admin-post.php?action=ec_receipt&id=' . (int) $o['id']), 'ec_receipt_' . $o['id'])) . '">Dekontu aç</a>';
         }
         $h .= '<tr><td><code>' . esc_html($o['ref']) . '</code></td><td>' . esc_html((string) $o['agent_name']) . '</td><td>' . esc_html((string) $o['pkg_name']) . '</td><td>'
-            . esc_html(number_format((float) $o['amount'], 2, ',', '.') . ' ' . $o['currency']) . '</td><td>' . ($o['method'] === 'card' ? 'Kart' : 'Havale/EFT') . '</td><td>'
+            . esc_html(number_format((float) $o['amount'], 2, ',', '.') . ' ' . $o['currency']) . ($o['amount_try'] !== null ? '<br><b>' . esc_html(ec_tl_money((float) $o['amount_try'])) . '</b><br><small>kur ' . esc_html(number_format((float) $o['fx_rate'], 4, ',', '.')) . '</small>' : '') . '</td><td>' . (['card' => 'Kart', 'bank' => 'Havale/EFT', 'points' => '⭐ Puan'][$o['method']] ?? $o['method']) . (!empty($o['points']) && $o['method'] !== 'points' ? '<br><small>+ ' . (int) $o['points'] . ' puan</small>' : '') . '</td><td>'
             . esc_html($lbl[$o['status']] ?? $o['status']) . ($o['note'] ? '<br><small>' . esc_html($o['note']) . '</small>' : '') . '</td><td>' . esc_html(get_date_from_gmt($o['created_at'], 'd.m.Y H:i')) . '</td><td>' . implode(' ', $acts) . '</td></tr>';
     }
     $h .= '</tbody></table>';
@@ -358,6 +485,7 @@ add_action('admin_post_ec_order_cancel', function () {
     global $wpdb;
     $p = ec_admin_check('ec_order_cancel');
     $wpdb->update(ec_table('orders'), ['status' => 'cancelled'], ['id' => (int) $p['id']]);
+    do_action('ec_order_status_changed', (int) $p['id'], 'cancelled');
     ec_admin_back('ec-packages', 'Sipariş iptal edildi.');
 });
 

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>AdaCasa Tanıtım – Emlak Ofisleri</title>
+<link rel="stylesheet" href="ortak.css">
+<style>
+/* Baskı için kısa tanıtım: 1 yaprak, önlü arkalı. En küçük metin 8.4pt. Kenarda zemin rengi yok (yazıcı kenar boşluğu). */
+@page{size:A4;margin:0}
+.sayfa{width:210mm;height:297mm;padding:11mm 13mm 10mm;position:relative;overflow:hidden;break-after:page;font-size:9.5pt;line-height:1.42;display:flex;flex-direction:column;justify-content:space-between}
+.sayfa:last-of-type{break-after:auto}
+.bas{display:flex;justify-content:space-between;align-items:center;border-bottom:.3mm solid var(--line);padding-bottom:3mm}
+.bas .marka img{width:19mm}
+.bas .sag{text-align:right;font-size:8.8pt;color:var(--muted);line-height:1.4}.bas .sag b{color:var(--navy)}
+h1{font-size:31pt;line-height:1}h1 em{font-style:normal;color:var(--gold)}
+.alti{font-size:10.8pt;color:var(--muted);margin-top:2mm;line-height:1.4}
+h2{font-size:18.5pt;margin-bottom:1.6mm}
+h2 small{font:400 9.3pt/1.3 Int;color:var(--muted);margin-left:2mm}
+h3{font-size:13pt;margin-bottom:.7mm}
+.iki{display:grid;grid-template-columns:1fr 1fr;gap:3mm 7mm}
+.kutu{padding:2.8mm 4mm}.kutu h3{font-size:15pt;margin-bottom:1mm}
+.adimlar{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm}
+.adimlar div{background:var(--soft);border-radius:2mm;padding:2.4mm 2.8mm;font-size:9pt;line-height:1.36}
+.adimlar b{display:block;color:var(--navy);font-size:9.6pt;margin-bottom:.5mm}
+.adimlar i{font:600 12pt/1 Int;color:var(--gold);margin-right:1.2mm}
+.ornek{border-left:.6mm solid var(--gold);padding:.4mm 0 .4mm 3mm;color:var(--muted);font-size:9.2pt;margin-top:2mm}
+table{font-size:9.1pt;line-height:1.35}
+th,td{padding:1.25mm 2.2mm}th{background:var(--soft);font-size:8.5pt}
+td:first-child{font-weight:600;color:var(--navy);width:33mm}
+.fiyat td:last-child{white-space:nowrap;text-align:right;font-weight:600;color:var(--navy)}.fiyat th:last-child{text-align:right}
+.kars td:last-child{color:var(--ok);font-weight:600}
+.urun{border:.3mm solid var(--line);border-top:.9mm solid var(--navy);border-radius:2mm;padding:2.6mm 3.6mm}
+.urun.altin{border-top-color:var(--gold)}
+.urun h3{font-size:15pt;margin-bottom:1mm}
+ul.t{display:grid;gap:.7mm}
+.not{font-size:8.5pt;color:var(--muted);margin-top:1.3mm;line-height:1.38}
+.iletisim{display:grid;grid-template-columns:1fr 27mm;gap:6mm;align-items:center;border:.35mm solid var(--navy);border-radius:2.5mm;padding:3mm 4.5mm}
+.iletisim img{width:27mm;height:27mm}.iletisim h3{font-size:15pt}
+/* 1. yüz daha ferah: yazı büyük */
+.on{font-size:10.5pt;line-height:1.45}.on h1{font-size:35pt}.on .alti{font-size:11.8pt}.on h2{font-size:20pt}.on h3{font-size:14.5pt}.on .kutu h3{font-size:16.5pt}
+.on .iki{gap:3.6mm 8mm}.on .adimlar div{font-size:9.8pt}.on .adimlar b{font-size:10.3pt}.on .ornek{font-size:10pt}.on table{font-size:10pt}.on th{font-size:9.2pt}.on th,.on td{padding:1.6mm 2.2mm}
+.arka{font-size:9.8pt}.arka table{font-size:9.5pt}
+.kars td:nth-child(2){width:70mm}
+</style></head><body>
+
+<section class="sayfa on">
+  <div class="bas">
+    <div class="marka"><img src="../../wordpress/wp-content/themes/adacasa-theme/assets/img/logo-mark.svg" alt=""><div><div class="w">Ada<em>Casa</em></div><small>EMLAK · İLAN · YÖNETİM</small></div></div>
+    <div class="sag"><b>adacasa.com</b><br>Kuzey Kıbrıs’ın beş dilli emlak sitesi</div>
+  </div>
+  <div>
+    <h1>İlanla değil, <em>müşteriyle</em> uğraşın.</h1>
+    <p class="alti">İlanı bir kez gönderin; beş dilde, sosyal medyada ve diğer ilan sitelerinde yer alsın. Gelen müşteriyi, kirayı ve rezervasyonu da tek panelden yönetin.</p>
+  </div>
+  <div class="kutu"><h3>🏅 İlk 100 danışmana ve ilk 100 firmaya Premium 12 ay ücretsiz</h3>
+    Sınırsız ilan, CRM Pro, diğer sitelere aktarım, Facebook ve Instagram paylaşımı: aylık £59’luk paket. Taahhüt yok, kart istenmez; bitmeden 30 gün önce haber veririz. Vitrin (öne çıkarma) dahil değildir.</div>
+  <div>
+    <h2>Telegram’dan ilan <small>Uygulama indirmek, form doldurmak yok.</small></h2>
+    <div class="adimlar">
+      <div><b><i>1</i>Fotoğrafları gönderin</b>Telegram’daki AdaCasa sohbetine.</div>
+      <div><b><i>2</i>Yazın ya da söyleyin</b>Birkaç satır ya da bir sesli mesaj.</div>
+      <div><b><i>3</i>Taslağınız gelsin</b>Yaklaşık 1 dakikada; eksik bilgiyi bot sorar.</div>
+      <div><b><i>4</i>✅ Yayınlayın</b>Siz onaylamadan hiçbir şey yayına girmez.</div>
+    </div>
+    <div class="ornek">🎙 “Alsancak’ta satılık 2+1, 95 metrekare, deniz manzaralı, ortak havuz. 145 bin sterlin, Türk koçan.”</div>
+  </div>
+  <div class="iki">
+    <div><h3>Beş dil, beş para birimi</h3><p>Türkçe, İngilizce, Rusça, Almanca, Arapça ayrı sayfalar. Alıcı fiyatı kendi para biriminde görür.</p></div>
+    <div><h3>Tek cümleyle güncelleme</h3><p>“11017’nin fiyatı 270 bin sterlin oldu” deyin, onaylayın; beş dil birlikte değişir. Bilgisayarda İlan Asistanı aynı işi yapar.</p></div>
+    <div><h3>Sosyal medya, diğer siteler <span class="yeni">PREMIUM</span></h3><p>İlan Facebook ve Instagram’da otomatik paylaşılır. Chrome eklentisi ilanı diğer ilan sitelerine aktarır, “Yayınla”ya siz basarsınız.</p></div>
+    <div><h3>Güven veren ilan</h3><p>“✔ Doğrulanmış ilan” ve “✔ Doğrulanmış ofis” rozetleri, kopya ilan denetimi, fotoğraflarda filigran, 2 ayda bir “ilan aktif mi?” teyidi.</p></div>
+    <div><h3>Alıcıyı geri getiren araçlar</h3><p>Fiyat düştü ve yeni ilan bildirimleri, toplam maliyet, kredi ve kira getirisi hesabı, karşılaştırma, 360° tur, boş odaya sanal eşya.</p></div>
+    <div><h3>Rakamla sonuç</h3><p>Her ilanın görüntülenme, telefon ve WhatsApp sayısı panelde; ay başında rapor Telegram’ınıza ve e-postanıza gelir.</p></div>
+    <div><h3>Vitrin sayfanız ve siteniz</h3><p>Logonuz ve ilanlarınızla ofis sayfanız. İki satır kodla ilanlarınız kendi sitenizde de görünür; XML ile toplu aktarım.</p></div>
+    <div><h3>Ofis ekibi ve puan</h3><p>Danışmanlarınızı davet edin, ilanlar ofiste kalsın. Yayında kalan her ilan puan kazandırır; davet ettiğiniz ofis için iki tarafa £50’lik puan.</p></div>
+  </div>
+  <table class="kars">
+    <tr><th>İş</th><th>Bugün</th><th>AdaCasa ile</th></tr>
+    <tr><td>İlan ve çeviri</td><td>Her site, her dil için yeniden yazılır</td><td>Bir kez gönderin, beş dilde hazır</td></tr>
+    <tr><td>Fiyat değişikliği</td><td>Her yerde tek tek düzeltilir</td><td>Tek cümle ya da tek sesli mesaj</td></tr>
+    <tr><td>Gelen müşteri</td><td>WhatsApp, telefon, not defteri</td><td>Tek pano, zamanında hatırlatma</td></tr>
+    <tr><td>Yabancı alıcı</td><td>Çeviriyle uğraşırsınız</td><td>Asistan yanıtlar, size Türkçe özet gelir</td></tr>
+  </table>
+</section>
+
+<section class="sayfa arka">
+  <div class="urun altin">
+    <h3>CRM Pro: hiçbir müşteri unutulmaz <span class="yeni">PREMIUM’DA</span></h3>
+    <div class="iki" style="gap:.7mm 7mm">
+      <ul class="t">
+        <li><b>Satış panosu:</b> Yeni → Arandı → Gezi → Teklif → Satış. Beklenen komisyon üstte; geciken iş kırmızı.</li>
+        <li><b>Hatırlatma:</b> “Cuma 10:00’da ara” yazın, saatinde bildirim gelsin. Her sabah 08:30’da günün özeti.</li>
+        <li><b>Sesle müşteri:</b> görüşmeden çıkınca Telegram’a söyleyin, kart ve görev hazırlansın.</li>
+      </ul>
+      <ul class="t">
+        <li><b>Uyan ilan:</b> uygun ev girince haber verir, müşterinin dilinde WhatsApp mesajını hazırlar.</li>
+        <li><b>Kira ve takvim:</b> geciken kira uyarısı, sözleşme bitiş hatırlatması, günlük kiralık takvimi.</li>
+        <li><b>Ofis:</b> talepleri danışmanlara dağıtın; dönüş süresi ve satış raporu, Excel’e aktarım.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="iki" style="gap:4mm">
+    <div class="urun">
+      <h3>Mülk Yönetimi <span class="yeni">5 MÜLK ÜCRETSİZ</span></h3>
+      <ul class="t">
+        <li>Kira ve aidat ödendi mi, gecikti mi: tek ekranda.</li>
+        <li>Temizlikçi ve tamirciye özel bağlantı; “temizlendi, misafire hazır” durumu.</li>
+        <li>Kiracıdan arıza bildirimi, ev sahibine aylık rapor.</li>
+        <li>Mülklerinizi Excel’den toplu yükleyin.</li>
+      </ul>
+      <p class="not">Ayrı hizmettir, ilan paketi gerekmez.</p>
+    </div>
+    <div class="urun">
+      <h3>AdaBook rezervasyon <span class="yeni">KOMİSYONSUZ</span></h3>
+      <ul class="t">
+        <li>Günlük kiralıkta misafir tarih seçer, toplam fiyatı görür, talep gönderir; siz Telegram’dan onaylarsınız.</li>
+        <li>Kapora ve kalan tutar doğrudan size ödenir.</li>
+        <li>Diğer rezervasyon sitelerinin takvimleriyle eşitlenir, çakışmada uyarır.</li>
+      </ul>
+      <p class="not">Şu an komisyon yok; ileride gelirse en az 30 gün önce haber veririz.</p>
+    </div>
+    <div class="urun">
+      <h3>Ofisler arası paylaşım (MLS)</h3>
+      <p>İlanınızı diğer AdaCasa ofisleriyle paylaşın, komisyon payını baştan yazın. Müşterinizin aradığı ev başka ofisteyse sistem eşleştirir. İsterseniz ilanı yalnız ofisler görür.</p>
+    </div>
+    <div class="urun">
+      <h3>İnşaat projeleri</h3>
+      <p>Broşürü ve fiyat listesini gönderin; beş dilli proje sayfası, canlı daire listesi ve PDF broşür hazırlansın. “B blok 3 satıldı” yazmanız güncellemeye yeter.</p>
+    </div>
+  </div>
+  <div>
+    <h2>Paketler ve fiyatlar <small>Kayıt ücretsiz, taahhüt yok. Yıllık ödemede 2 ay bedava.</small></h2>
+    <table class="fiyat">
+      <tr><th>Paket</th><th>Neler var</th><th>Aylık</th></tr>
+      <tr><td>Basic</td><td>Aynı anda 10 ilan, beş dil, Telegram’dan ilan, vitrin sayfası, MLS</td><td>£19</td></tr>
+      <tr><td>Standart</td><td>Sınırsız ilan, talepler ve müşteri takibi, aylık rapor, ofis ekibi, site vitrini, XML</td><td>£39</td></tr>
+      <tr><td>Premium</td><td>Standart + CRM Pro + diğer sitelere aktarım + Facebook/Instagram paylaşımı + çekimde %10 indirim</td><td style="color:var(--ok)">£59</td></tr>
+      <tr><td>Mülk Yönetimi</td><td>İlk 5 mülk ücretsiz; 25 mülk / 100 mülk</td><td>£50 / £100</td></tr>
+      <tr><td>Proje (inşaat)</td><td>Proje başına. Standart / Premium (ana sayfada ve liste başında öne çıkma)</td><td>£119 / £199</td></tr>
+    </table>
+    <p class="not">İlk 10 proje ile ilk 100 firmanın ve kurucu danışmanların ilk projesi 3 ay ücretsiz · Öne çıkarma £2’den · Fotoğraf, drone, video çekimi £30’dan · Ev sahibine 2 kiralık ilan 180 gün ücretsiz, satılık Tek İlan £10.</p>
+  </div>
+  <div class="iki">
+    <div><h3>Google’da yenisiniz, neden ilan vereyim?</h3><p>Doğru, yeniyiz; bu yüzden ilk 100’e 12 ay ücretsiz. İlanınız ek emek olmadan beş dilde ve sosyal medyada yer alır, ilgiyi her ay rakamla görürsünüz.</p></div>
+    <div><h3>12 ay sonra ne olur?</h3><p>30 gün önce haber veririz. Devam etmezseniz ilanlarınız yayında kalır; yalnız yeni ilan ekleme ve paket özellikleri durur.</p></div>
+  </div>
+  <div class="iletisim">
+    <div><h3>Bugün başlayın</h3>
+      <p><b>1.</b> adacasa.com → Kayıt ol &nbsp;·&nbsp; <b>2.</b> Panelim → Telegram’ı bağla &nbsp;·&nbsp; <b>3.</b> İlk ilanı gönderin</p>
+      <p style="margin-top:1mm">İsterseniz ofisinize gelip ilk kurulumu birlikte yaparız.</p>
+      <p style="margin-top:1.6mm"><b>Umut Demir Özdemir</b> · AdaCasa Kurucu<br>WhatsApp: <b>+90 548 857 01 07</b> · bilgi@adacasa.com</p></div>
+    <img src="qr-whatsapp.svg" alt="WhatsApp QR kodu">
+  </div>
+</section>
+</body></html>

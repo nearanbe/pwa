@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>AdaCasa — руководство для застройщиков</title>
+<link rel="stylesheet" href="ortak.css">
+<style>
+/* A4 dikey rehber. Her .sayfa bir A4. Bilgi odaklı, sade: büyük okunaklı yazı, ince çizgiler, az renk. */
+@page{size:A4;margin:0}
+.sayfa{width:210mm;height:297mm;padding:17mm 18mm 16mm;position:relative;overflow:hidden;break-after:page;font-size:10.2pt;line-height:1.5}
+.sayfa:last-child{break-after:auto}
+.ust{display:flex;justify-content:space-between;align-items:center;font:600 7.4pt/1 Int;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-bottom:.3mm solid var(--line);padding-bottom:3mm;margin-bottom:8mm}
+.ust .w{font:600 12pt/1 Cor;letter-spacing:0;text-transform:none;color:var(--navy)}.ust .w em{font-style:normal;color:#b8893f}
+.alt{position:absolute;left:18mm;right:18mm;bottom:10mm;display:flex;justify-content:space-between;font-size:7.6pt;color:var(--muted)}
+h2{font-size:25pt;margin-bottom:2mm}
+h2 .no{color:var(--gold);margin-right:3mm}
+.giris{color:var(--muted);font-size:10.4pt;margin-bottom:6mm;max-width:155mm}
+h3{font-size:14.5pt;margin:5.5mm 0 1.5mm}
+p+p{margin-top:2mm}
+ul.t{display:grid;gap:1.6mm;margin-top:1.5mm}
+.iki{display:grid;grid-template-columns:1fr 1fr;gap:0 9mm}
+.iki h3{margin-top:4.5mm}
+.blok{break-inside:avoid}
+.yol{display:inline-block;font:600 7.8pt/1.2 Int;color:var(--navy);background:var(--soft);border-radius:1.5mm;padding:1mm 2mm;margin-bottom:1.2mm}
+.adim{display:grid;grid-template-columns:9mm 1fr;gap:3.5mm;padding:3.6mm 0;border-bottom:.25mm solid var(--line);break-inside:avoid}
+.adim:first-of-type{border-top:.25mm solid var(--line)}
+.adim .n{width:8mm;height:8mm;border-radius:50%;background:var(--navy);color:#fff;font:600 13pt/8mm Cor;text-align:center}
+.adim h3{margin:0 0 1mm;font-size:13.5pt}
+.ornek{margin-top:2mm;border-left:.6mm solid var(--gold);padding:1mm 0 1mm 3mm;color:var(--muted);font-size:9.4pt}
+table{font-size:9.6pt}
+th,td{padding:2.2mm 2.5mm}
+th{background:var(--soft);font-size:8.4pt;letter-spacing:.04em}
+td:first-child{font-weight:600;color:var(--navy);width:36mm}
+.ok{color:var(--ok);font-weight:600}
+.not{font-size:8.6pt;color:var(--muted);margin-top:3mm}
+/* kapak */
+.kapak{padding:22mm 20mm 18mm}
+.kapak .marka img{width:30mm}
+.kapak .marka .w{font-size:30pt}
+.kapak .ustb{margin-top:30mm;font:600 8pt/1 Int;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.kapak h1{font-size:44pt;line-height:1;margin-top:4mm}
+.kapak .alti{font-size:13pt;color:var(--muted);margin-top:5mm;max-width:150mm;line-height:1.45}
+.kapak .ozet{margin-top:12mm;display:grid;grid-template-columns:repeat(3,1fr);gap:5mm}
+.kapak .ozet div{border-top:.6mm solid var(--navy);padding-top:3mm;font-size:9.6pt;color:var(--muted)}
+.kapak .ozet b{display:block;font:600 15pt/1.1 Cor;color:var(--navy);margin-bottom:1.5mm}
+.kapak .kutu{margin-top:12mm;font-size:10.2pt}
+.kapak .kutu h3{margin:0 0 1.5mm;font-size:16pt}
+.kapak .icindekiler{margin-top:10mm;columns:2;column-gap:10mm;font-size:9.6pt;color:var(--muted)}
+.kapak .icindekiler div{break-inside:avoid;padding:1.2mm 0;border-bottom:.25mm dotted var(--line)}
+.kapak .icindekiler b{color:var(--gold);margin-right:2mm}
+.iletisim{display:grid;grid-template-columns:1fr 34mm;gap:8mm;align-items:center;border:.35mm solid var(--navy);border-radius:2.5mm;padding:5mm 6mm;margin-top:6mm;break-inside:avoid}
+.iletisim img{width:34mm;height:34mm}
+.iletisim h3{margin:0 0 1.5mm}
+</style></head><body>
+
+<style>
+@font-face{font-family:Cor;src:url(../../wordpress/wp-content/themes/adacasa-theme/assets/fonts/cormorant-garamond-cyrillic-600-normal.woff2);font-weight:600;unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Int;src:url(../../wordpress/wp-content/themes/adacasa-theme/assets/fonts/inter-cyrillic-400-normal.woff2);font-weight:400;unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Int;src:url(../../wordpress/wp-content/themes/adacasa-theme/assets/fonts/inter-cyrillic-600-normal.woff2);font-weight:600;unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:SansAr;src:url(fonts/noto-sans-arabic-arabic-400-normal.woff2);font-weight:400}
+@font-face{font-family:SansAr;src:url(fonts/noto-sans-arabic-arabic-600-normal.woff2);font-weight:600}
+@font-face{font-family:NaskhAr;src:url(fonts/noto-naskh-arabic-arabic-700-normal.woff2);font-weight:600}
+body{font-family:Int,SansAr,Arial,sans-serif}
+h1,h2,h3,.ust .w,.marka .w,.saat .s,.buyuk,.soz{font-family:Cor,NaskhAr,Georgia,serif}
+</style>
+<style>
+.ust,.yol,.yeni,.kapak .ustb,.marka small,.alt{font-family:Int,SansAr,Arial,sans-serif}
+.adim .n,.kapak .ozet b{font-family:Cor,NaskhAr,Georgia,serif}
+</style>
+<style>.sayfa{font-size:9.6pt}.iz div{font-size:8.9pt}</style>
+<style>
+.iz{display:grid;grid-template-columns:1fr 1fr;gap:3mm 7mm;margin-top:2mm}
+.iz div{border-top:.35mm solid var(--line);padding-top:2.2mm;font-size:9.4pt;line-height:1.42}
+.iz b{display:block;font:600 12.5pt/1.15 Cor,NaskhAr,Georgia,serif;color:var(--navy);margin-bottom:.8mm}
+.tg{background:var(--soft);border-radius:2.5mm;padding:3mm 4mm;font-size:9.2pt;line-height:1.5;margin-top:2mm}
+.tg p+p{margin-top:1.6mm}
+.tg .s{color:var(--muted)}
+.stok{margin-top:5mm;font-size:9pt}.stok td,.stok th{padding:1.6mm 2.4mm}.stok td:first-child{width:auto}
+.d{display:inline-block;border-radius:1.5mm;padding:.5mm 2mm;font:600 7.6pt/1.3 Int,SansAr,Arial,sans-serif}.d1{background:#e3f3e9;color:#1f7a45}.d2{background:#fff1d6;color:#8a5a00}.d3{background:#eceff3;color:#6b7686;text-decoration:line-through}
+.sss .blok p{margin-bottom:2.2mm}
+</style>
+<!-- 1 ОБЛОЖКА -->
+<section class="sayfa kapak">
+  <div class="marka"><img src="../../wordpress/wp-content/themes/adacasa-theme/assets/img/logo-mark.svg" alt=""><div><div class="w">Ada<em>Casa</em></div><small>ЖИЛЬЁ · УПРАВЛЕНИЕ</small></div></div>
+  <div class="ustb">Застройщики · агентства, продающие новостройки</div>
+  <h1>Продавайте проект на пяти языках</h1>
+  <p class="alti">Пришлите брошюру и прайс-лист — страница проекта будет готова на пяти языках. Отмечайте проданную квартиру одним сообщением, а покупатели сами увидят ход строительства.</p>
+  <div class="ozet">
+    <div><b>10 минут</b>Страница проекта из брошюры (PDF), прайс-листа Excel и изображений — через Telegram или личный кабинет.</div>
+    <div><b>5 языков</b>Турецкий, английский, русский, немецкий, арабский; недостающие языки переводятся автоматически.</div>
+    <div><b>Живой остаток</b>Список квартир всегда актуален: в продаже, бронь, продано.</div>
+  </div>
+  <div class="kutu">
+    <h3>🏗 Запуск: первые 10 проектов — 3 месяца бесплатно</h3>
+    Первые 10 опубликованных проектов бесплатны 3 месяца; первый проект каждой из первых 100 компаний и каждого агента-основателя тоже бесплатен 3 месяца. Без данных карты и обязательств. Если вы не продолжите, проект снимается с публикации, данные сохраняются.
+  </div>
+  <div class="icindekiler">
+    <div><b>1</b>Страница проекта глазами покупателя</div>
+    <div><b>2</b>Ассистент: проект за 10 минут</div>
+    <div><b>3</b>Обновление одним сообщением</div>
+    <div><b>4</b>Охват и результаты</div>
+    <div><b>5</b>Пакеты для проектов</div>
+    <div><b>6</b>Вопросы и ответы · Контакты</div>
+  </div>
+  <div class="alt"><span>Версия 1.1 · декабрь 2026</span><span>adacasa.com · bilgi@adacasa.com</span></div>
+</section>
+
+<!-- 2 СТРАНИЦА ПРОЕКТА -->
+<section class="sayfa">
+  <div class="ust"><span class="w">Ada<em>Casa</em></span><span>Руководство для застройщиков</span></div>
+  <h2><span class="no">1</span>Страница проекта глазами покупателя</h2>
+  <p class="giris">У каждого проекта своя страница на пяти языках. Иностранный покупатель видит цену в своей валюте и задаёт вопрос на своём языке, а вы получаете краткое изложение на турецком.</p>
+  <div class="iz">
+    <div><b>Список квартир</b>Блок, этаж, номер, тип, м² и цена. Каждая квартира отмечена как «в продаже», «бронь» или «продано». Когда продано всё, у проекта появляется метка «РАСПРОДАНО».</div>
+    <div><b>План оплаты</b>Первый взнос, число платежей, доля при сдаче, рассрочка после сдачи и вариант без процентов — всё указано явно.</div>
+    <div><b>Дневник стройки</b>Каркас, кровля, отделка… Каждый этап с датой, процентом и фото — покупатель видит реальный ход работ.</div>
+    <div><b>Что рядом</b>Ближайшие пляж, супермаркет, школа, больница, аптека и рестораны с названиями и расстоянием — автоматически по данным карты.</div>
+    <div><b>Поиск и карта</b>Проекты фильтруются и сортируются по городу, цене, сроку сдачи и стадии строительства, их можно показать на карте.</div>
+    <div><b>PDF-брошюра <span class="yeni">НОВОЕ</span></b>Покупатель скачивает проект в PDF на любом из пяти языков: обложка, фото, планировки, список квартир, план оплаты и QR-код на страницу.</div>
+    <div><b>Подписка <span class="yeni">НОВОЕ</span></b>Покупатель подписывается на проект и получает уведомление при изменении цены или наличия и о новом этапе стройки.</div>
+    <div><b>Планировки, видео, 360°</b>Галерея, планировки, промо-видео, виртуальный тур и ваша брошюра на одной странице.</div>
+    <div><b>О застройщике и калькулятор</b>Год основания, число сданных проектов и номер разрешения. Покупатель рассчитывает ежемесячный платёж для выбранного типа квартиры.</div>
+    <div><b>Прямой контакт</b>Телефон, WhatsApp и форма заявки ведут прямо к вам; заявки сохраняются в личном кабинете.</div>
+  </div>
+  <h3 style="margin-top:5mm">Пример: список квартир для покупателя</h3>
+  <table class="stok">
+    <tr><th>Блок</th><th>Этаж</th><th>Кв.</th><th>Тип</th><th>м²</th><th>Цена</th><th>Статус</th></tr>
+    <tr><td>A</td><td>1</td><td>A-1</td><td>1+1</td><td>62</td><td>£120 000</td><td><span class="d d1">В продаже</span></td></tr>
+    <tr><td>A</td><td>2</td><td>A-7</td><td>2+1</td><td>95</td><td>£165 000</td><td><span class="d d2">Бронь</span></td></tr>
+    <tr><td>B</td><td>1</td><td>B-3</td><td>2+1</td><td>96</td><td>£165 000</td><td><span class="d d3">Продано</span></td></tr>
+    <tr><td>B</td><td>3</td><td>B-9</td><td>3+1</td><td>140</td><td>£245 000</td><td><span class="d d1">В продаже</span></td></tr>
+  </table>
+  <div class="kutu" style="margin-top:4mm;font-size:9pt;line-height:1.42">Страница даёт покупателю точную информацию: по квартирам с отметкой «продано» больше не звонят, а желающие встать в очередь на бронь пишут вам напрямую.</div>
+  <div class="alt"><span>AdaCasa · руководство для застройщиков</span><span>2</span></div>
+</section>
+
+<!-- 3 АССИСТЕНТ + ОБНОВЛЕНИЕ -->
+<section class="sayfa">
+  <div class="ust"><span class="w">Ada<em>Casa</em></span><span>Руководство для застройщиков</span></div>
+  <h2><span class="no">2</span>Ассистент: проект за 10 минут</h2>
+  <p class="giris">Заполнять формы не нужно. Пришлите документы, которые у вас уже есть: ИИ их прочитает, покажет, что понял, и после вашего подтверждения сохранит проект как черновик.</p>
+  <div class="adim"><div class="n">1</div><div><span class="yol">Telegram: /project · или Кабинет → Мои проекты → 🤖 Добавить проект с ассистентом</span><h3>Отправьте документы</h3>
+    <p>Брошюра (PDF), прайс-лист и наличие (Excel, CSV или фото бумажного списка), изображения и планировки. Недостающее допишите текстом или голосом: срок сдачи, план оплаты, инфраструктура.</p></div></div>
+  <div class="adim"><div class="n">2</div><div><span class="yol">Telegram: ✅ Подготовить</span><h3>Проверьте сводку ассистента</h3>
+    <p>Название, расположение, диапазон цен, список квартир, план оплаты и описание на пяти языках; отдельно указано, чего найти не удалось. Ошибки исправляйте обычным текстом («сдача сентябрь 2027, 2+1 — 145 тысяч»).</p></div></div>
+  <div class="adim"><div class="n">3</div><div><span class="yol">✅ Подтверждаю</span><h3>Сохраняется черновиком — публикуете вы</h3>
+    <p>Фото, планировки и брошюра прикрепляются к проекту. Проверьте всё в кабинете и нажмите «Опубликовать». Ассистент никогда не публикует проект сам.</p></div></div>
+
+  <h2 style="margin-top:5mm"><span class="no">3</span>Обновление одним сообщением</h2>
+  <p class="giris" style="margin-bottom:2mm">Достаточно одной фразы по дороге из офиса продаж. Ассистент сначала показывает изменения и применяет их после нажатия «Сохранить».</p>
+  <div class="tg">
+    <p><b>Вы:</b> проект 45: блок B квартира 3 продана, A-7 бронь, каркас готов 60%, 2+1 теперь 170 тысяч</p>
+    <p class="s"><b>Ассистент:</b> • B-3: В продаже → Продано · • A-7: В продаже → Бронь · • Дневник стройки: Каркас готов (60%) · • Цена 2+1 от: £170 000 — Подтверждаете? [✅ Сохранить]</p>
+  </div>
+  <ul class="t" style="margin-top:3mm;font-size:9.2pt">
+    <li>Статус и цена квартир, новые квартиры, цены по типам, срок сдачи, процент готовности и дневник стройки меняются одним сообщением.</li>
+    <li>Можно писать «B3», «блок B 3» или «B-3»; если квартиры нет в списке, ассистент уточнит.</li>
+    <li>Номера своих проектов вы увидите, написав в Telegram <b>/projects</b>. Недостающие языки описания переводятся автоматически.</li>
+  </ul>
+  <div class="alt"><span>AdaCasa · руководство для застройщиков</span><span>3</span></div>
+</section>
+
+<!-- 4 ОХВАТ + ПАКЕТЫ + ВОПРОСЫ + КОНТАКТЫ -->
+<section class="sayfa">
+  <div class="ust"><span class="w">Ada<em>Casa</em></span><span>Руководство для застройщиков</span></div>
+  <h2><span class="no">4</span>Охват и результаты</h2>
+  <div class="iki">
+    <div class="blok"><h3>Соцсети автоматически</h3><p>После публикации проект с фотографиями появляется в Facebook и Instagram AdaCasa, а также при добавлении нового этапа стройки (не чаще раза в неделю). Если вы подключили свои аккаунты — и там тоже.</p></div>
+    <div class="blok"><h3>Результат в цифрах</h3><p>В кабинете по каждому проекту видны просмотры, добавления в избранное, нажатия на телефон и WhatsApp. В пакете «Проект Премиум» проект выделяется на главной и в начале списка проектов.</p></div>
+  </div>
+  <h2 style="margin-top:3mm"><span class="no">5</span>Пакеты для проектов</h2>
+  <table style="margin-top:2mm">
+    <tr><th>Пакет</th><th>Что входит</th><th>Цена</th></tr>
+    <tr><td>Проект «Стандарт»</td><td>Страница проекта на пяти языках · список квартир · план оплаты · дневник стройки · PDF-брошюра · ассистент · уведомления подписчикам · публикации в соцсетях</td><td>£119/мес<br><small>£1 190/год</small></td></tr>
+    <tr><td>Проект «Премиум»</td><td>«Стандарт» + выделение на главной и в начале списка проектов, значок ★</td><td class="ok">£199/мес<br><small>£1 990/год</small></td></tr>
+  </table>
+  <p class="not" style="margin-top:2mm">Цена за один проект · при оплате за год 2 месяца бесплатно · первые 10 проектов, а также первый проект первых 100 компаний и агентов-основателей — 3 месяца бесплатно · страницы проектов могут открывать и агентства недвижимости.</p>
+  <h3>Частые вопросы</h3>
+  <div class="iki sss" style="font-size:8.9pt;line-height:1.4">
+    <div class="blok"><p><b>Брошюра у нас только на турецком.</b><br>Не страшно: ассистент подготовит описание на остальных четырёх языках, вы его подтвердите.</p></div>
+    <div class="blok"><p><b>Прайс-лист у нас на бумаге.</b><br>Сфотографируйте и отправьте — ассистент прочитает таблицу и покажет вам.</p></div>
+    <div class="blok"><p><b>У нас есть свой сайт.</b><br>AdaCasa — дополнительная витрина; ссылку на страницу проекта можно разместить на сайте и в брошюре.</p></div>
+    <div class="blok"><p><b>Что если пакет закончится?</b><br>Проект снимается с публикации, но не удаляется и возвращается в прежнем виде с новым пакетом.</p></div>
+  </div>
+  <div class="iletisim">
+    <div><h3>Загрузим проект вместе</h3>
+      <p>1. adacasa.com → Регистрация (Застройщик) · 2. Кабинет → Подключить Telegram · 3. Напишите в Telegram /project и отправьте брошюру. Можем приехать к вам в офис и загрузить первый проект вместе.</p>
+      <p style="margin-top:3mm"><b>Umut Demir Özdemir</b> · основатель AdaCasa<br>WhatsApp: +90 548 857 01 07 · bilgi@adacasa.com · adacasa.com</p></div>
+    <img src="qr-whatsapp.svg" alt="QR-код WhatsApp">
+  </div>
+  <div class="alt"><span>AdaCasa · руководство для застройщиков</span><span>4</span></div>
+</section>
+
+</body></html>

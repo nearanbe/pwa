@@ -1,0 +1,53 @@
+/* 1.68: üyenin ilanını kalıcı silmesi (panel, REST kuralları, asistan komutu) + sohbet düzeni */
+const { chromium, devices } = require('playwright'); const { BASE, wp } = require('./ortak');
+const { R, kisiler } = JSON.parse(require('fs').readFileSync('/tmp/e2e/kisiler.json')); const O = kisiler.ofis;
+let ok = 0, no = 0; const t = (n, c, x) => { c ? ok++ : no++; console.log((c ? '✓ ' : '✗ ') + n + (c || x === undefined ? '' : ' → ' + JSON.stringify(x))); };
+const yeni = (st, ag = O.id) => +wp(`global $wpdb; $wpdb->query("INSERT INTO ".ec_table('listings')." (agent_id,status,source,mode,ptype,city,price,currency,price_gbp,created_at,updated_at) SELECT ${ag},'${st}','panel','sale',ptype,city,90000,'GBP',90000,NOW(),NOW() FROM ".ec_table('listings')." WHERE ptype<>'' LIMIT 1"); $i=$wpdb->insert_id; ec_listing_save_i18n($i,['tr'=>['title'=>'Silme denemesi '.$i,'description'=>'x']]); echo 'ID'.$i;`).match(/ID(\d+)/)[1];
+const var_ = id => wp(`echo ec_listing_row(${id}) ? 'VAR' : 'YOK';`).includes('VAR');
+(async () => {
+  const b = await chromium.launch(); const c = await b.newContext(devices['Pixel 7']);
+  await c.addCookies([{ name: 'ac_consent', value: 'a1m1', domain: 'localhost', path: '/' }]);
+  const p = await c.newPage(); p.setDefaultTimeout(12000); let msg = '', kabul = true;
+  p.on('dialog', d => { msg = d.message(); kabul ? d.accept() : d.dismiss(); });
+  const hata = []; p.on('pageerror', e => hata.push(e.message));
+  await p.goto(BASE + '/tr/giris/'); await p.waitForTimeout(3200);
+  await p.fill('input[type=email], input[name=email]', O.email); await p.fill('input[type=password]', 'Test-Sifre-' + R);
+  await p.click('form button[type=submit]'); await p.waitForLoadState('load');
+  const a = yeni('passive'), y = yeni('published'), r = yeni('passive'), h = yeni('passive'), z = yeni('passive', 999999);
+  await p.goto(BASE + '/tr/panelim/?bolum=ilanlar');
+  const sil = p.locator(`.myrow[data-id="${a}"] [data-purge]`); t('İlanlarım: "Tamamen sil" düğmesi', await sil.count() === 1);
+  kabul = false; await sil.click(); await p.waitForTimeout(400); t('vazgeçince silinmez, uyarı "geri alınamaz" der', var_(a) && /geri alınamaz/.test(msg), msg);
+  kabul = true; await Promise.all([p.waitForNavigation(), sil.click()]); t('onaylanınca tamamen silinir', !var_(a));
+  t('metinleri de silindi', /N0/.test(wp(`global $wpdb; echo 'N'.$wpdb->get_var("SELECT COUNT(*) FROM ".ec_table('listing_i18n')." WHERE listing_id=${a}");`)));
+  const nonce = await p.evaluate(() => { const m = document.documentElement.innerHTML.match(/"nonce":"([a-z0-9]+)"/); return m && m[1]; });
+  const del = (id, q) => p.evaluate(async ([u, n]) => { const x = await fetch(u, { method: 'DELETE', headers: { 'X-WP-Nonce': n } }); return [x.status, await x.json()]; }, [`${BASE}/api/v1/listings/${id}${q}`, nonce]);
+  let x = await del(y, ''); t('eski DELETE davranışı aynı (yalnız yayından kaldırır)', x[0] === 200 && var_(y), x);
+  x = await del(y, '?kalici=1'); t('kalici=1 siler', x[0] === 200 && !var_(y), x);
+  x = await del(z, '?kalici=1'); t('başkasının ilanı silinemez', x[0] === 403 && var_(z), x);
+  wp(`global $wpdb; $wpdb->insert(ec_table('stays'),['ref'=>'T${r}','listing_id'=>${r},'agent_id'=>${O.id},'status'=>'confirmed','check_in'=>'2027-01-01','check_out'=>'2027-01-03','token'=>md5('${r}')]); $wpdb->update(ec_table('listings'),['hold_office_id'=>1],['id'=>${h}]);`);
+  x = await del(r, '?kalici=1'); t('rezervasyonlu ilan silinmez, nedeni yazar', x[0] === 409 && var_(r) && /rezervasyon/.test(x[1].message), x);
+  x = await del(h, '?kalici=1'); t('ofis aktarımındaki ilan silinmez', x[0] === 423 && var_(h), x);
+  // Asistan
+  wp(`global $wpdb; $wpdb->query("UPDATE ".ec_table('tg_drafts')." SET state='done' WHERE agent_id=${O.id}"); echo 1;`);
+  const k = yeni('published');
+  await p.goto(BASE + '/tr/panelim/?bolum=asistan'); await p.waitForSelector('.la-comp');
+  const g = async s => { await p.fill('.la-input', s); await p.click('.la-send'); await p.waitForTimeout(500); await p.waitForFunction(() => !document.querySelector('.k-wait') && !document.querySelector('.la-busy')); };
+  await g(`#${k} ilanını tamamen sil`); t('komut silmez, onay ister', var_(k) && await p.locator('.la-askb .la-danger').count() === 1);
+  const kk = await p.evaluate(() => [document.querySelector('.la-askb').getBoundingClientRect().bottom, document.querySelector('.la-comp').getBoundingClientRect().top]); t('onay düğmeleri yazı alanının üstünde görünür', kk[0] <= kk[1] + 2, kk);
+  await p.click('.la-askb .ghost'); await p.waitForFunction(() => !document.querySelector('.la-askb')); t('Vazgeç: ilan durur', var_(k));
+  await g('ilanı yayından kaldır'); await p.click('.la-askb .btn'); await p.waitForFunction(() => !document.querySelector('.la-askb')); t('sohbetten yayından kaldırma', /passive/.test(wp(`echo ec_listing_row(${k})['status'];`)));
+  await g('ilanı tamamen sil'); await p.click('.la-danger'); await p.waitForFunction(() => !document.querySelector('.la-askb')); t('sohbetten kalıcı silme', !var_(k));
+  t('eski mesajlar katlanır', await p.locator('.la-older').count() === 1 && await p.locator('.la-log > .la-msg').count() <= 8);
+  await p.click('.la-older'); t('dokununca açılır', await p.locator('.la-older').count() === 0 && await p.locator('.la-log > .la-msg').count() > 6);
+  // Sitedeki sohbet
+  const m = yeni('published');
+  await p.goto(BASE + '/tr/satilik/'); await p.waitForSelector('.eca-btn');
+  await p.evaluate(() => sessionStorage.setItem('ec_asistan_v1', JSON.stringify({ msgs: [], ilan: 1 }))); await p.reload();
+  await p.evaluate(() => window.ecAsistanAc('')); await p.waitForSelector('.eca-in textarea');
+  await p.fill('.eca-in textarea', `#${m} ilanını tamamen sil`); await p.locator('.eca-in button[type=submit]').click();
+  await p.waitForSelector('.eca-sil'); t('site sohbeti: onay ister', var_(m)); await p.screenshot({ path: '/tmp/t3/e.png', scale: 'css' });
+  await p.click('.eca-sil'); await p.waitForFunction(() => /tamamen silindi/.test(document.body.innerText)); t('site sohbeti: onayla siler', !var_(m));
+  t('yatay taşma yok', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)); t('JS hatası yok', !hata.length, hata);
+  wp(`global $wpdb; foreach([${r},${h},${z}] as $i) ec_listing_hard_delete($i); $wpdb->delete(ec_table('stays'),['listing_id'=>${r}]); echo 1;`);
+  console.log(`${ok} geçti, ${no} kaldı`); await b.close(); process.exit(no ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

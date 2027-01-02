@@ -169,6 +169,12 @@ function ec_admin_new(): void
     echo '<tr><th>Fiyat</th><td><input name="price" type="number" min="0" step="1" required> ' . ec_admin_select('currency', array_combine(EC_CURRENCIES, EC_CURRENCIES)) . '</td></tr>';
     echo '<tr><th>m² / Oda / Banyo</th><td><input name="area_m2" type="number" min="0" style="width:90px" placeholder="m²"> ' . ec_admin_select('rooms', array_combine(ec_room_options(), ec_room_options()), '', 'Oda') . ' <input name="baths" type="number" min="0" style="width:70px" placeholder="Banyo"></td></tr>';
     echo '<tr><th>Tapu türü</th><td>' . ec_admin_select('deed_type', $deeds, '', '—') . ' <label><input type="checkbox" name="furnished" value="1"> Eşyalı</label></td></tr>';
+    $terms = array_map(fn($t) => $t['tr'], ec_rent_terms());
+    $deps = array_map(fn($t) => $t['tr'], ec_deposit_options());
+    $coms = array_map(fn($t) => $t['tr'], ec_commission_options());
+    echo '<tr><th>Kiralık koşulları</th><td>' . ec_admin_select('rent_term', $terms, '', 'Ödeme dönemi') . ' ' . ec_admin_select('deposit_months', $deps, '', 'Depozito') . ' ' . ec_admin_select('commission', $coms, '', 'Komisyon') . ' <input name="commission_amount" type="number" min="0" step="1" style="width:110px" placeholder="Sabit tutar"> ' . ec_admin_select('fee_type', array_map(fn($t) => $t['tr'], ec_fee_options()), '', 'Aidat') . ' <input name="fee_amount" type="number" min="0" step="1" style="width:110px" placeholder="Aylık aidat"><p class="description">Yalnız kiralık ilanlarda; ödeme dönemi kiralıkta zorunludur.</p></td></tr>';
+    echo '<tr><th>Arsa</th><td><input name="zoning_ratio" type="number" min="0" step="0.1" style="width:110px" placeholder="İmar oranı %"> <input name="floor_permit" type="number" min="0" max="60" style="width:110px" placeholder="Kat izni"></td></tr>';
+    echo '<tr><th>Günlük kiralık</th><td>' . ec_admin_select('min_nights', array_map(fn($t) => $t['tr'], ec_min_stay_options()), '', 'Minimum konaklama') . '<p class="description">Günlük kiralıkta zorunludur.</p></td></tr>';
     echo '<tr><th>Danışman</th><td>' . ec_admin_select('agent_id', $agentOpts, '', '—') . '</td></tr>';
     foreach (['tr' => 'Türkçe', 'en' => 'İngilizce', 'ru' => 'Rusça'] as $l => $n) {
         echo '<tr><th>Başlık / Açıklama (' . $n . ')</th><td><input name="title_' . $l . '" class="large-text"' . ($l === 'tr' ? ' required' : '') . '><br><textarea name="desc_' . $l . '" rows="4" class="large-text"></textarea></td></tr>';
@@ -205,6 +211,15 @@ add_action('admin_post_ec_new', function () {
         'rooms' => $p['rooms'] ?? null,
         'baths' => $p['baths'] ?? null,
         'deed_type' => $p['deed_type'] ?? null,
+        'rent_term' => $p['rent_term'] ?? null,
+        'deposit_months' => $p['deposit_months'] ?? null,
+        'commission' => $p['commission'] ?? null,
+        'commission_amount' => $p['commission_amount'] ?? null,
+        'fee_type' => $p['fee_type'] ?? null,
+        'min_nights' => $p['min_nights'] ?? null,
+        'zoning_ratio' => $p['zoning_ratio'] ?? null,
+        'floor_permit' => $p['floor_permit'] ?? null,
+        'fee_amount' => $p['fee_amount'] ?? null,
         'furnished' => !empty($p['furnished']) ? 1 : 0,
         'status' => $p['status'] ?? 'draft',
         'i18n' => $i18n,
@@ -308,8 +323,9 @@ function ec_admin_settings(): void
         echo '<option value="' . $k . '"' . selected($lv['provider'], $k, false) . '>' . esc_html($n) . '</option>';
     }
     echo '</select></td></tr>';
-    echo '<tr><th>Twelve Data API anahtarı</th><td>' . $secret_early('live_key', (string) $lv['key']) . '<p class="description">Ücretsiz: twelvedata.com → Sign up → API Keys. Günde 800 istek; 5 dakikada bir çekim günde 288 istek harcar.</p></td></tr>';
+    echo '<tr><th>Twelve Data API anahtarı</th><td>' . $secret_early('live_key', (string) $lv['key']) . '<p class="description">Ücretsiz: twelvedata.com → Sign up → API Keys. Günde 800 istek; 5 dakikada bir çekim günde 288 istek harcar. Bugün kullanılan: ' . (int) ec_td_used() . ' / ' . EC_TD_DAILY . '</p></td></tr>';
     echo '<tr><th>Sıklık</th><td><select name="live_interval">';
+    echo '<option value="0"' . selected((int) $lv['interval'], 0, false) . '>Twelve Data kotasına göre (ortalama ' . (int) round(DAY_IN_SECONDS / EC_TD_DAILY) . ' saniyede bir, günde en çok ' . EC_TD_DAILY . ' istek)</option>';
     foreach ([5, 10, 15, 30] as $m) {
         echo '<option value="' . $m . '"' . selected((int) $lv['interval'], $m, false) . '>' . $m . ' dakikada bir</option>';
     }
@@ -404,7 +420,8 @@ function ec_admin_settings(): void
         return '<a class="' . $cls . '" href="' . esc_url($u) . '"' . ($confirm ? ' onclick="return confirm(\'' . esc_js($confirm) . '\')"' : '') . '>' . esc_html($label) . '</a> ';
     };
     echo '<hr><h2>Araçlar</h2><p>' . $tool('rates', 'Kurları şimdi güncelle') . $tool('live', 'Gün içi kuru şimdi çek') . $tool('index', 'Fiyat endeksini şimdi hesapla') . $tool('webhook', 'Telegram webhook’unu kur') . $tool('aitest', 'Yapay zekâyı dene') . $tool('dupscan', 'Benzer ilanları şimdi tara') . '</p>';
-    echo '<p class="description">Fiyat endeksi her gün otomatik hesaplanır: yayındaki konut ilanlarının m² başına istenen fiyatlarının medyanı (şehir bazında, en az ' . EC_INDEX_MIN_N . ' ilan).</p>';
+    echo '<p class="description">Fiyat endeksi her gün otomatik hesaplanır: yayındaki gerçek konut ilanlarının m² başına istenen fiyatlarının medyanı (şehir bazında, en az ' . EC_INDEX_MIN_N . ' ilan).</p>';
+    echo ec_index_admin_box();
     echo '<h2>Demo verisi</h2>';
     if (ec_demo_active()) {
         echo '<p>Demo verisi <b>yüklü</b>. Canlıya çıkmadan önce silin. Düzenlediğiniz demo blog yazıları silinmez.</p><p>' . $tool('unseed', 'Demo verisini sil', 'button button-link-delete', 'Tüm demo ilan, proje, danışman ve demo blog yazıları silinsin mi?') . '</p>';
@@ -462,7 +479,7 @@ add_action('admin_post_ec_tool', function () {
             $msg = ec_dup_scan(2000) . ' ilanda benzerlik bulundu. Başka üyelerle eşleşenler onay panelinde “kopya ilan” bildirimi olarak listelenir.';
             break;
         case 'aitest':
-            $r = ec_ai_extract("Girne Alsancak'ta satılık 2+1 daire, 95 m2, deniz manzaralı, ortak havuz. Fiyat 145.000 stg. Türk koçanı, KDV ödendi.");
+            $r = ec_ai_extract("Girne Alsancak'ta satılık 2+1 daire, 95 m2, deniz manzaralı, ortak havuz. Fiyat 145.000 stg. Türk koçan, KDV ödendi.");
             $msg = is_wp_error($r) ? 'Yapay zekâ hatası: ' . esc_html($r->get_error_message()) : 'Yapay zekâ çalışıyor ✓ — “' . esc_html($r['i18n']['tr']['title'] ?? '') . '” / “' . esc_html($r['i18n']['en']['title'] ?? '') . '” · ' . esc_html(($r['city'] ?? '') . ', ' . ($r['district'] ?? '') . ', ' . ($r['price'] ?? '') . ' ' . ($r['currency'] ?? ''));
             break;
         case 'seed':
@@ -530,7 +547,7 @@ add_action('admin_post_ec_settings', function () {
         'enabled' => !empty($p['live_enabled']) ? 1 : 0,
         'provider' => in_array($p['live_provider'] ?? '', ['auto', 'twelvedata', 'yahoo'], true) ? $p['live_provider'] : 'auto',
         'key' => $keep($lv, 'key', preg_replace('/[^A-Za-z0-9]/', '', (string) ($p['live_key'] ?? ''))),
-        'interval' => in_array((int) ($p['live_interval'] ?? 5), [5, 10, 15, 30], true) ? (int) $p['live_interval'] : 5,
+        'interval' => in_array((int) ($p['live_interval'] ?? 5), [0, 5, 10, 15, 30], true) ? (int) $p['live_interval'] : 5,
         'max_dev' => max(1, min(20, (float) ($p['live_max_dev'] ?? 5))),
         'max_age' => 30,
     ]);

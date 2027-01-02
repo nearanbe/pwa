@@ -13,7 +13,7 @@ $accounts = $wpdb->get_results('SELECT * FROM ' . ec_table('agents') . " WHERE s
 $projects = array_map(fn($p) => ec_project_present($p, $lang, true), $wpdb->get_results('SELECT * FROM ' . ec_table('projects') . " WHERE status = 'pending' ORDER BY id ASC LIMIT 100", ARRAY_A));
 $agents = ec_agents_by_ids(array_filter(array_merge(array_column($listings, 'agent_id'), array_column($projects, 'agent_id'))));
 $kinds = ec_member_kinds();
-$wa = fn($phone) => 'https://wa.me/' . preg_replace('/\D/', '', (string) $phone);
+$wa = fn($phone) => 'https://wa.me/' . ec_wa_num($phone);
 get_header();
 ?>
 <main id="main" class="main review" data-api="<?php echo esc_url(home_url('/api/v1/')); ?>" data-nonce="<?php echo esc_attr(wp_create_nonce('wp_rest')); ?>">

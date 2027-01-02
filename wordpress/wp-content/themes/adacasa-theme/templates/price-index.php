@@ -12,11 +12,13 @@ $alts = [];
 foreach (EC_LANGS as $l) {
     $alts[$l] = ec_url_section('index', $l);
 }
+$live = ec_index_live();
 ae_seo([
     'title' => ae_t('price_index_title'),
     'description' => ae_t('price_index_sub') . '. ' . ae_t('idx_note'),
     'canonical' => $alts[$lang],
     'alternates' => $alts,
+    'noindex' => !$live, // gerçek ilan eşiğe ulaşana kadar Google'a kapalı
 ]);
 $table = ec_index_table($mode);
 $series = ec_index_series($city, $mode, 'konut', 13);
@@ -28,6 +30,18 @@ get_header();
 ?>
 <div class="pagehead"><div class="in"><h1><?php ae_e('price_index_title'); ?></h1><p><?php ae_e('price_index_sub'); ?></p></div></div>
 <main id="main" class="main">
+  <?php if (!$live && !ec_index_visible()) : ?>
+  <div class="panel idxbox">
+    <h2><?php ae_e('idx_soon_h'); ?></h2>
+    <p><?php ae_e('idx_soon'); ?></p>
+    <p><a class="btn" href="<?php echo esc_url(ec_url_section('sale')); ?>"><?php ae_e('sale'); ?> →</a></p>
+  </div>
+</main>
+<?php
+    get_footer();
+    return;
+  endif; ?>
+  <?php if (!$live) : ?><p class="note"><b>Önizleme (yalnız yönetici görür):</b> endeks henüz yayında değil — <?php echo (int) ec_index_real_count(); ?> / <?php echo (int) ec_index_settings()['esik']; ?> gerçek satılık konut ilanı.</p><?php endif; ?>
   <div class="panel idxbox">
     <div class="idxtop">
       <div class="seg" role="tablist">

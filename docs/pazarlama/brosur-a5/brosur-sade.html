@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><title>AdaCasa A5 tek kırım broşür</title>
+<style>
+@font-face{font-family:Cor;src:url(../../../wordpress/wp-content/themes/adacasa-theme/assets/fonts/cormorant-garamond-latin-ext-600-normal.woff2);font-weight:600;unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:Cor;src:url(../../../wordpress/wp-content/themes/adacasa-theme/assets/fonts/cormorant-garamond-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:Cor;src:url(../../../wordpress/wp-content/themes/adacasa-theme/assets/fonts/inter-latin-600-normal.woff2);font-weight:600;unicode-range:U+0030-0039}
+@font-face{font-family:Int;src:url(../../../wordpress/wp-content/themes/adacasa-theme/assets/fonts/inter-latin-ext-400-normal.woff2);font-weight:400;unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:Int;src:url(../../../wordpress/wp-content/themes/adacasa-theme/assets/fonts/inter-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:Int;src:url(../../../wordpress/wp-content/themes/adacasa-theme/assets/fonts/inter-latin-ext-600-normal.woff2);font-weight:600;unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:Int;src:url(../../../wordpress/wp-content/themes/adacasa-theme/assets/fonts/inter-latin-600-normal.woff2);font-weight:600}
+/* Açık ebat A4 yatay 297x210 + 3 mm taşma = 303x216 mm; ortadan katlanınca A5 (148,5x210).
+   1. sayfa DIŞ yüz: sol = arka kapak, sağ = ön kapak. 2. sayfa İÇ yüz: sol = iç 1, sağ = iç 2. */
+@page{size:303mm 216mm;margin:0}
+:root{--navy:#14284b;--navy2:#0e1d38;--gold:#9a7232;--gold2:#e2c48b;--ink:#17233a;--muted:#4b5870;--line:#d9e0ea;--soft:#f1f5fa;--krem:#faf7f1;--ok:#1f7a45}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#fff}
+body{font-family:Int,Arial,sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact;font-variant-numeric:lining-nums;font-size:10pt;line-height:1.45}
+.sayfa{width:303mm;height:216mm;position:relative;overflow:hidden;display:flex}
+/* paneller: sol 151.5 mm (3 taşma + 148.5), sağ 151.5 mm */
+.panel{width:151.5mm;height:216mm;position:relative;overflow:hidden}
+.ic{position:absolute;top:11mm;bottom:11mm}
+.sol .ic{left:11mm;right:9mm}
+.sag .ic{left:9mm;right:11mm}
+.kilavuz .sayfa::before{content:"";position:absolute;left:3mm;top:3mm;right:3mm;bottom:3mm;outline:.25mm solid red;z-index:20}
+.kilavuz .sayfa::after{content:"";position:absolute;left:151.5mm;top:0;bottom:0;border-left:.25mm dashed red;z-index:20}
+.kilavuz .ic{outline:.25mm dashed #2a8de0}
+h1,h2,h3{font-family:Cor,Georgia,serif;font-weight:600;color:var(--navy);line-height:1.06}
+b{font-weight:600}
+.ust-etiket{font-size:7.4pt;letter-spacing:1.6pt;text-transform:uppercase;color:var(--gold);font-weight:600}
+
+/* ÖN KAPAK */
+.on{background:var(--navy);color:#fff}
+.on .foto{position:absolute;left:0;right:0;bottom:0;height:112mm;background:url(../../../wordpress/wp-content/themes/adacasa-theme/assets/img/hero-1920-v2.webp) center 60%/cover}
+.on .foto::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--navy) 0%,rgba(20,40,75,.55) 22%,rgba(20,40,75,0) 48%,rgba(20,40,75,0) 70%,rgba(14,29,56,.75) 100%)}
+.on .logo{display:flex;align-items:center;gap:3mm}
+.on .logo img{width:19mm}
+.on .logo span{font-family:Cor,Georgia,serif;font-weight:600;font-size:21pt;line-height:1}
+.on .logo small{display:block;font-family:Int;font-size:6pt;letter-spacing:1.6pt;text-transform:uppercase;color:var(--gold2);margin-top:1mm}
+.on h1{color:#fff;font-size:40pt;margin-top:13mm;letter-spacing:-.2pt}
+.on h1 em{font-style:normal;color:var(--gold2)}
+.on .alt{font-size:11.4pt;line-height:1.45;color:#dbe3ee;margin-top:5mm;max-width:112mm}
+.on .rozet{position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);color:var(--navy);border-radius:2.4mm;padding:4mm 5mm;display:flex;align-items:center;gap:4mm;z-index:2}
+.on .rozet .buyuk{font-family:Cor,Georgia,serif;font-weight:600;font-size:30pt;line-height:1;color:var(--gold)}
+.on .rozet p{font-size:9.6pt;line-height:1.35}
+.on .rozet p b{font-size:11pt;color:var(--navy)}
+.on .ic{z-index:2}
+
+/* İÇ SAYFALAR */
+.ic1,.ic2{background:#fff}
+.ic1 h2,.ic2 h2{font-size:25pt;margin:1.6mm 0 3mm}
+.ic1 .ic{display:flex;flex-direction:column}
+.ic1 .ozellikler{flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.giris{color:var(--muted);font-size:10pt;margin-bottom:4mm}
+.ozellik{display:grid;grid-template-columns:11mm 1fr;gap:3.6mm;padding:3.2mm 0;border-top:.25mm solid var(--line)}
+.ozellik:first-of-type{border-top:0}
+.ozellik .s{width:11mm;height:11mm;border-radius:2mm;background:var(--soft);display:flex;align-items:center;justify-content:center}
+.ozellik .s svg{width:6.2mm;height:6.2mm;fill:none;stroke:var(--navy);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ozellik h3{font-size:15pt;margin-bottom:.6mm}
+.ozellik p{color:var(--muted);font-size:9.6pt}
+.balon{background:var(--soft);border-radius:2.4mm;padding:3.4mm 4mm;margin-top:2.4mm;font-size:9.4pt;color:var(--ink)}
+.balon .k{font-size:7pt;letter-spacing:1pt;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:.8mm}
+.balon .ok{margin-top:1.6mm;color:var(--ok);font-weight:600}
+
+.acik{background:var(--krem);border-left:1mm solid var(--gold);border-radius:0 2.4mm 2.4mm 0;padding:5mm 5.4mm;margin-bottom:7mm}
+.acik h3{font-size:18pt;margin-bottom:1.4mm}
+.acik p{font-size:10.2pt;color:var(--ink)}
+.liste{list-style:none;margin:2mm 0 7mm}
+.liste li{position:relative;padding-left:6.6mm;margin-bottom:3mm;font-size:10pt}
+.liste li::before{content:"";position:absolute;left:0;top:1mm;width:3.8mm;height:3.8mm;border-radius:50%;background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/80% no-repeat}
+.fiyat{position:absolute;left:0;right:0;bottom:0;background:var(--navy);color:#fff;border-radius:2.6mm;padding:6mm 6mm;display:grid;grid-template-columns:auto 1fr;gap:4.6mm;align-items:center}
+.fiyat .t{font-family:Cor,Georgia,serif;font-weight:600;font-size:44pt;line-height:.9;color:var(--gold2)}
+.fiyat .t small{display:block;font-family:Int;font-size:6.6pt;letter-spacing:1pt;color:#c9d3e2;text-transform:uppercase;margin-top:1.6mm;font-weight:600}
+.fiyat h3{color:#fff;font-size:16.5pt;margin-bottom:1mm}
+.fiyat p{font-size:9.4pt;color:#d6deea;line-height:1.4}
+.ara-baslik{font-family:Cor,Georgia,serif;font-weight:600;font-size:18pt;color:var(--navy);margin:0 0 1.6mm}
+
+/* ARKA KAPAK */
+.arka{background:var(--krem)}
+.arka h2{font-size:26pt;margin:1.6mm 0 4mm}
+.adim{display:grid;grid-template-columns:9mm 1fr;gap:3.6mm;margin-bottom:3.2mm}
+.adim .n{width:9mm;height:9mm;border-radius:50%;background:var(--navy);color:#fff;font-weight:600;font-size:9.6pt;display:flex;align-items:center;justify-content:center}
+.adim h3{font-size:14.5pt;margin-bottom:.4mm}
+.adim p{color:var(--muted);font-size:9.6pt}
+.dene{border:.35mm solid var(--gold);border-radius:2.6mm;padding:4mm 5mm;margin:4.6mm 0 0;background:#fff}
+.dene h3{font-size:17pt;margin-bottom:1.2mm}
+.dene p{font-size:9.8pt}
+.alt-blok{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:34mm 1fr;gap:5mm;align-items:center;background:var(--navy);color:#fff;border-radius:2.6mm;padding:4.4mm}
+.alt-blok .qr{background:#fff;border-radius:1.6mm;padding:2mm}
+.alt-blok .qr img{width:100%;display:block}
+.alt-blok .qr-not{font-size:6.6pt;color:#c9d3e2;margin-top:1.4mm;text-align:center}
+.alt-blok .kim{font-family:Cor,Georgia,serif;font-weight:600;font-size:14pt;line-height:1.1}
+.alt-blok .unv{font-size:6.6pt;letter-spacing:1.2pt;text-transform:uppercase;color:var(--gold2);font-weight:600;margin:.8mm 0 2.4mm}
+.alt-blok ul{list-style:none;font-size:8.6pt;line-height:1.6}
+.alt-blok li{display:flex;align-items:center;gap:2mm}
+.alt-blok li svg{width:3.4mm;height:3.4mm;fill:none;stroke:var(--gold2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.alt-blok .web{font-weight:600}
+.kimler{margin-top:4.6mm}
+.kimler .ara-baslik{margin-bottom:1mm}
+.kimler .liste{margin-bottom:0}
+.kimler .liste li{margin-bottom:2mm}
+.ic2 .ic{padding-bottom:0}
+.kars{width:100%;border-collapse:collapse;font-size:9.4pt}
+.kars td{padding:2.1mm 2mm;border-bottom:.25mm solid var(--line);vertical-align:top}
+.kars td:first-child{color:var(--muted);width:55%;text-decoration:line-through;text-decoration-color:rgba(154,114,50,.55)}
+.kars td:last-child{color:var(--navy);font-weight:600}
+</style></head>
+<body>
+
+<!-- ============ 1. SAYFA: DIŞ YÜZ (sol = arka kapak, sağ = ön kapak) ============ -->
+<section class="sayfa">
+  <div class="panel sol arka">
+    <div class="ic">
+      <div class="ust-etiket">Başlamak kolay</div>
+      <h2>10 dakikada ilk ilanınız</h2>
+      <div class="adim"><div class="n">1</div><div><h3>Üye olun</h3><p>adacasa.com → Kayıt ol. Google hesabınızla da olur. Kart istenmez.</p></div></div>
+      <div class="adim"><div class="n">2</div><div><h3>Vitrininizi doldurun</h3><p>Logo, adres, ruhsat no, sosyal medya hesaplarınız.</p></div></div>
+      <div class="adim"><div class="n">3</div><div><h3>Telegram’ı bağlayın</h3><p>Panelim → Telegram’ı bağla → Başlat. Hepsi bu.</p></div></div>
+      <div class="adim"><div class="n">4</div><div><h3>İlanı gönderin</h3><p>Fotoğraflar + yazı ya da sesli mesaj. Önizleyin, onaylayın, yayında.</p></div></div>
+
+      <div class="dene">
+        <h3>Önce tek bir ilanla deneyin</h3>
+        <p>Karar vermeden önce bir ilanınızı birlikte girelim. Nasıl göründüğünü ve kaç kişinin baktığını kendiniz görün; beğenmezseniz kaldırırız.</p>
+      </div>
+
+      <div class="kimler">
+      <div class="ara-baslik kucuk">Kimler için?</div>
+      <ul class="liste">
+        <li><b>Emlak ofisi:</b> ekip, ortak vitrin, müşteri dağıtımı.</li>
+        <li><b>Danışman:</b> tek başına, her şey telefondan.</li>
+        <li><b>İnşaat firması:</b> proje sayfası, stok tablosu; ilk 10 proje 3 ay ücretsiz.</li>
+      </ul>
+
+      </div>
+
+      <div class="alt-blok">
+        <div><div class="qr"><img src="qr-emlakcilar.svg" alt=""></div><div class="qr-not">Emlakçılar için ayrıntılar</div></div>
+        <div>
+          <div class="kim">Umut Demir Özdemir</div>
+          <div class="unv">Kurucu · AdaCasa</div>
+          <ul>
+            <li><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>+90 548 857 01 07</li>
+            <li><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>bilgi@adacasa.com</li>
+            <li class="web"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>adacasa.com/tr/emlakcilar-icin</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel sag on">
+    <div class="foto"></div>
+    <div class="ic">
+      <div class="logo"><img src="../kartvizit/isaret-beyaz.svg" alt=""><div><span>AdaCasa</span><small>Emlak ofisleri için</small></div></div>
+      <h1>İlanla değil,<br><em>müşteriyle</em><br>uğraşın.</h1>
+      <p class="alt">İlanınızı Telegram’dan bir kez gönderin: 5 dilde hazırlansın, sosyal medyada paylaşılsın, gelen müşteri kaybolmasın.</p>
+      <div class="rozet">
+        <div class="buyuk">12 ay</div>
+        <p><b>İlk 100 ofise Premium ücretsiz.</b><br>Kart yok, taahhüt yok. Kurucu üye rozeti.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2. SAYFA: İÇ YÜZ (sol = iç 1, sağ = iç 2) ============ -->
+<section class="sayfa">
+  <div class="panel sol ic1">
+    <div class="ic">
+      <div class="ust-etiket">Bugünden işinize yarayanlar</div>
+      <h2>Zaman alan işleri biz üstlenelim</h2>
+      <div class="ozellikler">
+
+      <div class="ozellik"><div class="s"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <div><h3>Telegram’dan bir mesaj, 5 dilde ilan</h3><p>Fotoğrafları gönderin, yazın ya da sesli söyleyin. Türkçe, İngilizce, Rusça, Almanca ve Arapça ilan metni dakikalar içinde hazır.</p>
+          <div class="balon"><div class="k">Örnek sesli mesaj</div>“Alsancak’ta satılık 2+1, 95 metrekare, deniz manzaralı, ortak havuz. 145 bin sterlin, Türk Koçan.”<div class="ok">✓ İlan beş dilde hazır: önizle, yayınla.</div></div></div></div>
+
+      <div class="ozellik"><div class="s"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></div>
+        <div><h3>Bir kez girin, her yerde olsun</h3><p>Facebook ve Instagram’da otomatik paylaşım. Chrome eklentisiyle diğer ilan sitelerine tek tıkla aktarım; fiyat değişince tek cümle yeter.</p></div></div>
+
+      <div class="ozellik"><div class="s"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></div>
+        <div><h3>Hiçbir müşteri kaçmaz</h3><p>Talepler tek panoda; “Cuma ararım” dediğiniz müşteriyi saatinde hatırlatır, yeni gelen evi uygun müşteriyle eşleştirir.</p></div></div>
+
+      <div class="ozellik"><div class="s"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+        <div><h3>Kendi sitenizde de vitrin</h3><p>İki satırlık kodla ilanlarınız kendi sitenizde görünür. Siteniz XML veriyorsa ilanlarınız AdaCasa’ya kendiliğinden gelir.</p></div></div>
+
+      <div class="ozellik"><div class="s"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></div>
+        <div><h3>Her ay gerçek rakamlar</h3><p>İlan başına görüntülenme, telefon ve WhatsApp tıklamaları her ay size gelir. Hangi ilanın işe yaradığını tahminle değil, rakamla görürsünüz.</p></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel sag ic2">
+    <div class="ic">
+      <div class="acik">
+        <h3>Açık konuşalım</h3>
+        <p>AdaCasa yeni bir platform ve Google’da büyümesi zaman alacak. Size bugünden müşteri sözü vermiyoruz; işinizi kolaylaştıran araçları bugünden veriyoruz. Bu yüzden ilk 12 ay ücretsiz. İlanlarınızın kaç kez görüntülendiğini de her ay gerçek rakamlarla bildiriyoruz.</p>
+      </div>
+
+      <div class="ara-baslik">Emeğiniz sıfır, riskiniz yok</div>
+      <ul class="liste">
+        <li><b>İlanlarınızı biz aktaralım:</b> yazılı izninizle mevcut ilanlarınızı biz gireriz.</li>
+        <li><b>Kart ve taahhüt yok;</b> istediğiniz an ayrılabilirsiniz.</li>
+        <li><b>Müşteri listeniz sizindir;</b> istediğiniz an Excel’e alırsınız.</li>
+        <li><b>12 ay bitmeden 30 gün önce haber veririz;</b> bitse de ilanlarınız yayında kalır.</li>
+      </ul>
+
+
+      <div class="ara-baslik">Bugün ve AdaCasa ile</div>
+      <table class="kars">
+        <tr><td>Aynı ilanı her siteye yeniden yazmak</td><td>Bir kez girin, aktarın</td></tr>
+        <tr><td>Yabancı müşteriye çeviri derdi</td><td>5 dilde hazır metin</td></tr>
+        <tr><td>Fiyat değişince her yerde tek tek düzeltmek</td><td>Tek cümle: “fiyat 175 bin”</td></tr>
+        <tr><td>Defterde, telefonda dağınık müşteriler</td><td>Tek pano + hatırlatma</td></tr>
+        <tr><td>“Bu ilan işe yarıyor mu?”</td><td>Her ay rakamlı rapor</td></tr>
+      </table>
+
+      <div class="fiyat">
+        <div class="t">£0<small>12 ay</small></div>
+        <div><h3>Kurucu üyelik: Premium paket</h3><p>Sınırsız ilan, müşteri takibi (CRM Pro), diğer sitelere aktarım, Facebook/Instagram paylaşımı. Normalde aylık £59. İlk 100 ofis, danışman ve inşaat firmasına.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+</body></html>

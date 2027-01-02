@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Inter;src:url(file:///home/user/pwa/wordpress/wp-content/plugins/adacasa-core/assets/font/Inter-Medium.otf);font-weight:500}
+@font-face{font-family:Inter;src:url(file:///home/user/pwa/wordpress/wp-content/plugins/adacasa-core/assets/font/Inter-Bold.otf);font-weight:700}
+@font-face{font-family:Corm;src:url(file:///home/user/pwa/wordpress/wp-content/themes/adacasa-theme/assets/fonts/cormorant-garamond-latin-ext-600-normal.woff2);font-weight:600}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;height:1920px;overflow:hidden;font-family:Inter,system-ui,sans-serif;background:#0f2240;color:#fff;position:relative}
+.bg{position:absolute;inset:0;background:radial-gradient(circle at 80% 10%,#1f3e70 0,#0f2240 55%,#0a1830 100%)}
+.top{position:absolute;left:80px;right:80px;top:96px}
+.badge{display:inline-flex;align-items:center;gap:14px;font-weight:700;font-size:30px;color:#d9bd83;letter-spacing:2px}
+.badge b{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#d9bd83;color:#0f2240;font-size:34px;letter-spacing:0}
+h1{font-family:Corm,Georgia,serif;font-weight:600;font-size:76px;line-height:1.05;margin-top:22px}
+.sub{font-size:32px;line-height:1.35;color:#c9d4e6;margin-top:18px;font-weight:500}
+.sub em{font-style:normal;color:#d9bd83;font-weight:700}
+.phone{position:absolute;left:50%;top:560px;width:620px;height:1300px;margin-left:-310px;border-radius:84px;background:#05070c;padding:18px;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 3px #2a3b58}
+.scr{width:584px;height:1264px;border-radius:68px;overflow:hidden;position:relative;background:#fff}
+.in{width:390px;height:844px;transform:scale(1.4974);transform-origin:0 0;position:absolute;left:0;top:0;color:#000;font-family:-apple-system,Inter,sans-serif}
+.sb{position:absolute;top:0;left:0;right:0;height:47px;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0;font-weight:700;font-size:16px;z-index:5}
+.island{position:absolute;top:11px;left:50%;width:120px;height:34px;margin-left:-60px;border-radius:20px;background:#000;z-index:6}
+.site{position:absolute;top:47px;left:0;width:390px;height:664px;background:url(site.png) 0 0/390px 664px no-repeat}
+.bar{position:absolute;left:0;right:0;bottom:0;height:133px;background:rgba(246,246,248,.97);border-top:1px solid #d6d6da}
+.addr{position:absolute;left:14px;right:14px;top:10px;height:46px;border-radius:14px;background:#e3e3e8;display:flex;align-items:center;justify-content:center;gap:6px;font-size:17px;color:#111}
+.tools{position:absolute;left:0;right:0;top:66px;display:flex;justify-content:space-around;align-items:center;color:#0a84ff}
+.tools svg{width:28px;height:28px}
+.home-ind{position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:#111}
+.hl{position:absolute;border:4px solid #ff9f1c;border-radius:18px;box-shadow:0 0 0 9999px rgba(0,0,0,.0),0 0 24px #ff9f1c;z-index:9}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:7}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#f2f2f7;border-radius:14px 14px 0 0;z-index:8;padding:14px 16px 30px}
+.sh-head{display:flex;align-items:center;gap:12px;background:#fff;border-radius:12px;padding:10px}
+.sh-head img{width:44px;height:44px;border-radius:10px}
+.sh-head b{display:block;font-size:16px}.sh-head span{font-size:13px;color:#8a8a8e}
+.apps{display:flex;gap:18px;padding:16px 6px;justify-content:space-between}
+.apps div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:#333}
+.apps i{display:block;width:60px;height:60px;border-radius:14px}
+.list{background:#fff;border-radius:12px;overflow:hidden;margin-top:8px}
+.row{display:flex;justify-content:space-between;align-items:center;height:48px;padding:0 16px;font-size:17px;border-bottom:1px solid #e5e5ea;position:relative}
+.row:last-child{border-bottom:0}
+.row svg{width:24px;height:24px;color:#111}
+.add{position:absolute;inset:0;background:#f2f2f7;z-index:8}
+.nav{display:flex;justify-content:space-between;align-items:center;height:56px;padding:0 16px;margin-top:47px;font-size:17px}
+.nav a{color:#0a84ff}.nav b{font-size:17px}
+.card{margin:18px 16px 0;background:#fff;border-radius:12px;padding:14px;display:flex;gap:14px;align-items:flex-start}
+.card img{width:64px;height:64px;border-radius:14px}
+.card .f{flex:1}.card .f div{font-size:17px;border-bottom:1px solid #e5e5ea;padding:6px 0 10px}.card .f span{display:block;font-size:14px;color:#8a8a8e;padding-top:8px}
+.tg{margin:18px 16px 0;background:#fff;border-radius:12px;padding:0 16px;height:50px;display:flex;justify-content:space-between;align-items:center;font-size:17px}
+.sw{width:51px;height:31px;border-radius:16px;background:#34c759;position:relative}.sw:after{content:"";position:absolute;right:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.note{margin:10px 32px 0;font-size:13px;color:#6e6e73;line-height:1.4}
+.hs{position:absolute;inset:0;background:linear-gradient(160deg,#5d7fb8,#9a7fb6 45%,#e2a66f)}
+.grid{position:absolute;top:80px;left:24px;right:24px;display:grid;grid-template-columns:repeat(4,1fr);row-gap:26px;justify-items:center}
+.ap{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4);position:relative}
+.ap i{display:block;width:62px;height:62px;border-radius:15px;background:rgba(255,255,255,.35)}
+.ap img{width:62px;height:62px;border-radius:15px}
+.dock{position:absolute;left:12px;right:12px;bottom:12px;height:92px;border-radius:30px;background:rgba(255,255,255,.3);display:flex;justify-content:space-around;align-items:center}
+.dock i{display:block;width:62px;height:62px;border-radius:15px;background:rgba(255,255,255,.45)}
+.ring{position:absolute;border-radius:50%;border:4px solid #ff9f1c;box-shadow:0 0 22px #ff9f1c;z-index:10}
+.tip{position:absolute;left:80px;right:80px;bottom:70px;text-align:center;font-size:28px;color:#c9d4e6;line-height:1.35;z-index:20}
+.tip b{color:#d9bd83}
+.brand{position:absolute;bottom:40px;left:0;right:0;display:flex;justify-content:center}
+.brand img{height:70px}
+.cover h1{font-size:104px;margin-top:40px}
+.cover .big{position:absolute;left:50%;top:760px;margin-left:-160px;width:320px;height:320px;border-radius:72px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.steps{position:absolute;left:110px;right:110px;top:1170px;font-size:36px;line-height:1.3;font-weight:500}
+.steps div{display:flex;gap:22px;align-items:center;margin-bottom:26px}
+.steps b{flex:none;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:#d9bd83;color:#0f2240;font-size:30px}
+</style></head>
+<body><div class="bg"></div>
+<div id="root"></div>
+<script>
+const shareSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+const backSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 4l-8 8 8 8"/></svg>';
+const fwdSvg='<svg viewBox="0 0 24 24" fill="none" stroke="#b9b9be" stroke-width="2.2" stroke-linecap="round"><path d="M9 4l8 8-8 8"/></svg>';
+const bookSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6v14"/></svg>';
+const tabsSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="7" width="13" height="13" rx="2"/><path d="M8 4h10a2 2 0 0 1 2 2v10"/></svg>';
+const plusSq='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+const sb='<div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="island"></div>';
+const safari=(hl)=>`<div class="site"></div><div class="bar"><div class="addr">🔒 adacasa.com</div><div class="tools">${backSvg}${fwdSvg}<span id="sh">${shareSvg}</span>${bookSvg}${tabsSvg}</div><div class="home-ind"></div></div>`;
+const head=(n,t,s)=>`<div class="top"><div class="badge"><b>${n}</b>ADIM ${n} / 5</div><h1>${t}</h1><div class="sub">${s}</div></div>`;
+const phone=(inner)=>`<div class="phone"><div class="scr"><div class="in">${sb}${inner}</div></div></div>`;
+const brand='<div class="brand"><img src="logo.png"></div>';
+const F={
+ 0:()=>`<div class="cover">${'<div class="top"><div class="badge">iPhone · iPad</div><h1>AdaCasa’yı uygulama olarak yükleyin</h1><div class="sub">App Store gerekmez. 5 adım, yaklaşık 30 saniye.</div></div>'}<img class="big" src="icon.png"><div class="steps"><div><b>1</b>Safari’de adacasa.com’u açın</div><div><b>2</b>Paylaş düğmesine dokunun</div><div><b>3</b>“Ana Ekrana Ekle”yi seçin</div><div><b>4</b>Sağ üstte “Ekle”ye dokunun</div><div><b>5</b>Ana ekrandan açın</div></div></div>${brand}`,
+ 1:()=>head(1,'Safari’de adacasa.com’u açın','Yükleme yalnızca <em>Safari</em> ile yapılır. Instagram ya da WhatsApp içinden açtıysanız önce “Safari’de aç” deyin.')+phone(safari()+'<div class="hl" style="left:10px;right:10px;top:'+(844-133+6)+'px;height:54px"></div>'),
+ 2:()=>head(2,'Paylaş düğmesine dokunun','Alttaki çubukta yukarı oklu kare simge. <em>Yeni iOS’ta:</em> önce ••• düğmesine, sonra “Paylaş”a dokunun.')+phone(safari()+'<div class="ring" style="left:'+(195-30)+'px;top:'+(844-133+66-16)+'px;width:60px;height:60px"></div>'),
+ 3:()=>head(3,'“Ana Ekrana Ekle”yi seçin','Listede görmüyorsanız menüyü yukarı kaydırın.')+phone(safari()+`<div class="dim"></div><div class="sheet"><div class="sh-head"><img src="icon.png"><div><b>AdaCasa</b><span>adacasa.com</span></div></div><div class="apps"><div><i style="background:#c7d7ee"></i>AirDrop</div><div><i style="background:#b9e3c3"></i>Mesajlar</div><div><i style="background:#bcd6f5"></i>Mail</div><div><i style="background:#e8e2c4"></i>Notlar</div><div><i style="background:#ddd"></i>Daha Fazla</div></div><div class="list"><div class="row">Kopyala<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg></div><div class="row">Okuma Listesine Ekle<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="12" r="3"/><circle cx="16" cy="12" r="3"/></svg></div><div class="row">Yer İşareti Ekle${bookSvg}</div><div class="row">Sık Kullanılanlara Ekle<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4l2.5 5 5.5.8-4 3.9.9 5.5L12 16.6 7.1 19.2 8 13.7 4 9.8 9.5 9z"/></svg></div><div class="row" id="ae">Ana Ekrana Ekle${plusSq}</div><div class="row">Sayfada Bul<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/></svg></div></div></div><div class="hl" style="left:12px;right:12px;top:${844-30-48*2-4}px;height:52px"></div>`),
+ 4:()=>head(4,'Sağ üstte “Ekle”ye dokunun','“Web Uygulaması Olarak Aç” <em>açık</em> kalsın; AdaCasa kendi penceresinde, uygulama gibi açılır.')+phone(`<div class="add"><div class="nav"><a>Vazgeç</a><b>Ana Ekrana Ekle</b><a style="font-weight:700">Ekle</a></div><div class="card"><img src="icon.png"><div class="f"><div>AdaCasa</div><span>https://adacasa.com/tr/</span></div></div><div class="note">Bu web sitesine hızlıca erişebilmeniz için Ana Ekranınıza bir simge eklenecek.</div><div class="tg">Web Uygulaması Olarak Aç<span class="sw"></span></div></div><div class="ring" style="left:322px;top:52px;width:58px;height:46px;border-radius:14px"></div>`),
+ 5:()=>head(5,'Hazır! Ana ekrandan açın','AdaCasa artık telefonunuzda. Açınca <em>bildirimlere izin verin</em>: fiyat düşüşü ve kayıtlı aramalarınız için haber alın.')+phone(`<div class="hs"></div>${sb}<div class="grid">${'<div class="ap"><i></i>&nbsp;</div>'.repeat(10)}<div class="ap" id="ac"><img src="icon.png">AdaCasa</div></div><div class="dock"><i></i><i></i><i></i><i></i></div><div class="ring" style="left:${24+ (342/4)*2.5 - 44}px;top:${80+ 2*(62+26+20) -10}px;width:88px;height:88px;border-radius:22px"></div>`)
+};
+const n=+new URLSearchParams(location.search).get('k')||0;
+document.getElementById('root').innerHTML=F[n]();
+</script></body></html>

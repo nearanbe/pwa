@@ -1,0 +1,2791 @@
+{
+  "akis": {
+    "ilan_ver_adresi": "https://www.hangiev.com/kullanici/ilan-ver",
+    "giris": "Giriş gerekli (kullanıcı menüsü ve 'Çıkış Yap' bağlantısı görünürken sayfa açılıyor).",
+    "yapi": "Tek sayfa. İlk adım ve form aynı sayfada; seçimler JavaScript ile bölüm gösterip gizliyor. Ayrı adres (href) YOK, URL değişmiyor.",
+    "adim1_ilan_tipi": {
+      "kapsayici": ".listing-type-personal.view-options",
+      "kartlar": [
+        {
+          "data-val": "1",
+          "baslik": "Satılık İlan",
+          "fiyat": "12 ay, 3.000 TL'den başlayan"
+        },
+        {
+          "data-val": "2",
+          "baslik": "Kiralık İlan",
+          "fiyat": "6 ay, 2.000 TL"
+        },
+        {
+          "data-val": "5",
+          "baslik": "Günlük Kiralık İlan",
+          "fiyat": "6 ay, 2.000 TL"
+        }
+      ],
+      "secim": "Kart içindeki <button class='btn btn-blue mt-auto'>Seç</button> (form dışında, submit değil)"
+    },
+    "adim2_paket_sadece_satilik": {
+      "kapsayici": ".listing-type-personal.view-sale-items",
+      "kartlar": [
+        {
+          "data-val": "1",
+          "baslik": "Standart Satılık İlan",
+          "fiyat": "3.000 TL"
+        },
+        {
+          "data-val": "2",
+          "baslik": "Premium Satılık İlan",
+          "fiyat": "4.000 TL",
+          "icerik": "Önde gösterme, geniş açılı fotoğraf, video, drone"
+        },
+        {
+          "data-val": "3",
+          "baslik": "Premium Plus Satılık İlan",
+          "fiyat": "6.000 TL",
+          "icerik": "+ sanal tur"
+        }
+      ],
+      "sonuc": "Seçilen değer gizli input#package (name=listingpackage) içine yazılır, sonra form (.content.add-listing) görünür. Kiralık/Günlük'te paket adımı yok, form direkt açılır (package boş)."
+    },
+    "form": {
+      "selector": "form.add-listing-validate",
+      "method": "POST",
+      "action": "https://www.hangiev.com/kullanici/ilan-kaydet"
+    },
+    "form_ici_secimler": {
+      "listingchannel": {
+        "label": "İlan Tipi",
+        "items": [
+          [
+            "sale",
+            "1",
+            "Satılık"
+          ],
+          [
+            "rent",
+            "2",
+            "Kiralık"
+          ],
+          [
+            "rent-daily",
+            "5",
+            "Günlük Kiralık"
+          ]
+        ],
+        "not": "Adım 1'deki seçim işaretlenir, diğerleri disabled olur"
+      },
+      "listingtype": {
+        "label": "Kategori",
+        "items": [
+          [
+            "evler",
+            "1",
+            "Konut"
+          ],
+          [
+            "arsalar",
+            "2",
+            "Arsa/Arazi"
+          ],
+          [
+            "ticari",
+            "3",
+            "Ticari"
+          ]
+        ],
+        "izinli": {
+          "Satılık": [
+            "1",
+            "2",
+            "3"
+          ],
+          "Kiralık": [
+            "1",
+            "3"
+          ],
+          "Günlük Kiralık": [
+            "1"
+          ]
+        }
+      },
+      "listingsubtype": "Kategori seçilince JS ile .item-subtype-cont içine radio olarak eklenir (Arsa'da yok)"
+    },
+    "kanal_kodlari": {
+      "S": "1",
+      "R": "2",
+      "D": "5"
+    },
+    "kategori_kodlari": {
+      "konut": "1",
+      "arsa": "2",
+      "ticari": "3"
+    }
+  },
+  "konut_S": {
+    "listingchannel": "1 (Satılık)",
+    "listingtype": "1 (Konut, radio id=evler)",
+    "paket_secimi": {
+      "hidden_input": "#package name=listingpackage",
+      "secenekler": [
+        [
+          "1",
+          "Standart Satılık İlan",
+          "3.000 TL"
+        ],
+        [
+          "2",
+          "Premium Satılık İlan",
+          "4.000 TL (6.000 TL üstü çizili)"
+        ],
+        [
+          "3",
+          "Premium Plus Satılık İlan",
+          "6.000 TL (9.000 TL üstü çizili)"
+        ]
+      ]
+    },
+    "fields": [
+      {
+        "id": "item-price",
+        "name": "listingprice",
+        "type": "number",
+        "label": "* Fiyat",
+        "req": 1,
+        "min": "0",
+        "ph": "Sadece rakam giriniz"
+      },
+      {
+        "id": "sqm-indoor",
+        "name": "areaindoor",
+        "type": "number",
+        "label": "* Kapalı Alan (m²)",
+        "req": 1,
+        "min": "0"
+      },
+      {
+        "id": "sqm-area",
+        "name": "arealand",
+        "type": "number",
+        "label": "Arsa/Arazi Büyüklüğü (m²) (opsiyonel)",
+        "not": "Daire ve Penthouse dışında görünür"
+      },
+      {
+        "id": "titleTR",
+        "name": "editortitleTR",
+        "type": "text",
+        "label": "* Başlık (Türkçe)",
+        "req": 1,
+        "maxlen": 200
+      }
+    ],
+    "selects": [
+      {
+        "id": "item-curr",
+        "name": "listingcurrency",
+        "label": "* Para Birimi",
+        "req": 1,
+        "options": "@para_birimi"
+      },
+      {
+        "id": "item-rooms",
+        "name": "listingbedrooms",
+        "label": "* Yatak Oda Sayısı",
+        "req": 1,
+        "options": "@yatak_oda"
+      },
+      {
+        "id": "item-living-room",
+        "name": "listinglivingrooms",
+        "label": "* Salon Sayısı",
+        "req": 1,
+        "options": "@salon"
+      },
+      {
+        "id": "item-bathroom",
+        "name": "listingbathrooms",
+        "label": "* Banyo Sayısı",
+        "req": 1,
+        "options": "@banyo"
+      },
+      {
+        "id": "item-floor-loc",
+        "name": "floor",
+        "label": "Bulunduğu Kat",
+        "options": "@kat",
+        "not": "Sadece Daire (subtype 1) seçiliyken görünür"
+      },
+      {
+        "id": "item-age",
+        "name": "buildingage",
+        "label": "Bina Yaşı",
+        "options": "@bina_yasi"
+      },
+      {
+        "id": "item-city",
+        "name": "listingcity",
+        "label": "* Konum",
+        "req": 1,
+        "options": "@sehir"
+      },
+      {
+        "id": "item-area",
+        "name": "listingregion",
+        "label": "Bölge",
+        "req": 1,
+        "options": "@bolge (şehre bağlı)"
+      }
+    ],
+    "radios": {
+      "listingsubtype": {
+        "label": "* Ev Tipi",
+        "items": [
+          [
+            "daire",
+            "1",
+            "Daire"
+          ],
+          [
+            "villa",
+            "2",
+            "Villa"
+          ],
+          [
+            "mustakil-ev",
+            "4",
+            "Müstakil Ev"
+          ],
+          [
+            "penthouse",
+            "3",
+            "Penthouse"
+          ],
+          [
+            "ikiz-ev",
+            "5",
+            "İkiz Ev"
+          ],
+          [
+            "bungalov",
+            "6",
+            "Bungalov"
+          ],
+          [
+            "komple-bina",
+            "7",
+            "Komple Bina"
+          ],
+          [
+            "harabe",
+            "15",
+            "Harabe"
+          ]
+        ]
+      },
+      "listingdeeds": {
+        "label": "Koçan Tipi",
+        "items": "@kocan"
+      },
+      "isprojectresale": {
+        "label": "* Bu konut bir proje / site içerisinde mi?",
+        "items": [
+          [
+            "isprojectresaleyes",
+            "1",
+            "Evet"
+          ],
+          [
+            "isprojectresaleno",
+            "0",
+            "Hayır (varsayılan)"
+          ]
+        ],
+        "not": "Evet seçilince #selectdeveloper / #selectproject (select2) alanları açılır"
+      }
+    },
+    "checkboxes": "@ozellikler_konut + @soleagent + @showonmap",
+    "subtype_differences": {
+      "1 Daire": "floor görünür, arealand gizli",
+      "3 Penthouse": "floor ve arealand gizli",
+      "2,4,5,6,7,15": "arealand görünür, floor gizli"
+    }
+  },
+  "konut_R": {
+    "listingchannel": "2 (Kiralık)",
+    "listingtype": "1 (Konut)",
+    "paket": "yok",
+    "fields": [
+      {
+        "id": "item-price",
+        "name": "listingprice",
+        "type": "number",
+        "label": "* Aylık Fiyat",
+        "req": 1,
+        "min": "0",
+        "ph": "Sadece rakam giriniz"
+      },
+      {
+        "id": "sqm-indoor",
+        "name": "areaindoor",
+        "type": "number",
+        "label": "* Kapalı Alan (m²)",
+        "req": 1,
+        "min": "0"
+      },
+      {
+        "id": "sqm-area",
+        "name": "arealand",
+        "type": "number",
+        "label": "Arsa/Arazi Büyüklüğü (m²) (opsiyonel)",
+        "not": "Daire/Penthouse dışında görünür"
+      },
+      {
+        "id": "titleTR",
+        "name": "editortitleTR",
+        "type": "text",
+        "label": "* Başlık (Türkçe)",
+        "req": 1,
+        "maxlen": 200
+      }
+    ],
+    "selects": [
+      {
+        "id": "item-curr",
+        "name": "listingcurrency",
+        "label": "* Para Birimi",
+        "req": 1,
+        "options": "@para_birimi"
+      },
+      {
+        "id": "item-rent-time",
+        "name": "listingminrentduration",
+        "label": "Minimum Kira Süresi",
+        "options": [
+          [
+            "1",
+            "1 Ay"
+          ],
+          [
+            "3",
+            "3 Ay"
+          ],
+          [
+            "6",
+            "6 Ay"
+          ],
+          [
+            "9",
+            "9 Ay"
+          ],
+          [
+            "12",
+            "12 Ay"
+          ]
+        ],
+        "not": "Varsayılan '1'"
+      },
+      {
+        "id": "item-rent-paymentinterval",
+        "name": "listingrentpaymentinterval",
+        "label": "Kira Ödeme Aralığı",
+        "options": [
+          [
+            "0",
+            "Seçiniz"
+          ],
+          [
+            "1",
+            "Aylık Ödemeli"
+          ],
+          [
+            "3",
+            "3 Aylık Peşin"
+          ],
+          [
+            "6",
+            "6 Aylık Peşin"
+          ],
+          [
+            "12",
+            "12 Aylık Peşin"
+          ]
+        ]
+      },
+      {
+        "id": "item-rooms",
+        "name": "listingbedrooms",
+        "label": "* Yatak Oda Sayısı",
+        "req": 1,
+        "options": "@yatak_oda"
+      },
+      {
+        "id": "item-living-room",
+        "name": "listinglivingrooms",
+        "label": "* Salon Sayısı",
+        "req": 1,
+        "options": "@salon"
+      },
+      {
+        "id": "item-bathroom",
+        "name": "listingbathrooms",
+        "label": "* Banyo Sayısı",
+        "req": 1,
+        "options": "@banyo"
+      },
+      {
+        "id": "item-floor-loc",
+        "name": "floor",
+        "label": "Bulunduğu Kat",
+        "options": "@kat",
+        "not": "Sadece Daire"
+      },
+      {
+        "id": "item-age",
+        "name": "buildingage",
+        "label": "Bina Yaşı",
+        "options": "@bina_yasi"
+      },
+      {
+        "id": "item-city",
+        "name": "listingcity",
+        "label": "* Konum",
+        "req": 1,
+        "options": "@sehir"
+      },
+      {
+        "id": "item-area",
+        "name": "listingregion",
+        "label": "Bölge",
+        "req": 1,
+        "options": "@bolge"
+      }
+    ],
+    "radios": {
+      "listingsubtype": {
+        "label": "* Ev Tipi",
+        "items": [
+          [
+            "daire",
+            "1",
+            "Daire"
+          ],
+          [
+            "villa",
+            "2",
+            "Villa"
+          ],
+          [
+            "mustakil-ev",
+            "4",
+            "Müstakil Ev"
+          ],
+          [
+            "penthouse",
+            "3",
+            "Penthouse"
+          ],
+          [
+            "ikiz-ev",
+            "5",
+            "İkiz Ev"
+          ],
+          [
+            "bungalov",
+            "6",
+            "Bungalov"
+          ],
+          [
+            "komple-bina",
+            "7",
+            "Komple Bina"
+          ],
+          [
+            "harabe",
+            "15",
+            "Harabe"
+          ]
+        ]
+      },
+      "furnishingtype": {
+        "label": "* Eşya Durumu",
+        "items": [
+          [
+            "esya-var",
+            "4",
+            "Eşyalı"
+          ],
+          [
+            "esya-yok",
+            "1",
+            "Eşyasız"
+          ]
+        ]
+      }
+    },
+    "checkboxes": "@ozellikler_konut + @soleagent + @showonmap",
+    "gizli": "Koçan Tipi (listingdeeds) ve 'proje içinde mi' (isprojectresale) Kiralık'ta görünmez",
+    "subtype_differences": {
+      "1 Daire": "floor görünür, arealand gizli",
+      "3 Penthouse": "floor ve arealand gizli",
+      "2,4,5,6,7,15": "arealand görünür, floor gizli"
+    },
+    "depozito_komisyon": "Depozito ve komisyon alanı YOK"
+  },
+  "konut_D": {
+    "listingchannel": "5 (Günlük Kiralık)",
+    "listingtype": "1 (Konut) – Arsa ve Ticari disabled",
+    "paket": "yok",
+    "fields": [
+      {
+        "id": "item-price",
+        "name": "listingprice",
+        "type": "number",
+        "label": "* Günlük Fiyat",
+        "req": 1,
+        "min": "0",
+        "ph": "Sadece rakam giriniz"
+      },
+      {
+        "id": "item-cleaning",
+        "name": "rentalcleaningfee",
+        "type": "number",
+        "label": "* Temizlik Ücreti",
+        "req": 1,
+        "min": "0",
+        "ph": "Sadece rakam giriniz"
+      },
+      {
+        "id": "sqm-indoor",
+        "name": "areaindoor",
+        "type": "number",
+        "label": "* Kapalı Alan (m²)",
+        "req": 1,
+        "min": "0"
+      },
+      {
+        "id": "titleTR",
+        "name": "editortitleTR",
+        "type": "text",
+        "label": "* Başlık (Türkçe)",
+        "req": 1,
+        "maxlen": 200
+      }
+    ],
+    "selects": [
+      {
+        "id": "item-curr",
+        "name": "listingcurrency",
+        "label": "* Para Birimi",
+        "req": 1,
+        "options": "@para_birimi"
+      },
+      {
+        "id": "item-person",
+        "name": "rentalnoguests",
+        "label": "* Misafir Sayısı",
+        "req": 1,
+        "options": [
+          [
+            "Seçiniz",
+            "Seçiniz"
+          ],
+          [
+            "1",
+            "1 Kişi"
+          ],
+          [
+            "2",
+            "2 Kişi"
+          ],
+          [
+            "3",
+            "3 Kişi"
+          ],
+          [
+            "4",
+            "4 Kişi"
+          ],
+          [
+            "5",
+            "5 Kişi"
+          ],
+          [
+            "6",
+            "6 Kişi"
+          ],
+          [
+            "7",
+            "7 Kişi"
+          ],
+          [
+            "8",
+            "8 Kişi"
+          ],
+          [
+            "9",
+            "9 Kişi"
+          ],
+          [
+            "10",
+            "10+ Kişi"
+          ]
+        ]
+      },
+      {
+        "id": "item-rooms",
+        "name": "listingbedrooms",
+        "label": "* Yatak Oda Sayısı",
+        "req": 1,
+        "options": "@yatak_oda"
+      },
+      {
+        "id": "item-living-room",
+        "name": "listinglivingrooms",
+        "label": "* Salon Sayısı",
+        "req": 1,
+        "options": "@salon"
+      },
+      {
+        "id": "item-bathroom",
+        "name": "listingbathrooms",
+        "label": "* Banyo Sayısı",
+        "req": 1,
+        "options": "@banyo"
+      },
+      {
+        "id": "item-city",
+        "name": "listingcity",
+        "label": "* Konum",
+        "req": 1,
+        "options": "@sehir"
+      },
+      {
+        "id": "item-area",
+        "name": "listingregion",
+        "label": "Bölge",
+        "req": 1,
+        "options": "@bolge"
+      }
+    ],
+    "radios": {
+      "listingsubtype": {
+        "label": "* Ev Tipi",
+        "items": [
+          [
+            "daire",
+            "1",
+            "Daire"
+          ],
+          [
+            "villa",
+            "2",
+            "Villa"
+          ],
+          [
+            "bungalov",
+            "6",
+            "Bungalov"
+          ]
+        ]
+      }
+    },
+    "gizli": "Eşya durumu, kira süresi/ödeme aralığı, kat, bina yaşı, arsa m², koçan tipi Günlük'te görünmez",
+    "checkboxes": "@ozellikler_konut + @soleagent + @showonmap",
+    "subtype_differences": "yok"
+  },
+  "arsa_S": {
+    "listingchannel": "1 (Satılık)",
+    "listingtype": "2 (Arsa/Arazi, radio id=arsalar)",
+    "alt_tip": "Arsa için alt tip (listingsubtype) listesi YOK",
+    "fields": [
+      {
+        "id": "item-price",
+        "name": "listingprice",
+        "type": "number",
+        "label": "* Toplam Arsa/Arazi Satış Fiyatı",
+        "req": 1,
+        "min": "0",
+        "ph": "Sadece rakam giriniz",
+        "not": "'Kat karşılığı' kutusu işaretlenince fiyat ve para birimi gizlenir"
+      },
+      {
+        "id": "sqm-area",
+        "name": "arealand",
+        "type": "number",
+        "label": "Arsa/Arazi Büyüklüğü (m²) (opsiyonel)",
+        "min": "0",
+        "not": "sqm_or_evlek=0 (Metrekare) iken görünür"
+      },
+      {
+        "id": "donum",
+        "name": "donum",
+        "type": "number",
+        "label": "Dönüm",
+        "not": "sqm_or_evlek=1 iken görünür"
+      },
+      {
+        "id": "evlek",
+        "name": "evlek",
+        "type": "number",
+        "label": "Evlek",
+        "not": "sqm_or_evlek=1 iken görünür"
+      },
+      {
+        "id": "ayak",
+        "name": "ayak",
+        "type": "number",
+        "label": "Ayakkare",
+        "not": "sqm_or_evlek=1 iken görünür"
+      },
+      {
+        "id": "titleTR",
+        "name": "editortitleTR",
+        "type": "text",
+        "label": "* Başlık (Türkçe)",
+        "req": 1,
+        "maxlen": 200
+      }
+    ],
+    "selects": [
+      {
+        "id": "item-curr",
+        "name": "listingcurrency",
+        "label": "* Para Birimi",
+        "req": 1,
+        "options": "@para_birimi"
+      },
+      {
+        "id": "floor-permit",
+        "name": "floorpermit",
+        "label": "Kat İzni (opsiyonel)",
+        "options": [
+          [
+            "-1",
+            "Seçiniz"
+          ],
+          [
+            "1",
+            "1"
+          ],
+          [
+            "2",
+            "2"
+          ],
+          [
+            "3",
+            "3"
+          ],
+          [
+            "4",
+            "4"
+          ],
+          [
+            "5",
+            "5"
+          ],
+          [
+            "6",
+            "6"
+          ],
+          [
+            "7",
+            "7"
+          ],
+          [
+            "8",
+            "8"
+          ],
+          [
+            "9",
+            "9"
+          ],
+          [
+            "99",
+            "9'dan fazla"
+          ]
+        ]
+      },
+      {
+        "id": "reconst-rate",
+        "name": "developmentrate",
+        "label": "İmar Oranı (opsiyonel)",
+        "options": [
+          [
+            "-1",
+            "Seçiniz"
+          ],
+          [
+            "0",
+            "İmara kapalı"
+          ],
+          [
+            "5",
+            "%5"
+          ],
+          [
+            "10",
+            "%10"
+          ],
+          [
+            "15",
+            "%15"
+          ],
+          [
+            "20",
+            "%20"
+          ],
+          [
+            "25",
+            "%25"
+          ],
+          [
+            "30",
+            "%30"
+          ],
+          [
+            "35",
+            "%35"
+          ],
+          [
+            "40",
+            "%40"
+          ],
+          [
+            "45",
+            "%45"
+          ],
+          [
+            "50",
+            "%50"
+          ],
+          [
+            "55",
+            "%55"
+          ],
+          [
+            "60",
+            "%60"
+          ],
+          [
+            "65",
+            "%65"
+          ],
+          [
+            "70",
+            "%70"
+          ],
+          [
+            "75",
+            "%75"
+          ],
+          [
+            "80",
+            "%80"
+          ],
+          [
+            "85",
+            "%85"
+          ],
+          [
+            "90",
+            "%90"
+          ],
+          [
+            "95",
+            "%95"
+          ],
+          [
+            "100",
+            "%100"
+          ],
+          [
+            "110",
+            "%110"
+          ],
+          [
+            "120",
+            "%120"
+          ],
+          [
+            "130",
+            "%130"
+          ],
+          [
+            "140",
+            "%140"
+          ],
+          [
+            "150",
+            "%150"
+          ],
+          [
+            "160",
+            "%160"
+          ],
+          [
+            "170",
+            "%170"
+          ],
+          [
+            "180",
+            "%180"
+          ],
+          [
+            "190",
+            "%190"
+          ],
+          [
+            "200",
+            "%200"
+          ]
+        ],
+        "not": "Değer = yüzde sayısı (ör. %40 → '40')"
+      },
+      {
+        "id": "item-city",
+        "name": "listingcity",
+        "label": "* Konum",
+        "req": 1,
+        "options": "@sehir"
+      },
+      {
+        "id": "item-area",
+        "name": "listingregion",
+        "label": "Bölge",
+        "req": 1,
+        "options": "@bolge (şehre bağlı)"
+      }
+    ],
+    "radios": {
+      "listingdeeds": {
+        "label": "Koçan Tipi",
+        "items": "@kocan"
+      },
+      "sqm_or_evlek": {
+        "label": "Alan birimi",
+        "items": [
+          [
+            "calc-sqm",
+            "0",
+            "Metrekare (varsayılan)"
+          ],
+          [
+            "calc-evlek",
+            "1",
+            "Dönüm / Evlek / Ayakkare"
+          ]
+        ]
+      }
+    },
+    "checkboxes": [
+      [
+        "land-for-flat",
+        "landforflat",
+        "true",
+        "Bu kat karşılığı bir arsa/arazidir. Satış fiyatı belirlenmemiştir."
+      ],
+      "@soleagent",
+      "@showonmap"
+    ],
+    "yok": "Altyapı (yol / elektrik / su) alanı YOK. 'Kat karşılığı' yalnızca checkbox (landforflat). Tapu türü = listingdeeds (Koçan Tipi)."
+  },
+  "ticari_S": {
+    "listingchannel": "1 (Satılık)",
+    "listingtype": "3 (Ticari, radio id=ticari)",
+    "fields": [
+      {
+        "id": "item-price",
+        "name": "listingprice",
+        "type": "number",
+        "label": "* Fiyat",
+        "req": 1,
+        "min": "0",
+        "ph": "Sadece rakam giriniz"
+      },
+      {
+        "id": "sqm-indoor",
+        "name": "areaindoor",
+        "type": "number",
+        "label": "* Kapalı Alan (m²)",
+        "req": 1,
+        "min": "0"
+      },
+      {
+        "id": "sqm-area",
+        "name": "arealand",
+        "type": "number",
+        "label": "Arsa/Arazi Büyüklüğü (m²) (opsiyonel)",
+        "min": "0"
+      },
+      {
+        "id": "titleTR",
+        "name": "editortitleTR",
+        "type": "text",
+        "label": "* Başlık (Türkçe)",
+        "req": 1,
+        "maxlen": 200
+      }
+    ],
+    "selects": [
+      {
+        "id": "item-curr",
+        "name": "listingcurrency",
+        "label": "* Para Birimi",
+        "req": 1,
+        "options": "@para_birimi"
+      },
+      {
+        "id": "item-rooms",
+        "name": "listingbedrooms",
+        "label": "* Oda Sayısı",
+        "req": 1,
+        "options": "@yatak_oda",
+        "not": "Ticari'de etiket 'Oda Sayısı' olur; aynı select"
+      },
+      {
+        "id": "item-age",
+        "name": "buildingage",
+        "label": "Bina Yaşı",
+        "options": "@bina_yasi"
+      },
+      {
+        "id": "item-city",
+        "name": "listingcity",
+        "label": "* Konum",
+        "req": 1,
+        "options": "@sehir"
+      },
+      {
+        "id": "item-area",
+        "name": "listingregion",
+        "label": "Bölge",
+        "req": 1,
+        "options": "@bolge (şehre bağlı)"
+      }
+    ],
+    "gizli_olanlar": "Salon (listinglivingrooms), Banyo (listingbathrooms), Kat (floor) ticari'de görünmez",
+    "radios": {
+      "listingsubtype": {
+        "label": "* Ticari Emlak Tipi",
+        "items": [
+          [
+            "dukkan",
+            "10",
+            "Dükkan"
+          ],
+          [
+            "is-yeri",
+            "14",
+            "İş Yeri"
+          ],
+          [
+            "otel",
+            "12",
+            "Otel"
+          ],
+          [
+            "ofis",
+            "11",
+            "Ofis"
+          ],
+          [
+            "depo",
+            "13",
+            "Depo"
+          ]
+        ]
+      },
+      "listingdeeds": {
+        "label": "Koçan Tipi",
+        "items": "@kocan"
+      }
+    },
+    "checkboxes": "@ozellikler_konut (görünür) + @soleagent + @showonmap",
+    "subtype_differences": "Alt tipler arasında alan farkı yok"
+  },
+  "ticari_R": {
+    "listingchannel": "2 (Kiralık)",
+    "listingtype": "3 (Ticari)",
+    "paket": "yok",
+    "fields": [
+      {
+        "id": "item-price",
+        "name": "listingprice",
+        "type": "number",
+        "label": "* Aylık Fiyat",
+        "req": 1,
+        "min": "0"
+      },
+      {
+        "id": "sqm-indoor",
+        "name": "areaindoor",
+        "type": "number",
+        "label": "* Kapalı Alan (m²)",
+        "req": 1,
+        "min": "0"
+      },
+      {
+        "id": "sqm-area",
+        "name": "arealand",
+        "type": "number",
+        "label": "Arsa/Arazi Büyüklüğü (m²) (opsiyonel)"
+      },
+      {
+        "id": "titleTR",
+        "name": "editortitleTR",
+        "type": "text",
+        "label": "* Başlık (Türkçe)",
+        "req": 1,
+        "maxlen": 200
+      }
+    ],
+    "selects": [
+      {
+        "id": "item-curr",
+        "name": "listingcurrency",
+        "label": "* Para Birimi",
+        "req": 1,
+        "options": "@para_birimi"
+      },
+      {
+        "id": "item-rent-time",
+        "name": "listingminrentduration",
+        "label": "Minimum Kira Süresi",
+        "options": [
+          [
+            "1",
+            "1 Ay"
+          ],
+          [
+            "3",
+            "3 Ay"
+          ],
+          [
+            "6",
+            "6 Ay"
+          ],
+          [
+            "9",
+            "9 Ay"
+          ],
+          [
+            "12",
+            "12 Ay"
+          ]
+        ],
+        "not": "Varsayılan '1'"
+      },
+      {
+        "id": "item-rent-paymentinterval",
+        "name": "listingrentpaymentinterval",
+        "label": "Kira Ödeme Aralığı",
+        "options": [
+          [
+            "0",
+            "Seçiniz"
+          ],
+          [
+            "1",
+            "Aylık Ödemeli"
+          ],
+          [
+            "3",
+            "3 Aylık Peşin"
+          ],
+          [
+            "6",
+            "6 Aylık Peşin"
+          ],
+          [
+            "12",
+            "12 Aylık Peşin"
+          ]
+        ]
+      },
+      {
+        "id": "item-rooms",
+        "name": "listingbedrooms",
+        "label": "* Oda Sayısı",
+        "req": 1,
+        "options": "@yatak_oda"
+      },
+      {
+        "id": "item-age",
+        "name": "buildingage",
+        "label": "Bina Yaşı",
+        "options": "@bina_yasi"
+      },
+      {
+        "id": "item-city",
+        "name": "listingcity",
+        "label": "* Konum",
+        "req": 1,
+        "options": "@sehir"
+      },
+      {
+        "id": "item-area",
+        "name": "listingregion",
+        "label": "Bölge",
+        "req": 1,
+        "options": "@bolge"
+      }
+    ],
+    "radios": {
+      "listingsubtype": {
+        "label": "* Ticari Emlak Tipi",
+        "items": [
+          [
+            "dukkan",
+            "10",
+            "Dükkan"
+          ],
+          [
+            "is-yeri",
+            "14",
+            "İş Yeri"
+          ],
+          [
+            "otel",
+            "12",
+            "Otel"
+          ],
+          [
+            "ofis",
+            "11",
+            "Ofis"
+          ],
+          [
+            "depo",
+            "13",
+            "Depo"
+          ]
+        ]
+      },
+      "furnishingtype": {
+        "label": "* Eşya Durumu",
+        "items": [
+          [
+            "esya-var",
+            "4",
+            "Eşyalı"
+          ],
+          [
+            "esya-yok",
+            "1",
+            "Eşyasız"
+          ]
+        ]
+      }
+    },
+    "checkboxes": "@ozellikler_konut (görünür) + @soleagent + @showonmap",
+    "subtype_differences": "yok",
+    "depozito_komisyon": "Depozito ve komisyon alanı YOK"
+  },
+  "_ortak": {
+    "para_birimi": [
+      [
+        "GBP",
+        "GBP"
+      ],
+      [
+        "TRY",
+        "TRY"
+      ],
+      [
+        "EUR",
+        "EURO"
+      ],
+      [
+        "USD",
+        "USD"
+      ]
+    ],
+    "yatak_oda": [
+      [
+        "",
+        "(boş - Seçiniz)"
+      ],
+      [
+        "1",
+        "1 Oda"
+      ],
+      [
+        "2",
+        "2 Oda"
+      ],
+      [
+        "3",
+        "3 Oda"
+      ],
+      [
+        "4",
+        "4 Oda"
+      ],
+      [
+        "5",
+        "5 Oda"
+      ],
+      [
+        "6",
+        "6 Oda"
+      ],
+      [
+        "7",
+        "7 Oda"
+      ],
+      [
+        "8",
+        "8 Oda"
+      ],
+      [
+        "9",
+        "9 Oda"
+      ],
+      [
+        "99",
+        "9'dan fazla"
+      ]
+    ],
+    "salon": [
+      [
+        "",
+        "(boş)"
+      ],
+      [
+        "0",
+        "0 (Stüdyo)"
+      ],
+      [
+        "1",
+        "1"
+      ],
+      [
+        "2",
+        "2"
+      ],
+      [
+        "3",
+        "3"
+      ],
+      [
+        "4",
+        "4"
+      ],
+      [
+        "99",
+        "4'den fazla"
+      ]
+    ],
+    "banyo": [
+      [
+        "",
+        "(boş)"
+      ],
+      [
+        "1",
+        "1"
+      ],
+      [
+        "2",
+        "2"
+      ],
+      [
+        "3",
+        "3"
+      ],
+      [
+        "4",
+        "4"
+      ],
+      [
+        "5",
+        "5"
+      ],
+      [
+        "99",
+        "5'den fazla"
+      ]
+    ],
+    "kat": [
+      [
+        "-2",
+        "Seçiniz"
+      ],
+      [
+        "-1",
+        "Bodrum"
+      ],
+      [
+        "0",
+        "Zemin Kat"
+      ],
+      [
+        "1",
+        "1.Kat"
+      ],
+      [
+        "2",
+        "2.Kat"
+      ],
+      [
+        "3",
+        "3.Kat"
+      ],
+      [
+        "4",
+        "4.Kat"
+      ],
+      [
+        "5",
+        "5.Kat"
+      ],
+      [
+        "6",
+        "6.Kat"
+      ],
+      [
+        "99",
+        "6'dan fazla"
+      ]
+    ],
+    "bina_yasi": [
+      [
+        "-2",
+        "Seçiniz"
+      ],
+      [
+        "-1",
+        "İnşaat Halinde"
+      ],
+      [
+        "0",
+        "Sıfır Bina"
+      ],
+      [
+        "1",
+        "1 yaşında"
+      ],
+      [
+        "2",
+        "2 yaşında"
+      ],
+      [
+        "3",
+        "3 yaşında"
+      ],
+      [
+        "4",
+        "4 yaşında"
+      ],
+      [
+        "5",
+        "5 yaşında"
+      ],
+      [
+        "8",
+        "6 - 10 yaşında"
+      ],
+      [
+        "13",
+        "11 - 15 yaşında"
+      ],
+      [
+        "18",
+        "16 - 20 yaşında"
+      ],
+      [
+        "23",
+        "21 - 25 yaşında"
+      ],
+      [
+        "26",
+        "26+ yaşında"
+      ]
+    ],
+    "kocan": [
+      [
+        "stub-equiv",
+        "1",
+        "Eşdeğer Koçan"
+      ],
+      [
+        "stub-turk",
+        "2",
+        "Türk Koçanı"
+      ],
+      [
+        "stub-alloc",
+        "3",
+        "Tahsis Koçan"
+      ],
+      [
+        "stub-noinfo",
+        "4",
+        "Bilinmiyor"
+      ]
+    ],
+    "kocan_not": "radio name=listingdeeds; sadece Satılık ilanlarda görünür (Kiralık/Günlük'te gizli)",
+    "ozellikler_konut": [
+      [
+        "feature-privatepool",
+        "featureprivatepool",
+        "Özel Havuz"
+      ],
+      [
+        "feature-sharedpool",
+        "featuresharedpool",
+        "Ortak Havuz"
+      ],
+      [
+        "feature-fireplace",
+        "featurefireplace",
+        "Şömine"
+      ],
+      [
+        "feature-elevator",
+        "featureelevator",
+        "Asansör"
+      ],
+      [
+        "feature-garden",
+        "featuregarden",
+        "Bahçe"
+      ]
+    ],
+    "ozellikler_not": "checkbox value='true'; ASP.NET ayrıca aynı adla gizli input value='false' ekliyor (AddListingModel.FeaturePrivatePool vb.)",
+    "soleagent": {
+      "id": "soleagent",
+      "name": "soleagent",
+      "value": "true",
+      "label": "Tek yetkili satış sözleşmem var. Gerekirse bunu HangiEv.com yetkilisine göstermeyi kabul ediyorum.",
+      "grup": "Tek Yetkili Durumu",
+      "modal": "#soleAgentModal açılabilir; içindeki 'Okudum Anladım' ve 'Kabul Etmiyorum' düğmeleri type=submit + data-dismiss=modal. DİKKAT: eklenti bu düğmelere basmamalı (form gönderebilir)."
+    },
+    "showonmap": {
+      "id": "map-permission",
+      "name": "showonmap",
+      "value": "true",
+      "label": "Belirlediğim harita lokasyonu ziyaretçiler tarafından görüntülenebilsin."
+    },
+    "sehir": {
+      "select_id": "item-city",
+      "name": "listingcity",
+      "select2": true,
+      "options": [
+        [
+          "",
+          "(boş)"
+        ],
+        [
+          "1",
+          "Girne"
+        ],
+        [
+          "3",
+          "Mağusa"
+        ],
+        [
+          "4",
+          "İskele"
+        ],
+        [
+          "2",
+          "Lefkoşa"
+        ],
+        [
+          "6",
+          "Lefke"
+        ],
+        [
+          "5",
+          "Güzelyurt"
+        ]
+      ]
+    },
+    "bolge": {
+      "select_id": "item-area",
+      "name": "listingregion",
+      "select2": true,
+      "bagimlilik": "item-city değişince (jQuery 'change') bölge listesi sayfadaki window._cityAreas dizisinden doldurulur; sunucuya istek YOK (ağ trafiğinde hangiev isteği görülmedi). Doldurmak için: $('#item-city').val('1').trigger('change'); sonra $('#item-area').val('12').trigger('change').",
+      "girne_ornegi": "Girne seçilince 49 bölge + boş seçenek",
+      "not": "_cityAreas öğelerinde 'idno' = option value, 'id' = slug (ör. 'girne', 'agirdag')"
+    },
+    "sehirler": [
+      {
+        "value": "1",
+        "text": "Girne",
+        "bolgeler": [
+          {
+            "value": "1",
+            "text": "Ağırdağ"
+          },
+          {
+            "value": "295",
+            "text": "Akçiçek"
+          },
+          {
+            "value": "178",
+            "text": "Akdeniz"
+          },
+          {
+            "value": "2",
+            "text": "Alagadi"
+          },
+          {
+            "value": "297",
+            "text": "Alemdağ"
+          },
+          {
+            "value": "3",
+            "text": "Alsancak"
+          },
+          {
+            "value": "4",
+            "text": "Arapköy"
+          },
+          {
+            "value": "5",
+            "text": "Aşağı Girne"
+          },
+          {
+            "value": "6",
+            "text": "Bahçeli"
+          },
+          {
+            "value": "7",
+            "text": "Bellapais"
+          },
+          {
+            "value": "190",
+            "text": "Beşparmak"
+          },
+          {
+            "value": "8",
+            "text": "Boğaz"
+          },
+          {
+            "value": "185",
+            "text": "Çamlıbel"
+          },
+          {
+            "value": "9",
+            "text": "Çatalköy"
+          },
+          {
+            "value": "216",
+            "text": "Dağyolu"
+          },
+          {
+            "value": "10",
+            "text": "Dikmen"
+          },
+          {
+            "value": "11",
+            "text": "Doğanköy"
+          },
+          {
+            "value": "12",
+            "text": "Edremit"
+          },
+          {
+            "value": "13",
+            "text": "Esentepe"
+          },
+          {
+            "value": "298",
+            "text": "Geçitköy"
+          },
+          {
+            "value": "229",
+            "text": "Göçeri"
+          },
+          {
+            "value": "191",
+            "text": "Hisarköy"
+          },
+          {
+            "value": "159",
+            "text": "Ilgaz"
+          },
+          {
+            "value": "193",
+            "text": "İncesu"
+          },
+          {
+            "value": "153",
+            "text": "Karaağaç"
+          },
+          {
+            "value": "15",
+            "text": "Karakum"
+          },
+          {
+            "value": "16",
+            "text": "Karaoğlanoğlu"
+          },
+          {
+            "value": "17",
+            "text": "Karmi"
+          },
+          {
+            "value": "299",
+            "text": "Karpaşa"
+          },
+          {
+            "value": "18",
+            "text": "Karşıyaka"
+          },
+          {
+            "value": "19",
+            "text": "Kayalar"
+          },
+          {
+            "value": "300",
+            "text": "Kılıçaslan"
+          },
+          {
+            "value": "296",
+            "text": "Kömürcü"
+          },
+          {
+            "value": "224",
+            "text": "Koruçam"
+          },
+          {
+            "value": "171",
+            "text": "Kozan"
+          },
+          {
+            "value": "20",
+            "text": "Lapta"
+          },
+          {
+            "value": "163",
+            "text": "Malatya"
+          },
+          {
+            "value": "14",
+            "text": "Girne Merkez"
+          },
+          {
+            "value": "21",
+            "text": "Ozanköy"
+          },
+          {
+            "value": "301",
+            "text": "Özhan"
+          },
+          {
+            "value": "231",
+            "text": "Pınarbaşı"
+          },
+          {
+            "value": "200",
+            "text": "Sadrazamköy"
+          },
+          {
+            "value": "214",
+            "text": "Şirinevler"
+          },
+          {
+            "value": "238",
+            "text": "Taşkent - Güngör"
+          },
+          {
+            "value": "218",
+            "text": "Tepebaşı"
+          },
+          {
+            "value": "165",
+            "text": "Türk Mahallesi"
+          },
+          {
+            "value": "22",
+            "text": "Yeşiltepe"
+          },
+          {
+            "value": "23",
+            "text": "Yukarı Girne"
+          },
+          {
+            "value": "24",
+            "text": "Zeytinlik"
+          }
+        ]
+      },
+      {
+        "value": "2",
+        "text": "Lefkoşa",
+        "bolgeler": [
+          {
+            "value": "242",
+            "text": "Abdi Çavuş"
+          },
+          {
+            "value": "237",
+            "text": "Akıncılar"
+          },
+          {
+            "value": "243",
+            "text": "Akkavuk"
+          },
+          {
+            "value": "25",
+            "text": "Alayköy"
+          },
+          {
+            "value": "244",
+            "text": "Arabahmet"
+          },
+          {
+            "value": "246",
+            "text": "Ayyıldız"
+          },
+          {
+            "value": "26",
+            "text": "Balıkesir"
+          },
+          {
+            "value": "255",
+            "text": "Başpınar"
+          },
+          {
+            "value": "227",
+            "text": "Beyköy"
+          },
+          {
+            "value": "181",
+            "text": "Çağlayan"
+          },
+          {
+            "value": "162",
+            "text": "Cihangir"
+          },
+          {
+            "value": "235",
+            "text": "Çukurova"
+          },
+          {
+            "value": "168",
+            "text": "Değirmenlik"
+          },
+          {
+            "value": "27",
+            "text": "Demirhan"
+          },
+          {
+            "value": "203",
+            "text": "Dilekkaya"
+          },
+          {
+            "value": "346",
+            "text": "Dumlupınar"
+          },
+          {
+            "value": "189",
+            "text": "Düzova"
+          },
+          {
+            "value": "256",
+            "text": "Erdemli"
+          },
+          {
+            "value": "221",
+            "text": "Gaziköy"
+          },
+          {
+            "value": "263",
+            "text": "Gaziler"
+          },
+          {
+            "value": "155",
+            "text": "Gelibolu"
+          },
+          {
+            "value": "28",
+            "text": "Göçmenköy"
+          },
+          {
+            "value": "257",
+            "text": "Gökhan"
+          },
+          {
+            "value": "29",
+            "text": "Gönyeli"
+          },
+          {
+            "value": "262",
+            "text": "Gürpınar"
+          },
+          {
+            "value": "30",
+            "text": "Hamitköy"
+          },
+          {
+            "value": "31",
+            "text": "Haspolat"
+          },
+          {
+            "value": "247",
+            "text": "Haydarpaşa"
+          },
+          {
+            "value": "248",
+            "text": "İbrahim Paşa"
+          },
+          {
+            "value": "249",
+            "text": "İplik Pazarı"
+          },
+          {
+            "value": "250",
+            "text": "Kafesli"
+          },
+          {
+            "value": "258",
+            "text": "Kalavaç"
+          },
+          {
+            "value": "187",
+            "text": "Kanlıköy"
+          },
+          {
+            "value": "251",
+            "text": "Karamanzade"
+          },
+          {
+            "value": "259",
+            "text": "Kırıkkale"
+          },
+          {
+            "value": "260",
+            "text": "Kırklar"
+          },
+          {
+            "value": "33",
+            "text": "Kızılbaş"
+          },
+          {
+            "value": "34",
+            "text": "Köşklüçiftlik"
+          },
+          {
+            "value": "35",
+            "text": "Küçük Kaymaklı"
+          },
+          {
+            "value": "36",
+            "text": "Kumsal"
+          },
+          {
+            "value": "252",
+            "text": "Mahmut Paşa"
+          },
+          {
+            "value": "38",
+            "text": "Marmara"
+          },
+          {
+            "value": "179",
+            "text": "Meriç"
+          },
+          {
+            "value": "233",
+            "text": "Metehan - Kermiya"
+          },
+          {
+            "value": "39",
+            "text": "Minareliköy"
+          },
+          {
+            "value": "40",
+            "text": "Ortaköy"
+          },
+          {
+            "value": "201",
+            "text": "Sanayi Bölgesi"
+          },
+          {
+            "value": "253",
+            "text": "Selimiye"
+          },
+          {
+            "value": "37",
+            "text": "Lefkoşa Surlariçi"
+          },
+          {
+            "value": "213",
+            "text": "Taşkent"
+          },
+          {
+            "value": "41",
+            "text": "Taşkınköy"
+          },
+          {
+            "value": "195",
+            "text": "Türkeli"
+          },
+          {
+            "value": "254",
+            "text": "Yenicami"
+          },
+          {
+            "value": "215",
+            "text": "Yeniceköy"
+          },
+          {
+            "value": "42",
+            "text": "Yenikent"
+          },
+          {
+            "value": "43",
+            "text": "Yenişehir"
+          },
+          {
+            "value": "261",
+            "text": "Yiğitler"
+          },
+          {
+            "value": "205",
+            "text": "Yılmazköy"
+          }
+        ]
+      },
+      {
+        "value": "3",
+        "text": "Mağusa",
+        "bolgeler": [
+          {
+            "value": "174",
+            "text": "Akdoğan"
+          },
+          {
+            "value": "208",
+            "text": "Akova"
+          },
+          {
+            "value": "169",
+            "text": "Alaniçi"
+          },
+          {
+            "value": "347",
+            "text": "Arıdamı"
+          },
+          {
+            "value": "154",
+            "text": "Aslanköy"
+          },
+          {
+            "value": "291",
+            "text": "Atlılar"
+          },
+          {
+            "value": "329",
+            "text": "Ayluka"
+          },
+          {
+            "value": "44",
+            "text": "Baykal"
+          },
+          {
+            "value": "232",
+            "text": "Beyarmudu"
+          },
+          {
+            "value": "277",
+            "text": "Çamlıca"
+          },
+          {
+            "value": "45",
+            "text": "Çanakkale"
+          },
+          {
+            "value": "265",
+            "text": "Canbulat"
+          },
+          {
+            "value": "271",
+            "text": "Çayönü"
+          },
+          {
+            "value": "278",
+            "text": "Çınarlı"
+          },
+          {
+            "value": "331",
+            "text": "DAÜ"
+          },
+          {
+            "value": "332",
+            "text": "Derinya"
+          },
+          {
+            "value": "46",
+            "text": "Dörtyol"
+          },
+          {
+            "value": "266",
+            "text": "Dumlupınar"
+          },
+          {
+            "value": "272",
+            "text": "Düzce"
+          },
+          {
+            "value": "287",
+            "text": "Ergenekon"
+          },
+          {
+            "value": "151",
+            "text": "Geçitkale"
+          },
+          {
+            "value": "333",
+            "text": "Glapsides"
+          },
+          {
+            "value": "223",
+            "text": "Gönendere"
+          },
+          {
+            "value": "288",
+            "text": "Görneç"
+          },
+          {
+            "value": "47",
+            "text": "Gülseren"
+          },
+          {
+            "value": "150",
+            "text": "Güvercinlik"
+          },
+          {
+            "value": "273",
+            "text": "İncirli"
+          },
+          {
+            "value": "197",
+            "text": "İnönü"
+          },
+          {
+            "value": "173",
+            "text": "Kaleiçi"
+          },
+          {
+            "value": "335",
+            "text": "Kaliland"
+          },
+          {
+            "value": "48",
+            "text": "Karakol"
+          },
+          {
+            "value": "274",
+            "text": "Köprü"
+          },
+          {
+            "value": "157",
+            "text": "Korkuteli"
+          },
+          {
+            "value": "284",
+            "text": "Küçük Erenköy"
+          },
+          {
+            "value": "285",
+            "text": "Kurudere"
+          },
+          {
+            "value": "330",
+            "text": "Mağusa Sanayi Bölgesi"
+          },
+          {
+            "value": "279",
+            "text": "Mallıdağ"
+          },
+          {
+            "value": "50",
+            "text": "Maraş"
+          },
+          {
+            "value": "49",
+            "text": "Mağusa Merkez"
+          },
+          {
+            "value": "51",
+            "text": "Mormenekşe"
+          },
+          {
+            "value": "292",
+            "text": "Muratağa"
+          },
+          {
+            "value": "52",
+            "text": "Mutluyaka"
+          },
+          {
+            "value": "267",
+            "text": "Namık Kemal"
+          },
+          {
+            "value": "280",
+            "text": "Nergisli"
+          },
+          {
+            "value": "210",
+            "text": "Paşaköy"
+          },
+          {
+            "value": "268",
+            "text": "Pertev Paşa"
+          },
+          {
+            "value": "275",
+            "text": "Pile"
+          },
+          {
+            "value": "289",
+            "text": "Pınarlı"
+          },
+          {
+            "value": "283",
+            "text": "Pirhan"
+          },
+          {
+            "value": "269",
+            "text": "Piyale Paşa"
+          },
+          {
+            "value": "53",
+            "text": "Sakarya"
+          },
+          {
+            "value": "54",
+            "text": "Salamis"
+          },
+          {
+            "value": "293",
+            "text": "Sandallar"
+          },
+          {
+            "value": "294",
+            "text": "Şehitler"
+          },
+          {
+            "value": "183",
+            "text": "Serdarlı"
+          },
+          {
+            "value": "270",
+            "text": "Suriçi"
+          },
+          {
+            "value": "281",
+            "text": "Sütlüce"
+          },
+          {
+            "value": "55",
+            "text": "Tatlısu"
+          },
+          {
+            "value": "290",
+            "text": "Tırmen"
+          },
+          {
+            "value": "276",
+            "text": "Türkmenköy"
+          },
+          {
+            "value": "207",
+            "text": "Turunçlu"
+          },
+          {
+            "value": "56",
+            "text": "Tuzla"
+          },
+          {
+            "value": "286",
+            "text": "Ulukışla"
+          },
+          {
+            "value": "177",
+            "text": "Vadili"
+          },
+          {
+            "value": "282",
+            "text": "Yamaçköy"
+          },
+          {
+            "value": "57",
+            "text": "Yeni Boğaziçi"
+          },
+          {
+            "value": "345",
+            "text": "Yenişehir"
+          },
+          {
+            "value": "175",
+            "text": "Yıldırım"
+          }
+        ]
+      },
+      {
+        "value": "4",
+        "text": "İskele",
+        "bolgeler": [
+          {
+            "value": "314",
+            "text": "Adaçay"
+          },
+          {
+            "value": "219",
+            "text": "Ağıllar"
+          },
+          {
+            "value": "234",
+            "text": "Altınova"
+          },
+          {
+            "value": "222",
+            "text": "Ardahan"
+          },
+          {
+            "value": "315",
+            "text": "Avtepeköyü"
+          },
+          {
+            "value": "176",
+            "text": "Aygün"
+          },
+          {
+            "value": "58",
+            "text": "Bafra"
+          },
+          {
+            "value": "59",
+            "text": "Bahçeler"
+          },
+          {
+            "value": "166",
+            "text": "Balalan"
+          },
+          {
+            "value": "60",
+            "text": "İskele Boğaz"
+          },
+          {
+            "value": "211",
+            "text": "Bogaziçi"
+          },
+          {
+            "value": "61",
+            "text": "Boğaztepe - Monarga"
+          },
+          {
+            "value": "194",
+            "text": "Boltaşlı"
+          },
+          {
+            "value": "161",
+            "text": "Büyükkonuk"
+          },
+          {
+            "value": "62",
+            "text": "Çayırova"
+          },
+          {
+            "value": "220",
+            "text": "Derince"
+          },
+          {
+            "value": "63",
+            "text": "Dipkarpaz"
+          },
+          {
+            "value": "164",
+            "text": "Ergazi"
+          },
+          {
+            "value": "316",
+            "text": "Esenköy"
+          },
+          {
+            "value": "317",
+            "text": "Gelincik"
+          },
+          {
+            "value": "167",
+            "text": "Kaleburnu"
+          },
+          {
+            "value": "65",
+            "text": "Kalecik"
+          },
+          {
+            "value": "228",
+            "text": "Kantara"
+          },
+          {
+            "value": "66",
+            "text": "Kaplıca"
+          },
+          {
+            "value": "311",
+            "text": "Kilitkaya"
+          },
+          {
+            "value": "67",
+            "text": "Kumyalı"
+          },
+          {
+            "value": "186",
+            "text": "Kurtuluş"
+          },
+          {
+            "value": "206",
+            "text": "Kuruova"
+          },
+          {
+            "value": "160",
+            "text": "Kuzucuk"
+          },
+          {
+            "value": "68",
+            "text": "Long Beach"
+          },
+          {
+            "value": "152",
+            "text": "Mehmetçik"
+          },
+          {
+            "value": "348",
+            "text": "İskele Merkez"
+          },
+          {
+            "value": "172",
+            "text": "Mersinlik"
+          },
+          {
+            "value": "69",
+            "text": "Ötüken"
+          },
+          {
+            "value": "182",
+            "text": "Pamuklu"
+          },
+          {
+            "value": "336",
+            "text": "Safaköy"
+          },
+          {
+            "value": "312",
+            "text": "Sazlıköy"
+          },
+          {
+            "value": "184",
+            "text": "Sınırüstü"
+          },
+          {
+            "value": "70",
+            "text": "Sipahi"
+          },
+          {
+            "value": "209",
+            "text": "Taşlıca"
+          },
+          {
+            "value": "202",
+            "text": "Topçuköy"
+          },
+          {
+            "value": "212",
+            "text": "Turnalar"
+          },
+          {
+            "value": "225",
+            "text": "Tuzluca"
+          },
+          {
+            "value": "156",
+            "text": "Yarköy"
+          },
+          {
+            "value": "180",
+            "text": "Yedikonuk"
+          },
+          {
+            "value": "71",
+            "text": "Yeni Erenköy"
+          },
+          {
+            "value": "318",
+            "text": "Yeşilköy"
+          },
+          {
+            "value": "313",
+            "text": "Zeybekköy"
+          },
+          {
+            "value": "192",
+            "text": "Ziyamet"
+          }
+        ]
+      },
+      {
+        "value": "5",
+        "text": "Güzelyurt",
+        "bolgeler": [
+          {
+            "value": "302",
+            "text": "Akçay"
+          },
+          {
+            "value": "303",
+            "text": "Aydınköy"
+          },
+          {
+            "value": "188",
+            "text": "Bostancı"
+          },
+          {
+            "value": "304",
+            "text": "Gayretköy"
+          },
+          {
+            "value": "305",
+            "text": "Güneşköy"
+          },
+          {
+            "value": "73",
+            "text": "Kalkanlı"
+          },
+          {
+            "value": "72",
+            "text": "Güzelyurt Merkez"
+          },
+          {
+            "value": "306",
+            "text": "Mevlevi"
+          },
+          {
+            "value": "310",
+            "text": "Orta Doğu Teknik Üniversitesi"
+          },
+          {
+            "value": "307",
+            "text": "Şahinler"
+          },
+          {
+            "value": "239",
+            "text": "Serhatköy"
+          },
+          {
+            "value": "308",
+            "text": "Yayla"
+          },
+          {
+            "value": "309",
+            "text": "Yuvacık"
+          },
+          {
+            "value": "236",
+            "text": "Zümrütköy"
+          }
+        ]
+      },
+      {
+        "value": "6",
+        "text": "Lefke",
+        "bolgeler": [
+          {
+            "value": "319",
+            "text": "Bademliköy"
+          },
+          {
+            "value": "320",
+            "text": "Bağlıköy"
+          },
+          {
+            "value": "322",
+            "text": "Çamlıköy"
+          },
+          {
+            "value": "321",
+            "text": "Cengizköy"
+          },
+          {
+            "value": "240",
+            "text": "Doğancı Köy"
+          },
+          {
+            "value": "74",
+            "text": "Gaziveren"
+          },
+          {
+            "value": "196",
+            "text": "Gemikonağı"
+          },
+          {
+            "value": "323",
+            "text": "Günebakan"
+          },
+          {
+            "value": "170",
+            "text": "Lefke"
+          },
+          {
+            "value": "328",
+            "text": "Lefke Avrupa Üniversitesi"
+          },
+          {
+            "value": "325",
+            "text": "Madenliköy"
+          },
+          {
+            "value": "324",
+            "text": "Ömerli"
+          },
+          {
+            "value": "326",
+            "text": "Şirinköy"
+          },
+          {
+            "value": "327",
+            "text": "Taşpınar"
+          },
+          {
+            "value": "198",
+            "text": "Yedidalga"
+          },
+          {
+            "value": "241",
+            "text": "Yeşilırmak"
+          },
+          {
+            "value": "226",
+            "text": "Yeşilyurt"
+          }
+        ]
+      },
+      {
+        "value": "0",
+        "text": "Tüm Kıbrıs",
+        "not": "Şehir select'inde YOK, sadece _cityAreas içinde",
+        "bolgeler": [
+          {
+            "value": "343",
+            "text": "Bilinmiyor"
+          }
+        ]
+      }
+    ],
+    "konum_harita": {
+      "hidden": [
+        "latlon (\"lat,lon\", varsayılan \"0,0\")",
+        "autoselectregionid",
+        "mappropertyid"
+      ],
+      "not": "Google Maps üzerinde sürüklenebilir kırmızı nokta; latlon gizli alanına yazılıyor. window.HangiEvCityCenters şehir merkez koordinatlarını içeriyor."
+    },
+    "aciklama": {
+      "diller": [
+        [
+          "TR",
+          "Türkçe",
+          "#item-tr"
+        ],
+        [
+          "EN",
+          "İngilizce",
+          "#item-en"
+        ],
+        [
+          "RU",
+          "Rusça",
+          "#item-ru"
+        ],
+        [
+          "DE",
+          "Almanca",
+          "#item-de"
+        ],
+        [
+          "FA",
+          "Farsça",
+          "#item-fa"
+        ],
+        [
+          "PL",
+          "Lehçe",
+          "#item-pl"
+        ]
+      ],
+      "baslik": "input#title{XX} name=editortitle{XX}, maxlength=200. Sadece TR zorunlu; diğerlerinin placeholder'ı: 'Boş bırakılırsa otomatik <dil> diline çeviri yapılacaktır.' (HTML'de hepsinde required var ama gizli sekmelerde)",
+      "icerik": "textarea#content{XX} name=editordata{XX} gizli; üzerinde Summernote (summernote-bs4) zengin metin editörü var (div.note-editable[contenteditable]). Doldurmak için: $('#contentTR').summernote('code', html).",
+      "dil_sekmeleri": "Bootstrap nav-tabs, href=#item-tr / #item-en / ...",
+      "ai": "'Yapay Zeka ile Güzelleştir' düğmesi var; gizli input name=aidescription (her dil için bir tane, varsayılan 0)",
+      "araclar": "Bold, Italic, Underline, renk"
+    },
+    "proje": {
+      "radio": "isprojectresale (1=Evet, 0=Hayır varsayılan) - sadece Konut Satılık",
+      "bagli": "Evet → select#selectdeveloper name=selectdeveloper ve select#selectproject name=selectproject (select2) açılır; gizli projectid"
+    },
+    "gizli_alanlar": [
+      "__RequestVerificationToken",
+      "userids (x2)",
+      "listingpackage (#package)",
+      "latlon",
+      "autoselectregionid",
+      "mappropertyid",
+      "aidescription (x6)",
+      "projectid",
+      "propertyid",
+      "nextpage",
+      "__Invariant (listingprice, rentalcleaningfee, areaindoor, arealand)",
+      "AddListingModel.* false değerleri"
+    ],
+    "fotograf": "Fotoğraf yükleme bu sayfada YOK. Gönder düğmesi 'Kaydet ve Fotoğraf Yükle' – fotoğraflar kayıttan sonraki sayfada. Bu adım form gönderimi gerektirdiği için İNCELENMEDİ. (Sayfadaki input[type=file] name=files accept=image/* multiple olanlar Summernote'un resim ekleme diyaloğuna ait, ilan fotoğrafı değil.) window.Dropzone tanımlı değil.",
+    "dugmeler": [
+      {
+        "text": "Kaydet ve Fotoğraf Yükle",
+        "id": null,
+        "type": "submit",
+        "cls": "btn btn-blue",
+        "form_action": "POST https://www.hangiev.com/kullanici/ilan-kaydet",
+        "not": "BASILMADI"
+      },
+      {
+        "text": "Okudum Anladım",
+        "type": "submit",
+        "modal": "soleAgentModal"
+      },
+      {
+        "text": "Kabul Etmiyorum",
+        "type": "submit",
+        "modal": "soleAgentModal"
+      }
+    ],
+    "dogrulama": {
+      "recaptcha": false,
+      "hcaptcha": false,
+      "turnstile": false,
+      "sms": false,
+      "not": "Formda captcha/SMS görünmedi. Sitede Cloudflare challenge-platform betiği yüklü (genel bot koruması). Doğrulama: jQuery unobtrusive validation (form.add-listing-validate, data-val-required)."
+    },
+    "select2": "Şu select'ler select2 ile sarılı: item-curr, item-rent-time, item-rent-paymentinterval, item-person, item-rooms, item-living-room, item-bathroom, item-floor-loc, item-age, floor-permit, reconst-rate, selectdeveloper, selectproject, item-city, item-area. Değer verirken .val(x).trigger('change') kullanın.",
+    "fiyat_etiketi": "input#item-price name=listingprice tek alan; etiket türüne göre değişir: Arsa satılık 'Toplam Arsa/Arazi Satış Fiyatı', Kiralık 'Aylık Fiyat', Günlük 'Günlük Fiyat', diğer 'Fiyat'."
+  },
+  "_meta": {
+    "kaynak": "https://www.hangiev.com/kullanici/ilan-ver",
+    "tarih": "2026-11-30",
+    "notlar": [
+      "arsa_R yok: Kiralık seçilince Kategori'de Arsa/Arazi disabled.",
+      "arsa_D, ticari_D yok: Günlük Kiralık'ta sadece Konut seçilebiliyor.",
+      "'@xxx' değerleri _ortak bölümündeki listelere işaret eder.",
+      "Hiçbir form gönderilmedi; 'Kaydet ve Fotoğraf Yükle' düğmesine basılmadı. Fotoğraf adımı form gönderimi gerektirdiği için atlandı.",
+      "Sadece etiketi '*' ile başlayan alanlar gerçekten zorunlu. ASP.NET non-nullable alanlara (ör. arealand) data-val-required ekliyor ama etiket '(opsiyonel)'.",
+      "Satılık'ta 3 paket var (#package değeri 1/2/3); paket seçimi form içinde değil, ilk adımda kartla yapılıyor.",
+      "Etiketler bazı türlerde değişiyor (fiyat etiketi, Ticari'de 'Oda Sayısı'); alan id/name aynı kalıyor.",
+      "Kişisel bilgiler (ad, telefon, e-posta, userid) dosyaya yazılmadı."
+    ]
+  }
+}

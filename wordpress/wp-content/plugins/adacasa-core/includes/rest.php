@@ -58,7 +58,13 @@ function ec_rest_own_listing(WP_REST_Request $r)
         return true;
     }
     $agent = ec_rest_agent($r);
-    return (int) $row['agent_id'] === (int) $agent['id'] ? true : new WP_Error('ec_forbidden', 'Bu ilan size ait değil', ['status' => 403]);
+    if ((int) $row['agent_id'] !== (int) $agent['id']) {
+        return new WP_Error('ec_forbidden', 'Bu ilan size ait değil', ['status' => 403]);
+    }
+    if (!empty($row['hold_office_id']) && $r->get_method() !== 'GET') {
+        return new WP_Error('ec_locked', 'Bu ilan ayrıldığınız ofisin portföyünde; ofis aktarımı tamamlanana kadar değiştirilemez.', ['status' => 423]);
+    }
+    return true;
 }
 
 add_action('rest_api_init', function () {
@@ -119,9 +125,32 @@ add_action('rest_api_init', function () {
                 $source = sanitize_key($body['source'] ?? ($agent ? 'api' : 'panel'));
                 $requested = in_array($body['status'] ?? 'draft', ['draft', 'published'], true) ? ($body['status'] ?? 'draft') : 'draft';
                 $body['status'] = current_user_can('manage_options') && !$agent ? ($body['status'] ?? 'draft') : ec_listing_target_status($agent, $requested);
+                // 1.39: "Yalnız ofisler arası havuzda göster" → durum 'mls' (sitede görünmez, onay beklemez)
+                $mlsOnly = !empty($body['mls_only']) && $agent && function_exists('ec_mls_set_private');
+                $ownerOk = !empty($body['mls_owner_ok']);
+                unset($body['mls_only'], $body['mls_owner_ok']);
+                if ($mlsOnly) {
+                    if (!ec_mls_member($agent) || $agent['status'] !== 'active') {
+                        return new WP_Error('ec_mls_private', ec_mls_t('private_kind', ec_mls_lang($agent)), ['status' => 403]);
+                    }
+                    if (!$ownerOk) {
+                        return new WP_Error('ec_mls_owner', ec_mls_t('private_owner', ec_mls_lang($agent)), ['status' => 400]);
+                    }
+                    if ($requested === 'published') {
+                        $body['status'] = 'mls';
+                    }
+                }
                 $id = ec_listing_create($body, $agentId, $source);
                 if (is_wp_error($id)) {
                     return $id;
+                }
+                if ($mlsOnly) {
+                    ec_mls_set_private($agent, (int) $id, true, true);
+                }
+                if (!empty($GLOBALS['ec_listing_gate_error'])) {
+                    // Paket yok: ilan taslak kaydedildi; numarasıyla birlikte açıklama dön
+                    $g = $GLOBALS['ec_listing_gate_error'];
+                    return new WP_Error('ec_no_package', $g->get_error_message(), array_merge((array) $g->get_error_data(), ['id' => (int) $id]));
                 }
                 if ($body['status'] === 'pending') {
                     ec_notify_pending_listing($id);
@@ -162,6 +191,19 @@ add_action('rest_api_init', function () {
                     $body['status'] = $want;
                 }
                 unset($body['featured_until'], $body['agent_id']);
+                if (array_key_exists('mls_only', $body)) {
+                    if ($agent && function_exists('ec_mls_set_private')) {
+                        $pr = ec_mls_set_private($agent, (int) $r['id'], !empty($body['mls_only']), !empty($body['mls_owner_ok']));
+                        if (is_wp_error($pr)) {
+                            return $pr;
+                        }
+                        if (($body['status'] ?? '') === 'pending' && ec_mls_private((int) $r['id'])) {
+                            $body['status'] = 'published'; // ec_listing_update 'mls'e çevirir
+                        }
+                    }
+                    unset($body['mls_only']);
+                }
+                unset($body['mls_owner_ok']);
                 $res = ec_listing_update((int) $r['id'], $body);
                 if (!is_wp_error($res) && ($body['status'] ?? '') === 'pending' && $row['status'] !== 'pending') {
                     ec_notify_pending_listing((int) $r['id']);
@@ -176,6 +218,10 @@ add_action('rest_api_init', function () {
             'methods' => 'DELETE',
             'permission_callback' => 'ec_rest_own_listing',
             'callback' => function (WP_REST_Request $r) {
+                if ($r->get_param('kalici')) { // 1.68: tamamen sil (geri alınamaz)
+                    $d = ec_listing_member_delete((int) $r['id'], ec_rest_lang($r));
+                    return is_wp_error($d) ? $d : ['id' => (int) $r['id'], 'status' => 'deleted'];
+                }
                 ec_listing_update((int) $r['id'], ['status' => 'passive']);
                 return ['id' => (int) $r['id'], 'status' => 'passive'];
             },

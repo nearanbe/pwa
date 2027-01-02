@@ -48,6 +48,9 @@ $blog = ae_blog_url();
     <a href="<?php echo esc_url(ec_url_legal('about')); ?>"><?php ae_e('about'); ?></a>
     <a href="<?php echo esc_url(ec_url_legal('contact')); ?>"><?php ae_e('contact'); ?></a>
     <a href="<?php echo esc_url(ec_url_section('faq')); ?>"><?php ae_e('faq_title'); ?></a>
+    <a href="<?php echo esc_url(ec_url_section('guide')); ?>"><?php ae_e('guide'); ?></a>
+    <a href="<?php echo esc_url(ec_url_section('agents')); ?>"><?php ae_e('nav_agents'); ?></a>
+    <a href="<?php echo esc_url(ec_url_section('services')); ?>"><?php ae_e('nav_services'); ?></a>
     <a href="<?php echo esc_url(ec_url_legal('privacy')); ?>"><?php ae_e('privacy'); ?></a>
     <a href="<?php echo esc_url(ec_url_legal('cookies')); ?>"><?php ae_e('cookie_policy'); ?></a>
     <a href="<?php echo esc_url(ec_url_legal('terms')); ?>"><?php ae_e('terms'); ?></a>
@@ -59,7 +62,8 @@ $blog = ae_blog_url();
     <a href="<?php echo esc_url(ec_url_section('rent')); ?>"><?php ae_e('rent'); ?></a>
     <a href="<?php echo esc_url(ec_url_section('daily')); ?>"><?php ae_e('daily'); ?></a>
     <a href="<?php echo esc_url(ec_url_section('project')); ?>"><?php ae_e('projects'); ?></a>
-    <a href="<?php echo esc_url(ec_url_section('index')); ?>"><?php ae_e('price_index'); ?></a>
+    <?php if (function_exists('ec_index_live') && ec_index_live()) : ?><a href="<?php echo esc_url(ec_url_section('index')); ?>"><?php ae_e('price_index'); ?></a><?php endif; ?>
+    <?php if (function_exists('ec_areas_all') && ec_areas_all()) : ?><a href="<?php echo esc_url(ec_url_area()); ?>"><?php ae_e('ar_list_title'); ?></a><?php endif; ?>
   </div>
   <div><h5><?php ae_e('services'); ?></h5>
     <a href="<?php echo esc_url(ec_url_section('add')); ?>"><?php ae_e('add_listing'); ?></a>
@@ -69,7 +73,7 @@ $blog = ae_blog_url();
     <a href="#" data-conv="1000">⇄ <?php ae_e('conv_title'); ?></a>
   </div>
 </div>
-<div class="fnote">© <?php echo esc_html(gmdate('Y') . ' ' . ae_brand()); ?>. <?php ae_e('rights'); ?> <?php if (get_option('ec_demo_agents')) : ?><br><?php ae_e('demo_note'); ?><?php endif; ?></div>
+<div class="fnote">© <?php echo esc_html(gmdate('Y') . ' ' . ae_brand()); ?>. <?php ae_e('rights'); ?> · <?php ae_e('credit'); ?> <a href="https://adavira.com/is/adacasa" target="_blank" rel="noopener">AdaVira</a> <?php if (get_option('ec_demo_agents')) : ?><br><?php ae_e('demo_note'); ?><?php endif; ?></div>
 </div></footer>
 
 

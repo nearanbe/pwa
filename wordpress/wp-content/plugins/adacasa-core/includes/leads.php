@@ -17,7 +17,7 @@ const EC_LEAD_STATUSES = ['new', 'read', 'done', 'spam'];
 
 function ec_report_reasons(): array
 {
-    return [
+    return ec_i18n_fill([
         'sold'      => ['tr' => 'Satıldı / kiralandı', 'en' => 'Already sold / let', 'ru' => 'Уже продано / сдано'],
         'price'     => ['tr' => 'Fiyat yanlış', 'en' => 'Wrong price', 'ru' => 'Неверная цена'],
         'photos'    => ['tr' => 'Fotoğraflar bu mülke ait değil', 'en' => 'Photos are not of this property', 'ru' => 'Фото не этого объекта'],
@@ -25,7 +25,7 @@ function ec_report_reasons(): array
         'duplicate' => ['tr' => 'Aynı ilan birden fazla kez girilmiş', 'en' => 'Duplicate listing', 'ru' => 'Дубликат'],
         'fraud'     => ['tr' => 'Dolandırıcılık şüphesi', 'en' => 'Suspected fraud', 'ru' => 'Подозрение на мошенничество'],
         'other'     => ['tr' => 'Diğer', 'en' => 'Other', 'ru' => 'Другое'],
-    ];
+    ]);
 }
 
 function ec_ip_hash(): string
@@ -94,6 +94,13 @@ function ec_lead_create(array $in, array $target)
         $item = ec_listings_present([$row], 'tr')[0];
         $title = '#' . $row['id'] . ' ' . $item['title'];
         $url = $item['url'];
+    } elseif (!empty($target['agent_id'])) { // profil sayfasından doğrudan mesaj
+        $agent = ec_agent((int) $target['agent_id']);
+        if (!$agent || $agent['status'] !== 'active') {
+            return new WP_Error('ec_not_found', 'Üye bulunamadı', ['status' => 404]);
+        }
+        $title = 'Profil: ' . $agent['name'];
+        $url = !empty($agent['slug']) ? ec_url_office($agent['slug'], 'tr') : home_url('/');
     } elseif (!empty($target['project_id'])) {
         $p = ec_project_row((int) $target['project_id']);
         if (!$p || $p['status'] !== 'published') {
@@ -104,8 +111,10 @@ function ec_lead_create(array $in, array $target)
         $url = ec_project_present($p, 'tr')['url'];
     }
     $lang = in_array($in['lang'] ?? '', EC_LANGS, true) ? $in['lang'] : 'tr';
+    $kind = ($in['kind'] ?? '') === 'video' ? 'video' : 'message';
 
     $wpdb->insert(ec_table('leads'), [
+        'kind' => $kind,
         'agent_id' => $agent['id'] ?? null,
         'listing_id' => $target['listing_id'] ?? null,
         'project_id' => $target['project_id'] ?? null,
@@ -114,14 +123,17 @@ function ec_lead_create(array $in, array $target)
     ]);
     $id = (int) $wpdb->insert_id;
 
-    $body = "📩 Yeni mesaj: $title\n\nAd: $name\n" . ($phone ? "Telefon: $phone\n" : '') . ($email ? "E-posta: $email\n" : '') . 'Dil: ' . strtoupper($lang) . "\n\n$message\n\n$url";
+    $body = ($kind === 'video' ? '📹 Görüntülü gezi talebi' : '📩 Yeni mesaj') . ": $title\n\nAd: $name\n" . ($phone ? "Telefon: $phone\n" : '') . ($email ? "E-posta: $email\n" : '') . 'Dil: ' . strtoupper($lang) . "\n\n$message\n\n$url";
     if ($agent) {
-        if (!empty($agent['email'])) {
+        if (!empty($agent['email']) && !preg_match('/@example\.(com|org|net)$/i', (string) $agent['email'])) { // demo ofisler: sahte adrese gönderme (geri dönen e-posta itibarı düşürür)
             $headers = $email ? ['Reply-To: ' . $name . ' <' . $email . '>'] : [];
-            wp_mail($agent['email'], get_bloginfo('name') . ': ilanınız için yeni mesaj', $body . "\n\nTüm mesajlar: " . add_query_arg('bolum', 'talepler', ec_url_section('panel', ec_member_lang((int) $agent['wp_user_id']))), $headers);
+            wp_mail($agent['email'], get_bloginfo('name') . (!empty($target['agent_id']) ? ': profiliniz üzerinden yeni mesaj' : ': ilanınız için yeni mesaj'), $body . "\n\nTüm mesajlar: " . add_query_arg('bolum', 'talepler', ec_url_section('panel', ec_member_lang((int) $agent['wp_user_id']))), $headers);
         }
         if (!empty($agent['telegram_chat_id']) && function_exists('ec_tg_send')) {
             ec_tg_send($agent['telegram_chat_id'], $body);
+        }
+        if (function_exists('ec_push_agent')) {
+            ec_push_agent((int) $agent['id'], ['title' => $kind === 'video' ? '📹 Görüntülü gezi talebi' : '📩 Yeni talep', 'body' => $name . ' · ' . $title, 'url' => add_query_arg('bolum', 'talepler', ec_url_section('panel', 'tr')), 'tag' => 'ec-lead-' . $id]);
         }
     }
     if (!$agent || get_option('ec_lead_admin_copy', 1)) {
@@ -142,6 +154,8 @@ function ec_lead_present(array $r): array
     return [
         'id' => (int) $r['id'], 'name' => $r['name'], 'email' => $r['email'], 'phone' => $r['phone'], 'message' => $r['message'],
         'lang' => $r['lang'], 'status' => $r['status'], 'created_at' => $r['created_at'], 'about' => $ctx,
+        'kind' => $r['kind'] ?? 'message', 'stage' => $r['stage'] ?? 'new', 'notes' => $r['notes'] ?? '',
+        'follow_at' => $r['follow_at'] ?? null,
     ];
 }
 
@@ -207,6 +221,7 @@ add_action('rest_api_init', function () {
         };
     };
     register_rest_route(EC_NS, '/listings/(?P<id>\d+)/lead', ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $public('listing')]);
+    register_rest_route(EC_NS, '/agents/(?P<id>\d+)/lead', ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $public('agent')]);
     register_rest_route(EC_NS, '/projects/(?P<id>\d+)/lead', ['methods' => 'POST', 'permission_callback' => '__return_true', 'callback' => $public('project')]);
 
     register_rest_route(EC_NS, '/listings/(?P<id>\d+)/report', [

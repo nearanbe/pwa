@@ -6,6 +6,8 @@ if (!defined('ABSPATH')) {
 $lang = ec_lang();
 $st = ec_form_state();
 $err = $st['errors']['form'] ?? ($st['errors']['captcha'] ?? '');
+// Facebook/Google e-posta vermediğinde: üye giriş yapınca o hesap üyeliğine bağlanır
+$bagla = function_exists('ec_sl_link_pending') ? ec_sl_link_pending((string) ($st['old']['bagla'] ?? ($_GET['bagla'] ?? ''))) : null;
 $alts = [];
 foreach (EC_LANGS as $l) {
     $alts[$l] = ec_url_section('login', $l);
@@ -19,11 +21,15 @@ get_header();
     <h1><?php ae_e('login_title'); ?></h1>
     <?php if (($_GET['kayit'] ?? '') === 'ok') : ?><p class="okmsg" role="status"><?php ae_e('reg_done'); ?></p><?php endif; ?>
     <?php if ($st['notice'] === 'resent') : ?><p class="okmsg" role="status"><?php ae_e('resent'); ?></p><?php endif; ?>
+    <?php echo ae_social_error(); ?>
     <?php if ($err) : ?>
       <p class="errmsg" role="alert"><?php ae_e($err === 'captcha' ? 'err_captcha' : 'err_' . str_replace('ec_', '', $err)); ?></p>
     <?php endif; ?>
+    <?php if ($bagla) : ?><p class="okmsg" role="status"><?php echo esc_html(ae_t('social_link_login', $bagla['p'] === 'google' ? 'Google' : 'Facebook')); ?></p><?php endif; ?>
+    <?php echo ae_social_buttons('login', $bagla); ?>
     <form method="post" class="form">
       <?php wp_nonce_field('ec_login', '_ecnonce'); ?>
+      <?php if ($bagla) : ?><input type="hidden" name="bagla" value="<?php echo esc_attr($bagla['token']); ?>"><?php endif; ?>
       <label><?php ae_e('login_id'); ?><input name="email" type="text" inputmode="email" autocapitalize="none" spellcheck="false" autocomplete="username" required value="<?php echo esc_attr($st['old']['email'] ?? ''); ?>"></label>
       <label><?php ae_e('password'); ?><input name="password" type="password" autocomplete="current-password" required></label>
       <label class="chk"><input type="checkbox" name="remember" value="1" checked> <?php ae_e('remember'); ?></label>

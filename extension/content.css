@@ -11,3 +11,5 @@
 #eia-panel .eia-act .eia-done{background:#2f9e5b;border-color:#2f9e5b;color:#fff}
 #eia-panel .eia-note{margin:10px 0 0;font-size:12.5px;color:#5f6c82}
 .eia-filled{outline:2px solid #b8893f!important;outline-offset:1px}
+
+#eia-panel .eia-stop{margin-left:6px;padding:2px 10px;border:1px solid #b32d2e;border-radius:8px;background:#fff;color:#b32d2e;font:inherit;font-size:12px;cursor:pointer}

@@ -1,0 +1,8 @@
+// node video.js <çıktı.mp4> : 4 parça aynı anda çizilir, sonra ses eklenir
+const {chromium}=require('playwright');const {spawn,execFileSync}=require('child_process');const fs=require('fs'),os=require('os');
+const FPS=30,out=process.argv[2],W=4,d=fs.mkdtempSync(os.tmpdir()+'/reels-');
+(async()=>{const b=await chromium.launch();let N;const parca=async k=>{const p=await b.newPage({viewport:{width:540,height:960},deviceScaleFactor:2});await p.goto('file://'+__dirname+'/reels.html');await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(500);N=Math.round(FPS*await p.evaluate(()=>SURE));
+const a=Math.round(N*k/W),z=Math.round(N*(k+1)/W),ff=spawn('ffmpeg',['-loglevel','error','-y','-f','image2pipe','-c:v','mjpeg','-framerate','30','-i','-','-vf','scale=out_range=tv:out_color_matrix=bt709,format=yuv420p','-color_range','tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:v','libx264','-profile:v','high','-crf','18','-preset','fast',`${d}/${k}.mp4`],{stdio:['pipe','inherit','inherit']});
+for(let i=a;i<z;i++){await p.evaluate(x=>render(x),i/FPS);const s=await p.screenshot({type:'jpeg',quality:95,scale:'device'});if(!ff.stdin.write(s))await new Promise(r=>ff.stdin.once('drain',r))}ff.stdin.end();await new Promise(r=>ff.on('close',r))};
+await Promise.all([...Array(W).keys()].map(parca));await b.close();fs.writeFileSync(d+'/l.txt',[...Array(W).keys()].map(k=>`file '${d}/${k}.mp4'`).join('\n'));
+execFileSync('ffmpeg',['-v','error','-y','-f','concat','-safe','0','-i',d+'/l.txt','-i',__dirname+'/ses/karisim.wav','-c:v','copy','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',out]);console.log('bitti',N)})();

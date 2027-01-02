@@ -24,8 +24,11 @@ function ec_photo_present(array $p): array
         'id' => (int) $p['id'],
         'large' => $b . '-l.webp',
         'small' => $b . '-s.webp',
+        'medium' => ec_photo_variant_url($p['path'], 'm'),
+        'thumb' => ec_photo_variant_url($p['path'], 't'),
         'width' => $p['width'] ? (int) $p['width'] : null,
         'height' => $p['height'] ? (int) $p['height'] : null,
+        'staged' => !empty($p['staged']),
     ];
 }
 
@@ -69,8 +72,11 @@ function ec_photo_delete(int $listing_id, int $photo_id): bool
         return false;
     }
     $dir = ec_photo_base()['dir'];
-    foreach (['l', 's'] as $s) {
+    foreach (['l', 's', 'm', 't'] as $s) {
         @unlink($dir . '/' . $row['path'] . '-' . $s . '.webp');
+    }
+    if (function_exists('ec_wm_clean_rel')) {
+        @unlink($dir . '/' . ec_wm_clean_rel($row['path']));
     }
     $wpdb->delete($t, ['id' => $photo_id]);
     return true;
@@ -118,19 +124,63 @@ function ec_image_variants(string $file, string $rel)
             $size = ['width' => (int) $saved['width'], 'height' => (int) $saved['height']];
         }
     }
+    ec_photo_extras($rel, true); // filigran sonradan basılırsa ec_wm_apply orta boyu yeniler
     return $size;
 }
 
 function ec_image_urls(string $rel): array
 {
     $b = ec_photo_base()['url'] . '/' . $rel;
-    return ['large' => $b . '-l.webp', 'small' => $b . '-s.webp'];
+    return ['large' => $b . '-l.webp', 'small' => $b . '-s.webp', 'medium' => ec_photo_variant_url($rel, 'm'), 'thumb' => ec_photo_variant_url($rel, 't')];
+}
+
+/**
+ * Hız için ek boyutlar (21.12): -m (en çok 960px, büyük görselden; filigran dahil) telefonda galeri,
+ * -t (en çok 320px, küçükten) küçük resim şeridi. Dosya yoksa ilgili ana boyutun adresi döner.
+ */
+const EC_PHOTO_EXTRA = ['m' => ['l', 960, 74], 't' => ['s', 320, 70]];
+
+function ec_photo_variant_url(string $rel, string $v): string
+{
+    $b = ec_photo_base();
+    if (file_exists($b['dir'] . '/' . $rel . '-' . $v . '.webp')) {
+        return $b['url'] . '/' . $rel . '-' . $v . '.webp';
+    }
+    return $b['url'] . '/' . $rel . '-' . EC_PHOTO_EXTRA[$v][0] . '.webp';
+}
+
+/** -m ve -t dosyalarını (yeniden) üretir. $force: varsa da yeniden. Sonuç: üretilen sayısı */
+function ec_photo_extras(string $rel, bool $force = false): int
+{
+    $d = ec_photo_base()['dir'] . '/' . $rel;
+    $n = 0;
+    foreach (EC_PHOTO_EXTRA as $v => [$src, $max, $q]) {
+        $out = $d . '-' . $v . '.webp';
+        if ((!$force && file_exists($out)) || !file_exists($d . '-' . $src . '.webp')) {
+            continue;
+        }
+        $ed = wp_get_image_editor($d . '-' . $src . '.webp');
+        if (is_wp_error($ed)) {
+            continue;
+        }
+        $s = $ed->get_size();
+        if ($s['width'] <= $max && $s['height'] <= $max) {
+            @unlink($out); // kaynak zaten küçük: ayrı dosyaya gerek yok, ana boyut kullanılır
+            continue;
+        }
+        $ed->resize($max, $max, false);
+        $ed->set_quality($q);
+        if (!is_wp_error($ed->save($out, 'image/webp'))) {
+            $n++;
+        }
+    }
+    return $n;
 }
 
 function ec_image_delete(string $rel): void
 {
     $dir = ec_photo_base()['dir'];
-    foreach (['l', 's'] as $s) {
+    foreach (['l', 's', 'm', 't'] as $s) {
         @unlink($dir . '/' . $rel . '-' . $s . '.webp');
     }
 }

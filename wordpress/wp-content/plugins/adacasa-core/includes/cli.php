@@ -66,4 +66,34 @@ WP_CLI::add_command('emlak live-rates', function () {
     $r = ec_rates_live_update();
     is_wp_error($r) ? WP_CLI::warning($r->get_error_message()) : WP_CLI::success('1 GBP = ' . $r['rates']['TRY'] . ' TRY (' . $r['source'] . ', sapma %' . $r['deviation'] . ')');
 });
+/**
+ * Aylık emlakçı raporu. wp emlak rapor [--ay=2026-11] [--uye=12] [--deneme]
+ */
+WP_CLI::add_command('emlak rapor', function ($args, $assoc) {
+    $r = ec_stats_send_reports((string) ($assoc['ay'] ?? ''), (int) ($assoc['uye'] ?? 0), !empty($assoc['deneme']));
+    foreach ($r as $id => $rep) {
+        WP_CLI::log("--- Üye $id ---\n" . $rep['plain']);
+    }
+    WP_CLI::success(count($r) . ' rapor' . (!empty($assoc['deneme']) ? ' (deneme, gönderilmedi)' : ' gönderildi'));
+});
+/**
+ * İlan fotoğraflarına filigran: wp emlak filigran [--ilan=<no>] [--geri] [--deneme]
+ * --geri filigranı kaldırır (temiz kopyayı geri koyar).
+ */
+WP_CLI::add_command('emlak filigran', function ($args, $assoc) {
+    global $wpdb;
+    $where = !empty($assoc['ilan']) ? $wpdb->prepare(' WHERE listing_id = %d', (int) $assoc['ilan']) : '';
+    $rows = $wpdb->get_col('SELECT path FROM ' . ec_table('photos') . $where . ' ORDER BY id');
+    $n = ['tamam' => 0, 'atla' => 0, 'hata' => 0];
+    foreach ($rows as $rel) {
+        if (!empty($assoc['deneme'])) {
+            $n['tamam']++;
+            continue;
+        }
+        $r = !empty($assoc['geri']) ? (ec_wm_remove($rel) ?: 'atla') : ec_wm_apply($rel);
+        $n[$r === true ? 'tamam' : ($r === 'atla' ? 'atla' : 'hata')]++;
+    }
+    WP_CLI::success(count($rows) . ' fotoğraf · ' . json_encode($n));
+});
+
 WP_CLI::add_command('emlak', 'EC_CLI');
